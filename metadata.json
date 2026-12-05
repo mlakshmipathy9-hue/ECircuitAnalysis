@@ -1,0 +1,6 @@
+{
+  "name": "ECA Studio — Multistage Amplifiers",
+  "description": "Interactive undergraduate Electronic Circuit Analysis learning studio for Unit 1: Multistage Amplifiers, featuring diagnostic quizzes, structured lecture notes, a live Bode gain & bandwidth simulator, coupling design selector, and a Socratic AI circuit tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
