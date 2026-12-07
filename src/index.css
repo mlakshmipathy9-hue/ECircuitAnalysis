@@ -22,7 +22,59 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    text-align: left;
   }
+}
+
+/* Strict textbook-grade text justification & flush edge-to-edge alignment across all modules */
+main p:not(.font-mono):not(.text-center):not(.text-right):not(.truncate):not(.whitespace-nowrap),
+main ul li:not(.font-mono):not(.text-center):not(.text-right),
+main ol li:not(.font-mono):not(.text-center):not(.text-right),
+main div.leading-relaxed:not(.font-mono):not(.text-center):not(.text-right),
+main table td:not(:first-child):not(.font-mono):not(.whitespace-nowrap):not(.text-center):not(.text-right) {
+  text-align: justify;
+  text-justify: inter-word;
+  text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* Remove narrow mid-screen paragraph cutoffs so justified copy aligns flush across full projector width */
+main p.max-w-2xl,
+main p.max-w-3xl,
+main p.max-w-4xl,
+main div.leading-relaxed.max-w-2xl,
+main div.leading-relaxed.max-w-3xl,
+main div.leading-relaxed.max-w-4xl {
+  max-width: 100%;
+}
+
+/* Keep headings, table headers, first-column labels, interactive buttons, and monospace formulas crisp */
+main h1,
+main h2,
+main h3,
+main h4,
+main table th,
+main table td:first-child {
+  text-align: left;
+  vertical-align: top;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+main table td {
+  vertical-align: top;
+}
+
+main button p,
+main button li,
+main button div.leading-relaxed,
+main label,
+main .font-mono {
+  text-align: inherit;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 /* Subtle engineering circuit-blueprint grid background */

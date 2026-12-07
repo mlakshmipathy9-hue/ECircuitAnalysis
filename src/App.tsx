@@ -36,7 +36,7 @@ const NAV_TABS: NavTab[] = [
 export default function App() {
   const [activeSection, setActiveSection] = useState<SidebarSectionId>('unit-1');
   const [activeTab, setActiveTab] = useState<TabId>('lab');
-  const [activeUnit1Topic, setActiveUnit1Topic] = useState<string | null>('1.2');
+  const [activeUnit1Topic, setActiveUnit1Topic] = useState<string | null>('1.3');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [projectorMode, setProjectorMode] = useState(false);
   const [textScale, setTextScale] = useState<number>(100); // 100 | 115 | 125

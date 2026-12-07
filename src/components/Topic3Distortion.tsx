@@ -105,53 +105,53 @@ interface LabPreset {
 const LAB_PRESETS: LabPreset[] = [
   {
     id: 'clean',
-    label: 'Clean Linear Class A',
+    label: '1. Clean Class A',
     drivePct: 60,
     biasOffsetPct: 0,
     curvaturePct: 2,
     deadZonePct: 0,
     summary:
-      'Q-point centered cleanly between Cutoff and Saturation with small signal swing—negligible harmonics and THD < 1%.',
-  },
-  {
-    id: 'soft-exp',
-    label: 'Exponential Curvature (2nd Harm.)',
-    drivePct: 78,
-    biasOffsetPct: 0,
-    curvaturePct: 26,
-    deadZonePct: 0,
-    summary:
-      'Large signal rides the curved BJT exponential transfer curve: positive peaks stretch while negative peaks compress, producing dominant 2nd harmonic (D2).',
+      'Baseline linear amplification: Q-point centered between Cutoff and Saturation with small signal swing—pure sine wave, single fundamental bar at f1, and THD < 1%.',
   },
   {
     id: 'asym-clip',
-    label: 'Asymmetric Clipping (Off-Center Q)',
+    label: '2. Off-Center Q-Point (D2)',
     drivePct: 95,
     biasOffsetPct: 32,
     curvaturePct: 4,
     deadZonePct: 0,
     summary:
-      'Q-point shifted too close to the upper rail causes one-sided flat clipping—generating both strong even (D2) and odd (D3) harmonics.',
+      'Asymmetric clipping: shifting the Q-point toward one rail flattens one peak more than the other, causing the blue 2nd-harmonic bar (D2) to surge—measured directly via the 3-Point Oscilloscope formula.',
   },
   {
     id: 'sym-clip',
-    label: 'Symmetric Overdrive (Odd Harm.)',
+    label: '3. Symmetric Clipping (D3, D5)',
     drivePct: 145,
     biasOffsetPct: 0,
     curvaturePct: 2,
     deadZonePct: 0,
     summary:
-      'Centered Q-point driven hard into both Saturation and Cutoff clips both peaks equally—even harmonics cancel while odd harmonics (D3, D5) surge.',
+      'Overdriven centered Q-point clips both positive and negative peaks equally—even harmonics cancel while red odd-harmonic bars (D3, D5) dominate the spectrum.',
   },
   {
     id: 'crossover',
-    label: 'Class B Crossover Dead-Zone',
+    label: '4. Class B Crossover',
     drivePct: 75,
     biasOffsetPct: 0,
     curvaturePct: 0,
     deadZonePct: 24,
     summary:
-      'Flat 0.7 V dead band around zero crossings pinches the sine wave symmetrically, injecting harsh odd harmonics (D3, D5).',
+      'Flat 0.7 V dead-zone around every zero crossing pinches the sine wave symmetrically, injecting harsh odd harmonics (D3, D5)—eliminated by adding slight Class AB standby bias.',
+  },
+  {
+    id: 'soft-exp',
+    label: '5. BJT Curve Nonlinearity',
+    drivePct: 78,
+    biasOffsetPct: 0,
+    curvaturePct: 26,
+    deadZonePct: 0,
+    summary:
+      'Even before hard rail clipping, large input swings ride the exponential BJT IC–VBE curve: positive peaks stretch while negative troughs compress, generating dominant even 2nd harmonic (D2).',
   },
 ];
 
@@ -231,12 +231,12 @@ const TOPIC3_QUESTIONS: MiniQuestion[] = [
 export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
   onAskTutor,
 }) => {
-  // Section 02 interactive nonlinear distortion lab state
-  const [drivePct, setDrivePct] = useState<number>(95);
-  const [biasOffsetPct, setBiasOffsetPct] = useState<number>(32);
-  const [curvaturePct, setCurvaturePct] = useState<number>(4);
+  // Step 02 interactive nonlinear distortion lab state (starts at 1. Clean Class A)
+  const [drivePct, setDrivePct] = useState<number>(60);
+  const [biasOffsetPct, setBiasOffsetPct] = useState<number>(0);
+  const [curvaturePct, setCurvaturePct] = useState<number>(2);
   const [deadZonePct, setDeadZonePct] = useState<number>(0);
-  const [activePresetId, setActivePresetId] = useState<string>('asym-clip');
+  const [activePresetId, setActivePresetId] = useState<string>('clean');
 
   // Section 03 linear vs IMD visualizer state
   const [sec3Tab, setSec3Tab] = useState<'linear' | 'imd'>('linear');
@@ -439,9 +439,6 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Unit 1 · Topic 1.3 · Multistage &amp; Differential Amplifiers
-          </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             1.3 Distortion in Amplifiers
           </h2>
@@ -464,20 +461,154 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
         </button>
       </div>
 
+      {/* ==================== 4-STEP LECTURE FLOW STRIP ==================== */}
+      <nav
+        aria-label="Topic 1.3 classroom flow"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5"
+      >
+        {[
+          { id: 't13-step1', step: 'STEP 1', title: 'Core Intuition & Two Families' },
+          { id: 't13-step2', step: 'STEP 2', title: 'Oscilloscope & Spectrum Lab' },
+          { id: 't13-step3', step: 'STEP 3', title: 'Multi-Frequency & Two-Tone IMD' },
+          { id: 't13-step4', step: 'STEP 4', title: 'Classroom Concept Check' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() =>
+              document
+                .getElementById(item.id)
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+            className="text-left rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
+          >
+            <div className="text-[11px] font-mono font-bold text-indigo-600">
+              {item.step}
+            </div>
+            <div className="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 truncate">
+              {item.title}
+            </div>
+          </button>
+        ))}
+      </nav>
+
       {/* ====================================================================
-       * SECTION 01: LINEAR vs NONLINEAR DISTORTION TAXONOMY
+       * STEP 01: CORE INTUITION & LINEAR vs NONLINEAR DISTORTION TAXONOMY
        * ==================================================================*/}
-      <section className="space-y-5">
+      <section id="t13-step1" className="space-y-5 scroll-mt-20">
         <div>
           <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            01. CORE CLASSIFICATION &amp; CAUSES
+            STEP 01 · CORE INTUITION &amp; TWO FUNDAMENTAL FAMILIES
           </p>
           <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Two Fundamental Families: Linear vs. Nonlinear Distortion
+            Ideal Amplification vs. Distortion: Linear vs. Nonlinear Families
           </h3>
-          <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-            Any distortion can be diagnosed immediately with a spectrum analyzer: <strong>linear distortion</strong> only reshapes existing input frequencies, while <strong>nonlinear distortion</strong> invents brand-new frequencies that were never in the original signal.
+          <p className="mt-1 text-sm text-slate-600">
+            Start with the ideal goal: an amplifier should output an exact scaled replica of its input. Any change in waveform shape is <strong>distortion</strong>, diagnosed immediately by asking one question: <em>did the amplifier invent new frequencies?</em>
           </p>
+        </div>
+
+        {/* Ideal Amplification Definition + Visual Contrast (Ideal Replica vs. Distorted Output) */}
+        <div className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
+          <div className="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-mono font-semibold text-emerald-400">
+                FIRST PRINCIPLE · DEFINITION OF IDEAL AMPLIFICATION &amp; DISTORTION
+              </div>
+              <h4 className="text-base font-bold text-white mt-0.5">
+                What Makes Amplification Ideal — and What Is Distortion?
+              </h4>
+            </div>
+            <div className="px-3.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-sm sm:text-base font-mono font-bold text-emerald-300">
+              <MathFormula formula="vo(t) = Av · vi(t)" className="text-emerald-300" />
+            </div>
+          </div>
+
+          <div className="p-5 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  <strong>Ideal Amplification:</strong> An amplifier’s output waveform must be an{' '}
+                  <strong>exact scaled copy</strong> of its input signal—satisfying{' '}
+                  <MathFormula formula="vo(t) = Av · vi(t)" /> (with constant gain{' '}
+                  <MathFormula formula="Av" /> and uniform time delay across all frequencies in the signal).
+                </p>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  <strong>Definition of Distortion:</strong>{' '}
+                  <span className="font-semibold text-rose-800">
+                    Any unwanted change in the waveform shape between the input and the amplified output is called distortion.
+                  </span>{' '}
+                  Whenever any of the three ideal requirements breaks down—constant gain, uniform delay, or strict linearity—the output deviates from{' '}
+                  <MathFormula formula="Av · vi(t)" />.
+                </p>
+              </div>
+
+              {/* Clean Side-by-Side SVG: Ideal Replica vs. Distorted Output */}
+              <div className="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <svg
+                  viewBox="0 0 430 128"
+                  className="w-full h-auto block"
+                  role="img"
+                  aria-label="Visual comparison of an ideal scaled sine wave output versus a clipped distorted output waveform"
+                >
+                  {/* Left: Ideal Replica */}
+                  <rect x="8" y="8" width="198" height="112" rx="8" fill="#ecfdf5" stroke="#a7f3d0" strokeWidth="1.2" />
+                  <text x="107" y="25" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700">
+                    Ideal: {renderSvgNotation('vo(t) = Av · vi(t)', 10.5)}
+                  </text>
+                  <line x1="20" y1="68" x2="194" y2="68" stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 3" />
+                  {/* Small dashed input */}
+                  <path d="M 24 68 Q 66 50 108 68 T 192 68" fill="none" stroke="#64748b" strokeWidth="1.5" strokeDasharray="4 3" />
+                  {/* Clean scaled output */}
+                  <path d="M 24 68 Q 66 26 108 68 T 192 68" fill="none" stroke="#059669" strokeWidth="2.5" />
+                  <text x="107" y="110" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="600">
+                    Exact Scaled Shape (Zero Distortion)
+                  </text>
+
+                  {/* Right: Distorted Output */}
+                  <rect x="224" y="8" width="198" height="112" rx="8" fill="#fff1f2" stroke="#fecdd3" strokeWidth="1.2" />
+                  <text x="323" y="25" textAnchor="middle" fill="#9f1239" fontSize="10.5" fontWeight="700">
+                    Distorted: Shape Changed
+                  </text>
+                  <line x1="236" y1="68" x2="410" y2="68" stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 3" />
+                  {/* Ideal dashed reference */}
+                  <path d="M 240 68 Q 282 26 324 68 T 408 68" fill="none" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="4 3" />
+                  {/* Clipped / warped output */}
+                  <path
+                    d="M 240 68 L 258 46 L 306 46 L 324 68 L 344 90 L 390 90 L 408 68"
+                    fill="none"
+                    stroke="#e11d48"
+                    strokeWidth="2.5"
+                    strokeLinejoin="round"
+                  />
+                  <text x="323" y="110" textAnchor="middle" fill="#be123c" fontSize="9.5" fontWeight="600">
+                    Flattened / Warped (New Harmonics)
+                  </text>
+                </svg>
+              </div>
+            </div>
+
+            {/* Two Branches Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-200/80">
+              <div className="rounded-xl bg-sky-50/70 border border-sky-200 p-4 space-y-1.5">
+                <div className="text-[11px] font-mono font-bold text-sky-800">
+                  BRANCH A · LINEAR DISTORTION (NO NEW FREQUENCIES)
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Occurs when gain or phase varies across frequency because of coupling, bypass, and internal transistor capacitors (<MathFormula formula="CC, CE, Cπ, Cµ" />). Produces <strong>Amplitude Distortion</strong> and <strong>Phase / Delay Distortion</strong>.
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-rose-50/70 border border-rose-200 p-4 space-y-1.5">
+                <div className="text-[11px] font-mono font-bold text-rose-800">
+                  BRANCH B · NONLINEAR DISTORTION (GENERATES NEW FREQUENCIES)
+                </div>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Occurs when the transistor operates on a curved or clipping region of its characteristic, inventing new frequencies via <strong>Harmonic Distortion (THD)</strong>, <strong>Intermodulation (IMD)</strong>, or <strong>Class B Crossover</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
@@ -575,24 +706,38 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
       </section>
 
       {/* ====================================================================
-       * SECTION 02: INTERACTIVE NONLINEAR & CLIPPING DISTORTION LAB
+       * STEP 02: INTERACTIVE NONLINEAR & CLIPPING DISTORTION LAB
        * ==================================================================*/}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <section id="t13-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
-          <div>
-            <p className="text-xs font-mono font-semibold text-rose-700 mb-1">
-              02. INTERACTIVE HARMONIC &amp; CLIPPING DISTORTION LAB
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Watch Waveforms Distort &amp; Harmonics Grow in Real Time
-            </h3>
-            <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-              Select a distortion scenario or adjust drive amplitude, Q-point offset, BJT curvature, and Class B dead-zone. The live spectrum analyzer computes exact DFT harmonics (
-              <MathFormula formula="D2" />–<MathFormula formula="D5" />) and Total Harmonic Distortion (THD) from the waveform.
-            </p>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-mono font-semibold text-rose-700 mb-1">
+                STEP 02 · LIVE OSCILLOSCOPE &amp; SPECTRUM WALKTHROUGH
+              </p>
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                Watch Waveforms Distort &amp; Harmonics Grow in Real Time
+              </h3>
+              <p className="mt-1 text-sm text-slate-600">
+                Step sequentially through Scenarios 1 to 5—or drag Input Drive Swing, Q-Point Offset, BJT Curvature, and Class B Dead-Zone—to observe exact DFT harmonics (
+                <MathFormula formula="D2" />–<MathFormula formula="D5" />), THD, and distorted power factor <MathFormula formula="1 + D^2" /> live.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const idx = LAB_PRESETS.findIndex((p) => p.id === activePresetId);
+                const next = LAB_PRESETS[(idx + 1) % LAB_PRESETS.length];
+                applyPreset(next);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
+            >
+              Next Demo Scenario →
+            </button>
           </div>
 
-          {/* 5 Preset Buttons */}
+          {/* Numbered 1→5 Guided Walkthrough Preset Buttons */}
           <div className="flex flex-wrap gap-2" role="group" aria-label="Distortion presets">
             {LAB_PRESETS.map((p) => {
               const isSelected = activePresetId === p.id;
@@ -612,6 +757,13 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
               );
             })}
           </div>
+
+          {activePreset && (
+            <div className="rounded-lg bg-white border border-indigo-200/80 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+              <strong className="text-indigo-800 mr-1.5">What to Observe:</strong>
+              {activePreset.summary}
+            </div>
+          )}
         </div>
 
         <div className="p-5 sm:p-6 space-y-6">
@@ -989,19 +1141,19 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
       </section>
 
       {/* ====================================================================
-       * SECTION 03: LINEAR DISTORTION (AMPLITUDE & PHASE) + INTERMODULATION
+       * STEP 03: LINEAR DISTORTION (AMPLITUDE & PHASE) + INTERMODULATION
        * ==================================================================*/}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <section id="t13-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <p className="text-xs font-mono font-semibold text-sky-700 mb-1">
-              03. MULTI-FREQUENCY EFFECTS
+              STEP 03 · MULTI-FREQUENCY SIGNALS (LINEAR VS. IMD)
             </p>
             <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Linear Distortion (Amplitude &amp; Phase) vs. Intermodulation (IMD)
+              Amplitude &amp; Phase Distortion vs. Two-Tone Intermodulation (IMD)
             </h3>
-            <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-              Real audio, video, and RF signals contain multiple frequencies simultaneously. Inspect how unequal gain/phase distorts a composite pulse (Linear) versus how two tones mix to create passband interference (IMD).
+            <p className="mt-1 text-sm text-slate-600">
+              In Step 02 we tested a single pure sine wave. Real music, speech, pulses, and radio signals carry <strong>multiple frequencies at once</strong>. Use Tab 1 to see how unequal gain or delay warps a 3-tone pulse without inventing new frequencies, then open Tab 2 to see why two close radio tones create unfilterable ghost signals inside a nonlinear amplifier.
             </p>
           </div>
 
@@ -1021,7 +1173,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Amplitude &amp; Phase Distortion
+              1. Amplitude &amp; Phase (Linear)
             </button>
             <button
               type="button"
@@ -1034,165 +1186,260 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Two-Tone Intermodulation (IMD)
+              2. Two-Tone IMD (Nonlinear)
             </button>
           </div>
         </div>
 
         <div className="p-5 sm:p-6">
           {sec3Tab === 'linear' ? (
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
-              <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-bold text-slate-800 inline-flex items-center gap-1.5">
-                    <Waves className="w-3.5 h-3.5 text-sky-600" />
-                    COMPOSITE WAVE (<MathFormula formula="f1 + (1/3)·3f1 + (1/5)·5f1" />)
-                  </span>
-                  <div className="inline-flex p-0.5 bg-slate-200/80 rounded-lg">
-                    {(
-                      [
-                        { id: 'ideal', label: 'Ideal' },
-                        { id: 'amplitude', label: 'Amplitude Roll-Off' },
-                        { id: 'phase', label: 'Phase Shift' },
-                      ] as { id: LinearDemoMode; label: string }[]
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setLinearMode(m.id)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                          linearMode === m.id
-                            ? 'bg-white text-slate-900 shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div className="xl:col-span-7 space-y-3">
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-800 inline-flex items-center gap-1.5">
+                      <Waves className="w-3.5 h-3.5 text-sky-600" />
+                      3-TONE COMPOSITE PULSE (<MathFormula formula="f1 + (1/3)·3f1 + (1/5)·5f1" />)
+                    </span>
+                    <div className="inline-flex p-0.5 bg-slate-200/80 rounded-lg">
+                      {(
+                        [
+                          { id: 'ideal', label: '1. Ideal' },
+                          { id: 'amplitude', label: '2. Amplitude Roll-Off' },
+                          { id: 'phase', label: '3. Phase Shift' },
+                        ] as { id: LinearDemoMode; label: string }[]
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setLinearMode(m.id)}
+                          className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                            linearMode === m.id
+                              ? 'bg-white text-slate-900 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+
+                  <svg
+                    viewBox="0 0 600 192"
+                    className="w-full h-auto"
+                    role="img"
+                    aria-label="Composite multi-harmonic waveform demonstrating linear amplitude distortion versus phase distortion"
+                  >
+                    <line x1="44" y1="96" x2="556" y2="96" stroke="#cbd5e1" strokeWidth="1.2" />
+                    <path
+                      d={linearWave.refPath}
+                      fill="none"
+                      stroke="#94a3b8"
+                      strokeWidth="1.8"
+                      strokeDasharray="5 3"
+                    />
+                    <path
+                      d={linearWave.outPath}
+                      fill="none"
+                      stroke={
+                        linearMode === 'ideal'
+                          ? '#059669'
+                          : linearMode === 'amplitude'
+                          ? '#0284c7'
+                          : '#d97706'
+                      }
+                      strokeWidth="2.8"
+                      strokeLinejoin="round"
+                    />
+                    <text x="48" y="24" fill="#475569" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+                      Dashed = Original 3-Tone Input · Solid = Amplifier Output
+                    </text>
+                  </svg>
                 </div>
 
-                <svg
-                  viewBox="0 0 600 192"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label="Composite multi-harmonic waveform demonstrating linear amplitude distortion versus phase distortion"
-                >
-                  <line x1="44" y1="96" x2="556" y2="96" stroke="#cbd5e1" strokeWidth="1.2" />
-                  <path
-                    d={linearWave.refPath}
-                    fill="none"
-                    stroke="#94a3b8"
-                    strokeWidth="1.8"
-                    strokeDasharray="5 3"
-                  />
-                  <path
-                    d={linearWave.outPath}
-                    fill="none"
-                    stroke={
-                      linearMode === 'ideal'
-                        ? '#059669'
-                        : linearMode === 'amplitude'
-                        ? '#0284c7'
-                        : '#d97706'
-                    }
-                    strokeWidth="2.8"
-                    strokeLinejoin="round"
-                  />
-                  <text x="48" y="24" fill="#475569" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
-                    Dashed = Original 3-Harmonic Input · Solid = Amplifier Output
-                  </text>
-                </svg>
+                {/* Live 3-Tone Ingredient Breakdown */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    {
+                      tone: 'f1',
+                      role: 'Low Tone (Main Body)',
+                      gain: '100%',
+                      timing: 'On time (0°)',
+                      changed: false,
+                    },
+                    {
+                      tone: '3f1',
+                      role: 'Mid Tone (Sharp Edges)',
+                      gain: linearMode === 'amplitude' ? '35% (Shrunk)' : '100%',
+                      timing: linearMode === 'phase' ? 'Shifted (+77°)' : 'On time (0°)',
+                      changed: linearMode !== 'ideal',
+                    },
+                    {
+                      tone: '5f1',
+                      role: 'High Tone (Fine Corners)',
+                      gain: linearMode === 'amplitude' ? '8% (Almost Gone)' : '100%',
+                      timing: linearMode === 'phase' ? 'Shifted (+138°)' : 'On time (0°)',
+                      changed: linearMode !== 'ideal',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.tone}
+                      className={`rounded-lg border px-3 py-2.5 text-xs ${
+                        !item.changed
+                          ? 'bg-emerald-50/50 border-emerald-200/80'
+                          : linearMode === 'amplitude'
+                          ? 'bg-sky-50/70 border-sky-300'
+                          : 'bg-amber-50/70 border-amber-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 font-mono font-bold text-slate-900">
+                        <MathFormula formula={item.tone} />
+                        <span className="text-[10px] font-sans font-semibold text-slate-500">
+                          {item.role}
+                        </span>
+                      </div>
+                      <div className="mt-1.5 space-y-0.5 text-[11px] font-mono">
+                        <div className="text-slate-700">
+                          Gain:{' '}
+                          <strong
+                            className={
+                              linearMode === 'amplitude' && item.changed
+                                ? 'text-sky-700'
+                                : 'text-emerald-700'
+                            }
+                          >
+                            {item.gain}
+                          </strong>
+                        </div>
+                        <div className="text-slate-700">
+                          Timing:{' '}
+                          <strong
+                            className={
+                              linearMode === 'phase' && item.changed
+                                ? 'text-amber-700'
+                                : 'text-emerald-700'
+                            }
+                          >
+                            {item.timing}
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="xl:col-span-5 space-y-3">
                 <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-2">
                   <div className="text-sm font-bold text-slate-900">
                     {linearMode === 'ideal'
-                      ? 'Ideal Distortionless Transmission'
+                      ? '1. Ideal Distortionless Amplification'
                       : linearMode === 'amplitude'
-                      ? 'Amplitude (Frequency) Distortion'
-                      : 'Phase (Delay) Distortion'}
+                      ? '2. Amplitude (Frequency) Distortion'
+                      : '3. Phase (Delay) Distortion'}
                   </div>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                     {linearMode === 'ideal'
-                      ? 'Every frequency component (f1, 3f1, 5f1) receives the exact same gain and exact same time delay—so the output matches the input shape faithfully.'
+                      ? 'All three tones (f1, 3f1, 5f1) receive the exact same gain (100%) and arrive on time together. The solid green output overlaps the dashed input shape faithfully.'
                       : linearMode === 'amplitude'
-                      ? 'When amplifier gain rolls off at higher frequencies (above fH), the 3f1 and 5f1 components shrink. Notice how the sharp square-wave edges immediately round off into a dull sine-like hump!'
-                      : 'Even when ALL three amplitudes remain 100% unchanged, unequal phase shift delays 3f1 and 5f1 relative to f1—tilting and spiking the waveform shape completely!'}
+                      ? 'When amplifier gain drops at high frequencies (above fH), the fast 3f1 and 5f1 tones shrink while f1 stays strong. Without those high-frequency corners, the crisp square-like pulse rounds off into a dull hump.'
+                      : 'Here ALL three tones keep 100% of their original amplitude, but the amplifier delays 3f1 and 5f1 differently than f1. Because the three waves no longer peak together, the combined waveform tilts and spikes completely!'}
                   </p>
                 </div>
 
-                <div className="rounded-lg bg-sky-50/70 border border-sky-200/80 px-3.5 py-2.5 text-xs text-sky-950 leading-relaxed">
-                  <strong>Remember:</strong> In both Amplitude and Phase distortion, the output still contains ONLY{' '}
-                  <MathFormula formula="f1, 3f1, 5f1" />—zero new frequencies are created.
+                {/* Plain-English Everyday Analogy */}
+                <div
+                  className={`rounded-xl border p-4 space-y-1.5 ${
+                    linearMode === 'ideal'
+                      ? 'bg-emerald-50/60 border-emerald-200'
+                      : linearMode === 'amplitude'
+                      ? 'bg-sky-50/60 border-sky-200'
+                      : 'bg-amber-50/60 border-amber-200'
+                  }`}
+                >
+                  <div className="text-[11px] font-mono font-bold text-slate-800">
+                    EVERYDAY MUSIC ANALOGY
+                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {linearMode === 'ideal'
+                      ? 'Like a hi-fi sound system that boosts bass, midrange, and treble equally while keeping every musician perfectly in sync.'
+                      : linearMode === 'amplitude'
+                      ? 'Like turning the treble knob all the way down on a speaker—bass stays loud, high notes fade out, and sharp sounds become muffled and rounded.'
+                      : 'Like a band playing at the exact right volume, but the drummer and guitarist fall out of sync—every note is still 100% loud, yet the combined beat sounds scrambled.'}
+                  </p>
+                </div>
+
+                <div className="rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2.5 text-xs leading-relaxed">
+                  <strong>Key Exam Rule:</strong> In both Amplitude and Phase distortion, the output still contains ONLY{' '}
+                  <MathFormula formula="f1, 3f1, 5f1" className="text-white" />—<strong>zero new frequencies</strong> are created.
                 </div>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
-              <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
-                <div className="flex items-center justify-between text-xs">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-mono font-bold text-slate-800">
-                    TWO-TONE INTERMODULATION SPECTRUM (<MathFormula formula="f1" /> &amp; <MathFormula formula="f2" />)
+                    TWO-TONE IMD SPECTRUM (<MathFormula formula="f1 = 10.0 MHz" />, <MathFormula formula="f2 = 10.1 MHz" />)
                   </span>
                   <span className="font-mono text-rose-700 font-semibold">
-                    3rd-Order IMD Falls In-Band!
+                    3rd-Order Spurs Land In-Band!
                   </span>
                 </div>
 
                 <svg
-                  viewBox="0 0 600 205"
+                  viewBox="0 0 600 226"
                   className="w-full h-auto"
                   role="img"
-                  aria-label="Two-tone intermodulation distortion frequency spectrum showing desired signals f1 and f2 flanked by third-order IMD products"
+                  aria-label="Two-tone intermodulation distortion frequency spectrum showing wanted signals at 10.0 and 10.1 MHz flanked by unfilterable 3rd-order IMD spurs at 9.9 and 10.2 MHz"
                 >
                   {/* Passband highlight rectangle */}
                   <rect
-                    x="186"
+                    x="184"
                     y="28"
-                    width="228"
-                    height="140"
+                    width="232"
+                    height="144"
                     rx="8"
                     fill="#fef2f2"
                     stroke="#fca5a5"
                     strokeWidth="1.4"
                     strokeDasharray="5 4"
                   />
-                  <text x="300" y="21" textAnchor="middle" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    AMPLIFIER PASSBAND (CANNOT FILTER OUT!)
+                  <text x="300" y="20" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    PASSBAND (9.8–10.3 MHz) · CANNOT FILTER OUT!
                   </text>
 
                   {/* Baseline frequency axis */}
-                  <line x1="32" y1="168" x2="568" y2="168" stroke="#334155" strokeWidth="1.8" />
-                  <text x="568" y="186" textAnchor="end" fill="#475569" fontSize="10.5" fontFamily="IBM Plex Mono, monospace">
+                  <line x1="28" y1="172" x2="572" y2="172" stroke="#334155" strokeWidth="1.8" />
+                  <text x="572" y="218" textAnchor="end" fill="#475569" fontSize="10" fontFamily="IBM Plex Mono, monospace">
                     Frequency →
                   </text>
 
-                  {/* Spectral spikes */}
+                  {/* Spectral spikes with exact MHz examples */}
                   {[
-                    { x: 78, h: 48, label: 'f2−f1', color: '#94a3b8', tag: '2nd IMD' },
-                    { x: 222, h: 66, label: '2f1−f2', color: '#dc2626', tag: '3rd IMD' },
-                    { x: 274, h: 122, label: 'f1', color: '#4f46e5', tag: 'Input' },
-                    { x: 326, h: 122, label: 'f2', color: '#4f46e5', tag: 'Input' },
-                    { x: 378, h: 66, label: '2f2−f1', color: '#dc2626', tag: '3rd IMD' },
-                    { x: 472, h: 46, label: '2f1', color: '#94a3b8', tag: 'Harm.' },
-                    { x: 526, h: 46, label: 'f1+f2', color: '#94a3b8', tag: '2nd IMD' },
+                    { x: 74, h: 46, label: 'f2−f1', mhz: '0.1 MHz', color: '#94a3b8', tag: 'Filterable' },
+                    { x: 220, h: 68, label: '2f1−f2', mhz: '9.9 MHz', color: '#dc2626', tag: '3rd IMD' },
+                    { x: 274, h: 122, label: 'f1', mhz: '10.0 MHz', color: '#4f46e5', tag: 'Wanted' },
+                    { x: 326, h: 122, label: 'f2', mhz: '10.1 MHz', color: '#4f46e5', tag: 'Wanted' },
+                    { x: 380, h: 68, label: '2f2−f1', mhz: '10.2 MHz', color: '#dc2626', tag: '3rd IMD' },
+                    { x: 472, h: 46, label: '2f1', mhz: '20.0 MHz', color: '#94a3b8', tag: 'Filterable' },
+                    { x: 534, h: 46, label: 'f1+f2', mhz: '20.1 MHz', color: '#94a3b8', tag: 'Filterable' },
                   ].map((s) => (
                     <g key={s.label}>
                       <line
                         x1={s.x}
-                        y1="168"
+                        y1="172"
                         x2={s.x}
-                        y2={168 - s.h}
+                        y2={172 - s.h}
                         stroke={s.color}
-                        strokeWidth={s.tag === 'Input' ? 5 : 3.5}
+                        strokeWidth={s.tag === 'Wanted' ? 5 : 3.5}
                         strokeLinecap="round"
                       />
-                      <circle cx={s.x} cy={168 - s.h} r="3.5" fill={s.color} />
+                      <circle cx={s.x} cy={172 - s.h} r="3.5" fill={s.color} />
                       <text
                         x={s.x}
-                        y={168 - s.h - 8}
+                        y={172 - s.h - 8}
                         textAnchor="middle"
                         fill={s.color === '#94a3b8' ? '#475569' : s.color}
                         fontSize="10.5"
@@ -1203,10 +1450,21 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                       </text>
                       <text
                         x={s.x}
-                        y="184"
+                        y="188"
+                        textAnchor="middle"
+                        fill={s.color === '#94a3b8' ? '#475569' : s.color}
+                        fontSize="9.5"
+                        fontWeight="700"
+                        fontFamily="IBM Plex Mono, monospace"
+                      >
+                        {s.mhz}
+                      </text>
+                      <text
+                        x={s.x}
+                        y="202"
                         textAnchor="middle"
                         fill="#64748b"
-                        fontSize="9.5"
+                        fontSize="9"
                         fontFamily="IBM Plex Mono, monospace"
                       >
                         {s.tag}
@@ -1214,20 +1472,48 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                     </g>
                   ))}
                 </svg>
+
+                {/* Color Legend */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-slate-200/80 text-[11px] font-medium text-slate-700">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+                    Wanted Inputs (10.0, 10.1 MHz)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-600" />
+                    In-Band 3rd-Order IMD (9.9, 10.2 MHz)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
+                    Far-Away Harmonics (Easily Filtered)
+                  </span>
+                </div>
               </div>
 
               <div className="xl:col-span-5 space-y-3">
-                <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-2">
+                <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-3">
                   <div className="text-sm font-bold text-slate-900 inline-flex items-center gap-1.5">
                     <AlertTriangle className="w-4 h-4 text-rose-600" />
-                    Why IMD Is Worse Than Harmonic Distortion
+                    Why IMD Is Worse Than Harmonic Distortion (3 Steps)
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    Harmonics (<MathFormula formula="2f1, 3f1" />) lie far above the signal band and can often be filtered out with a low-pass filter. However, when two close frequencies (<MathFormula formula="f1" /> and <MathFormula formula="f2" />) mix in a nonlinear stage, their 3rd-order products (<MathFormula formula="2f1 − f2" /> and <MathFormula formula="2f2 − f1" />) land <strong>right inside the passband</strong> next to the real signals!
-                  </p>
+
+                  <ol className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <li>
+                      <strong>1. Feed Two Close Radio Channels:</strong> Suppose a nonlinear amplifier receives two neighboring signals at{' '}
+                      <MathFormula formula="f1 = 10.0 MHz" /> and <MathFormula formula="f2 = 10.1 MHz" />.
+                    </li>
+                    <li>
+                      <strong>2. Harmonics Land Far Away:</strong> Ordinary harmonics (<MathFormula formula="2f1 = 20.0 MHz" />) and 2nd-order beats (<MathFormula formula="0.1 MHz" />, <MathFormula formula="20.1 MHz" />) sit far outside the band—a simple filter deletes them easily.
+                    </li>
+                    <li>
+                      <strong>3. 3rd-Order IMD Lands Right Next Door:</strong> Because the curved transistor mixes both tones together, it invents ghost signals at{' '}
+                      <MathFormula formula="2f1 − f2 = 9.9 MHz" /> and <MathFormula formula="2f2 − f1 = 10.2 MHz" />—trapped <strong>inside the passband</strong> where no filter can erase them without killing the wanted channels!
+                    </li>
+                  </ol>
                 </div>
+
                 <div className="rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2.5 text-xs leading-relaxed">
-                  <strong>Example:</strong> If <MathFormula formula="f1 = 10.0 MHz" className="text-white" /> and <MathFormula formula="f2 = 10.1 MHz" className="text-white" />, 3rd-order IMD creates interfering spurs at <strong>9.9 MHz</strong> and <strong>10.2 MHz</strong>—jamming adjacent radio channels!
+                  <strong>One-Line Takeaway:</strong> Harmonics are easy to filter because they sit far away; 3rd-order IMD is dangerous because it jams neighboring channels right inside your operating band.
                 </div>
               </div>
             </div>
@@ -1236,17 +1522,20 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
       </section>
 
       {/* ====================================================================
-       * SECTION 04: TOPIC 1.3 MINI CONCEPT CHECK
+       * STEP 04: TOPIC 1.3 CLASSROOM CONCEPT CHECK
        * ==================================================================*/}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
+      <section id="t13-step4" className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              04. QUICK CONCEPT CHECK
+              STEP 04 · CLASSROOM WRAP-UP &amp; CONCEPT CHECK
             </p>
             <h3 className="text-lg font-bold text-slate-900">
               Topic 1.3 Mastery Check ({correctCount} / {TOPIC3_QUESTIONS.length} Correct)
             </h3>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Poll the class on each question before selecting an option to reveal the step-by-step verification.
+            </p>
           </div>
           {answeredCount > 0 && (
             <button

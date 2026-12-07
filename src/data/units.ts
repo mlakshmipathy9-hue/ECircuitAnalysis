@@ -265,7 +265,7 @@ export const COURSE_UNITS: CourseUnit[] = [
     ],
     hasFullStudio: false,
     keyFormulas: [
-      'η = (PAC / PDC) × 100%   |   ηmax(A, Series) = 25%,   ηmax(A, Xfmr) = 50%,   ηmax(B) = 78.5%',
+      'η = (PAC / PDC) × 100%   |   ηmax(A, Series) = 25%,   ηmax(A, Transformer) = 50%,   ηmax(B) = 78.5%',
       'D2 = [ ½(Imax + Imin) − IQ ] / (Imax − Imin) × 100%',
       'TJ − TA = PD · (θJC + θCS + θSA)',
     ],

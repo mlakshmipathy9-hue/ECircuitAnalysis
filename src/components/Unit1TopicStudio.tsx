@@ -86,9 +86,6 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
       ) : (
         <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
           <div className="space-y-1.5">
-            <div className="text-xs font-mono font-semibold text-indigo-600">
-              Unit 1 · Topic {currentTopic.id}
-            </div>
             <h2 className="text-2xl font-bold text-slate-900">
               {currentTopic.id} {currentTopic.title}
             </h2>

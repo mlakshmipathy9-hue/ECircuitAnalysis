@@ -138,7 +138,7 @@ const AMP_CLASSES: AmpClassSpec[] = [
     defaultAngle: 360,
     angleRange: '360° (Full Cycle)',
     qPoint: 'Center of Active Load Line',
-    maxEfficiency: '25% (RC) / 50% (Xfmr)',
+    maxEfficiency: '25% (RC) / 50% (Transformer)',
     distortion: 'Lowest (High Linearity)',
     application: 'Small-signal voltage stages & hi-fi preamps',
     explanation:
@@ -582,7 +582,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
     const qY = outZeroY - qNorm * outPeakH;
 
     // Estimated theoretical max efficiency for display
-    let estEffLabel = '50.0% (Xfmr) / 25% (RC)';
+    let estEffLabel = '50.0% (Transformer) / 25% (RC)';
     if (conductionAngle < 355 && conductionAngle > 185) {
       const t = (360 - conductionAngle) / 180;
       const eff = 50 + t * 28.5;
@@ -610,9 +610,6 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Unit 1 · Topic 1.2 · Multistage &amp; Differential Amplifiers
-          </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             1.2 Classification of Amplifiers
           </h2>

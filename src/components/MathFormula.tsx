@@ -320,7 +320,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'α0', base: 'α', sub: '0', italicBase: true },
   { pattern: 'αF', base: 'α', sub: 'F', italicBase: true },
   { pattern: 'ηmax\\(A, Series\\)', base: 'η', sub: 'max(A, Series)', italicBase: true },
-  { pattern: 'ηmax\\(A, Xfmr\\)', base: 'η', sub: 'max(A, Xfmr)', italicBase: true },
+  { pattern: 'ηmax\\(A, Transformer\\)', base: 'η', sub: 'max(A, Transformer)', italicBase: true },
   { pattern: 'ηmax\\(B\\)', base: 'η', sub: 'max(B)', italicBase: true },
   { pattern: 'ηmax', base: 'η', sub: 'max', italicBase: true },
   { pattern: 'ηout', base: 'η', sub: 'out', italicBase: true },

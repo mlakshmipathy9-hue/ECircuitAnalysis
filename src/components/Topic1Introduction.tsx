@@ -454,11 +454,6 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
       {/* Topic Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-indigo-600 mb-1">
-            <span>Unit 1 · Multistage &amp; Differential Amplifiers</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono font-semibold">Topic 1.1</span>
-          </div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             1.1 Introduction to Multistage Amplifiers
           </h2>
@@ -493,6 +488,117 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
             Sedra &amp; Smith · Millman &amp; Halkias
           </span>
         </div>
+
+        {/* Foundation Card: What Is Ideal Amplification? */}
+        <article className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
+          <div className="px-5 py-3.5 bg-indigo-50/70 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-mono font-semibold text-indigo-700">
+                FIRST PRINCIPLE · FAITHFUL AMPLIFICATION
+              </div>
+              <h4 className="text-base font-bold text-slate-900">
+                What Is Ideal Amplification?
+              </h4>
+            </div>
+            <div className="px-3 py-1 rounded-lg bg-slate-900 text-white text-sm font-mono font-bold">
+              <MathFormula formula="vo(t) = Av · vi(t)" className="text-white" />
+            </div>
+          </div>
+
+          <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <p className="text-sm text-slate-700 leading-relaxed">
+                An <strong>ideal linear amplifier</strong> produces an output waveform that is an{' '}
+                <strong>exact scaled copy</strong> of its input signal—larger in amplitude by a constant factor{' '}
+                <MathFormula formula="Av" />, with zero change in shape (optionally inverted by 180° or shifted by a uniform time delay).{' '}
+                <strong className="text-slate-900">Any change in waveform shape between the input and output is called distortion.</strong>
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1">
+                  <div className="font-mono font-bold text-indigo-700">1. Constant Gain</div>
+                  <p className="text-slate-600 leading-relaxed">
+                    Every frequency in the signal band receives the exact same gain <MathFormula formula="Av" />.
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1">
+                  <div className="font-mono font-bold text-indigo-700">2. Uniform Delay</div>
+                  <p className="text-slate-600 leading-relaxed">
+                    Phase shift stays proportional to frequency so all frequency components stay in sync.
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1">
+                  <div className="font-mono font-bold text-indigo-700">3. Strict Linearity</div>
+                  <p className="text-slate-600 leading-relaxed">
+                    Output stays strictly proportional to input with zero clipping and zero new frequencies added.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Clean SVG Visual: Input vi(t) -> Ideal Amplifier -> Exact Scaled Output vo(t) = Av·vi(t) */}
+            <div className="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-3">
+              <svg
+                viewBox="0 0 420 132"
+                className="w-full h-auto block"
+                role="img"
+                aria-label="Ideal amplification diagram showing small input sine wave scaled cleanly into an exact larger replica output wave"
+              >
+                {/* Input small sine */}
+                <line x1="12" y1="68" x2="112" y2="68" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />
+                <path
+                  d="M 16 68 Q 40 46 64 68 T 112 68"
+                  fill="none"
+                  stroke="#475569"
+                  strokeWidth="2.2"
+                />
+                <text x="64" y="24" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700">
+                  Input {renderSvgNotation('vi(t)', 11)}
+                </text>
+                <text x="64" y="114" textAnchor="middle" fill="#64748b" fontSize="9.5">
+                  Small Signal (mV)
+                </text>
+
+                {/* Arrow into amplifier */}
+                <line x1="116" y1="68" x2="148" y2="68" stroke="#475569" strokeWidth="1.6" />
+                <polygon points="147,64 155,68 147,72" fill="#475569" />
+
+                {/* Ideal Amplifier triangle */}
+                <polygon
+                  points="155,34 155,102 232,68"
+                  fill="#eef2ff"
+                  stroke="#4f46e5"
+                  strokeWidth="2"
+                />
+                <text x="184" y="65" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700">
+                  Ideal
+                </text>
+                <text x="184" y="79" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700">
+                  {renderSvgNotation('× Av', 10.5)}
+                </text>
+
+                {/* Arrow out of amplifier */}
+                <line x1="232" y1="68" x2="262" y2="68" stroke="#059669" strokeWidth="1.8" />
+                <polygon points="261,64 269,68 261,72" fill="#059669" />
+
+                {/* Ideal scaled output sine */}
+                <line x1="274" y1="68" x2="408" y2="68" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="3 3" />
+                <path
+                  d="M 278 68 Q 310 18 342 68 T 406 68"
+                  fill="none"
+                  stroke="#059669"
+                  strokeWidth="2.6"
+                />
+                <text x="342" y="18" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700">
+                  {renderSvgNotation('vo(t) = Av · vi(t)', 11)}
+                </text>
+                <text x="342" y="122" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="600">
+                  Exact Scaled Replica (No Distortion)
+                </text>
+              </svg>
+            </div>
+          </div>
+        </article>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <article className="bg-white rounded-xl border border-slate-200 p-5 space-y-2.5">
