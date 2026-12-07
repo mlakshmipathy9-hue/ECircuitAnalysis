@@ -1,15 +1,18 @@
-import React from 'react';
-import { ArrowLeft, BookOpen, MessageSquare } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, BookOpen, BookOpenText, Layers, MessageSquare } from 'lucide-react';
 import { COURSE_UNITS } from '../data/units';
 import { Topic1Introduction } from './Topic1Introduction';
 import { Topic2Classification } from './Topic2Classification';
 import { Topic3Distortion } from './Topic3Distortion';
+import { TopicConceptGuide } from './TopicConceptGuide';
 
 export interface Unit1TopicItem {
   id: string; // e.g. '1.1'..'1.12'
   title: string;
   implemented: boolean;
 }
+
+type TopicViewMode = 'studio' | 'guide';
 
 const unit1Data = COURSE_UNITS[0];
 const rawTopics = unit1Data.syllabusTopicGroups[0]?.items ?? [];
@@ -31,6 +34,8 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
   onSelectTopic,
   onAskTutor,
 }) => {
+  const [viewMode, setViewMode] = useState<TopicViewMode>('studio');
+
   const currentIdx = Math.max(
     0,
     UNIT_1_TOPICS.findIndex((t) => t.id === activeTopicId)
@@ -39,8 +44,8 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Workspace Topic Selector Strip */}
-      <div className="bg-white rounded-xl border border-slate-200 px-4 sm:px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      {/* Workspace Topic Selector Strip + Concept Guide Tab Switcher */}
+      <div className="bg-white rounded-xl border border-slate-200 px-4 sm:px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <div className="flex items-center gap-2 text-xs font-mono font-semibold text-indigo-700 shrink-0">
             <BookOpen className="w-4 h-4" />
@@ -74,10 +79,53 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
             Topic {currentIdx + 1} of {UNIT_1_TOPICS.length}
           </span>
         </div>
+
+        {/* Per-Topic View Tabs: Concept Guide vs Interactive Studio */}
+        <div
+          className="inline-flex items-center p-1 bg-slate-100 border border-slate-200/80 rounded-lg self-start lg:self-auto shrink-0"
+          role="tablist"
+          aria-label="Topic workspace mode"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'guide'}
+            onClick={() => setViewMode('guide')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              viewMode === 'guide'
+                ? 'bg-white text-indigo-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <BookOpenText className="w-3.5 h-3.5" />
+            Concept Guide
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'studio'}
+            onClick={() => setViewMode('studio')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              viewMode === 'studio'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Layers className="w-3.5 h-3.5" />
+            Interactive Studio
+          </button>
+        </div>
       </div>
 
       {/* Topic Workspace Content */}
-      {currentTopic.id === '1.1' ? (
+      {viewMode === 'guide' ? (
+        <TopicConceptGuide
+          topicId={currentTopic.id}
+          topicTitle={currentTopic.title}
+          isTopicImplemented={currentTopic.implemented}
+          onSwitchToStudio={() => setViewMode('studio')}
+        />
+      ) : currentTopic.id === '1.1' ? (
         <Topic1Introduction onAskTutor={onAskTutor} />
       ) : currentTopic.id === '1.2' ? (
         <Topic2Classification onAskTutor={onAskTutor} />
