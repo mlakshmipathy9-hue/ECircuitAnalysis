@@ -21,6 +21,7 @@ interface UnitSidebarProps {
   onToggleCollapsed: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  projectorMode?: boolean;
 }
 
 export const UnitSidebar: React.FC<UnitSidebarProps> = ({
@@ -32,6 +33,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
   onToggleCollapsed,
   mobileOpen,
   onCloseMobile,
+  projectorMode = false,
 }) => {
   const [unit1TopicsOpen, setUnit1TopicsOpen] = useState(true);
 
@@ -299,13 +301,14 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Left Units Panel */}
-      <aside
-        aria-label="Course Syllabus and Units Navigation"
-        className={`hidden lg:flex flex-col shrink-0 bg-white border-r border-slate-200 transition-[width] duration-200 ease-out sticky top-16 h-[calc(100vh-4rem)] ${
-          collapsed ? 'w-[72px]' : 'w-[280px]'
-        }`}
-      >
+      {/* Desktop Left Units Panel (hidden in Projector Mode for full-width classroom display) */}
+      {!projectorMode && (
+        <aside
+          aria-label="Course Syllabus and Units Navigation"
+          className={`hidden lg:flex flex-col shrink-0 bg-white border-r border-slate-200 transition-[width] duration-200 ease-out sticky top-16 h-[calc(100vh-4rem)] ${
+            collapsed ? 'w-[72px]' : 'w-[264px]'
+          }`}
+        >
         <div
           className={`flex items-center border-b border-slate-200 h-14 px-3.5 ${
             collapsed ? 'justify-center' : 'justify-between'
@@ -346,12 +349,13 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
             </div>
           </div>
         )}
-      </aside>
+        </aside>
+      )}
 
-      {/* Mobile / Tablet Slide-Over Left Units Drawer */}
+      {/* Slide-Over Left Units Drawer (Mobile/Tablet, or anytime in Projector Mode) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex"
+          className={`fixed inset-0 z-50 flex ${projectorMode ? '' : 'lg:hidden'}`}
           role="dialog"
           aria-modal="true"
           aria-label="Select Syllabus or Course Unit"

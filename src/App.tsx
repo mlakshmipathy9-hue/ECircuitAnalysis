@@ -1,5 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import { Menu, X, PanelLeft } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Menu,
+  X,
+  PanelLeft,
+  MonitorPlay,
+  Maximize2,
+  Minimize2,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { computeLabMetrics, LabParameters, TabId } from './types/eca';
 import { COURSE_UNITS, SidebarSectionId, UnitId } from './data/units';
 import { UnitSidebar } from './components/UnitSidebar';
@@ -29,10 +38,65 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('lab');
   const [activeUnit1Topic, setActiveUnit1Topic] = useState<string | null>('1.2');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [projectorMode, setProjectorMode] = useState(false);
+  const [textScale, setTextScale] = useState<number>(100); // 100 | 115 | 125
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [mobileUnitsOpen, setMobileUnitsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [labParams, setLabParams] = useState<LabParameters>(DEFAULT_LAB_PARAMS);
   const [pendingTutorPrompt, setPendingTutorPrompt] = useState<string | null>(null);
+
+  // Apply root font-size scaling cleanly so all rem-based typography, tables & diagrams stay aligned
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${(16 * textScale) / 100}px`;
+    return () => {
+      document.documentElement.style.fontSize = '';
+    };
+  }, [textScale]);
+
+  // Sync browser fullscreen state safely
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const handleToggleProjectorMode = () => {
+    setProjectorMode((prev) => {
+      const next = !prev;
+      setTextScale(next ? 115 : 100);
+      if (next) {
+        setMobileUnitsOpen(false);
+        setMobileMenuOpen(false);
+      }
+      return next;
+    });
+  };
+
+  const handleStepTextScale = (direction: 'up' | 'down') => {
+    const steps = [100, 115, 125];
+    setTextScale((curr) => {
+      const idx = steps.indexOf(curr);
+      if (direction === 'up') {
+        return steps[Math.min(steps.length - 1, (idx === -1 ? 0 : idx) + 1)];
+      }
+      return steps[Math.max(0, (idx === -1 ? 0 : idx) - 1)];
+    });
+  };
+
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen?.();
+      } else {
+        await document.exitFullscreen?.();
+      }
+    } catch {
+      // Fullscreen may be restricted in embedded preview iframes; Projector Mode still works seamlessly.
+    }
+  };
 
   const labMetrics = useMemo(() => computeLabMetrics(labParams), [labParams]);
   const activeUnit = useMemo(
@@ -114,20 +178,38 @@ export default function App() {
   }, [activeUnit1Topic]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-blueprint-grid text-slate-900">
-      {/* Dark Slate/Navy Academic Engineering Header (3-Zone Top Bar Contract) */}
+    <div
+      className={`min-h-screen flex flex-col text-slate-900 ${
+        projectorMode ? 'projector-canvas' : 'bg-blueprint-grid'
+      }`}
+    >
+      {/* Dark Slate/Navy Academic Engineering Header (Full-Bleed Projector-Aligned Bar) */}
       <header className="sticky top-0 z-30 bg-blueprint-dark text-white border-b border-slate-800">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
-          {/* Zone 1: Single-line Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => handleSelectUnit1Topic('1.1')}
-            className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
-          >
-            ECA Studio
-          </button>
+        <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Zone 1: Units Drawer Trigger (in Projector Mode or Mobile) + Single-line Brand Wordmark */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileUnitsOpen(true)}
+              aria-label="Open course units panel"
+              className={`${
+                projectorMode ? 'inline-flex' : 'inline-flex lg:hidden'
+              } items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-semibold text-slate-100 bg-slate-800/90 hover:bg-slate-700 border border-slate-700 transition-colors whitespace-nowrap shrink-0`}
+            >
+              <PanelLeft className="w-4 h-4" />
+              <span>Units</span>
+            </button>
 
-          {/* Zone 2: 5 Concise Single-Line Navigation Tabs */}
+            <button
+              type="button"
+              onClick={() => handleSelectUnit1Topic('1.1')}
+              className="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+            >
+              Electronic Circuit Analysis Studio
+            </button>
+          </div>
+
+          {/* Zone 2: Concise Single-Line Navigation Tabs */}
           <nav
             aria-label="Course sections"
             className="hidden xl:flex items-center gap-6 h-full"
@@ -189,36 +271,97 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Classroom Projector Controls + Primary Action + Mobile Menu */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Text Zoom Controls (shown when Projector Mode is active) */}
+            {projectorMode && (
+              <div
+                className="hidden sm:inline-flex items-center rounded-lg bg-slate-800 border border-slate-700 p-0.5"
+                aria-label="Projection text scale"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleStepTextScale('down')}
+                  disabled={textScale <= 100}
+                  title="Decrease text size"
+                  aria-label="Decrease text size"
+                  className="p-1.5 rounded text-slate-200 hover:bg-slate-700 disabled:opacity-35 transition-colors"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-1.5 text-[11px] font-mono font-semibold text-emerald-300 tabular-nums">
+                  {textScale}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleStepTextScale('up')}
+                  disabled={textScale >= 125}
+                  title="Increase text size"
+                  aria-label="Increase text size"
+                  className="p-1.5 rounded text-slate-200 hover:bg-slate-700 disabled:opacity-35 transition-colors"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* One-Click Classroom Projector Mode Toggle */}
             <button
               type="button"
-              onClick={() =>
-                showTutorView
-                  ? handleSelectUnit1Topic('1.1')
-                  : handleNavigateTab('tutor')
+              onClick={handleToggleProjectorMode}
+              aria-pressed={projectorMode}
+              title={
+                projectorMode
+                  ? 'Exit Classroom Projector Mode'
+                  : 'Switch to Classroom Projector Mode (Full-Width, Larger Text & High Contrast)'
               }
-              className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-500 transition-colors whitespace-nowrap shrink-0"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                projectorMode
+                  ? 'bg-emerald-600 border-emerald-500 text-white hover:bg-emerald-500'
+                  : 'bg-slate-800/90 border-slate-700 text-slate-100 hover:bg-slate-700'
+              }`}
             >
-              {showTutorView ? 'Topic 1.1 Studio' : 'Ask AI Tutor'}
+              <MonitorPlay className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">
+                {projectorMode ? 'Exit Projector' : 'Projector Mode'}
+              </span>
             </button>
 
+            {/* Browser Fullscreen Button */}
             <button
               type="button"
-              onClick={() => setMobileUnitsOpen(true)}
-              aria-label="Open course units panel"
-              className="lg:hidden inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              onClick={handleToggleFullscreen}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+              aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-200 hover:bg-slate-700 transition-colors shrink-0"
             >
-              <PanelLeft className="w-4 h-4" />
-              Units
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
             </button>
+
+            {!projectorMode && (
+              <button
+                type="button"
+                onClick={() =>
+                  showTutorView
+                    ? handleSelectUnit1Topic('1.1')
+                    : handleNavigateTab('tutor')
+                }
+                className="hidden sm:inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-500 transition-colors whitespace-nowrap shrink-0"
+              >
+                {showTutorView ? 'Topic 1.1 Studio' : 'Ask AI Tutor'}
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-label="Toggle navigation menu"
-              className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-200 hover:bg-slate-800 transition-colors"
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-200 hover:bg-slate-800 transition-colors"
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" />
@@ -259,8 +402,8 @@ export default function App() {
         )}
       </header>
 
-      {/* Main Split Shell: Left Units Panel + Active Content Area */}
-      <div className="flex-1 flex min-w-0 max-w-[1600px] w-full mx-auto">
+      {/* Main Split Shell: Full-Bleed Widescreen Alignment for Monitors & Projectors */}
+      <div className="flex-1 flex min-w-0 w-full">
         <UnitSidebar
           activeSection={activeSection}
           activeUnit1Topic={activeUnit1Topic}
@@ -270,11 +413,18 @@ export default function App() {
           onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
           mobileOpen={mobileUnitsOpen}
           onCloseMobile={() => setMobileUnitsOpen(false)}
+          projectorMode={projectorMode}
         />
 
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* Active Workspace Canvas */}
-          <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+          {/* Active Workspace Canvas — Centered Full-Width Stage */}
+          <main
+            className={`flex-1 w-full mx-auto transition-[max-width,padding] duration-200 ${
+              projectorMode
+                ? 'max-w-[1560px] px-6 sm:px-10 lg:px-12 py-6 sm:py-8'
+                : 'max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8'
+            }`}
+          >
             {showTutorView ? (
               <AiCircuitTutor
                 labParams={labParams}
@@ -326,47 +476,49 @@ export default function App() {
             )}
           </main>
 
-          {/* Quiet Academic Footer */}
-          <footer className="bg-white border-t border-slate-200 mt-auto">
-            <div className="px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-              <div>
-                Electronic Circuit Analysis (ECA) ·{' '}
-                {showSyllabusView
-                  ? 'Course Syllabus'
-                  : showPrerequisitesView
-                  ? 'Course Prerequisites'
-                  : showUnit1TopicStudio && activeTopicTitle
-                  ? `Unit 1 · Topic ${activeTopicTitle}`
-                  : `${activeUnit.code}: ${activeUnit.title}`}
-              </div>
-              <div className="flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => handleSelectUnit1Topic('1.1')}
-                  className={`hover:text-slate-900 transition-colors whitespace-nowrap ${
-                    showUnit1TopicStudio ? 'font-semibold text-indigo-700' : ''
-                  }`}
-                >
-                  Topic 1.1
-                </button>
-                {NAV_TABS.map((tab) => (
+          {/* Quiet Academic Footer (hidden during Projector Mode to maximize vertical projection space) */}
+          {!projectorMode && (
+            <footer className="bg-white border-t border-slate-200 mt-auto">
+              <div className="px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <div>
+                  Electronic Circuit Analysis (ECA) ·{' '}
+                  {showSyllabusView
+                    ? 'Course Syllabus'
+                    : showPrerequisitesView
+                    ? 'Course Prerequisites'
+                    : showUnit1TopicStudio && activeTopicTitle
+                    ? `Unit 1 · Topic ${activeTopicTitle}`
+                    : `${activeUnit.code}: ${activeUnit.title}`}
+                </div>
+                <div className="flex flex-wrap items-center gap-4">
                   <button
-                    key={tab.id}
                     type="button"
-                    onClick={() => handleNavigateTab(tab.id)}
+                    onClick={() => handleSelectUnit1Topic('1.1')}
                     className={`hover:text-slate-900 transition-colors whitespace-nowrap ${
-                      (tab.id === 'tutor' && showTutorView) ||
-                      (showUnit1LegacyTabs && activeTab === tab.id)
-                        ? 'font-semibold text-indigo-700'
-                        : ''
+                      showUnit1TopicStudio ? 'font-semibold text-indigo-700' : ''
                     }`}
                   >
-                    {tab.shortLabel}
+                    Topic 1.1
                   </button>
-                ))}
+                  {NAV_TABS.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => handleNavigateTab(tab.id)}
+                      className={`hover:text-slate-900 transition-colors whitespace-nowrap ${
+                        (tab.id === 'tutor' && showTutorView) ||
+                        (showUnit1LegacyTabs && activeTab === tab.id)
+                          ? 'font-semibold text-indigo-700'
+                          : ''
+                      }`}
+                    >
+                      {tab.shortLabel}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          </footer>
+            </footer>
+          )}
         </div>
       </div>
     </div>
