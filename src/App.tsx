@@ -34,9 +34,9 @@ const NAV_TABS: NavTab[] = [
 ];
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<SidebarSectionId>('unit-1');
+  const [activeSection, setActiveSection] = useState<SidebarSectionId>('syllabus');
   const [activeTab, setActiveTab] = useState<TabId>('lab');
-  const [activeUnit1Topic, setActiveUnit1Topic] = useState<string | null>('1.6');
+  const [activeUnit1Topic, setActiveUnit1Topic] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [projectorMode, setProjectorMode] = useState(false);
   const [textScale, setTextScale] = useState<number>(100); // 100 | 115 | 125
@@ -202,7 +202,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => handleSelectUnit1Topic('1.1')}
+              onClick={() => handleSelectSection('syllabus')}
               className="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-white whitespace-nowrap truncate focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
             >
               Electronic Circuit Analysis Studio
