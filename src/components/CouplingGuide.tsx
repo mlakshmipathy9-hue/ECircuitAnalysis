@@ -92,15 +92,15 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     transformer:
       'High cost, bulky, heavy, and prone to electromagnetic hum pickup in audio bands (smaller air/ferrite cores at RF).',
     direct:
-      'Lowest BOM count — eliminates all inter-stage capacitors and inductors, yielding ultra-compact discrete or chip layouts.',
+      'Lowest Bill of Materials (BOM) count — eliminates all inter-stage capacitors and inductors, yielding ultra-compact discrete or chip layouts.',
   },
   {
     criterion: 'Monolithic IC Suitability',
     rc: 'Limited — large coupling capacitors (`µF` range) consume prohibitive silicon die area and are typically placed off-chip.',
     transformer:
-      'Unsuitable for standard low-frequency ICs (on-chip planar spiral inductors are feasible only at GHz RF frequencies).',
+      'Unsuitable for standard low-frequency ICs (on-chip planar spiral inductors are feasible only at GHz Radio Frequency (RF) bands).',
     direct:
-      'Ideal — foundational architecture of virtually all analog ICs, op-amps, comparators, and instrumentation amplifiers.',
+      'Ideal — foundational architecture of virtually all analog ICs, Operational Amplifiers (Op-Amps), comparators, and instrumentation amplifiers.',
   },
   {
     criterion: 'Thermal Stability & Drift',
@@ -108,7 +108,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     transformer:
       'High stability — transformer primary/secondary isolation prevents DC Q-point drift from cascading.',
     direct:
-      'Vulnerable in single-ended chains — requires matched differential pairs (high CMRR) and active current mirrors to cancel `ΔVBE`.',
+      'Vulnerable in single-ended chains — requires matched differential pairs (high Common-Mode Rejection Ratio, CMRR) and active current mirrors to cancel `ΔVBE`.',
   },
 ];
 

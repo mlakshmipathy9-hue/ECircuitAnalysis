@@ -161,7 +161,7 @@ const AMP_CLASSES: AmpClassSpec[] = [
     name: 'Class B',
     defaultAngle: 180,
     angleRange: '180° (Half Cycle)',
-    qPoint: 'Exactly at Cutoff (ICQ = 0)',
+    qPoint: 'Exactly at Cutoff (`ICQ = 0`)',
     maxEfficiency: '78.5% (π / 4)',
     distortion: 'Moderate (Crossover Distortion)',
     application: 'Complementary push-pull output stages',
@@ -1250,7 +1250,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                     DC Q-Point Location
                   </div>
                   <div className="mt-1 text-xs font-bold text-slate-900 leading-snug">
-                    {activeClass.qPoint}
+                    <RichMathText text={activeClass.qPoint} inline />
                   </div>
                 </div>
 
@@ -1307,7 +1307,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                       <td className="px-3.5 py-2.5 font-mono text-xs text-indigo-700 font-semibold">
                         {cls.angleRange}
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-700">{cls.qPoint}</td>
+                      <td className="px-3.5 py-2.5 text-slate-700"><RichMathText text={cls.qPoint} inline /></td>
                       <td className="px-3.5 py-2.5 font-mono text-xs font-semibold text-emerald-700">
                         {cls.maxEfficiency}
                       </td>
@@ -1504,7 +1504,9 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="text-[11px] font-mono font-semibold text-indigo-700">
-                        INTERACTIVE STAGE-COUNT SCALING (IDENTICAL CE STAGES: Av1 = 20 V/V · fH1 = 100 kHz)
+                        INTERACTIVE STAGE-COUNT SCALING (IDENTICAL CE STAGES:{' '}
+                        <MathFormula formula="Av1 = 20 V/V" className="text-indigo-700" /> ·{' '}
+                        <MathFormula formula="fH1 = 100 kHz" className="text-indigo-700" />)
                       </div>
                       <p className="text-xs text-slate-600 mt-0.5">
                         Switch <MathFormula formula="n" /> to see linear gain multiply, dB gain add, phase flip, and upper cutoff <MathFormula formula="fH(n)" /> shrink.
@@ -1551,7 +1553,9 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                     </div>
 
                     <div className="rounded-lg bg-white border border-slate-200 p-3">
-                      <div className="text-[10px] font-mono text-slate-500 uppercase">Upper Cutoff fH(n)</div>
+                      <div className="text-[10px] font-mono text-slate-500 uppercase">
+                        Upper Cutoff <MathFormula formula="fH(n)" className="normal-case text-slate-600" />
+                      </div>
                       <div className="mt-1 text-base font-bold font-mono text-amber-700 tabular-nums">
                         {fHnKHz.toFixed(1)} kHz
                       </div>
@@ -1842,13 +1846,13 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                 },
                 {
                   name: 'Transformer-Coupled',
-                  range: 'Audio Power & RF',
+                  range: 'Audio Power & Radio Frequency (RF)',
                   strength: 'Matches high collector impedance to low-resistance loads (`R\'L = a²·RL`) for maximum power transfer.',
                   watchout: 'Bulky, expensive, poor frequency flatness due to core saturation and winding capacitances.',
                 },
                 {
                   name: 'LC / Tuned Coupled',
-                  range: 'Narrowband IF & RF',
+                  range: 'Narrowband Intermediate Frequency (IF) & RF',
                   strength: 'Selects one desired resonant radio channel (`fr`) while strongly rejecting adjacent interference.',
                   watchout: 'Only works at a narrow resonant band—unsuitable for wideband audio or video signals.',
                 },
@@ -1880,7 +1884,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                 {
                   name: 'Common-Base (CB)',
                   spec: 'Very Low `Ri` · Very High `Ro` · High non-inverting `Av`',
-                  role: 'High-frequency RF stages & upper transistor in a Cascode amplifier (eliminates Miller effect).',
+                  role: 'High-frequency Radio Frequency (RF) stages & upper transistor in a Cascode amplifier (eliminates Miller effect).',
                 },
                 {
                   name: 'Common-Emitter (CE)',

@@ -2,7 +2,10 @@ export type ConceptGuideDiagramId =
   | 'amplifier-block'
   | 'amplification-wave'
   | 'frequency-response'
-  | 'phase-response';
+  | 'phase-response'
+  | 'impedance-matching'
+  | 'thd-spectrum'
+  | 'imd-spectrum';
 
 export interface ConceptGuideSection {
   id: string;
@@ -29,7 +32,7 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
   '1.1': {
     topicId: '1.1',
     tagline:
-      'Foundational definitions of an amplifier, amplification, frequency response, and phase response before analyzing multistage circuits.',
+      'Foundational definitions of an amplifier, amplification, frequency response, phase response, and impedance matching before analyzing multistage circuits.',
     sections: [
       {
         id: 't11-amplifier',
@@ -75,7 +78,7 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
         formulaLabel: '−3 dB Cutoff Condition & Amplifier Bandwidth',
         formula: '|Av(fL)| = |Av(fH)| = 0.707 · Avmid   |   BW = fH − fL',
         keyPoints: [
-          'Low-Frequency Region (`f < fL`): Coupling (`CC`) and bypass (`CE`) capacitors have large reactance (`XC = 1 / 2πfC`), blocking part of the signal and causing gain to drop as frequency decreases.',
+          'Low-Frequency Region (`f < fL`): Coupling (`CC`) and bypass (`CE`) capacitors have large reactance (`XC = 1 / (2πf·C)`), blocking part of the signal and causing gain to drop as frequency decreases.',
           'Midband Region (`fL < f < fH`): External capacitors act like short circuits while internal transistor capacitances act like open circuits—gain stays flat and maximum at `Avmid`.',
           'High-Frequency Region (`f > fH`): Internal transistor junction capacitances (`Cπ`, `Cµ`) and stray wiring capacitances develop low reactance, shunting high-frequency signal current to ground so gain rolls off.',
           'Bandwidth (`BW = fH − fL`) is the useful frequency range between the lower (`fL`) and upper (`fH`) half-power (−3 dB) cutoff frequencies.',
@@ -103,6 +106,25 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
           'Like runners in a relay team crossing a finish line: if every frequency component is delayed by the same time, the waveform keeps its exact shape; if high frequencies lag behind low ones, the combined wave gets scrambled.',
         diagramId: 'phase-response',
       },
+      {
+        id: 't11-impedance-matching',
+        heading: 'Impedance Matching',
+        paragraphs: [
+          'Impedance matching is the practice of adjusting the input resistance (`Ri`) and output resistance (`Ro`) of an amplifier—or inserting a matching network such as a coupling transformer or buffer stage—so that signal energy transfers efficiently from a source (`vs`, `Rs`) into the amplifier and from the amplifier into its load (`RL`).',
+          'In Electronic Circuit Analysis, engineers distinguish between two complementary matching goals depending on the stage’s job: (1) **Maximum Power Transfer Matching** (`RL = Ro`, or complex conjugate matching `ZL = Zo*` in AC circuits), used when driving power loads like loudspeakers or Radio Frequency (RF) antennas; and (2) **Maximum Voltage Transfer (“Bridging”)** (`Ri ≫ Rs` and `Ro ≪ RL`), used between cascaded voltage-amplifier stages so almost 100% of the signal voltage transfers without loading loss.',
+        ],
+        formulaLabel: 'Maximum Power Transfer vs. Voltage Bridging Conditions',
+        formula: 'Power Match: RL = Ro  ⇒  Pmax = voc^2 / (4·Ro)   |   Voltage Bridging: Ri ≫ Rs , Ro ≪ RL',
+        keyPoints: [
+          'Maximum Power Transfer Theorem: For a resistive amplifier output (`Ro`), load power `PL` peaks at `100%` of `Pmax` strictly when `RL = Ro` (at `50%` electrical efficiency). For reactive AC impedances, setting `ZL = Zo*` cancels out inductive and capacitive reactances.',
+          'Why Mismatch Wastes Power: Driving an `RL = 8 Ω` speaker directly from a transistor stage with `Ro = 800 Ω` delivers less than `4%` of available power; inserting a `10 : 1` transformer reflects `R\'L = (N1/N2)^2 · RL = 10^2 × 8 Ω = 800 Ω = Ro`, achieving an exact `100%` match.',
+          'Voltage Bridging Between Stages: In multistage voltage amplifiers, the goal is maximum voltage (`vL = voc · RL / (Ro + RL)`), not power—so designers make the next stage’s input resistance `Ri2 ≫ Ro1` (ideally `≥ 10×`) to prevent inter-stage loading.',
+          'Common Matching Techniques: Coupling transformers (`R\'L = a^2 · RL`), Common-Collector (Emitter-Follower) buffer stages (high `Ri`, very low `Ro`), and LC matching networks in Radio Frequency (RF) circuits.',
+        ],
+        analogy:
+          'Think of a bicycle’s gear chain: pedaling uphill in the wrong gear wastes effort (impedance mismatch), whereas shifting gears matches your pedaling force to the wheel load so maximum power reaches the road—just as a transformer or buffer matches an amplifier to its load.',
+        diagramId: 'impedance-matching',
+      },
     ],
   },
   '1.2': {
@@ -111,7 +133,49 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
   },
   '1.3': {
     topicId: '1.3',
-    sections: [],
+    tagline:
+      'Clear, first-principles guide to Total Harmonic Distortion (THD) and Intermodulation Distortion (IMD) in nonlinear amplifiers.',
+    sections: [
+      {
+        id: 't13-thd',
+        heading: 'Total Harmonic Distortion (THD)',
+        paragraphs: [
+          'Total Harmonic Distortion (THD) measures how much a nonlinear amplifier warps a single pure sinusoidal input signal (`f1`) by creating unwanted integer-multiple frequencies called harmonics (`2f1`, `3f1`, `4f1`, ...). Ideally, feeding a pure `1 kHz` sine wave into an amplifier should produce ONLY a stronger `1 kHz` sine wave at the output.',
+          'Whenever the transistor operates over a curved region of its transfer characteristic (such as the exponential BJT `iC`–`vBE` curve) or clips against its Cutoff/Saturation supply rails, the distorted output current splits into a sum of sine waves: `iC(t) = ICQ + I1·cos(ωt) + I2·cos(2ωt) + I3·cos(3ωt) + I4·cos(4ωt) + ···`. Here `I1` is the amplitude (height) of the wanted original frequency (`f1`), while `I2`, `I3`, `I4` are the amplitudes of the unwanted 2nd (`2f1`), 3rd (`3f1`), and 4th (`4f1`) harmonics. Dividing each harmonic by the fundamental gives `D2 = I2 / I1`, `D3 = I3 / I1`, `D4 = I4 / I1` (or identically `V2 / V1`, `V3 / V1` using output voltages across load `RL`), and THD combines them using root-sum-square.',
+        ],
+        formulaLabel: 'Total Harmonic Distortion (THD) & Distorted Output Power',
+        formula: 'D = √(D2^2 + D3^2 + D4^2 + ···)   |   PT = P1 · (1 + D^2)',
+        keyPoints: [
+          'What `I1, I2, I3, I4` mean: They are simply the strengths (amplitudes) of the output current at `1×`, `2×`, `3×`, and `4×` the input frequency (`I1` = wanted signal at `f1`; `I2, I3, I4` = unwanted harmonic noise at `2f1, 3f1, 4f1`). Voltage amplitudes `V1, V2, V3, V4` give the exact same ratios.',
+          'Worked Example: If an output contains `D2 = 6%` (2nd harmonic) and `D3 = 8%` (3rd harmonic), then `THD = √(6^2 + 8^2) = √100 = 10%` (not `14%`).',
+          'Even Harmonics (`D2, D4`): Caused by asymmetric distortion—such as an off-center quiescent operating point (Q-point) clipping one peak more than the other, or smooth exponential BJT curvature.',
+          'Odd Harmonics (`D3, D5`): Caused by symmetric distortion—such as overdriving a centered Q-point so both top and bottom peaks clip equally, or Class B crossover dead-zone distortion.',
+          'How to reduce THD: Keep the Q-point centered (`VCEQ ≈ VCC / 2`), limit input signal swing, use balanced push-pull stages (cancels even harmonics), and apply negative feedback.',
+        ],
+        analogy:
+          'Think of plucking a single clean guitar string (`1 kHz`): an ideal amplifier makes that exact note louder, whereas high THD makes the string rattle and buzz with extra higher-pitched overtones (`2 kHz, 3 kHz, 4 kHz`).',
+        diagramId: 'thd-spectrum',
+      },
+      {
+        id: 't13-imd',
+        heading: 'Intermodulation Distortion (IMD)',
+        paragraphs: [
+          'Intermodulation Distortion (IMD) occurs when two or more frequencies (`f1` and `f2`) pass through a nonlinear amplifier at the same time. Because real music, human speech, and radio broadcasts always contain multiple simultaneous frequencies, the nonlinear transfer curve multiplies the input tones together (cross-modulation) and invents brand-new sum and difference frequencies (`f1 ± f2`, `2f1 − f2`, `2f2 − f1`) that are NOT harmonics of either original tone.',
+          'Think of the amplifier passband (say `9.8` to `10.3 MHz`) as the “open doorway” of an output bandpass filter. Ordinary harmonics (`2f1 = 20.0 MHz`) land miles outside that doorway, so the filter blocks them effortlessly. By contrast, 3rd-order Intermodulation Distortion (`2f1 − f2 = 9.9 MHz` and `2f2 − f1 = 10.2 MHz`) lands only `0.1 MHz` away—shoulder-to-shoulder inside the exact same open doorway! Because real filters have sloping walls rather than razor-sharp vertical brick walls, narrowing the filter to block `9.9 MHz` and `10.2 MHz` slices straight into—and crushes—the wanted `10.0 MHz` and `10.1 MHz` channels too.',
+        ],
+        formulaLabel: '2nd-Order & In-Band 3rd-Order Intermodulation Frequencies',
+        formula: 'f2 − f1 ,  f1 + f2   |   2f1 − f2 ,  2f2 − f1',
+        keyPoints: [
+          'Why Filters Cannot Remove 3rd-Order IMD (See Panels A & B Above): A normal passband filter blocks `20.0 MHz` easily while letting `9.9` and `10.2 MHz` sneak in; tightening the filter to chop `9.9` and `10.2 MHz` also cuts down the wanted `10.0` and `10.1 MHz` channels.',
+          'Why Audio Engineers Care: Unlike harmonics (which are exact musical octaves/fifths), IMD produces non-musical sum/difference tones that sound harsh, muddy, and fatiguing.',
+          'Key Difference from THD: THD is tested with ONE sine wave (`f1`) and produces integer multiples (`2f1, 3f1`); IMD is tested with TWO sine waves (`f1, f2`) and produces cross-multiplied sidebands (`2f1 − f2, 2f2 − f1`).',
+          'How to reduce IMD: Operate strictly within the linear region, avoid overdriving the input stage, maintain a high Third-Order Intercept Point (IP3), and apply negative feedback.',
+        ],
+        analogy:
+          'Imagine two nearby radio stations broadcasting at `10.0 MHz` and `10.1 MHz`: IMD makes those two signals collide inside a nonlinear receiver and create phantom ghost stations at `9.9 MHz` and `10.2 MHz` that jam neighboring channels.',
+        diagramId: 'imd-spectrum',
+      },
+    ],
   },
   '1.4': {
     topicId: '1.4',

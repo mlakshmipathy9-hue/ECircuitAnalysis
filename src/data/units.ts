@@ -147,7 +147,7 @@ export const COURSE_UNITS: CourseUnit[] = [
     tutorPrompts: [
       'Derive the relation between fT, fβ, and midband β0 in a BJT hybrid-π model',
       'Why does an Emitter Follower have a much higher fH than a CE amplifier?',
-      'Give me a high-frequency CE amplifier numerical to calculate C_Miller and fH',
+      'Give me a high-frequency CE amplifier numerical to calculate CM,in and fH',
     ],
   },
   {

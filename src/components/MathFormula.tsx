@@ -34,6 +34,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'ΔVBE2', prefix: 'Δ', base: 'V', sub: 'BE2', italicBase: true },
   { pattern: 'ΔVBE', prefix: 'Δ', base: 'V', sub: 'BE', italicBase: true },
   { pattern: 'ΔVCC', prefix: 'Δ', base: 'V', sub: 'CC', italicBase: true },
+  { pattern: 'ΔVo', prefix: 'Δ', base: 'V', sub: 'o', italicBase: true },
   { pattern: 'dVBE', prefix: 'd', base: 'V', sub: 'BE', italicBase: true },
   { pattern: 'dT', prefix: 'd', base: 'T', sub: '', italicBase: true },
 
@@ -55,6 +56,9 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Av2\\(dB\\)', base: 'A', sub: 'v2(dB)', italicBase: true },
   { pattern: 'Avk\\(dB\\)', base: 'A', sub: 'vk(dB)', italicBase: true },
   { pattern: 'Av\\(dB\\)', base: 'A', sub: 'v(dB)', italicBase: true },
+  { pattern: 'Ai\\(dB\\)', base: 'A', sub: 'i(dB)', italicBase: true },
+  { pattern: 'Ap\\(dB\\)', base: 'A', sub: 'p(dB)', italicBase: true },
+  { pattern: 'Avmid', base: 'A', sub: 'vmid', italicBase: true },
   { pattern: 'Av0', base: 'A', sub: 'v0', italicBase: true },
   { pattern: 'Av1', base: 'A', sub: 'v1', italicBase: true },
   { pattern: 'Av2', base: 'A', sub: 'v2', italicBase: true },
@@ -98,12 +102,20 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'vπ1', base: 'v', sub: 'π1', italicBase: true },
   { pattern: 'vπ2', base: 'v', sub: 'π2', italicBase: true },
   { pattern: 'vπ', base: 'v', sub: 'π', italicBase: true },
+  { pattern: 'vBE', base: 'v', sub: 'BE', italicBase: true },
+  { pattern: 'vCE', base: 'v', sub: 'CE', italicBase: true },
+  { pattern: 'vGS', base: 'v', sub: 'GS', italicBase: true },
+  { pattern: 'vDS', base: 'v', sub: 'DS', italicBase: true },
   { pattern: 'vbe', base: 'v', sub: 'be', italicBase: true },
   { pattern: 'vce', base: 'v', sub: 'ce', italicBase: true },
   { pattern: 'vgs', base: 'v', sub: 'gs', italicBase: true },
   { pattern: 'vds', base: 'v', sub: 'ds', italicBase: true },
+  { pattern: 'v1', base: 'v', sub: '1', italicBase: true },
+  { pattern: 'v2', base: 'v', sub: '2', italicBase: true },
   { pattern: 'vs', base: 'v', sub: 's', italicBase: true },
   { pattern: 'vL', base: 'v', sub: 'L', italicBase: true },
+  { pattern: 'vO', base: 'v', sub: 'O', italicBase: true },
+  { pattern: 'vI', base: 'v', sub: 'I', italicBase: true },
   { pattern: 'vi', base: 'v', sub: 'i', italicBase: true },
   { pattern: 'vo', base: 'v', sub: 'o', italicBase: true },
 
@@ -132,23 +144,39 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'VDS', base: 'V', sub: 'DS', italicBase: true },
   { pattern: 'VOV', base: 'V', sub: 'OV', italicBase: true },
   { pattern: 'Vth', base: 'V', sub: 'th', italicBase: true },
+  { pattern: 'VTh', base: 'V', sub: 'Th', italicBase: true },
   { pattern: 'VA', base: 'V', sub: 'A', italicBase: true },
   { pattern: 'VT', base: 'V', sub: 'T', italicBase: true },
+  { pattern: 'VE', base: 'V', sub: 'E', italicBase: true },
   { pattern: 'Vm', base: 'V', sub: 'm', italicBase: true },
   { pattern: 'VH', base: 'V', sub: 'H', italicBase: true },
   { pattern: 'Vo', base: 'V', sub: 'o', italicBase: true },
   { pattern: 'Vi', base: 'V', sub: 'i', italicBase: true },
   { pattern: 'Vs', base: 'V', sub: 's', italicBase: true },
   { pattern: 'VL', base: 'V', sub: 'L', italicBase: true },
+  { pattern: 'VC1', base: 'V', sub: 'C1', italicBase: true },
+  { pattern: 'VC2', base: 'V', sub: 'C2', italicBase: true },
+  { pattern: 'VB1', base: 'V', sub: 'B1', italicBase: true },
+  { pattern: 'VB2', base: 'V', sub: 'B2', italicBase: true },
+  { pattern: 'VE1', base: 'V', sub: 'E1', italicBase: true },
+  { pattern: 'VE2', base: 'V', sub: 'E2', italicBase: true },
+  { pattern: 'V1', base: 'V', sub: '1', italicBase: true },
+  { pattern: 'V2', base: 'V', sub: '2', italicBase: true },
+  { pattern: 'V3', base: 'V', sub: '3', italicBase: true },
+  { pattern: 'V4', base: 'V', sub: '4', italicBase: true },
 
   // Currents
   { pattern: 'ICBO', base: 'I', sub: 'CBO', italicBase: true },
   { pattern: 'Imax', base: 'I', sub: 'max', italicBase: true },
   { pattern: 'Imin', base: 'I', sub: 'min', italicBase: true },
+  { pattern: 'I0', base: 'I', sub: '0', italicBase: true },
   { pattern: 'I1', base: 'I', sub: '1', italicBase: true },
   { pattern: 'I2', base: 'I', sub: '2', italicBase: true },
   { pattern: 'I3', base: 'I', sub: '3', italicBase: true },
+  { pattern: 'I4', base: 'I', sub: '4', italicBase: true },
+  { pattern: 'I5', base: 'I', sub: '5', italicBase: true },
   { pattern: 'ICQ', base: 'I', sub: 'CQ', italicBase: true },
+  { pattern: 'IBQ', base: 'I', sub: 'BQ', italicBase: true },
   { pattern: 'IEQ', base: 'I', sub: 'EQ', italicBase: true },
   { pattern: 'IDQ', base: 'I', sub: 'DQ', italicBase: true },
   { pattern: 'IQ', base: 'I', sub: 'Q', italicBase: true },
@@ -160,6 +188,10 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Ib', base: 'I', sub: 'b', italicBase: true },
   { pattern: 'Ie', base: 'I', sub: 'e', italicBase: true },
   { pattern: 'isig', base: 'i', sub: 'sig', italicBase: true },
+  { pattern: 'iC', base: 'i', sub: 'C', italicBase: true },
+  { pattern: 'iB', base: 'i', sub: 'B', italicBase: true },
+  { pattern: 'iE', base: 'i', sub: 'E', italicBase: true },
+  { pattern: 'iD', base: 'i', sub: 'D', italicBase: true },
   { pattern: 'ic', base: 'i', sub: 'c', italicBase: true },
   { pattern: 'ib', base: 'i', sub: 'b', italicBase: true },
   { pattern: 'ie', base: 'i', sub: 'e', italicBase: true },
@@ -212,6 +244,8 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Rs', base: 'R', sub: 's', italicBase: true },
   { pattern: 'R1', base: 'R', sub: '1', italicBase: true },
   { pattern: 'R2', base: 'R', sub: '2', italicBase: true },
+  { pattern: 'R3', base: 'R', sub: '3', italicBase: true },
+  { pattern: 'R4', base: 'R', sub: '4', italicBase: true },
 
   // Small-signal internal resistances
   { pattern: 'rπ1', base: 'r', sub: 'π1', italicBase: true },
@@ -307,6 +341,9 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'f0', base: 'f', sub: '0', italicBase: true },
   { pattern: 'f1', base: 'f', sub: '1', italicBase: true },
   { pattern: 'f2', base: 'f', sub: '2', italicBase: true },
+  { pattern: 'f3', base: 'f', sub: '3', italicBase: true },
+  { pattern: 'f4', base: 'f', sub: '4', italicBase: true },
+  { pattern: 'f5', base: 'f', sub: '5', italicBase: true },
 
   // Greek parameters (β, α, η, θ)
   { pattern: 'β\\(Darlington\\)', base: 'β', sub: 'Darlington', italicBase: true },
@@ -357,6 +394,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'T2', base: 'T', sub: '2', italicBase: true },
   { pattern: 'Tp', base: 'T', sub: 'p', italicBase: true },
   { pattern: 'Ts', base: 'T', sub: 's', italicBase: true },
+  { pattern: 'D1', base: 'D', sub: '1', italicBase: true },
   { pattern: 'D2', base: 'D', sub: '2', italicBase: true },
   { pattern: 'D3', base: 'D', sub: '3', italicBase: true },
   { pattern: 'D4', base: 'D', sub: '4', italicBase: true },
@@ -378,10 +416,10 @@ const SYMBOL_REGEX = new RegExp(
   'g'
 );
 
-// Standalone single-letter variables inside math expressions (e.g., n, a, f, Q, R, C, L, A, D, T, β, η)
+// Standalone single-letter variables inside math expressions (e.g., n, a, f, Q, R, C, L, A, D, T, β, φ, ω, α, η)
 // Guarded against units (like °C, V/V, mA, kHz) and prose words.
 const SINGLE_VAR_REGEX =
-  /(?<![A-Za-z0-9°/])([nfQRCLADTβ]|a(?=²|\s*=)|A(?=β)|β)(?![A-Za-z0-9/])/g;
+  /(?<![A-Za-z0-9°/])([nfQRCLADTβφωαη]|a(?=²|\s*=)|A(?=β)|β)(?![A-Za-z0-9/])/g;
 
 // Match explicit superscripts: ^(expr) or ^2 / ^n
 const SUP_REGEX = /\^(\((?:[^()]|\([^()]*\))*\)|[0-9n]+)/g;

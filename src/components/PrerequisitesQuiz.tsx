@@ -53,7 +53,7 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctOptionId: 'b',
     steps: [
       'An ideal DC voltage source `VCC` maintains a constant voltage (`ΔVCC = 0 V`). By superposition, setting independent DC sources to zero replaces `VCC` with a direct connection to **AC ground**.',
-      'Capacitive reactance is `XC = 1 / (2πfC)`. At midband frequencies, coupling and bypass capacitors (`CC, CE`) are chosen large enough that `XC ≈ 0 Ω`, acting as **AC short circuits**.',
+      'Capacitive reactance is `XC = 1 / (2πf·C)`. At midband frequencies, coupling and bypass capacitors (`CC, CE`) are chosen large enough that `XC ≈ 0 Ω`, acting as **AC short circuits**.',
       'Therefore, `CE` shorts out the emitter resistor `RE` for AC signals, maximizing Common-Emitter voltage gain without disturbing the DC Q-point.',
     ],
     relatedModuleLabel: 'Module 3: 2-Stage RC Small-Signal Analysis',

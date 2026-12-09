@@ -183,7 +183,7 @@ const FrequencyResponseCalculator: React.FC = () => {
           </dt>
           <dd className="mt-1 text-lg font-bold text-emerald-900">{fmtFreq(fHHz)}</dd>
           <div className="text-[11px] font-sans text-emerald-800 mt-0.5">
-            GBW = {fmtFreq(gbwHz)}
+            Gain-Bandwidth (GBW) = {fmtFreq(gbwHz)}
           </div>
         </div>
       </dl>

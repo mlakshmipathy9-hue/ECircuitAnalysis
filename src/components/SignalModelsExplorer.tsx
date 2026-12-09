@@ -1168,9 +1168,13 @@ export const SignalModelsExplorer: React.FC = () => {
                     fontWeight="600"
                     fontFamily="IBM Plex Mono, monospace"
                   >
-                    {showMosHfCaps
-                      ? 'HIGH-FREQUENCY MOSFET HYBRID-π MODEL'
-                      : 'MIDBAND MOSFET HYBRID-π MODEL (Ri → ∞)'}
+                    {showMosHfCaps ? (
+                      'HIGH-FREQUENCY MOSFET HYBRID-π MODEL'
+                    ) : (
+                      <>
+                        MIDBAND MOSFET HYBRID-π MODEL ({renderSvgNotation('Ri → ∞', 11)})
+                      </>
+                    )}
                   </text>
 
                   {/* Optional Cgd bridging Gate to Drain */}
