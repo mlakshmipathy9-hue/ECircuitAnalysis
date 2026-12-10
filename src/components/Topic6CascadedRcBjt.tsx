@@ -440,6 +440,79 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
         ))}
       </nav>
 
+      {/* ==================== WHAT IS CASCADING? (BRIDGE FROM TOPIC 1.5) ==================== */}
+      <section className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-indigo-50/60 border-b border-indigo-200">
+          <p className="text-xs font-mono font-semibold text-indigo-700 mb-0.5">
+            FOUNDATION · CONNECTING TOPIC 1.5 TO TOPIC 1.6
+          </p>
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            What Is Cascading?
+          </h3>
+        </div>
+
+        <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left: Simple Definition & Purpose */}
+          <div className="lg:col-span-7 space-y-3">
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-snug">
+              <li>
+                <strong>Cascading</strong> means connecting <strong>two or more amplifier stages in series</strong>, so the <strong>output of one stage feeds the input of the next stage</strong>.
+              </li>
+              <li>
+                Used when a single stage (<strong>Topic 1.5</strong>) cannot deliver enough overall voltage gain or impedance matching on its own.
+              </li>
+              <li>
+                In an <strong>RC-coupled cascade</strong>, capacitor <MathFormula formula="CC2" /> links Stage 1’s output to Stage 2’s input—passing the AC signal while keeping each stage’s DC Q-point independent.
+              </li>
+            </ul>
+
+            {/* Simple Cascade Flow Strip */}
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-800">
+              <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700">
+                Input <MathFormula formula="vi" />
+              </span>
+              <span className="text-indigo-500 font-bold">→</span>
+              <span className="px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900">
+                Stage 1 (Topic 1.5)
+              </span>
+              <span className="text-indigo-500 font-bold">→</span>
+              <span className="px-2 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-mono text-xs">
+                <MathFormula formula="CC2" />
+              </span>
+              <span className="text-indigo-500 font-bold">→</span>
+              <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900">
+                Stage 2 (Topic 1.5)
+              </span>
+              <span className="text-indigo-500 font-bold">→</span>
+              <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700">
+                Output <MathFormula formula="vo" />
+              </span>
+            </div>
+          </div>
+
+          {/* Right: Bridge from Topic 1.5 -> Topic 1.6 */}
+          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
+            <div className="text-[11px] font-mono font-bold text-slate-700 uppercase">
+              From Topic 1.5 → Topic 1.6
+            </div>
+            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-snug">
+              <li>
+                <strong>Load:</strong> Stage 1’s external <MathFormula formula="RL" /> is replaced by Stage 2’s <MathFormula formula="Ri2" />.
+              </li>
+              <li>
+                <strong>Gain:</strong> Single gain <MathFormula formula="Av1" /> multiplies to <MathFormula formula="Av1 · Av2" />.
+              </li>
+              <li>
+                <strong>Phase:</strong> One inversion (<MathFormula formula="180°" />) becomes two (<MathFormula formula="0°" /> in-phase).
+              </li>
+              <li>
+                <strong>Bandwidth:</strong> Single-stage passband narrows as stages increase.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* ====================================================================
        * STEP 01: 2-STAGE CASCADED SCHEMATIC & 3 CORE CASCADE LAWS
        * ==================================================================*/}
@@ -464,10 +537,17 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                 <AlertTriangle className="w-3.5 h-3.5" />
                 LAW 1 · INTER-STAGE LOADING
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                At midband, <MathFormula formula="CC2" /> is an AC short circuit. Stage 2’s input resistance <MathFormula formula="Ri2 = R21 ∥ R22 ∥ rπ2" /> connects directly across <MathFormula formula="RC1" />, pulling Stage 1’s AC load down to{' '}
-                <MathFormula formula="R'L1 = RC1 ∥ Ri2" />.
-              </p>
+              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+                <li>
+                  At midband AC, <MathFormula formula="CC2" /> acts like a short circuit.
+                </li>
+                <li>
+                  Stage 2’s input (<MathFormula formula="Ri2" />) comes in parallel with <MathFormula formula="RC1" />.
+                </li>
+                <li>
+                  Effective load drops to <MathFormula formula="R'L1 = RC1 ∥ Ri2" />.
+                </li>
+              </ul>
             </div>
 
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-2">
@@ -475,9 +555,17 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                 <Layers className="w-3.5 h-3.5" />
                 LAW 2 · GAIN &amp; PHASE CASCADE
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Linear gains multiply (<MathFormula formula="Av(total) = Av1(loaded) · Av2" />), decibel gains add (<MathFormula formula="Av(total, dB) = Av1(dB) + Av2(dB)" />), and two inverting stages restore an <strong>in-phase (<MathFormula formula="0°" />)</strong> output!
-              </p>
+              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+                <li>
+                  Linear gains multiply: <MathFormula formula="Av(total) = Av1 · Av2" />.
+                </li>
+                <li>
+                  Decibel gains add: <MathFormula formula="Av(dB) = Av1(dB) + Av2(dB)" />.
+                </li>
+                <li>
+                  Two inverting stages give an <strong>in-phase (<MathFormula formula="0°" />)</strong> output.
+                </li>
+              </ul>
             </div>
 
             <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-2">
@@ -485,9 +573,17 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                 <Activity className="w-3.5 h-3.5" />
                 LAW 3 · BANDWIDTH SHRINKAGE
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Cascading <MathFormula formula="n" /> identical stages narrows the passband from both ends: <MathFormula formula="fL(n)" /> increases while <MathFormula formula="fH(n)" /> decreases by the factor <MathFormula formula="√(2^(1/n) − 1)" />.
-              </p>
+              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+                <li>
+                  Cascading <MathFormula formula="n" /> identical stages narrows the bandwidth.
+                </li>
+                <li>
+                  <MathFormula formula="fL(n)" /> increases while <MathFormula formula="fH(n)" /> decreases.
+                </li>
+                <li>
+                  Both shift by the factor <MathFormula formula="√(2^(1/n) − 1)" />.
+                </li>
+              </ul>
             </div>
           </div>
         </div>
@@ -678,331 +774,331 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
        * STEP 03: INTERACTIVE LOADING & n-STAGE BANDWIDTH SHRINKAGE LAB
        * ==================================================================*/}
       <section id="t16-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-              STEP 03 · INTERACTIVE LOADING &amp; BANDWIDTH SHRINKAGE LAB
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Experiment With Inter-Stage Loading (<MathFormula formula="Ri2" />) &amp; Stage Count (<MathFormula formula="n" />)
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Slide <MathFormula formula="Ri2" /> down to watch Stage 1 lose over half its gain to loading, then step <MathFormula formula="n" /> from 1 to 4 stages to see the Bode passband squeeze inward from both cutoff edges!
-            </p>
-          </div>
-
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-200/80 rounded-lg shrink-0 self-start lg:self-auto">
-            {[1, 2, 3, 4].map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setStageCount(n)}
-                className={`px-3 py-1.5 rounded-md text-xs font-mono font-semibold transition-colors whitespace-nowrap ${
-                  stageCount === n
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-700 hover:bg-white/70'
-                }`}
-              >
-                {n === 1 ? 'n = 1' : `n = ${n} Stages`}
-              </button>
-            ))}
-          </div>
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
+            STEP 03 · INTERACTIVE LOADING &amp; BANDWIDTH SHRINKAGE LAB
+          </p>
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            Experiment With Inter-Stage Loading (<MathFormula formula="Ri2" />) &amp; Stage Count (<MathFormula formula="n" />)
+          </h3>
+          <p className="mt-1 text-sm text-slate-600">
+            Use the stage buttons and sliders right below the frequency response plot to watch Stage 1 loading loss and the Bode passband squeeze inward in real time.
+          </p>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6">
-          {/* KPI Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-xl bg-rose-50/60 border border-rose-200 p-3.5">
+        <div className="p-5 sm:p-6 space-y-4">
+          {/* Compact KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="rounded-xl bg-rose-50/60 border border-rose-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-rose-800 uppercase">
                 Stage 1 Loading Loss
               </div>
-              <div className="mt-1 text-xl font-bold font-mono text-rose-700 tabular-nums">
+              <div className="mt-0.5 text-lg font-bold font-mono text-rose-700 tabular-nums">
                 −{calc.loadingLossDb.toFixed(1)} dB
               </div>
-              <div className="text-[11px] font-mono text-rose-800 mt-0.5">
+              <div className="text-[11px] font-mono text-rose-800">
                 Retains {(calc.loadingRatio * 100).toFixed(0)}% of <MathFormula formula="Av1(open)" className="text-rose-800" />
               </div>
             </div>
 
-            <div className="rounded-xl bg-sky-50/60 border border-sky-200 p-3.5">
+            <div className="rounded-xl bg-sky-50/60 border border-sky-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-sky-800 uppercase">
                 Cascaded <MathFormula formula="fL(n)" className="normal-case text-sky-800" />
               </div>
-              <div className="mt-1 text-xl font-bold font-mono text-sky-950 tabular-nums">
+              <div className="mt-0.5 text-lg font-bold font-mono text-sky-950 tabular-nums">
                 {calc.fLnHz.toFixed(1)} Hz
               </div>
-              <div className="text-[11px] font-mono text-sky-700 mt-0.5">
+              <div className="text-[11px] font-mono text-sky-700">
                 Up from <MathFormula formula="fL1" className="text-sky-700" /> = {fL1Hz} Hz
               </div>
             </div>
 
-            <div className="rounded-xl bg-amber-50/60 border border-amber-200 p-3.5">
+            <div className="rounded-xl bg-amber-50/60 border border-amber-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-amber-800 uppercase">
                 Cascaded <MathFormula formula="fH(n)" className="normal-case text-amber-800" />
               </div>
-              <div className="mt-1 text-xl font-bold font-mono text-amber-950 tabular-nums">
+              <div className="mt-0.5 text-lg font-bold font-mono text-amber-950 tabular-nums">
                 {calc.fHnKhz.toFixed(1)} kHz
               </div>
-              <div className="text-[11px] font-mono text-amber-800 mt-0.5">
+              <div className="text-[11px] font-mono text-amber-800">
                 {(calc.shrinkFactor * 100).toFixed(1)}% of <MathFormula formula="fH1" className="text-amber-800" /> ({fH1Khz} kHz)
               </div>
             </div>
 
-            <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 p-3.5">
+            <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-indigo-800 uppercase">
                 Net Midband Phase ({stageCount} Stg)
               </div>
-              <div className="mt-1 text-xl font-bold font-mono text-indigo-950 tabular-nums">
+              <div className="mt-0.5 text-lg font-bold font-mono text-indigo-950 tabular-nums">
                 {calc.netPhaseDeg}° ({calc.netPhaseDeg === 0 ? 'In-Phase' : 'Inverted'})
               </div>
-              <div className="text-[11px] font-mono text-indigo-700 mt-0.5">
+              <div className="text-[11px] font-mono text-indigo-700">
                 {stageCount} × 180° = {stageCount * 180}°
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            {/* Left: Interactive Sliders */}
-            <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-4">
+          {/* Normalized Bode Shrinkage Comparison SVG (Full Width Above Controls) */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-indigo-600" />
+                NORMALIZED RESPONSE: 1 STAGE (DASHED) VS. {stageCount} {stageCount === 1 ? 'STAGE' : 'STAGES'} (SOLID)
+              </span>
+              <span className="font-mono text-indigo-700 font-semibold">
+                <MathFormula formula="BWn" className="text-indigo-700" /> = {calc.bwnKhz.toFixed(1)} kHz
+              </span>
+            </div>
+
+            <svg
+              viewBox="0 0 600 218"
+              className="w-full max-h-[250px] h-auto block mx-auto"
+              role="img"
+              aria-label="Normalized Bode magnitude plot showing bandwidth narrowing as identical RC-coupled BJT stages are cascaded"
+            >
+              {/* Cascaded passband highlight */}
+              <rect
+                x={calc.fLnX}
+                y="28"
+                width={Math.max(4, calc.fHnX - calc.fLnX)}
+                height="148"
+                fill="#eef2ff"
+                opacity="0.7"
+              />
+
+              {/* dB gridlines */}
+              {[0, -6, -12, -18, -24].map((db) => {
+                const y = 28 + (-db / 24) * (176 - 28);
+                return (
+                  <g key={db}>
+                    <line x1="54" y1={y} x2="578" y2={y} stroke="#e2e8f0" strokeWidth="1" />
+                    <text x="46" y={y + 3.5} textAnchor="end" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                      {db} dB
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* -3 dB cutoff line */}
+              <line x1="54" y1={calc.minus3Y} x2="578" y2={calc.minus3Y} stroke="#dc2626" strokeWidth="1.2" strokeDasharray="4 3" />
+              <text x="574" y={calc.minus3Y - 4} textAnchor="end" fill="#dc2626" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                −3 dB Cutoff
+              </text>
+
+              {/* Log frequency ticks */}
+              {[
+                { log: 1, label: '10 Hz' },
+                { log: 2, label: '100 Hz' },
+                { log: 3, label: '1 kHz' },
+                { log: 4, label: '10 kHz' },
+                { log: 5, label: '100 kHz' },
+                { log: 6, label: '1 MHz' },
+              ].map((t) => {
+                const x = 54 + ((t.log - 1) / 5) * 524;
+                return (
+                  <g key={t.label}>
+                    <line x1={x} y1="26" x2={x} y2="176" stroke="#f1f5f9" strokeWidth="1" />
+                    <text x={x} y="193" textAnchor="middle" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                      {t.label}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Axes */}
+              <line x1="54" y1="176" x2="578" y2="176" stroke="#334155" strokeWidth="1.8" />
+              <line x1="54" y1="24" x2="54" y2="176" stroke="#334155" strokeWidth="1.8" />
+
+              {/* 1-stage reference curve */}
+              <path
+                d={calc.singlePath}
+                fill="none"
+                stroke="#94a3b8"
+                strokeWidth="2"
+                strokeDasharray="6 4"
+              />
+
+              {/* n-stage cascaded curve */}
+              <path
+                d={calc.cascadePath}
+                fill="none"
+                stroke="#4f46e5"
+                strokeWidth="3.2"
+                strokeLinejoin="round"
+              />
+
+              {/* Cutoff markers */}
+              <line x1={calc.fLnX} y1={calc.minus3Y} x2={calc.fLnX} y2="176" stroke="#0284c7" strokeWidth="1.4" strokeDasharray="3 3" />
+              <line x1={calc.fHnX} y1={calc.minus3Y} x2={calc.fHnX} y2="176" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 3" />
+              <circle cx={calc.fLnX} cy={calc.minus3Y} r="4.5" fill="#0284c7" />
+              <circle cx={calc.fHnX} cy={calc.minus3Y} r="4.5" fill="#d97706" />
+
+              <text x={calc.fLnX + 6} y="168" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                {renderSvgNotation('fL(n)', 9.5)}
+              </text>
+              <text x={calc.fHnX - 6} y="168" textAnchor="end" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                {renderSvgNotation('fH(n)', 9.5)}
+              </text>
+
+              <text x="578" y="210" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
+                Frequency f (Logarithmic Scale) →
+              </text>
+            </svg>
+          </div>
+
+          {/* Unified Interactive Stage Selector + Sliders — Directly Below Frequency Response */}
+          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/30 p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
               <div className="text-xs font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
                 LOADING &amp; CUTOFF CONTROLS
               </div>
 
-              <div className="space-y-3">
-                <div>
-                  <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                    <label htmlFor="t16-rc1">Stage 1 Collector Resistor <MathFormula formula="RC1" /></label>
-                    <span className="font-mono font-bold text-slate-900 tabular-nums">{rc1Kohm.toFixed(1)} kΩ</span>
-                  </div>
-                  <input
-                    id="t16-rc1"
-                    type="range"
-                    min={1.0}
-                    max={10.0}
-                    step={0.1}
-                    value={rc1Kohm}
-                    onChange={(e) => setRc1Kohm(parseFloat(e.target.value))}
-                    className="w-full accent-indigo-600"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                    <label htmlFor="t16-ri2">Stage 2 Input Resistance <MathFormula formula="Ri2" /></label>
-                    <span className="font-mono font-bold text-rose-700 tabular-nums">{ri2Kohm.toFixed(1)} kΩ</span>
-                  </div>
-                  <input
-                    id="t16-ri2"
-                    type="range"
-                    min={0.5}
-                    max={20.0}
-                    step={0.1}
-                    value={ri2Kohm}
-                    onChange={(e) => setRi2Kohm(parseFloat(e.target.value))}
-                    className="w-full accent-rose-600"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                    <label htmlFor="t16-gm1">Stage Transconductance <MathFormula formula="gm1" /></label>
-                    <span className="font-mono font-bold text-indigo-700 tabular-nums">{gm1MaPerV} mA/V</span>
-                  </div>
-                  <input
-                    id="t16-gm1"
-                    type="range"
-                    min={20}
-                    max={100}
-                    step={5}
-                    value={gm1MaPerV}
-                    onChange={(e) => setGm1MaPerV(parseInt(e.target.value, 10))}
-                    className="w-full accent-indigo-600"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-200/80">
-                  <div>
-                    <div className="flex justify-between text-[11px] font-medium text-slate-700 mb-1">
-                      <label htmlFor="t16-fl1">Single <MathFormula formula="fL1" /></label>
-                      <span className="font-mono font-bold text-sky-700 tabular-nums">{fL1Hz} Hz</span>
-                    </div>
-                    <input
-                      id="t16-fl1"
-                      type="range"
-                      min={20}
-                      max={200}
-                      step={10}
-                      value={fL1Hz}
-                      onChange={(e) => setFL1Hz(parseInt(e.target.value, 10))}
-                      className="w-full accent-sky-600"
-                    />
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] font-medium text-slate-700 mb-1">
-                      <label htmlFor="t16-fh1">Single <MathFormula formula="fH1" /></label>
-                      <span className="font-mono font-bold text-amber-700 tabular-nums">{fH1Khz} kHz</span>
-                    </div>
-                    <input
-                      id="t16-fh1"
-                      type="range"
-                      min={50}
-                      max={500}
-                      step={10}
-                      value={fH1Khz}
-                      onChange={(e) => setFH1Khz(parseInt(e.target.value, 10))}
-                      className="w-full accent-amber-600"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Shrinkage Reference Table */}
-              <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                <div className="text-[10px] font-mono font-bold text-slate-600 uppercase">
-                  Bandwidth Shrinkage Factor <MathFormula formula="√(2^(1/n) − 1)" className="normal-case text-slate-700" />
-                </div>
-                <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px]">
-                  {[
-                    { n: 1, factor: '100%' },
-                    { n: 2, factor: '64.4%' },
-                    { n: 3, factor: '51.0%' },
-                    { n: 4, factor: '43.5%' },
-                  ].map((item) => (
-                    <div
-                      key={item.n}
-                      className={`rounded border px-1.5 py-1 ${
-                        stageCount === item.n
-                          ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
-                          : 'bg-slate-50 text-slate-700 border-slate-200'
-                      }`}
-                    >
-                      <div>n={item.n}</div>
-                      <div>{item.factor}</div>
-                    </div>
-                  ))}
-                </div>
+              <div className="inline-flex items-center gap-1 p-0.5 bg-white border border-indigo-200 rounded-lg">
+                {[1, 2, 3, 4].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setStageCount(n)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors whitespace-nowrap ${
+                      stageCount === n
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {n === 1 ? 'n = 1' : `n = ${n} Stages`}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Right: Normalized Bode Shrinkage Comparison SVG */}
-            <div className="xl:col-span-7 rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-indigo-600" />
-                  NORMALIZED RESPONSE: 1 STAGE (DASHED) VS. {stageCount} {stageCount === 1 ? 'STAGE' : 'STAGES'} (SOLID)
-                </span>
-                <span className="font-mono text-indigo-700 font-semibold">
-                  <MathFormula formula="BWn" className="text-indigo-700" /> = {calc.bwnKhz.toFixed(1)} kHz
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div>
+                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="t16-rc1">Stage 1 <MathFormula formula="RC1" /></label>
+                  <span className="font-mono font-bold text-slate-900 tabular-nums">{rc1Kohm.toFixed(1)} kΩ</span>
+                </div>
+                <input
+                  id="t16-rc1"
+                  type="range"
+                  min={1.0}
+                  max={10.0}
+                  step={0.1}
+                  value={rc1Kohm}
+                  onChange={(e) => setRc1Kohm(parseFloat(e.target.value))}
+                  className="w-full accent-indigo-600"
+                />
               </div>
 
-              <svg
-                viewBox="0 0 600 218"
-                className="w-full h-auto block"
-                role="img"
-                aria-label="Normalized Bode magnitude plot showing bandwidth narrowing as identical RC-coupled BJT stages are cascaded"
-              >
-                {/* Cascaded passband highlight */}
-                <rect
-                  x={calc.fLnX}
-                  y="28"
-                  width={Math.max(4, calc.fHnX - calc.fLnX)}
-                  height="148"
-                  fill="#eef2ff"
-                  opacity="0.7"
+              <div>
+                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="t16-ri2">Stage 2 <MathFormula formula="Ri2" /></label>
+                  <span className="font-mono font-bold text-rose-700 tabular-nums">{ri2Kohm.toFixed(1)} kΩ</span>
+                </div>
+                <input
+                  id="t16-ri2"
+                  type="range"
+                  min={0.5}
+                  max={20.0}
+                  step={0.1}
+                  value={ri2Kohm}
+                  onChange={(e) => setRi2Kohm(parseFloat(e.target.value))}
+                  className="w-full accent-rose-600"
                 />
+              </div>
 
-                {/* dB gridlines */}
-                {[0, -6, -12, -18, -24].map((db) => {
-                  const y = 28 + (-db / 24) * (176 - 28);
-                  return (
-                    <g key={db}>
-                      <line x1="54" y1={y} x2="578" y2={y} stroke="#e2e8f0" strokeWidth="1" />
-                      <text x="46" y={y + 3.5} textAnchor="end" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                        {db} dB
-                      </text>
-                    </g>
-                  );
-                })}
+              <div>
+                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="t16-gm1">Gain <MathFormula formula="gm1" /></label>
+                  <span className="font-mono font-bold text-indigo-700 tabular-nums">{gm1MaPerV} mA/V</span>
+                </div>
+                <input
+                  id="t16-gm1"
+                  type="range"
+                  min={20}
+                  max={100}
+                  step={5}
+                  value={gm1MaPerV}
+                  onChange={(e) => setGm1MaPerV(parseInt(e.target.value, 10))}
+                  className="w-full accent-indigo-600"
+                />
+              </div>
 
-                {/* -3 dB cutoff line */}
-                <line x1="54" y1={calc.minus3Y} x2="578" y2={calc.minus3Y} stroke="#dc2626" strokeWidth="1.2" strokeDasharray="4 3" />
-                <text x="574" y={calc.minus3Y - 4} textAnchor="end" fill="#dc2626" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                  −3 dB Cutoff
-                </text>
+              <div>
+                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="t16-fl1">Single <MathFormula formula="fL1" /></label>
+                  <span className="font-mono font-bold text-sky-700 tabular-nums">{fL1Hz} Hz</span>
+                </div>
+                <input
+                  id="t16-fl1"
+                  type="range"
+                  min={20}
+                  max={200}
+                  step={10}
+                  value={fL1Hz}
+                  onChange={(e) => setFL1Hz(parseInt(e.target.value, 10))}
+                  className="w-full accent-sky-600"
+                />
+              </div>
 
-                {/* Log frequency ticks */}
+              <div>
+                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                  <label htmlFor="t16-fh1">Single <MathFormula formula="fH1" /></label>
+                  <span className="font-mono font-bold text-amber-700 tabular-nums">{fH1Khz} kHz</span>
+                </div>
+                <input
+                  id="t16-fh1"
+                  type="range"
+                  min={50}
+                  max={500}
+                  step={10}
+                  value={fH1Khz}
+                  onChange={(e) => setFH1Khz(parseInt(e.target.value, 10))}
+                  className="w-full accent-amber-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Shrinkage Reference Table + Key Formulas Banner Below Controls */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div className="lg:col-span-5 rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
+              <div className="text-[10px] font-mono font-bold text-slate-600 uppercase">
+                Bandwidth Shrinkage Factor <MathFormula formula="√(2^(1/n) − 1)" className="normal-case text-slate-700" />
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 text-center font-mono text-[11px]">
                 {[
-                  { log: 1, label: '10 Hz' },
-                  { log: 2, label: '100 Hz' },
-                  { log: 3, label: '1 kHz' },
-                  { log: 4, label: '10 kHz' },
-                  { log: 5, label: '100 kHz' },
-                  { log: 6, label: '1 MHz' },
-                ].map((t) => {
-                  const x = 54 + ((t.log - 1) / 5) * 524;
-                  return (
-                    <g key={t.label}>
-                      <line x1={x} y1="26" x2={x} y2="176" stroke="#f1f5f9" strokeWidth="1" />
-                      <text x={x} y="193" textAnchor="middle" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                        {t.label}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Axes */}
-                <line x1="54" y1="176" x2="578" y2="176" stroke="#334155" strokeWidth="1.8" />
-                <line x1="54" y1="24" x2="54" y2="176" stroke="#334155" strokeWidth="1.8" />
-
-                {/* 1-stage reference curve */}
-                <path
-                  d={calc.singlePath}
-                  fill="none"
-                  stroke="#94a3b8"
-                  strokeWidth="2"
-                  strokeDasharray="6 4"
-                />
-
-                {/* n-stage cascaded curve */}
-                <path
-                  d={calc.cascadePath}
-                  fill="none"
-                  stroke="#4f46e5"
-                  strokeWidth="3.2"
-                  strokeLinejoin="round"
-                />
-
-                {/* Cutoff markers */}
-                <line x1={calc.fLnX} y1={calc.minus3Y} x2={calc.fLnX} y2="176" stroke="#0284c7" strokeWidth="1.4" strokeDasharray="3 3" />
-                <line x1={calc.fHnX} y1={calc.minus3Y} x2={calc.fHnX} y2="176" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 3" />
-                <circle cx={calc.fLnX} cy={calc.minus3Y} r="4.5" fill="#0284c7" />
-                <circle cx={calc.fHnX} cy={calc.minus3Y} r="4.5" fill="#d97706" />
-
-                <text x={calc.fLnX + 6} y="168" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                  {renderSvgNotation('fL(n)', 9.5)}
-                </text>
-                <text x={calc.fHnX - 6} y="168" textAnchor="end" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                  {renderSvgNotation('fH(n)', 9.5)}
-                </text>
-
-                <text x="578" y="210" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                  Frequency f (Logarithmic Scale) →
-                </text>
-              </svg>
-
-              {/* Key Formulas Banner */}
-              <div className="rounded-lg bg-slate-900 text-slate-100 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-mono text-amber-300 font-semibold">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                  Identical <MathFormula formula="n" className="text-amber-300" />-Stage Laws:
-                </span>
-                <MathFormula
-                  formula="fL(n) = fL1 / √(2^(1/n) − 1)   |   fH(n) = fH1 · √(2^(1/n) − 1)"
-                  className="text-white"
-                />
+                  { n: 1, factor: '100%' },
+                  { n: 2, factor: '64.4%' },
+                  { n: 3, factor: '51.0%' },
+                  { n: 4, factor: '43.5%' },
+                ].map((item) => (
+                  <button
+                    key={item.n}
+                    type="button"
+                    onClick={() => setStageCount(item.n)}
+                    className={`rounded border px-1.5 py-1 transition-colors ${
+                      stageCount === item.n
+                        ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300'
+                    }`}
+                  >
+                    <div>n={item.n}</div>
+                    <div>{item.factor}</div>
+                  </button>
+                ))}
               </div>
+            </div>
+
+            <div className="lg:col-span-7 rounded-lg bg-slate-900 text-slate-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 font-mono text-amber-300 font-semibold">
+                <ArrowRight className="w-3.5 h-3.5" />
+                Identical <MathFormula formula="n" className="text-amber-300" />-Stage Laws:
+              </span>
+              <MathFormula
+                formula="fL(n) = fL1 / √(2^(1/n) − 1)   |   fH(n) = fH1 · √(2^(1/n) − 1)"
+                className="text-white"
+              />
             </div>
           </div>
         </div>

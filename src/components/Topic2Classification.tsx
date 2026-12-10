@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  ArrowDownRight,
   CheckCircle2,
   Cpu,
   Layers,
@@ -378,6 +379,83 @@ const FREQUENCY_BANDS: FreqBandSpec[] = [
     coupling: 'Microstrip / Transmission Line',
     applications: '5G cellular, Wi-Fi, radar, satellite downlinks',
     notes: 'Lumped resistors and wires behave like distributed transmission lines; designed with S-parameters and Smith charts.',
+  },
+];
+
+interface ParameterClassificationRow {
+  num: string;
+  parameter: string;
+  types: string[];
+  note?: string;
+  basis: string;
+  sectionId: string;
+  axis?: TaxonomyAxis;
+}
+
+const PARAMETER_CLASSIFICATION_ROWS: ParameterClassificationRow[] = [
+  {
+    num: '01',
+    parameter: 'Quantity Amplified',
+    types: ['Voltage', 'Current', 'Power'],
+    note: 'Two-port models also include Transconductance & Transresistance',
+    basis: 'Whether voltage, current, or output power is primarily boosted.',
+    sectionId: 't12-sec1',
+  },
+  {
+    num: '02',
+    parameter: 'Frequency Range',
+    types: ['DC', 'AF (Audio)', 'IF', 'RF', 'Video (Wideband)'],
+    note: 'Also extends to UHF / Microwave (300 MHz – 30+ GHz)',
+    basis: 'The frequency band the amplifier is designed to amplify cleanly.',
+    sectionId: 't12-sec3',
+    axis: 'frequency',
+  },
+  {
+    num: '03',
+    parameter: 'BJT Configuration',
+    types: ['CE (Common-Emitter)', 'CB (Common-Base)', 'CC (Common-Collector)'],
+    basis: 'Which transistor terminal is shared (AC ground) between input and output.',
+    sectionId: 't12-sec3',
+    axis: 'configuration',
+  },
+  {
+    num: '04',
+    parameter: 'Operating Class',
+    types: ['Class A', 'Class B', 'Class AB', 'Class C', 'Class D'],
+    basis: 'Q-point conduction angle θ (360° down to < 180°) or Class D PWM switching.',
+    sectionId: 't12-sec2',
+  },
+  {
+    num: '05',
+    parameter: 'Coupling Method',
+    types: ['RC', 'Transformer', 'Direct', 'LC (Tuned)'],
+    basis: 'How the AC signal passes between stages while managing DC bias.',
+    sectionId: 't12-sec3',
+    axis: 'coupling',
+  },
+  {
+    num: '06',
+    parameter: 'Number of Stages',
+    types: ['Single-Stage', 'Multistage'],
+    basis: 'Whether one transistor stage or multiple cascaded stages are used.',
+    sectionId: 't12-sec3',
+    axis: 'stages',
+  },
+  {
+    num: '07',
+    parameter: 'Signal Level',
+    types: ['Small-Signal', 'Large-Signal'],
+    basis: 'Whether input swing stays small & linear (mV) or drives high power (V / W).',
+    sectionId: 't12-sec3',
+    axis: 'signal',
+  },
+  {
+    num: '08',
+    parameter: 'Active Device Used',
+    types: ['BJT', 'JFET', 'MOSFET', 'Op-Amp (IC)'],
+    basis: 'The amplifying semiconductor or IC element used inside the stage.',
+    sectionId: 't12-sec3',
+    axis: 'device',
   },
 ];
 
@@ -975,6 +1053,18 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
     0
   );
 
+  const handleJumpToParameter = (sectionId: string, axis?: TaxonomyAxis) => {
+    if (axis) {
+      setTaxonomyAxis(axis);
+    }
+    requestAnimationFrame(() => {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  };
+
   // Compute waveform geometry for Section 02 (2 full cycles = 0°..720°)
   const waveformData = useMemo(() => {
     const xStart = 64;
@@ -1072,7 +1162,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
             1.2 Classification of Amplifiers
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
-            How engineers categorize amplifiers by input/output signal type (four canonical two-port models), operating class (Class A, AB, B, C), number of stages (single-stage vs. multistage), active device used (BJT, JFET, MOSFET, Op-Amp), frequency band, signal strength, coupling scheme, and configuration.
+            Amplifiers can be classified based on different engineering parameters. Review the complete parameter-by-parameter classification below, then click any parameter to jump straight to its interactive lab.
           </p>
         </div>
 
@@ -1091,9 +1181,95 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
       </div>
 
       {/* ====================================================================
-       * SECTION 01: FOUR FUNDAMENTAL AMPLIFIER TYPES (TWO-PORT MODELS)
+       * OVERVIEW: CLASSIFICATION OF AMPLIFIERS BASED ON DIFFERENT PARAMETERS
        * ==================================================================*/}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
+            OVERVIEW · CLASSIFICATION BASED ON PARAMETERS
+          </p>
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            How Amplifiers Are Classified Based on Different Parameters
+          </h3>
+          <p className="mt-1 text-sm text-slate-600 max-w-3xl">
+            Every amplifier can be categorized along <strong>8 key parameters</strong>. Click any row to jump directly to its interactive section below.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-mono font-semibold text-slate-600 uppercase tracking-wide">
+                <th className="py-3 pl-5 pr-3 w-12">#</th>
+                <th className="py-3 px-3 min-w-[190px]">Classification Basis</th>
+                <th className="py-3 px-3 min-w-[270px]">Important Types</th>
+                <th className="py-3 px-3 min-w-[240px] hidden lg:table-cell">What It Checks</th>
+                <th className="py-3 pl-3 pr-5 text-right w-28">Section</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 text-sm">
+              {PARAMETER_CLASSIFICATION_ROWS.map((row) => (
+                <tr
+                  key={row.num}
+                  onClick={() => handleJumpToParameter(row.sectionId, row.axis)}
+                  className="hover:bg-indigo-50/50 transition-colors cursor-pointer group"
+                >
+                  <td className="py-3 pl-5 pr-3 font-mono text-xs font-bold text-indigo-700 align-top">
+                    {row.num}
+                  </td>
+                  <td className="py-3 px-3 font-bold text-slate-900 align-top">
+                    <div>{row.parameter}</div>
+                    <div className="mt-0.5 text-xs font-normal text-slate-600 lg:hidden">
+                      {row.basis}
+                    </div>
+                  </td>
+                  <td className="py-3 px-3 text-slate-800 align-top">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 leading-snug">
+                      {row.types.map((typeName, idx) => (
+                        <React.Fragment key={typeName}>
+                          <span className="font-semibold text-slate-900">{typeName}</span>
+                          {idx < row.types.length - 1 && (
+                            <span className="text-slate-400 select-none">·</span>
+                          )}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                    {row.note && (
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        {row.note}
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-3 px-3 text-xs sm:text-sm text-slate-600 leading-snug align-top hidden lg:table-cell">
+                    {row.basis}
+                  </td>
+                  <td className="py-3 pl-3 pr-5 text-right align-top">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleJumpToParameter(row.sectionId, row.axis);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-colors whitespace-nowrap"
+                    >
+                      Explore
+                      <ArrowDownRight className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ====================================================================
+       * SECTION 01: FOUR FUNDAMENTAL AMPLIFIER TYPES (TWO-PORT MODELS)
+       * ==================================================================*/}
+      <section
+        id="t12-sec1"
+        className="scroll-mt-6 bg-white rounded-xl border border-slate-200 overflow-hidden"
+      >
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
           <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
             01. CLASSIFICATION BY INPUT / OUTPUT SIGNAL TYPE
@@ -1101,11 +1277,19 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
           <h3 className="text-lg sm:text-xl font-bold text-slate-900">
             The Four Fundamental Amplifier Types (Canonical Two-Port Models)
           </h3>
-          <div className="mt-2.5 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed max-w-4xl">
-            <strong className="text-indigo-900">Classification Criterion (Basis):</strong>{' '}
-            Classified by the <strong>nature of the input signal and output signal</strong>—whether the amplifier senses{' '}
-            <strong>voltage or current</strong> at its input port and delivers <strong>voltage or current</strong> at its output port (2 input choices × 2 output choices = 4 canonical controlled-source models). Click any type below to inspect its equivalent circuit and ideal{' '}
-            <MathFormula formula="Ri" /> / <MathFormula formula="Ro" /> requirements.
+          <div className="mt-2.5 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 max-w-4xl">
+            <div className="font-bold text-indigo-900">Basis of Classification:</div>
+            <ul className="mt-1 list-disc pl-5 space-y-0.5 leading-snug">
+              <li>
+                Depends on the <strong>input signal</strong> (voltage or current) and <strong>output signal</strong> (voltage or current).
+              </li>
+              <li>
+                2 input choices × 2 output choices = <strong>4 basic amplifier types</strong>.
+              </li>
+              <li>
+                Select a type below to view its circuit model and ideal <MathFormula formula="Ri" /> / <MathFormula formula="Ro" />.
+              </li>
+            </ul>
           </div>
 
           {/* 4-Type Interactive Selector */}
@@ -1459,46 +1643,22 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
       {/* ====================================================================
        * SECTION 02: OPERATING CLASSES (CLASS A, AB, B, C) WAVEFORM LAB
        * ==================================================================*/}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-mono font-semibold text-emerald-700 mb-1">
-                02. CLASSIFICATION BY OPERATING POINT &amp; CONDUCTION ANGLE
-              </p>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                Amplifier Classes — Class A, AB, B &amp; C Interactive Waveform Lab
-              </h3>
-              <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-                Where the DC Q-point sits determines what fraction of the 360° input sine wave causes collector current to flow (the{' '}
-                <strong>conduction angle θ</strong>). Click a class or drag the conduction-angle slider to see the exact linearity-versus-efficiency trade-off.
-              </p>
-            </div>
-
-            {/* Class Preset Buttons */}
-            <div
-              className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg shrink-0"
-              role="group"
-              aria-label="Select amplifier operating class"
-            >
-              {AMP_CLASSES.map((cls) => {
-                const isActive = activeClass.id === cls.id;
-                return (
-                  <button
-                    key={cls.id}
-                    type="button"
-                    onClick={() => setConductionAngle(cls.defaultAngle)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'bg-slate-900 text-white shadow-xs'
-                        : 'text-slate-700 hover:text-slate-900'
-                    }`}
-                  >
-                    {cls.name}
-                  </button>
-                );
-              })}
-            </div>
+      <section
+        id="t12-sec2"
+        className="scroll-mt-6 bg-white rounded-xl border border-slate-200 overflow-hidden"
+      >
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+          <div>
+            <p className="text-xs font-mono font-semibold text-emerald-700 mb-1">
+              02. CLASSIFICATION BY OPERATING POINT &amp; CONDUCTION ANGLE
+            </p>
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+              Amplifier Classes — Class A, B, AB, C &amp; D
+            </h3>
+            <p className="mt-1 text-sm text-slate-600 max-w-3xl">
+              For linear classes (A, AB, B, C), the DC Q-point sets the{' '}
+              <strong>conduction angle θ</strong> of the 360° input cycle; <strong>Class D</strong> operates transistors strictly as fast ON/OFF PWM switches for &gt;90% efficiency. Use the controls right below the waveform to compare linearity versus efficiency live.
+            </p>
           </div>
         </div>
 
@@ -1643,19 +1803,42 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                 </text>
               </svg>
 
-              {/* Live Conduction Angle Slider */}
-              <div className="rounded-lg bg-white border border-slate-200 p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-xs">
+              {/* Live Class Preset Buttons + Conduction Angle Slider (Directly Below Waveform) */}
+              <div className="rounded-lg bg-white border border-indigo-200/80 p-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="conduction-angle-slider"
-                    className="font-semibold text-slate-700 inline-flex items-center gap-1.5"
+                    className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
-                    Adjust Conduction Angle (θ)
+                    Conduction Angle (θ):{' '}
+                    <span className="font-mono font-bold text-indigo-700 tabular-nums">
+                      {conductionAngle}° ({((conductionAngle / 360) * 100).toFixed(0)}%)
+                    </span>
                   </label>
-                  <span className="font-mono font-bold text-indigo-700 tabular-nums">
-                    θ = {conductionAngle}° ({((conductionAngle / 360) * 100).toFixed(0)}% of cycle)
-                  </span>
+                  <div
+                    className="inline-flex items-center p-0.5 bg-slate-100 border border-slate-200 rounded-lg"
+                    role="group"
+                    aria-label="Select amplifier operating class"
+                  >
+                    {AMP_CLASSES.map((cls) => {
+                      const isActive = activeClass.id === cls.id;
+                      return (
+                        <button
+                          key={cls.id}
+                          type="button"
+                          onClick={() => setConductionAngle(cls.defaultAngle)}
+                          className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                            isActive
+                              ? 'bg-slate-900 text-white shadow-xs'
+                              : 'text-slate-700 hover:text-slate-900'
+                          }`}
+                        >
+                          {cls.name}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <input
                   id="conduction-angle-slider"
@@ -1774,6 +1957,24 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                     </tr>
                   );
                 })}
+                <tr className="bg-sky-50/40">
+                  <td className="px-4 py-2.5 font-bold text-slate-900">Class D</td>
+                  <td className="px-3.5 py-2.5 font-mono text-xs text-sky-700 font-semibold">
+                    Switching (PWM)
+                  </td>
+                  <td className="px-3.5 py-2.5 text-slate-700">
+                    Fully ON or Fully OFF (Switch)
+                  </td>
+                  <td className="px-3.5 py-2.5 font-mono text-xs font-semibold text-emerald-700">
+                    &gt; 90% (up to ~95%)
+                  </td>
+                  <td className="px-3.5 py-2.5 text-slate-700">
+                    Very Low (after LC low-pass filter)
+                  </td>
+                  <td className="px-4 py-2.5 text-slate-600">
+                    Smartphones, Bluetooth speakers, subwoofers, high-power compact audio
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -1783,7 +1984,10 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
       {/* ====================================================================
        * SECTION 03: STAGES, ACTIVE DEVICE, FREQUENCY, SIGNAL, COUPLING & CONFIG
        * ==================================================================*/}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <section
+        id="t12-sec3"
+        className="scroll-mt-6 bg-white rounded-xl border border-slate-200 overflow-hidden"
+      >
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
           <div className="flex flex-col gap-4">
             <div>
@@ -2256,27 +2460,41 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                   : 'Negative Input Half-Cycle: iB ↓ → iC ↓ (0° In-Phase), vCE ↑ (180° Inverted)';
 
             return (
-              <div className="space-y-5">
-                {/* Interactive Phase-Shift Control Bar */}
-                <div className="rounded-xl border border-indigo-200 bg-slate-50/90 p-4 space-y-3">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div>
-                      <div className="text-[11px] font-mono font-bold text-indigo-700 uppercase">
-                        Interactive 180° Phase-Shift Explorer (Synchronized Across Both Graphs)
-                      </div>
-                      <p className="text-xs text-slate-600 mt-0.5">
-                        Press <strong>Play</strong> or scrub the input phase angle{' '}
-                        <MathFormula formula="ωt" /> to watch the operating point move along the load line while{' '}
-                        <MathFormula formula="ic" /> tracks <MathFormula formula="ib" /> in phase and{' '}
-                        <MathFormula formula="vce" /> swings <strong>180° opposite</strong>.
-                      </p>
+              <div className="space-y-4">
+                {/* Top Row: Synchronized Small-Signal vs Large-Signal Waveforms */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-indigo-800">
+                        SMALL-SIGNAL (VOLTAGE) AMPLIFIER · TINY LINEAR SWING
+                      </span>
+                      <Activity className="w-4 h-4 text-indigo-600 shrink-0" />
                     </div>
+                    <SignalStrengthCeGraph mode="small" phaseDeg={signalPhaseDeg} />
+                  </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-amber-800">
+                        LARGE-SIGNAL (POWER) AMPLIFIER · FULL LOAD-LINE SWING
+                      </span>
+                      <Cpu className="w-4 h-4 text-amber-600 shrink-0" />
+                    </div>
+                    <SignalStrengthCeGraph mode="large" phaseDeg={signalPhaseDeg} />
+                  </div>
+                </div>
+
+                {/* Interactive 180° Phase-Shift Control Bar — Directly Below Both Waveforms */}
+                <div className="rounded-xl border border-indigo-200 bg-slate-50/90 p-3.5 space-y-2.5">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-mono font-bold text-indigo-700 uppercase">
+                        180° Phase-Shift Controls
+                      </span>
                       <button
                         type="button"
                         onClick={() => setIsPlayingSignalPhase((p) => !p)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
                           isPlayingSignalPhase
                             ? 'bg-rose-600 text-white hover:bg-rose-700'
                             : 'bg-indigo-600 text-white hover:bg-indigo-700'
@@ -2310,7 +2528,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                               setIsPlayingSignalPhase(false);
                               setSignalPhaseDeg(preset.deg);
                             }}
-                            className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors whitespace-nowrap ${
+                            className={`px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border transition-colors whitespace-nowrap ${
                               isNear
                                 ? 'bg-slate-900 text-white border-slate-900'
                                 : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60'
@@ -2321,30 +2539,9 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                         );
                       })}
                     </div>
-                  </div>
 
-                  {/* Phase Angle Slider + Live Phase Direction Readout */}
-                  <div className="flex flex-col md:flex-row md:items-center gap-3 pt-1">
-                    <div className="flex items-center gap-3 flex-1">
-                      <span className="text-xs font-mono font-bold text-slate-700 whitespace-nowrap w-24">
-                        <MathFormula formula="ωt" /> = {Math.round(signalPhaseDeg)}°
-                      </span>
-                      <input
-                        type="range"
-                        min={0}
-                        max={540}
-                        step={1}
-                        value={Math.round(signalPhaseDeg)}
-                        onChange={(e) => {
-                          setIsPlayingSignalPhase(false);
-                          setSignalPhaseDeg(Number(e.target.value));
-                        }}
-                        aria-label="Input AC signal phase angle in degrees"
-                        className="w-full accent-indigo-600 cursor-pointer"
-                      />
-                    </div>
                     <div
-                      className={`text-xs font-medium px-3 py-1.5 rounded-lg border shrink-0 ${
+                      className={`text-xs font-medium px-3 py-1 rounded-lg border shrink-0 ${
                         Math.abs(phaseSin) < 0.08
                           ? 'bg-white border-slate-200 text-slate-700'
                           : phaseSin > 0
@@ -2355,23 +2552,37 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                       {phaseState}
                     </div>
                   </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-mono font-bold text-slate-700 whitespace-nowrap w-24">
+                      <MathFormula formula="ωt" /> = {Math.round(signalPhaseDeg)}°
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={540}
+                      step={1}
+                      value={Math.round(signalPhaseDeg)}
+                      onChange={(e) => {
+                        setIsPlayingSignalPhase(false);
+                        setSignalPhaseDeg(Number(e.target.value));
+                      }}
+                      aria-label="Input AC signal phase angle in degrees"
+                      className="w-full accent-indigo-600 cursor-pointer"
+                    />
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 space-y-3.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-bold text-indigo-800">
-                        SMALL-SIGNAL (VOLTAGE) AMPLIFIER
-                      </span>
-                      <Activity className="w-4 h-4 text-indigo-600" />
+                {/* Comparison Notes Below Controls */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <div className="rounded-xl border border-indigo-200/80 bg-white p-4 space-y-2">
+                    <div className="text-xs font-mono font-bold text-indigo-800">
+                      SMALL-SIGNAL (VOLTAGE) AMPLIFIER SUMMARY
                     </div>
-                    <p className="text-sm text-slate-700 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                       Handles tiny microvolt-to-millivolt inputs (like microphones or sensors) where the Bipolar Junction Transistor (BJT) stays strictly inside a tiny linear patch around its Direct Current (DC) Q-point.
                     </p>
-
-                    <SignalStrengthCeGraph mode="small" phaseDeg={signalPhaseDeg} />
-
-                    <ul className="space-y-1.5 text-xs text-slate-700">
+                    <ul className="space-y-1 text-xs text-slate-700">
                       <li><strong>Primary Goal:</strong> Maximize voltage gain (<MathFormula formula="Av" />) and minimize noise/distortion.</li>
                       <li><strong>Load-Line Excursion:</strong> Very small (<MathFormula formula="ΔIC = ±0.9 mA" />, <MathFormula formula="ΔVCE = ∓0.9 V" />) — stays far away from Saturation and Cutoff, so output waveforms are virtually distortion-free.</li>
                       <li><strong>Typical Load &amp; Class:</strong> High impedance (next stage <MathFormula formula="Ri" />, kΩ range); always <strong>Class A</strong> (360° linear conduction).</li>
@@ -2379,20 +2590,14 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                     </ul>
                   </div>
 
-                  <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 space-y-3.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-bold text-amber-800">
-                        LARGE-SIGNAL (POWER) AMPLIFIER
-                      </span>
-                      <Cpu className="w-4 h-4 text-amber-600" />
+                  <div className="rounded-xl border border-amber-200/80 bg-white p-4 space-y-2">
+                    <div className="text-xs font-mono font-bold text-amber-800">
+                      LARGE-SIGNAL (POWER) AMPLIFIER SUMMARY
                     </div>
-                    <p className="text-sm text-slate-700 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                       Delivers large output voltage and current swings (watts of Alternating Current (AC) power) across almost the entire Common-Emitter (CE) load line into heavy low-impedance loads like an 8 Ω speaker or Radio Frequency (RF) antenna.
                     </p>
-
-                    <SignalStrengthCeGraph mode="large" phaseDeg={signalPhaseDeg} />
-
-                    <ul className="space-y-1.5 text-xs text-slate-700">
+                    <ul className="space-y-1 text-xs text-slate-700">
                       <li><strong>Primary Goal:</strong> Maximize power efficiency (<MathFormula formula="η = PAC / PDC" />) and safe heat dissipation (<MathFormula formula="PD" />).</li>
                       <li><strong>Load-Line Excursion:</strong> Full swing (<MathFormula formula="ΔIC = ±4.0 mA" />, <MathFormula formula="ΔVCE = ∓4.0 V" />) from near <strong>Saturation</strong> to near <strong>Cutoff</strong> — encounters nonlinear edge curvature, requiring graphical load-line analysis.</li>
                       <li><strong>Typical Load &amp; Class:</strong> Low impedance (4–8 Ω speakers, 50 Ω antennas); <strong>Class AB</strong>, <strong>Class B</strong>, or <strong>Class C</strong>.</li>

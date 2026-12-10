@@ -781,30 +781,16 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
        * ==================================================================*/}
       <section id="t13-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-rose-50/40 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-mono font-semibold text-rose-700 mb-1">
-                STEP 03 · FAMILY 2 (PART A) — SINGLE-TONE NONLINEAR DISTORTION
-              </p>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                Total Harmonic Distortion (THD), Clipping &amp; Class B Crossover Lab
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Feed <strong>one pure sine wave</strong> (<MathFormula formula="f1" />, e.g., <MathFormula formula="1 kHz" />) into a nonlinear stage. Transistor curvature, supply-rail clipping, or a Class B <MathFormula formula="0.7 V" /> dead-zone bends the sine wave and splits energy into unwanted integer multiples (<MathFormula formula="2f1, 3f1, 4f1, ..." />).
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                const idx = LAB_PRESETS.findIndex((p) => p.id === activePresetId);
-                const next = LAB_PRESETS[(idx + 1) % LAB_PRESETS.length];
-                applyPreset(next);
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
-            >
-              Next Demo Scenario →
-            </button>
+          <div>
+            <p className="text-xs font-mono font-semibold text-rose-700 mb-1">
+              STEP 03 · FAMILY 2 (PART A) — SINGLE-TONE NONLINEAR DISTORTION
+            </p>
+            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+              Total Harmonic Distortion (THD), Clipping &amp; Class B Crossover Lab
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Feed <strong>one pure sine wave</strong> (<MathFormula formula="f1" />, e.g., <MathFormula formula="1 kHz" />) into a nonlinear stage. Transistor curvature, supply-rail clipping, or a Class B <MathFormula formula="0.7 V" /> dead-zone bends the sine wave and splits energy into unwanted integer multiples (<MathFormula formula="2f1, 3f1, 4f1, ..." />).
+            </p>
           </div>
 
           {/* Clear Output Amplitude Key (I1, I2, I3, I4) + 3 Governing Formulas (Single Authoritative Spot) */}
@@ -867,40 +853,13 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
             </div>
           </div>
 
-          {/* Numbered 1→5 Guided Walkthrough Preset Buttons */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Distortion presets">
-            {LAB_PRESETS.map((p) => {
-              const isSelected = activePresetId === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => applyPreset(p)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
-                    isSelected
-                      ? 'bg-slate-900 border-slate-900 text-white'
-                      : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {activePreset && (
-            <div className="rounded-lg bg-white border border-indigo-200/80 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
-              <strong className="text-indigo-800 mr-1.5">What to Observe:</strong>
-              <RichMathText text={activePreset.summary} inline />
-            </div>
-          )}
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6">
+        <div className="p-5 sm:p-6 space-y-4">
           {/* 4-Card Live Telemetry Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div
-              className={`rounded-xl border p-3.5 ${
+              className={`rounded-xl border px-3.5 py-2.5 ${
                 sim.severity.tone === 'emerald'
                   ? 'bg-emerald-50/60 border-emerald-200'
                   : sim.severity.tone === 'amber'
@@ -1159,18 +1118,43 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
             </div>
           </div>
 
-          {/* 4 Interactive Parameter Sliders + Engineering Remedies */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5">
+          {/* Unified Interactive Controls: Scenario Presets + 4 Parameter Sliders (Directly Below Signal & Spectrum) */}
+          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/30 p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
+              <span className="text-xs font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
-                Fine-Tune Amplifier Operating Conditions
+                INTERACTIVE DISTORTION CONTROLS &amp; SCENARIOS
               </span>
-              {activePreset && (
-                <span className="text-slate-500 hidden sm:inline">
-                  Preset: <strong className="text-slate-700">{activePreset.label}</strong>
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Distortion presets">
+                {LAB_PRESETS.map((p) => {
+                  const isSelected = activePresetId === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => applyPreset(p)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
+                        isSelected
+                          ? 'bg-slate-900 border-slate-900 text-white'
+                          : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = LAB_PRESETS.findIndex((p) => p.id === activePresetId);
+                    const next = LAB_PRESETS[(idx + 1) % LAB_PRESETS.length];
+                    applyPreset(next);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
+                >
+                  Next →
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1259,6 +1243,13 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
               </div>
             </div>
 
+            {activePreset && (
+              <div className="rounded-lg bg-white border border-indigo-200/80 px-3.5 py-2 text-xs text-slate-700 leading-relaxed">
+                <strong className="text-indigo-800 mr-1.5">What to Observe:</strong>
+                <RichMathText text={activePreset.summary} inline />
+              </div>
+            )}
+
             <div className="pt-2 border-t border-slate-200/80 text-xs text-emerald-900 bg-emerald-50/70 border border-emerald-200/70 rounded-lg px-3.5 py-2 leading-relaxed">
               <strong>Engineering Remedies for THD &amp; Crossover:</strong> Center the quiescent operating point (<MathFormula formula="VCEQ ≈ VCC / 2" />), keep input swing below rail clipping, use balanced push-pull stages (cancels even harmonics <MathFormula formula="D2, D4" />), bias Class B into <strong>Class AB</strong> to eliminate the <MathFormula formula="0.7 V" /> dead-zone, and apply negative feedback.
             </div>
@@ -1289,30 +1280,9 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                 <span className="font-mono text-xs font-bold text-slate-800">
                   FILTER DOORWAY TEST (<MathFormula formula="f1 = 10.0 MHz" />, <MathFormula formula="f2 = 10.1 MHz" />)
                 </span>
-                <div className="inline-flex p-0.5 bg-slate-200/80 rounded-lg">
-                  <button
-                    type="button"
-                    onClick={() => setImdFilterMode('normal')}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                      imdFilterMode === 'normal'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'text-slate-700 hover:text-slate-900'
-                    }`}
-                  >
-                    1. Normal Filter (9.8–10.3 MHz)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setImdFilterMode('tight')}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                      imdFilterMode === 'tight'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'text-slate-700 hover:text-slate-900'
-                    }`}
-                  >
-                    2. Shrink Filter to Block IMD
-                  </button>
-                </div>
+                <span className="text-[11px] font-mono font-semibold text-amber-700">
+                  {imdFilterMode === 'normal' ? 'NORMAL FILTER ACTIVE' : 'NARROWED FILTER ACTIVE'}
+                </span>
               </div>
 
               <svg
@@ -1456,6 +1426,37 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                   );
                 })}
               </svg>
+
+              {/* Interactive Filter Mode Toggle Directly Below Spectrum */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-amber-200/80 px-3 py-2">
+                <span className="text-[11px] font-mono font-bold text-slate-700">
+                  TEST FILTER BANDWIDTH:
+                </span>
+                <div className="inline-flex p-0.5 bg-slate-200/80 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setImdFilterMode('normal')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                      imdFilterMode === 'normal'
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'text-slate-700 hover:text-slate-900'
+                    }`}
+                  >
+                    1. Normal Filter (9.8–10.3 MHz)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImdFilterMode('tight')}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                      imdFilterMode === 'tight'
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'text-slate-700 hover:text-slate-900'
+                    }`}
+                  >
+                    2. Shrink Filter to Block IMD
+                  </button>
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-slate-200/80 text-[11px] font-medium text-slate-700">
                 <span className="inline-flex items-center gap-1.5">

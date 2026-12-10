@@ -7,7 +7,7 @@ import {
   TrendingDown,
   Zap,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, renderSvgNotation } from './MathFormula';
 
 type PrimaryAnalysisId = 'dc' | 'ac';
 type AcSubTabId = 'midband' | 'low' | 'high';
@@ -1406,22 +1406,22 @@ const LowFreqEquivalentSvg: React.FC = () => (
     {/* Ground Bus */}
     <line x1="20" y1="252" x2="720" y2="252" stroke="#1e293b" strokeWidth="2.8" />
 
-    {/* Highlight Box 1: Input High-Pass Pole fL1 */}
+    {/* Highlight Box A: Input Coupling Capacitor fLi */}
     <rect x="66" y="40" width="184" height="202" rx="12" fill="#e0f2fe" fillOpacity="0.45" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="5 4" />
     <text x="158" y="27" textAnchor="middle" fill="#0369a1" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      POLE 1: {renderSvgNotation('fL1', 12)} ({renderSvgNotation('CC1', 12)})
+      A: {renderSvgNotation('fLi', 12)} ({renderSvgNotation('CC1', 12)})
     </text>
 
-    {/* Highlight Box 3: Emitter Bypass Pole fLE */}
+    {/* Highlight Box C: Emitter Bypass Capacitor fLE */}
     <rect x="276" y="154" width="188" height="90" rx="12" fill="#fef3c7" fillOpacity="0.55" stroke="#d97706" strokeWidth="1.8" strokeDasharray="5 4" />
     <text x="370" y="278" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      POLE 3: {renderSvgNotation('fLE', 12)} ({renderSvgNotation('CE', 12)} ∥ {renderSvgNotation('RE', 12)})
+      C: {renderSvgNotation('fLE', 12)} ({renderSvgNotation('CE', 12)} ∥ {renderSvgNotation('RE', 12)})
     </text>
 
-    {/* Highlight Box 2: Output High-Pass Pole fL2 */}
+    {/* Highlight Box B: Output Coupling Capacitor fLo */}
     <rect x="498" y="40" width="194" height="202" rx="12" fill="#ecfdf5" fillOpacity="0.55" stroke="#059669" strokeWidth="1.8" strokeDasharray="5 4" />
     <text x="595" y="27" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      POLE 2: {renderSvgNotation('fL2', 12)} ({renderSvgNotation('CC2', 12)})
+      B: {renderSvgNotation('fLo', 12)} ({renderSvgNotation('CC2', 12)})
     </text>
 
     {/* Source vs */}
@@ -2434,62 +2434,81 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               </div>
             </div>
 
-            {/* Step-by-Step Low-Frequency Derivation */}
-            <div className="space-y-3.5">
-                <StepBlock number="Step 1" title="Why Gain Rolls Off at Low Frequencies (f < fL)" accent="sky">
-                  <p>
-                    As signal frequency <MathFormula formula="f" /> drops toward <MathFormula formula="0 Hz" />, the reactance <MathFormula formula="XC = 1 / (2πf·C)" /> of the three external capacitors (<MathFormula formula="CC1, CC2, CE" />) grows large and can no longer be treated as a short circuit. Meanwhile, internal transistor capacitances (<MathFormula formula="Cπ, Cµ" /> in <MathFormula formula="pF" />) have megaohm reactances and remain open circuits. Each external capacitor forms a <strong>high-pass RC network</strong> with its own corner frequency.
-                  </p>
-                </StepBlock>
+            {/* Clean Classroom Low-Frequency Breakdown (A, B, C + Overall fL + Internal Caps) */}
+            <div className="space-y-4">
+              <StepBlock number="A" title="Input Coupling Capacitor (CC1)" accent="sky">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>Passes the input AC signal to the transistor.</li>
+                  <li>Blocks DC from the signal source.</li>
+                  <li>At low frequencies, its reactance (<MathFormula formula="XC = 1 / (2πf·CC1)" />) increases.</li>
+                  <li>Therefore, less input signal reaches the transistor.</li>
+                </ul>
+                <p className="text-xs font-semibold text-slate-600 pt-1">
+                  Its corner frequency is:
+                </p>
+                <div className="rounded-lg border-2 border-sky-300 bg-white px-4 py-2.5">
+                  <MathFormula display formula="fLi = 1 / [ 2π · CC1 · (RS + Rin) ]" />
+                </div>
+              </StepBlock>
 
-                <StepBlock number="Step 2" title="Input Coupling Pole (fL1) — Due to CC1" accent="slate">
-                  <p>
-                    Assuming <MathFormula formula="CC2" /> and <MathFormula formula="CE" /> are shorted while evaluating <MathFormula formula="CC1" />, the input loop forms a series voltage divider of source resistance <MathFormula formula="Rs" />, capacitor impedance <MathFormula formula="1 / (jωCC1)" />, and amplifier input resistance <MathFormula formula="Ri" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="vi / vs = Ri / [ Rs + Ri + 1 / (jωCC1) ] = [ Ri / (Rs + Ri) ] · [ j(f / fL1) / (1 + j(f / fL1)) ]"
-                  />
-                  <p>
-                    Gain falls by <MathFormula formula="−3 dB" /> (<MathFormula formula="0.707×" />) when capacitive reactance equals total loop resistance, <MathFormula formula="XCC1 = Rs + Ri" />:
-                  </p>
-                  <MathFormula display formula="fL1 = 1 / [ 2π · (Rs + Ri) · CC1 ]" />
-                </StepBlock>
+              <StepBlock number="B" title="Output Coupling Capacitor (CC2)" accent="emerald">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>Transfers the amplified AC signal to the load.</li>
+                  <li>Blocks DC from reaching the load.</li>
+                  <li>At low frequencies, its reactance (<MathFormula formula="XC = 1 / (2πf·CC2)" />) increases.</li>
+                  <li>Therefore, less output signal reaches the load.</li>
+                </ul>
+                <p className="text-xs font-semibold text-slate-600 pt-1">
+                  Its corner frequency is:
+                </p>
+                <div className="rounded-lg border-2 border-emerald-300 bg-white px-4 py-2.5">
+                  <MathFormula display formula="fLo = 1 / [ 2π · CC2 · (Rout + RL) ]" />
+                </div>
+              </StepBlock>
 
-                <StepBlock number="Step 3" title="Output Coupling Pole (fL2) — Due to CC2" accent="emerald">
-                  <p>
-                    At the collector port, the Norton/Thévenin output circuit (<MathFormula formula="Ro ≈ RC" />) drives load <MathFormula formula="RL" /> through series capacitor <MathFormula formula="CC2" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="vo / v'o = RL / [ RC + RL + 1 / (jωCC2) ]   ⇒   XCC2 = RC + RL   at   f = fL2"
-                  />
-                  <MathFormula display formula="fL2 = 1 / [ 2π · (RC + RL) · CC2 ]" />
-                </StepBlock>
+              <StepBlock number="C" title="Emitter Bypass Capacitor (CE)" accent="amber">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>Provides a low-reactance path for AC signals around <MathFormula formula="RE" />.</li>
+                  <li>At low frequencies, its reactance increases.</li>
+                  <li>More AC signal develops across <MathFormula formula="RE" />.</li>
+                  <li>Negative feedback increases and voltage gain decreases.</li>
+                </ul>
+                <p className="text-xs font-semibold text-slate-600 pt-1">
+                  Its approximate corner frequency is:
+                </p>
+                <div className="rounded-lg border-2 border-amber-300 bg-white px-4 py-2.5">
+                  <MathFormula display formula="fLE = 1 / ( 2π · CE · RCE )" />
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 pt-0.5">
+                  Here, <MathFormula formula="RCE" /> is the equivalent resistance seen by the emitter bypass capacitor (<MathFormula formula="RCE = RE ∥ [ re + (RS ∥ R1 ∥ R2) / (β + 1) ]" />).
+                </p>
+              </StepBlock>
 
-                <StepBlock number="Step 4" title="Emitter Bypass Pole (fLE) — Due to CE" accent="amber">
-                  <p>
-                    Looking from <MathFormula formula="CE" /> into the emitter node, <MathFormula formula="CE" /> sees <MathFormula formula="RE" /> in parallel with the resistance looking up into the transistor emitter. From the emitter side, base-side resistance <MathFormula formula="R's = Rs ∥ R1 ∥ R2" /> is divided down by <MathFormula formula="(β + 1)" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="Re,eq = RE ∥ [ re + R's / (β + 1) ]     where   re = rπ / (β + 1) ≈ 1 / gm"
-                  />
-                  <MathFormula display formula="fLE = 1 / ( 2π · Re,eq · CE )" />
-                  <p className="text-xs text-slate-600">
-                    <strong>Practical Design Rule:</strong> Because <MathFormula formula="re ≈ 20 Ω" /> and <MathFormula formula="R's / (β + 1)" /> is only a few ohms, <MathFormula formula="Re,eq" /> is typically <MathFormula formula="20 Ω–40 Ω" />—much smaller than <MathFormula formula="Rs + Ri" /> or <MathFormula formula="RC + RL" />. Therefore, <MathFormula formula="CE" /> must be <strong>10× to 50× larger</strong> (e.g., <MathFormula formula="100 µF–470 µF" />) than <MathFormula formula="CC1" /> or <MathFormula formula="CC2" />!
-                  </p>
-                </StepBlock>
+              <StepBlock number="2" title="Overall Lower Cutoff Frequency (fL)" accent="indigo">
+                <p className="text-sm text-slate-700">
+                  The three external capacitors combine to set the overall lower <MathFormula formula="−3 dB" /> cutoff frequency (dominated by whichever corner frequency is highest):
+                </p>
+                <div className="rounded-lg border-2 border-indigo-300 bg-white px-4 py-2.5">
+                  <MathFormula display formula="fL ≈ √( fLi² + fLo² + fLE² )" />
+                </div>
+              </StepBlock>
 
-                <StepBlock number="Step 5" title="Combining Poles to Find Overall Lower Cutoff (fL)" accent="indigo">
-                  <p>
-                    By the Short-Circuit Time Constant (SCTC) and root-sum-of-squares approximations for non-interacting low-frequency poles:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="fL ≈ √( fL1² + fL2² + fLE² )     (dominated by whichever single pole is highest)"
-                  />
-                </StepBlock>
+              <StepBlock number="3" title="What About Internal Transistor Capacitances?" accent="slate">
+                <p className="text-sm text-slate-700">
+                  The transistor has two important internal capacitances:
+                </p>
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <MathFormula formula="Cπ" />: Base–emitter capacitance.
+                  </li>
+                  <li>
+                    <MathFormula formula="Cµ" />: Base–collector capacitance.
+                  </li>
+                </ul>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  These capacitances are generally in the <strong>picofarad (pF)</strong> range. At low frequencies, their reactances (<MathFormula formula="XC = 1 / (2πf·C)" />) are <strong>very high</strong>, so they behave as <strong>open circuits</strong> and do not affect the low-frequency response.
+                </p>
+              </StepBlock>
             </div>
           </div>
         )}
@@ -2508,74 +2527,85 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               </div>
             </div>
 
-            {/* Step-by-Step High-Frequency & Miller Derivation */}
-            <div className="space-y-3.5">
-                <StepBlock number="Step 1" title="Why Gain Rolls Off at High Frequencies (f > fH)" accent="slate">
-                  <p>
-                    At high frequencies (<MathFormula formula="kHz–MHz" />), large external capacitors (<MathFormula formula="CC1, CC2, CE" />) have negligible reactance and act as dead shorts. Instead, tiny internal BJT junction capacitances—Base-Emitter diffusion/depletion capacitance <MathFormula formula="Cπ" /> and Base-Collector junction capacitance <MathFormula formula="Cµ" />—develop low reactance and shunt AC signal current to ground.
-                  </p>
-                </StepBlock>
+            {/* Clean Classroom High-Frequency Breakdown (A, B, C + Overall fH + External Caps) */}
+            <div className="space-y-4">
+              <StepBlock number="A" title="Base–Emitter Internal Capacitance (Cπ)" accent="sky">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>Exists internally across the base–emitter junction (in the picofarad, pF, range).</li>
+                  <li>At high frequencies, its reactance (<MathFormula formula="XC = 1 / (2πf·Cπ)" />) decreases.</li>
+                  <li>It shunts part of the high-frequency input AC signal to ground.</li>
+                  <li>Therefore, less input voltage (<MathFormula formula="vπ" />) drives the transistor.</li>
+                </ul>
+              </StepBlock>
 
-                <StepBlock number="Step 2" title="Step-by-Step Proof of Miller's Theorem on Feedback Capacitance Cµ" accent="amber">
-                  <p>
-                    Notice that <MathFormula formula="Cµ" /> is NOT connected to ground—it bridges the input base node (voltage <MathFormula formula="vπ" />) and the collector output node (voltage <MathFormula formula="vo = Avmid · vπ" />). Write the AC current <MathFormula formula="iµ" /> flowing through <MathFormula formula="Cµ" /> from base to collector:
-                  </p>
+              <StepBlock number="B" title="Base–Collector Capacitance (Cµ) & Miller Effect" accent="amber">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>Connects between the base (input) and collector (output) terminals.</li>
+                  <li>Because the Common-Emitter amplifier inverts and amplifies the signal (<MathFormula formula="Avmid = −|Avmid|" />), Miller&apos;s theorem splits <MathFormula formula="Cµ" /> into grounded input and output capacitances.</li>
+                  <li>At the input side, <MathFormula formula="Cµ" /> is magnified by <MathFormula formula="(1 + |Avmid|)" />, making the effective input capacitance very large.</li>
+                  <li>This magnified capacitance pulls the upper cutoff frequency <MathFormula formula="fH" /> downward.</li>
+                </ul>
+                <p className="text-xs font-semibold text-slate-600 pt-1">
+                  Its Miller input and output capacitances are:
+                </p>
+                <div className="rounded-lg border-2 border-amber-300 bg-white px-4 py-2.5">
                   <MathFormula
                     display
-                    formula="iµ = (vπ − vo) · jωCµ = (vπ − Avmid · vπ) · jωCµ = jω · [ Cµ · (1 − Avmid) ] · vπ"
+                    formula="CM,in = Cµ · (1 + |Avmid|)     and     CM,out = Cµ · (1 + 1 / |Avmid|) ≈ Cµ"
                   />
-                  <p>
-                    Because the Common-Emitter amplifier is <strong>inverting</strong> (<MathFormula formula="Avmid = −|Avmid| = −gm · R'L" />), subtracting a negative gain turns the minus sign into a <strong>plus sign</strong>:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="iµ = jω · [ Cµ · (1 + |Avmid|) ] · vπ   ⇒   CM,in = Cµ · (1 + |Avmid|) = Cµ · (1 + gm · R'L)"
-                  />
-                  <p>
-                    Applying the same current relation from the output side splits <MathFormula formula="Cµ" /> into a grounded output capacitance <MathFormula formula="CM,out" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="CM,out = Cµ · ( 1 + 1 / |Avmid| ) ≈ Cµ     (for |Avmid| ≫ 1)"
-                  />
-                  <p className="text-xs text-slate-600">
-                    <strong>Physical Intuition:</strong> When the base swings up by <MathFormula formula="+1 mV" />, the inverted collector swings down by <MathFormula formula="−117.5 mV" />, placing <MathFormula formula="118.5 mV" /> across <MathFormula formula="Cµ" />. Drawing <MathFormula formula="118.5×" /> more charging current from the input makes a tiny <MathFormula formula="2 pF" /> capacitance look like <MathFormula formula="237 pF" />!
-                  </p>
-                </StepBlock>
+                </div>
+              </StepBlock>
 
-                <StepBlock number="Step 3" title="Derive Total Input Capacitance (CT,in) and Upper 3-dB Cutoff (fH)" accent="indigo">
-                  <p>
-                    Now <MathFormula formula="Cπ" /> and <MathFormula formula="CM,in" /> sit directly in parallel from the base node to AC ground:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="CT,in = Cπ + CM,in = Cπ + Cµ · (1 + |Avmid|)"
-                  />
-                  <p>
-                    Finding the Thévenin resistance seen by <MathFormula formula="CT,in" /> (setting <MathFormula formula="vs = 0" />) puts source resistance <MathFormula formula="Rs" /> in parallel with <MathFormula formula="R1 ∥ R2 ∥ rπ = Ri" />:
-                  </p>
-                  <MathFormula display formula="R'sig = Rs ∥ R1 ∥ R2 ∥ rπ = Rs ∥ Ri" />
-                  <p>
-                    <MathFormula formula="R'sig" /> and <MathFormula formula="CT,in" /> form a first-order low-pass RC filter whose transfer function drops to <MathFormula formula="−3 dB" /> (<MathFormula formula="1 / √2" />) when <MathFormula formula="XCT = R'sig" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="Av(f) = Avmid / [ 1 + j · (f / fH) ]   ⇒   fH = 1 / ( 2π · R'sig · CT,in )"
-                  />
-                  <MathFormula
-                    display
-                    formula="fH = 1 / [ 2π · (Rs ∥ Ri) · ( Cπ + Cµ · (1 + gm · R'L) ) ]"
-                  />
-                </StepBlock>
+              <StepBlock number="C" title="Input & Output High-Frequency Corner Frequencies (fHi, fHo)" accent="emerald">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>Total input capacitance <MathFormula formula="CT,in = Cπ + CM,in" /> appears across <MathFormula formula="R'sig = RS ∥ Rin" />.</li>
+                  <li>Total output capacitance <MathFormula formula="CT,out = CM,out + Cstray" /> appears across <MathFormula formula="R'L = RC ∥ RL" />.</li>
+                  <li>Both act as low-pass RC networks that attenuate high-frequency signals.</li>
+                </ul>
+                <p className="text-xs font-semibold text-slate-600 pt-1">
+                  Their input and output corner frequencies are:
+                </p>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+                  <div className="rounded-lg border-2 border-emerald-300 bg-white px-3.5 py-2.5">
+                    <MathFormula display formula="fHi = 1 / [ 2π · (RS ∥ Rin) · (Cπ + CM,in) ]" />
+                  </div>
+                  <div className="rounded-lg border-2 border-emerald-300 bg-white px-3.5 py-2.5">
+                    <MathFormula display formula="fHo = 1 / [ 2π · (RC ∥ RL) · (CM,out + Cstray) ]" />
+                  </div>
+                </div>
+              </StepBlock>
 
-                <StepBlock number="Step 4" title="Why the Miller Effect Causes the Gain–Bandwidth Trade-Off" accent="emerald">
-                  <p>
-                    <RichMathText
-                      inline
-                      text="Look directly at the denominator of `fH`: raising `IC` or `RC` boosts midband gain `|Avmid| = gm · R'L`, which linearly multiplies `CM,in = Cµ(1 + |Avmid|)` and drags `fH` **downward**! This Miller bottleneck is the exact reason engineers invented the **Cascode Amplifier** (Topic 1.7) to hold Stage 1 gain at `−1` so `CM,in` shrinks to just `2·Cµ`."
-                    />
-                  </p>
-                </StepBlock>
+              <StepBlock number="2" title="Overall Upper Cutoff Frequency (fH)" accent="indigo">
+                <p className="text-sm text-slate-700">
+                  Because Miller multiplication makes <MathFormula formula="CM,in" /> very large, the input corner frequency <MathFormula formula="fHi" /> is usually much lower than <MathFormula formula="fHo" /> and dominates the overall upper <MathFormula formula="−3 dB" /> cutoff frequency:
+                </p>
+                <div className="rounded-lg border-2 border-indigo-300 bg-white px-4 py-2.5">
+                  <MathFormula
+                    display
+                    formula="fH ≈ fHi = 1 / [ 2π · (RS ∥ Rin) · ( Cπ + Cµ · (1 + |Avmid|) ) ]"
+                  />
+                </div>
+              </StepBlock>
+
+              <StepBlock number="3" title="What About External Coupling & Bypass Capacitors?" accent="slate">
+                <p className="text-sm text-slate-700">
+                  The amplifier has three large external capacitors:
+                </p>
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <MathFormula formula="CC1" />: Input coupling capacitor.
+                  </li>
+                  <li>
+                    <MathFormula formula="CC2" />: Output coupling capacitor.
+                  </li>
+                  <li>
+                    <MathFormula formula="CE" />: Emitter bypass capacitor.
+                  </li>
+                </ul>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  These capacitors are generally in the <strong>microfarad (µF)</strong> range. At high frequencies, their reactances (<MathFormula formula="XC = 1 / (2πf·C)" />) are <strong>very small (near 0 Ω)</strong>, so they behave as <strong>short circuits</strong> and do not cause high-frequency roll-off.
+                </p>
+              </StepBlock>
             </div>
           </div>
         )}

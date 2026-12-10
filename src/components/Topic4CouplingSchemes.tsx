@@ -28,8 +28,9 @@ interface CouplingSchemeSpec {
   element: string;
   accent: 'indigo' | 'amber' | 'emerald';
   tagline: string;
-  dcBehavior: string;
-  acBehavior: string;
+  simpleBullets: string[];
+  dcBehavior: string[];
+  acBehavior: string[];
   keyFormula: string;
   strengths: string[];
   limitations: string[];
@@ -45,10 +46,21 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
     accent: 'indigo',
     tagline:
       'Blocks DC completely while passing midband AC—the standard workhorse for discrete audio and general-purpose voltage amplifiers.',
-    dcBehavior:
-      'Complete DC isolation: at `f = 0 Hz`, capacitive reactance `XC = 1 / (2πf·CC) → ∞`, so Stage 1’s collector DC voltage never disturbs Stage 2’s base bias (`Q`-point).',
-    acBehavior:
-      'At midband frequencies, `XC ≈ 0 Ω` (AC short), delivering the AC signal directly to Stage 2. Gain stays flat across a wide audio/midband range.',
+    simpleBullets: [
+      'Uses a coupling capacitor (`CC`).',
+      'Blocks DC and passes AC signals.',
+      'Low cost with flat midband response (cannot amplify DC).',
+    ],
+    dcBehavior: [
+      '`CC` acts as an open circuit at DC (`f = 0 Hz`).',
+      'Blocks Stage 1 DC voltage from reaching Stage 2.',
+      'Each stage keeps an independent `Q`-point.',
+    ],
+    acBehavior: [
+      '`CC` acts as a short circuit at midband AC.',
+      'Passes the AC signal directly to Stage 2.',
+      'Gives flat gain across midband/audio frequencies.',
+    ],
     keyFormula: 'fL = 1 / [ 2π · (RC1 + Ri2) · CC ]',
     strengths: [
       'Compact, lightweight, and lowest cost among discrete coupling schemes.',
@@ -70,10 +82,21 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
     accent: 'amber',
     tagline:
       'Transfers AC via magnetic flux while providing galvanic DC isolation AND active impedance matching to maximize power transfer.',
-    dcBehavior:
-      'Complete galvanic DC isolation between primary and secondary windings; primary winding has very low DC resistance, saving DC power dissipation.',
-    acBehavior:
-      'Transforms load resistance by the square of the turns ratio (`R\'L = (N1 / N2)² · RL`), matching a high-`Ro` transistor output to a low-`RL` load.',
+    simpleBullets: [
+      'Uses an inter-stage transformer (`N1 : N2`).',
+      'Isolates DC and transfers AC magnetically.',
+      'Provides impedance matching & high power transfer (bulky & costly).',
+    ],
+    dcBehavior: [
+      'Complete DC isolation between primary and secondary.',
+      'Stage 1 DC bias cannot disturb Stage 2.',
+      'Low primary winding resistance saves DC power.',
+    ],
+    acBehavior: [
+      'Transfers AC magnetically via turns ratio (`N1 : N2`).',
+      'Matches high transistor output to a low load (`RL`).',
+      'Maximizes AC power transfer to the load.',
+    ],
     keyFormula: "R'L = (N1 / N2)² · RL = a² · RL",
     strengths: [
       'Excellent impedance matching—achieves maximum power transfer (`R\'L = Ro`) to low-resistance loads.',
@@ -95,10 +118,21 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
     accent: 'emerald',
     tagline:
       'Zero reactive coupling components—amplifies all the way down to DC (`0 Hz`) and serves as the universal architecture of modern Op-Amps and ICs.',
-    dcBehavior:
-      'DC voltages pass straight from Stage 1 output into Stage 2 input. Designers use complementary NPN–PNP stages, diode/Zener level shifters, or differential pairs to keep Q-points centered.',
-    acBehavior:
-      'Uniform, flat frequency response right down to `0 Hz` (no lower cutoff `fL`!), limited only at high frequencies by internal transistor capacitances (`Cπ, Cµ`).',
+    simpleBullets: [
+      'Direct wire connection (no capacitor or transformer).',
+      'Passes both DC (`0 Hz`) and AC signals.',
+      'Ideal for ICs and Op-Amps (sensitive to thermal drift).',
+    ],
+    dcBehavior: [
+      'No DC isolation—Stage 1 DC passes directly to Stage 2.',
+      'Bias voltages of stages interact directly.',
+      'Uses level shifting or differential pairs to keep `Q`-points active.',
+    ],
+    acBehavior: [
+      'Passes both DC (`0 Hz`) and AC signals cleanly.',
+      'No lower cutoff frequency (`fL = 0 Hz`).',
+      'High-frequency drop comes only from internal capacitances (`Cπ, Cµ`).',
+    ],
     keyFormula: 'ΔVo = |Av1 · Av2| · ΔVBE   (ΔVBE ≈ −2 mV/°C)',
     strengths: [
       'True DC (`0 Hz`) and ultra-low-frequency amplification (thermocouples, ECG, strain gauges).',
@@ -968,61 +1002,107 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
 
           <div className="p-5 sm:p-6 space-y-5">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-              <div className="lg:col-span-7 space-y-2.5">
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  <strong>The DC Bias Conflict:</strong> In a typical BJT amplifier, Stage 1’s collector sits at a high DC voltage (for example, <MathFormula formula="VCEQ ≈ +6.0 V" />), whereas Stage 2’s base needs a low DC bias (around <MathFormula formula="+1.7 V" />). If you connect Stage 1’s collector straight to Stage 2’s base without a coupling strategy, that <MathFormula formula="+6.0 V" /> floods Stage 2’s base and drives it into hard saturation!
-                </p>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  <strong>The Two Jobs of Every Coupling Scheme:</strong> A coupling network sitting between Stage 1 and Stage 2 must{' '}
-                  <strong>(1) pass the AC signal</strong> cleanly with minimum loss, and{' '}
-                  <strong>(2) protect or level-shift the DC Q-points</strong> so every transistor stays safely inside its active linear region.
-                </p>
+              <div className="lg:col-span-6 space-y-3">
+                <div className="rounded-lg bg-rose-50/60 border border-rose-200/80 p-3.5 space-y-1.5">
+                  <div className="text-xs font-mono font-bold text-rose-900 uppercase">
+                    1. DC Bias Conflict (Why Direct Connection Fails)
+                  </div>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
+                    <li>Stage 1 collector sits at a <strong>high DC voltage</strong> (e.g., <MathFormula formula="+6 V" />).</li>
+                    <li>Stage 2 base needs a <strong>low DC voltage</strong> (e.g., <MathFormula formula="+1.7 V" />).</li>
+                    <li>Connecting them directly upsets Stage 2&apos;s bias and pushes it into <strong>saturation</strong>.</li>
+                  </ul>
+                </div>
+
+                <div className="rounded-lg bg-emerald-50/60 border border-emerald-200/80 p-3.5 space-y-1.5">
+                  <div className="text-xs font-mono font-bold text-emerald-900 uppercase">
+                    2. Two Jobs of a Coupling Network
+                  </div>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
+                    <li><strong>Pass the AC signal</strong> cleanly from Stage 1 to Stage 2.</li>
+                    <li><strong>Isolate or manage DC bias</strong> so each transistor keeps its own Q-point.</li>
+                  </ul>
+                </div>
               </div>
 
-              {/* Clean Side-by-Side Visual: Naive Short vs Proper Coupling */}
-              <div className="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+              {/* High-Contrast Projector-Ready Visual: Direct Wire vs Coupling Network */}
+              <div className="lg:col-span-6 rounded-xl bg-white border-2 border-slate-200 p-3 sm:p-4 shadow-xs">
                 <svg
-                  viewBox="0 0 430 132"
+                  viewBox="0 0 520 256"
                   className="w-full h-auto block"
                   role="img"
                   aria-label="Comparison showing a naive wire causing DC bias conflict versus a coupling network isolating DC while passing AC"
                 >
-                  {/* Top row: Problem */}
-                  <rect x="8" y="8" width="414" height="52" rx="8" fill="#fff1f2" stroke="#fecdd3" strokeWidth="1.2" />
-                  <text x="20" y="25" fill="#9f1239" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    WITHOUT COUPLING STRATEGY (BIAS CLASH)
-                  </text>
-                  <rect x="20" y="32" width="110" height="21" rx="4" fill="#ffffff" stroke="#fda4af" />
-                  <text x="75" y="46" textAnchor="middle" fill="#881337" fontSize="9.5" fontWeight="700">
-                    Stage 1 Out (+6 V DC)
-                  </text>
-                  <line x1="130" y1="42" x2="212" y2="42" stroke="#e11d48" strokeWidth="2.2" />
-                  <text x="171" y="38" textAnchor="middle" fill="#be123c" fontSize="8.5" fontWeight="700">
-                    Floods DC!
-                  </text>
-                  <rect x="208" y="32" width="202" height="21" rx="4" fill="#ffffff" stroke="#fda4af" />
-                  <text x="309" y="46" textAnchor="middle" fill="#881337" fontSize="9" fontWeight="700">
-                    Stage 2 Base (+1.7 V) → Saturated!
+                  {/* Top Card: Problem (Without Coupling) */}
+                  <rect x="6" y="6" width="508" height="116" rx="12" fill="#fff1f2" stroke="#f43f5e" strokeWidth="2.2" />
+                  <rect x="6" y="6" width="508" height="34" rx="12" fill="#ffe4e6" stroke="#f43f5e" strokeWidth="1.6" />
+                  <text x="260" y="28" textAnchor="middle" fill="#9f1239" fontSize="12.5" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+                    1. WITHOUT COUPLING (DIRECT WIRE — BIAS CLASH)
                   </text>
 
-                  {/* Bottom row: Solution */}
-                  <rect x="8" y="70" width="414" height="54" rx="8" fill="#ecfdf5" stroke="#a7f3d0" strokeWidth="1.2" />
-                  <text x="20" y="87" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    WITH COUPLING NETWORK (AC TRANSFERRED, DC MANAGED)
+                  <rect x="20" y="54" width="142" height="54" rx="8" fill="#ffffff" stroke="#fb7185" strokeWidth="2" />
+                  <text x="91" y="76" textAnchor="middle" fill="#881337" fontSize="13.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                    Stage 1 Out
                   </text>
-                  <rect x="20" y="94" width="90" height="22" rx="4" fill="#ffffff" stroke="#6ee7b7" />
-                  <text x="65" y="108" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="700">
-                    Stage 1 (Q1)
+                  <text x="91" y="96" textAnchor="middle" fill="#be123c" fontSize="13" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+                    +6.0 V DC
                   </text>
-                  <line x1="110" y1="105" x2="132" y2="105" stroke="#059669" strokeWidth="2" />
-                  <rect x="132" y="92" width="166" height="26" rx="5" fill="#d1fae5" stroke="#059669" strokeWidth="1.5" />
-                  <text x="215" y="108" textAnchor="middle" fill="#064e3b" fontSize="9" fontWeight="700">
-                    RC / Transformer / Level-Shift
+
+                  <line x1="162" y1="81" x2="288" y2="81" stroke="#e11d48" strokeWidth="3.5" />
+                  <polygon points="284,74 284,88 298,81" fill="#e11d48" />
+                  <text x="228" y="70" textAnchor="middle" fill="#be123c" fontSize="12.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                    Floods DC!
                   </text>
-                  <line x1="298" y1="105" x2="320" y2="105" stroke="#059669" strokeWidth="2" />
-                  <rect x="320" y="94" width="90" height="22" rx="4" fill="#ffffff" stroke="#6ee7b7" />
-                  <text x="365" y="108" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="700">
-                    Stage 2 (Q2)
+                  <text x="228" y="101" textAnchor="middle" fill="#9f1239" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    No DC Blocking
+                  </text>
+
+                  <rect x="300" y="54" width="200" height="54" rx="8" fill="#ffffff" stroke="#fb7185" strokeWidth="2" />
+                  <text x="400" y="76" textAnchor="middle" fill="#881337" fontSize="13" fontWeight="800" fontFamily="Inter, sans-serif">
+                    Stage 2 Base (+1.7 V)
+                  </text>
+                  <text x="400" y="96" textAnchor="middle" fill="#dc2626" fontSize="13.5" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+                    → SATURATED!
+                  </text>
+
+                  {/* Bottom Card: Solution (With Coupling Network) */}
+                  <rect x="6" y="134" width="508" height="116" rx="12" fill="#ecfdf5" stroke="#10b981" strokeWidth="2.2" />
+                  <rect x="6" y="134" width="508" height="34" rx="12" fill="#d1fae5" stroke="#10b981" strokeWidth="1.6" />
+                  <text x="260" y="156" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+                    2. WITH COUPLING NETWORK (AC PASSES, DC ISOLATED)
+                  </text>
+
+                  <rect x="20" y="182" width="114" height="54" rx="8" fill="#ffffff" stroke="#34d399" strokeWidth="2" />
+                  <text x="77" y="204" textAnchor="middle" fill="#065f46" fontSize="13.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                    Stage 1
+                  </text>
+                  <text x="77" y="224" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    Q1 · +6.0 V
+                  </text>
+
+                  <line x1="134" y1="209" x2="158" y2="209" stroke="#059669" strokeWidth="3.2" />
+                  <polygon points="154,203 154,215 166,209" fill="#059669" />
+
+                  <rect x="168" y="178" width="184" height="62" rx="10" fill="#d1fae5" stroke="#059669" strokeWidth="2.4" />
+                  <text x="260" y="199" textAnchor="middle" fill="#064e3b" fontSize="13.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                    Coupling Network
+                  </text>
+                  <text x="260" y="216" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    RC / Transformer / Direct
+                  </text>
+                  <text x="260" y="232" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="Inter, sans-serif">
+                    Passes AC · Isolates DC
+                  </text>
+
+                  <line x1="352" y1="209" x2="376" y2="209" stroke="#059669" strokeWidth="3.2" />
+                  <polygon points="372,203 372,215 384,209" fill="#059669" />
+
+                  <rect x="386" y="182" width="114" height="54" rx="8" fill="#ffffff" stroke="#34d399" strokeWidth="2" />
+                  <text x="443" y="204" textAnchor="middle" fill="#065f46" fontSize="13.5" fontWeight="800" fontFamily="Inter, sans-serif">
+                    Stage 2
+                  </text>
+                  <text x="443" y="224" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    Q2 · Active
                   </text>
                 </svg>
               </div>
@@ -1071,18 +1151,13 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
                         )}
                       </div>
                       <h4 className="text-base font-bold text-slate-900">{s.fullName}</h4>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        <RichMathText text={s.tagline} inline />
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-200/70">
-                      <div className="text-[11px] font-mono font-semibold text-slate-500 mb-1">
-                        Key Equation
-                      </div>
-                      <div className="text-xs font-semibold text-slate-900">
-                        <MathFormula formula={s.keyFormula} />
-                      </div>
+                      <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        {s.simpleBullets.map((bullet, idx) => (
+                          <li key={idx}>
+                            <RichMathText text={bullet} inline />
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </button>
                 );
@@ -1096,52 +1171,23 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
        * STEP 02: INTERACTIVE CIRCUIT SCHEMATIC & FREQUENCY RESPONSE LAB
        * ==================================================================*/}
       <section id="t14-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-                STEP 02 · INTERACTIVE CIRCUIT &amp; FREQUENCY RESPONSE LAB
-              </p>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                Inspect Each Coupling Topology &amp; Compare Bode Curves Live
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Switch between the 3 schemes to view the 2-stage schematic, adjust the active engineering slider (<MathFormula formula="CC" />, turns ratio <MathFormula formula="N1 / N2" />, or temperature rise <MathFormula formula="ΔT" />), and observe how the frequency response responds immediately.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <div
-                className="inline-flex items-center p-1 bg-slate-200/70 rounded-lg"
-                role="tablist"
-                aria-label="Coupling scheme lab selector"
-              >
-                {COUPLING_SCHEMES.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeScheme === s.id}
-                    onClick={() => setActiveScheme(s.id)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                      activeScheme === s.id
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {s.shortName}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
+          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
+            STEP 02 · INTERACTIVE CIRCUIT &amp; FREQUENCY RESPONSE LAB
+          </p>
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+            Inspect Each Coupling Topology &amp; Compare Bode Curves Live
+          </h3>
+          <p className="mt-1 text-sm text-slate-600">
+            Use the scheme selector and live slider right below the diagrams to observe how each coupling topology and component value shifts the frequency response immediately.
+          </p>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-6">
-          {/* Top Row: Schematic + Bode Response */}
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="p-5 sm:p-6 space-y-4">
+          {/* Top Row: Compact 2-Stage Schematic + Live Frequency Response Bode Plot */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
             {/* Left: 2-Stage Circuit Schematic */}
-            <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between gap-3">
+            <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex flex-col justify-between gap-2.5">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
                   <Cpu className="w-3.5 h-3.5 text-indigo-600" />
@@ -1152,25 +1198,6 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
               </div>
 
               <CouplingSchematicSvg scheme={activeScheme} />
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-2 border-t border-slate-200/80">
-                <div className="rounded-lg bg-white border border-slate-200 px-3 py-2">
-                  <div className="font-mono text-[10px] font-bold text-slate-500 uppercase">
-                    DC Path Behavior
-                  </div>
-                  <p className="mt-1 text-slate-700 leading-relaxed">
-                    <RichMathText text={schemeSpec.dcBehavior} inline />
-                  </p>
-                </div>
-                <div className="rounded-lg bg-white border border-slate-200 px-3 py-2">
-                  <div className="font-mono text-[10px] font-bold text-slate-500 uppercase">
-                    AC Signal Behavior
-                  </div>
-                  <p className="mt-1 text-slate-700 leading-relaxed">
-                    <RichMathText text={schemeSpec.acBehavior} inline />
-                  </p>
-                </div>
-              </div>
             </div>
 
             {/* Right: Live Frequency Response Bode Plot */}
@@ -1334,20 +1361,40 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
             </div>
           </div>
 
-          {/* Interactive Scheme-Specific Engineering Experiment Strip */}
-          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/35 p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Interactive Scheme Selector + Live Engineering Parameter Bench — Directly Below Schematic & Bode Plot */}
+          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/35 p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-indigo-200/60">
               <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-900">
                 <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
                 {activeScheme === 'rc'
-                  ? 'RC Coupling Experiment: Tune Coupling Capacitor to Shift Bass Cutoff'
+                  ? 'RC Coupling Bench: Tune CC to Shift Bass Cutoff'
                   : activeScheme === 'transformer'
-                  ? 'Transformer Experiment: Match Turns Ratio for Maximum Power Transfer'
-                  : 'Direct Coupling Experiment: Observe Thermal DC Drift & Differential Cancellation'}
+                  ? 'Transformer Bench: Match Turns Ratio for Max Power'
+                  : 'Direct Coupling Bench: Thermal DC Drift & Diff-Pair Cancellation'}
               </div>
-              <span className="text-[11px] font-mono font-semibold text-indigo-700">
-                LIVE PARAMETER BENCH
-              </span>
+
+              <div
+                className="inline-flex items-center p-0.5 bg-white border border-indigo-200 rounded-lg"
+                role="tablist"
+                aria-label="Coupling scheme lab selector"
+              >
+                {COUPLING_SCHEMES.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeScheme === s.id}
+                    onClick={() => setActiveScheme(s.id)}
+                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+                      activeScheme === s.id
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {s.shortName}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {activeScheme === 'rc' && (
@@ -1558,6 +1605,34 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Simplified DC Path Behavior & AC Signal Behavior Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl bg-slate-50/70 border border-slate-200 px-4 py-3">
+              <div className="font-mono text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                DC Path Behavior ({schemeSpec.shortName.replace(/^\d+\.\s*/, '')})
+              </div>
+              <ul className="mt-1.5 list-disc pl-4 space-y-1 text-slate-700 leading-snug">
+                {schemeSpec.dcBehavior.map((point) => (
+                  <li key={point}>
+                    <RichMathText text={point} inline />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl bg-slate-50/70 border border-slate-200 px-4 py-3">
+              <div className="font-mono text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                AC Signal Behavior ({schemeSpec.shortName.replace(/^\d+\.\s*/, '')})
+              </div>
+              <ul className="mt-1.5 list-disc pl-4 space-y-1 text-slate-700 leading-snug">
+                {schemeSpec.acBehavior.map((point) => (
+                  <li key={point}>
+                    <RichMathText text={point} inline />
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* Strengths & Limitations Split for Selected Scheme */}

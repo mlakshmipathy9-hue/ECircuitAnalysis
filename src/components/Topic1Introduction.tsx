@@ -608,9 +608,17 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
             <h4 className="text-base font-bold text-slate-900">
               Limits of a Single Stage
             </h4>
-            <div className="text-sm text-slate-700 leading-relaxed">
-              <RichMathText text="Weak transducer signals (microphones, antennas, ECG probes at `10 µV–5 mV`) often need overall gains of **`60–100 dB`** (`10³–10⁵ V/V`). A single BJT or MOSFET stage hits practical limits on gain (`≈ 20–100`), cannot offer both ultra-high `Ri` and ultra-low `Ro`, and suffers heavy voltage-divider loss when connected directly to a heavy load." />
-            </div>
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-snug">
+              <li>
+                Weak signals (mic, antenna, sensors) need huge gain (<strong>60–100 dB</strong>), beyond one stage’s limit (~20–100).
+              </li>
+              <li>
+                One stage cannot give both <strong>high</strong> <MathFormula formula="Ri" /> and <strong>low</strong> <MathFormula formula="Ro" /> at the same time.
+              </li>
+              <li>
+                Driving a low-resistance load (like a speaker) directly causes heavy signal loss.
+              </li>
+            </ul>
           </article>
 
           <article className="bg-white rounded-xl border border-slate-200 p-5 space-y-2.5">
@@ -642,20 +650,28 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
             <h4 className="text-base font-bold text-slate-900">
               Linear Multiplication &amp; dB Sum
             </h4>
-            <div className="space-y-1.5 text-sm">
-              <MathFormula
-                formula="Av(total) = vL / vs = [Ri1 / (Rs + Ri1)] · Av1 · … · Avn"
-                display={true}
-              />
-              <MathFormula
-                formula="Av(dB) = 20·log10|Av(total)| = Σ Avk(dB)"
-                display={true}
-              />
+            <div className="space-y-2 text-sm text-slate-700">
+              <div>
+                <div className="text-xs font-semibold text-slate-600 mb-0.5">
+                  Linear gains multiply:
+                </div>
+                <MathFormula
+                  formula="Av(total) = Av1 · Av2 · … · Avn"
+                  display={true}
+                />
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-slate-600 mb-0.5">
+                  Decibel (dB) gains add:
+                </div>
+                <MathFormula
+                  formula="Av(dB) = Av1(dB) + Av2(dB) + … + Avn(dB)"
+                  display={true}
+                />
+              </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Every stage gain <MathFormula formula="Avk" /> must be computed{' '}
-              <strong>under loaded conditions</strong> (seeing the next stage’s{' '}
-              <MathFormula formula="Ri(k+1)" /> or final load <MathFormula formula="RL" />).
+            <p className="text-xs text-slate-600 leading-snug">
+              Find each stage gain <MathFormula formula="Avk" /> with the next stage (<MathFormula formula="Ri" />) or load (<MathFormula formula="RL" />) connected.
             </p>
           </article>
         </div>
@@ -830,8 +846,8 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
       />
 
       {/* SECTION B: Interactive Multistage Signal-Chain Block Lab */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div className="border-b border-slate-100 pb-3.5">
           <div className="flex items-start gap-2.5">
             <SlidersHorizontal className="w-5 h-5 text-indigo-600 mt-0.5 shrink-0" />
             <div>
@@ -839,173 +855,15 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                 04. Interactive Signal-Chain Block Lab
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Compare a single mismatched stage against a properly buffered 3-stage cascade. Watch live node voltages, source/load attenuation, and decibel gain accumulation update in real time.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {CHAIN_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyPreset(preset)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
-                  activePresetId === preset.id
-                    ? 'bg-slate-900 text-white border-slate-900'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Active Physical Setup Strip (Connects Real Hardware to Circuit Model) */}
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-5">
-          <div className="flex items-center gap-4 min-w-0 flex-1">
-            <img
-              src={activeSource.image}
-              alt={activeSource.name}
-              referrerPolicy="no-referrer"
-              className="w-24 h-[72px] sm:w-28 sm:h-20 rounded-lg object-cover border border-slate-200 shrink-0 shadow-2xs"
-            />
-            <div className="min-w-0 space-y-0.5">
-              <div className="text-xs font-mono text-indigo-600 font-semibold">
-                Block 1 · Connected Source
-              </div>
-              <div className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                {activeSource.name}
-              </div>
-              <div className="text-xs tabular-nums">
-                <MathFormula
-                  formula={`vs = ${vsMv} mV · Rs = ${formatOhms(rsKohm * 1000)}`}
-                  className="text-slate-600"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-center gap-2.5 text-xs font-mono text-slate-500 shrink-0">
-            <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0" />
-            <div className="px-4 py-2.5 rounded-lg bg-white border border-slate-200 text-center shadow-2xs">
-              <div className="text-[11px] font-semibold text-indigo-600">
-                Block 2 · Multistage Cascade
-              </div>
-              <div className="text-sm font-bold text-slate-900 mt-0.5">
-                {stageCount}-Stage Amplifier
-              </div>
-              <div className="text-xs font-semibold text-emerald-700 tabular-nums">
-                {chainResults.overallGainDb.toFixed(1)} dB ({chainResults.overallGainLinear >= 1000
-                  ? chainResults.overallGainLinear.toFixed(0)
-                  : chainResults.overallGainLinear.toFixed(1)}{' '}
-                V/V)
-              </div>
-            </div>
-            <ArrowRight className="w-4 h-4 text-emerald-600 shrink-0" />
-          </div>
-
-          <div className="flex items-center gap-4 min-w-0 flex-1 md:justify-end">
-            <div className="min-w-0 md:text-right space-y-0.5">
-              <div className="text-xs font-mono text-emerald-700 font-semibold">
-                Block 3 · Connected Load
-              </div>
-              <div className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                {activeLoad.name}
-              </div>
-              <div className="text-xs tabular-nums">
-                <MathFormula
-                  formula={`RL = ${formatOhms(rLoadOhm)} · vL = ${formatVoltage(chainResults.vLoad)}`}
-                  className="text-slate-600"
-                />
-              </div>
-            </div>
-            <img
-              src={activeLoad.image}
-              alt={activeLoad.name}
-              referrerPolicy="no-referrer"
-              className="w-24 h-[72px] sm:w-28 sm:h-20 rounded-lg object-cover border border-slate-200 shrink-0 shadow-2xs"
-            />
-          </div>
-        </div>
-
-        {/* Block-by-Block Explanation Directly Below Active Setup Strip */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono font-semibold text-indigo-600">
-                Block 1 · Signal Source ({activeSource.shortName})
-              </span>
-              <span className="text-[11px] tabular-nums">
-                <MathFormula
-                  formula={`vi1 / vs = ${(chainResults.sourceTransfer * 100).toFixed(1)}%`}
-                  className="text-slate-600 font-semibold"
-                />
-              </span>
-            </div>
-            <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-              <RichMathText text={activeSource.role} className="space-y-1" />
-              <p>
-                Modeled as an ideal source <MathFormula formula={`vs = ${vsMv} mV`} /> in series with internal resistance <MathFormula formula={`Rs = ${formatOhms(rsKohm * 1000)}`} />, it delivers{' '}
-                <MathFormula formula={`vi1 = ${formatVoltage(chainResults.stageNodes[0].vIn)}`} /> into Stage 1 (<MathFormula formula={`Ri1 = ${activeStages[0].riKohm} kΩ`} />) via input voltage division <MathFormula formula="Ri1 / (Rs + Ri1)" />.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono font-semibold text-sky-700">
-                Block 2 · {stageCount}-Stage Cascaded Amplifier
-              </span>
-              <span className="text-[11px] font-mono font-semibold text-slate-600 tabular-nums">
-                {chainResults.overallGainDb.toFixed(1)} dB total
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              Cascading splits impedance matching and voltage gain across dedicated stages so each stage does what it does best:
-            </p>
-            <ul className="space-y-1 text-xs text-slate-700">
-              {chainResults.stageNodes.map((node, i) => (
-                <li key={node.stage.id} className="flex items-center justify-between gap-2 font-mono">
-                  <span className="font-sans text-slate-800 truncate">
-                    <strong>Stage {i + 1}:</strong>{' '}
-                    {renderStageRoleHtml(node.stage.role)}
-                  </span>
-                  <span className="text-indigo-700 font-semibold shrink-0 tabular-nums">
-                    {node.loadedStageDb >= 0 ? '+' : ''}
-                    {node.loadedStageDb.toFixed(1)} dB
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono font-semibold text-emerald-700">
-                Block 3 · Output Load ({activeLoad.shortName})
-              </span>
-              <span className="text-[11px] tabular-nums">
-                <MathFormula
-                  formula={`vL / von = ${(chainResults.loadTransfer * 100).toFixed(1)}%`}
-                  className="text-slate-600 font-semibold"
-                />
-              </span>
-            </div>
-            <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-              <RichMathText text={activeLoad.role} className="space-y-1" />
-              <p>
-                The final stage’s output resistance <MathFormula formula={`Ro${stageCount} = ${formatOhms(activeStages[stageCount - 1].roOhm)}`} /> forms an output divider <MathFormula formula={`RL / (Ro${stageCount} + RL)`} /> with <MathFormula formula={`RL = ${formatOhms(rLoadOhm)}`} />, delivering{' '}
-                <MathFormula formula={`vL = ${formatVoltage(chainResults.vLoad)}`} /> across the load.
+                Compare a single mismatched stage against a properly buffered 3-stage cascade. Watch live node voltages, source/load attenuation, and decibel gain accumulation update directly above the controls.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Live Telemetry Strip (4-Column Tabular Readouts) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5">
+        {/* Live Telemetry Strip (Compact 4-Column Tabular Readouts Directly Paired With Signal Chain) */}
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
             <div className="text-xs text-slate-500 flex items-center justify-between gap-1">
               <span>
                 End-to-End Gain (<MathFormula formula="vL / vs" className="text-slate-600" />)
@@ -1014,19 +872,19 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                 {chainResults.overallGainDb.toFixed(1)} dB
               </span>
             </div>
-            <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-900">
               {chainResults.overallGainLinear >= 1000
                 ? chainResults.overallGainLinear.toFixed(0)
                 : chainResults.overallGainLinear.toFixed(2)}{' '}
               <span className="text-xs font-normal text-slate-500">V/V</span>
             </div>
-            <div className="mt-0.5 text-[11px] font-mono text-slate-500">
-              Ideal unloaded: {chainResults.unloadedTotalDb.toFixed(1)} dB (−
-              {chainResults.totalLoadingLossDb.toFixed(1)} dB loss)
+            <div className="text-[11px] font-mono text-slate-500">
+              Unloaded: {chainResults.unloadedTotalDb.toFixed(1)} dB (−
+              {chainResults.totalLoadingLossDb.toFixed(1)} dB)
             </div>
           </div>
 
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
             <div className="text-xs text-slate-500 flex items-center justify-between gap-1">
               <span>
                 Delivered Output <MathFormula formula="vL" className="text-slate-600" />
@@ -1035,15 +893,15 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                 from {vsMv} mV
               </span>
             </div>
-            <div className="mt-1 text-xl font-bold font-mono tabular-nums text-indigo-700">
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-indigo-700">
               {formatVoltage(chainResults.vLoad)}
             </div>
-            <div className="mt-0.5 text-[11px] font-mono text-slate-500">
+            <div className="text-[11px] font-mono text-slate-500">
               Into <MathFormula formula={`RL = ${formatOhms(rLoadOhm)}`} className="text-slate-600" />
             </div>
           </div>
 
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
             <div className="text-xs text-slate-500 flex items-center justify-between gap-1">
               <span>
                 Source Transfer (<MathFormula formula="vi1 / vs" className="text-slate-600" />)
@@ -1070,17 +928,17 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                 )}
               </span>
             </div>
-            <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-900">
               {(chainResults.sourceTransfer * 100).toFixed(1)}%
             </div>
-            <div className="mt-0.5 text-[11px] font-mono text-slate-500">
+            <div className="text-[11px] font-mono text-slate-500">
               <MathFormula formula={`Ri1 = ${activeStages[0].riKohm} kΩ`} className="text-slate-600" />{' '}
               vs.{' '}
               <MathFormula formula={`Rs = ${formatOhms(rsKohm * 1000)}`} className="text-slate-600" />
             </div>
           </div>
 
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5">
+          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5">
             <div className="text-xs text-slate-500 flex items-center justify-between gap-1">
               <span>
                 Output Transfer (<MathFormula formula="vL / von" className="text-slate-600" />)
@@ -1107,60 +965,16 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                 )}
               </span>
             </div>
-            <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900">
+            <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-slate-900">
               {(chainResults.loadTransfer * 100).toFixed(1)}%
             </div>
-            <div className="mt-0.5 text-[11px] font-mono text-slate-500">
+            <div className="text-[11px] font-mono text-slate-500">
               <MathFormula
                 formula={`Ro${stageCount} = ${formatOhms(activeStages[stageCount - 1].roOhm)}`}
                 className="text-slate-600"
               />{' '}
               vs.{' '}
               <MathFormula formula={`RL = ${formatOhms(rLoadOhm)}`} className="text-slate-600" />
-            </div>
-          </div>
-        </div>
-
-        {/* Term-by-Term Explanation Directly Below the 4 Metric Divisions */}
-        <div className="rounded-xl bg-indigo-50/40 border border-indigo-100 p-4 space-y-2.5">
-          <div className="text-[11px] font-mono font-semibold text-indigo-700">
-            What These Four Readouts Mean
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 text-xs text-slate-700 leading-relaxed">
-            <div className="space-y-1">
-              <div className="font-semibold text-slate-900">
-                1. End-to-End Gain (<MathFormula formula="vL / vs" />)
-              </div>
-              <p>
-                True overall amplification from the raw source <MathFormula formula="vs" /> to the final load <MathFormula formula="vL" />, accounting for all source, inter-stage, and load losses. The <strong>unloaded dB</strong> value shows the ideal maximum if zero loading occurred.
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <div className="font-semibold text-slate-900">
-                2. Delivered Output (<MathFormula formula="vL" />)
-              </div>
-              <p>
-                The actual usable AC signal voltage appearing across the load <MathFormula formula="RL" /> (speaker, headphones, or ADC), calculated as <MathFormula formula="vL = Av(total) · vs" />. Higher <MathFormula formula="vL" /> means a stronger signal reaching the output device.
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <div className="font-semibold text-slate-900">
-                3. Source Transfer (<MathFormula formula="vi1 / vs" />)
-              </div>
-              <p>
-                Percentage of the source voltage that successfully enters Stage 1 via the input divider <MathFormula formula="Ri1 / (Rs + Ri1)" />. Closer to <strong>100%</strong> (<MathFormula formula="Ri1 ≫ Rs" />) means the source is properly matched without signal loss.
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <div className="font-semibold text-slate-900">
-                4. Output Transfer (<MathFormula formula="vL / von" />)
-              </div>
-              <p>
-                Percentage of the last stage’s open-circuit output voltage <MathFormula formula="von" /> that reaches the load via <MathFormula formula={`RL / (Ro${stageCount} + RL)`} />. Closer to <strong>100%</strong> (<MathFormula formula={`Ro${stageCount} ≪ RL`} />) means strong load drive with minimal internal drop.
-              </p>
             </div>
           </div>
         </div>
@@ -1471,22 +1285,42 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
           </svg>
         </div>
 
-        {/* Interactive Source, Stage Count & Load Controls */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Source & Load Panel */}
-          <div className="lg:col-span-4 rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-              <h4 className="text-xs font-bold text-slate-900">
-                Source, Cascade Size &amp; Load
-              </h4>
-              <span className="text-[11px] font-mono text-slate-500">System Ends</span>
+        {/* Interactive Presets + Source, Stage Count & Load Controls — Directly Below Signal Chain */}
+        <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/25 p-3.5 sm:p-4 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
+            <span className="text-xs font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
+              INTERACTIVE SIGNAL-CHAIN CONTROLS
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {CHAIN_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                    activePresetId === preset.id
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div className="space-y-1.5">
-              <div className="text-xs font-medium text-slate-700">
-                Number of Cascaded Stages
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+            {/* Source & Load Panel */}
+            <div className="lg:col-span-4 rounded-xl bg-white border border-slate-200 p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h4 className="text-xs font-bold text-slate-900">
+                  Source, Cascade Size &amp; Load
+                </h4>
+                <span className="text-[11px] font-mono text-slate-500">System Ends</span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5 p-1 bg-white border border-slate-200 rounded-lg">
+
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-50 border border-slate-200 rounded-lg">
                 {([1, 2, 3] as const).map((n) => (
                   <button
                     key={n}
@@ -1495,105 +1329,98 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                       setActivePresetId('custom');
                       setStageCount(n);
                     }}
-                    className={`py-1.5 text-xs font-mono font-semibold rounded-md transition-colors ${
+                    className={`py-1 text-xs font-mono font-semibold rounded-md transition-colors ${
                       stageCount === n
                         ? 'bg-indigo-600 text-white'
-                        : 'text-slate-600 hover:bg-slate-100'
+                        : 'text-slate-600 hover:bg-slate-200/70'
                     }`}
                   >
                     {n} {n === 1 ? 'Stage' : 'Stages'}
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs text-slate-700">
-                <label htmlFor="t1-vs">Source Amplitude <MathFormula formula="vs" /></label>
-                <span className="font-mono font-semibold">{vsMv} mV</span>
-              </div>
-              <input
-                id="t1-vs"
-                type="range"
-                min={0.5}
-                max={20}
-                step={0.5}
-                value={vsMv}
-                onChange={(e) => {
-                  setActivePresetId('custom');
-                  setVsMv(Number(e.target.value));
-                }}
-                className="w-full eca-slider"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs text-slate-700">
-                <label htmlFor="t1-rs">Source Resistance <MathFormula formula="Rs" /></label>
-                <span className="font-mono font-semibold">{formatOhms(rsKohm * 1000)}</span>
-              </div>
-              <input
-                id="t1-rs"
-                type="range"
-                min={0.05}
-                max={100}
-                step={0.05}
-                value={rsKohm}
-                onChange={(e) => {
-                  setActivePresetId('custom');
-                  setRsKohm(Number(e.target.value));
-                }}
-                className="w-full eca-slider"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs text-slate-700">
-                <label htmlFor="t1-rl">Load Resistance <MathFormula formula="RL" /></label>
-                <span className="font-mono font-semibold">{formatOhms(rLoadOhm)}</span>
-              </div>
-              <input
-                id="t1-rl"
-                type="range"
-                min={4}
-                max={2000}
-                step={4}
-                value={rLoadOhm}
-                onChange={(e) => {
-                  setActivePresetId('custom');
-                  setRLoadOhm(Number(e.target.value));
-                }}
-                className="w-full eca-slider eca-slider-emerald"
-              />
-            </div>
-          </div>
-
-          {/* Individual Stage Cards */}
-          <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {activeStages.map((stage, idx) => (
-              <div
-                key={stage.id}
-                className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
-                  <span className="text-xs font-bold text-slate-900">
-                    Stage {idx + 1}
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-indigo-600">
-                    {chainResults.stageNodes[idx].loadedStageDb.toFixed(1)} dB
-                  </span>
+              <div className="space-y-0.5">
+                <div className="flex justify-between text-xs text-slate-700">
+                  <label htmlFor="t1-vs">Source Amplitude <MathFormula formula="vs" /></label>
+                  <span className="font-mono font-semibold">{vsMv} mV</span>
                 </div>
+                <input
+                  id="t1-vs"
+                  type="range"
+                  min={0.5}
+                  max={20}
+                  step={0.5}
+                  value={vsMv}
+                  onChange={(e) => {
+                    setActivePresetId('custom');
+                    setVsMv(Number(e.target.value));
+                  }}
+                  className="w-full eca-slider"
+                />
+              </div>
 
-                {/* Quick Role Picker */}
-                <div>
-                  <label
-                    htmlFor={`stage-role-${idx}`}
-                    className="block text-[11px] font-medium text-slate-500 mb-1"
-                  >
-                    Stage Role Template
-                  </label>
+              <div className="space-y-0.5">
+                <div className="flex justify-between text-xs text-slate-700">
+                  <label htmlFor="t1-rs">Source Resistance <MathFormula formula="Rs" /></label>
+                  <span className="font-mono font-semibold">{formatOhms(rsKohm * 1000)}</span>
+                </div>
+                <input
+                  id="t1-rs"
+                  type="range"
+                  min={0.05}
+                  max={100}
+                  step={0.05}
+                  value={rsKohm}
+                  onChange={(e) => {
+                    setActivePresetId('custom');
+                    setRsKohm(Number(e.target.value));
+                  }}
+                  className="w-full eca-slider"
+                />
+              </div>
+
+              <div className="space-y-0.5">
+                <div className="flex justify-between text-xs text-slate-700">
+                  <label htmlFor="t1-rl">Load Resistance <MathFormula formula="RL" /></label>
+                  <span className="font-mono font-semibold">{formatOhms(rLoadOhm)}</span>
+                </div>
+                <input
+                  id="t1-rl"
+                  type="range"
+                  min={4}
+                  max={2000}
+                  step={4}
+                  value={rLoadOhm}
+                  onChange={(e) => {
+                    setActivePresetId('custom');
+                    setRLoadOhm(Number(e.target.value));
+                  }}
+                  className="w-full eca-slider eca-slider-emerald"
+                />
+              </div>
+            </div>
+
+            {/* Individual Stage Cards */}
+            <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-3">
+              {activeStages.map((stage, idx) => (
+                <div
+                  key={stage.id}
+                  className="rounded-xl bg-white border border-slate-200 p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
+                    <span className="text-xs font-bold text-slate-900">
+                      Stage {idx + 1}
+                    </span>
+                    <span className="text-[11px] font-mono font-semibold text-indigo-600">
+                      {chainResults.stageNodes[idx].loadedStageDb.toFixed(1)} dB
+                    </span>
+                  </div>
+
+                  {/* Quick Role Picker */}
                   <select
                     id={`stage-role-${idx}`}
+                    aria-label={`Stage ${idx + 1} role template`}
                     value={stage.role}
                     onChange={(e) => {
                       const tpl = STAGE_ROLE_TEMPLATES.find(
@@ -1608,7 +1435,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                         });
                       }
                     }}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-md text-slate-800 focus:outline-none focus:border-indigo-500"
+                    className="w-full px-2 py-1 text-xs bg-slate-50 border border-slate-200 rounded-md text-slate-800 focus:outline-none focus:border-indigo-500"
                   >
                     {!STAGE_ROLE_TEMPLATES.some((t) => t.label === stage.role) && (
                       <option value={stage.role}>{stage.role}</option>
@@ -1619,72 +1446,257 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                       </option>
                     ))}
                   </select>
-                </div>
 
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] text-slate-700">
-                    <label htmlFor={`st-ri-${idx}`}>
-                      <MathFormula formula={`Ri${idx + 1}`} />
-                    </label>
-                    <span className="font-mono font-semibold">{stage.riKohm} kΩ</span>
+                  <div className="space-y-0.5">
+                    <div className="flex justify-between text-[11px] text-slate-700">
+                      <label htmlFor={`st-ri-${idx}`}>
+                        <MathFormula formula={`Ri${idx + 1}`} />
+                      </label>
+                      <span className="font-mono font-semibold">{stage.riKohm} kΩ</span>
+                    </div>
+                    <input
+                      id={`st-ri-${idx}`}
+                      type="range"
+                      min={0.5}
+                      max={500}
+                      step={0.5}
+                      value={stage.riKohm}
+                      onChange={(e) =>
+                        updateStage(idx, { riKohm: Number(e.target.value) })
+                      }
+                      className="w-full eca-slider"
+                    />
                   </div>
-                  <input
-                    id={`st-ri-${idx}`}
-                    type="range"
-                    min={0.5}
-                    max={500}
-                    step={0.5}
-                    value={stage.riKohm}
-                    onChange={(e) =>
-                      updateStage(idx, { riKohm: Number(e.target.value) })
-                    }
-                    className="w-full eca-slider"
-                  />
-                </div>
 
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] text-slate-700">
-                    <label htmlFor={`st-av-${idx}`}>
-                      Unloaded <MathFormula formula={`Av${idx + 1}`} />
-                    </label>
-                    <span className="font-mono font-semibold">{stage.avUnloaded} V/V</span>
+                  <div className="space-y-0.5">
+                    <div className="flex justify-between text-[11px] text-slate-700">
+                      <label htmlFor={`st-av-${idx}`}>
+                        Unloaded <MathFormula formula={`Av${idx + 1}`} />
+                      </label>
+                      <span className="font-mono font-semibold">{stage.avUnloaded} V/V</span>
+                    </div>
+                    <input
+                      id={`st-av-${idx}`}
+                      type="range"
+                      min={1}
+                      max={150}
+                      step={1}
+                      value={stage.avUnloaded}
+                      onChange={(e) =>
+                        updateStage(idx, { avUnloaded: Number(e.target.value) })
+                      }
+                      className="w-full eca-slider"
+                    />
                   </div>
-                  <input
-                    id={`st-av-${idx}`}
-                    type="range"
-                    min={1}
-                    max={150}
-                    step={1}
-                    value={stage.avUnloaded}
-                    onChange={(e) =>
-                      updateStage(idx, { avUnloaded: Number(e.target.value) })
-                    }
-                    className="w-full eca-slider"
-                  />
-                </div>
 
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] text-slate-700">
-                    <label htmlFor={`st-ro-${idx}`}>
-                      <MathFormula formula={`Ro${idx + 1}`} />
-                    </label>
-                    <span className="font-mono font-semibold">{formatOhms(stage.roOhm)}</span>
+                  <div className="space-y-0.5">
+                    <div className="flex justify-between text-[11px] text-slate-700">
+                      <label htmlFor={`st-ro-${idx}`}>
+                        <MathFormula formula={`Ro${idx + 1}`} />
+                      </label>
+                      <span className="font-mono font-semibold">{formatOhms(stage.roOhm)}</span>
+                    </div>
+                    <input
+                      id={`st-ro-${idx}`}
+                      type="range"
+                      min={1}
+                      max={5000}
+                      step={1}
+                      value={stage.roOhm}
+                      onChange={(e) =>
+                        updateStage(idx, { roOhm: Number(e.target.value) })
+                      }
+                      className="w-full eca-slider eca-slider-emerald"
+                    />
                   </div>
-                  <input
-                    id={`st-ro-${idx}`}
-                    type="range"
-                    min={1}
-                    max={5000}
-                    step={1}
-                    value={stage.roOhm}
-                    onChange={(e) =>
-                      updateStage(idx, { roOhm: Number(e.target.value) })
-                    }
-                    className="w-full eca-slider eca-slider-emerald"
-                  />
                 </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Active Physical Setup Strip (Connects Real Hardware to Circuit Model) */}
+        <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-5">
+          <div className="flex items-center gap-4 min-w-0 flex-1">
+            <img
+              src={activeSource.image}
+              alt={activeSource.name}
+              referrerPolicy="no-referrer"
+              className="w-24 h-[72px] sm:w-28 sm:h-20 rounded-lg object-cover border border-slate-200 shrink-0 shadow-2xs"
+            />
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-xs font-mono text-indigo-600 font-semibold">
+                Block 1 · Connected Source
               </div>
-            ))}
+              <div className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                {activeSource.name}
+              </div>
+              <div className="text-xs tabular-nums">
+                <MathFormula
+                  formula={`vs = ${vsMv} mV · Rs = ${formatOhms(rsKohm * 1000)}`}
+                  className="text-slate-600"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-2.5 text-xs font-mono text-slate-500 shrink-0">
+            <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0" />
+            <div className="px-4 py-2.5 rounded-lg bg-white border border-slate-200 text-center shadow-2xs">
+              <div className="text-[11px] font-semibold text-indigo-600">
+                Block 2 · Multistage Cascade
+              </div>
+              <div className="text-sm font-bold text-slate-900 mt-0.5">
+                {stageCount}-Stage Amplifier
+              </div>
+              <div className="text-xs font-semibold text-emerald-700 tabular-nums">
+                {chainResults.overallGainDb.toFixed(1)} dB ({chainResults.overallGainLinear >= 1000
+                  ? chainResults.overallGainLinear.toFixed(0)
+                  : chainResults.overallGainLinear.toFixed(1)}{' '}
+                V/V)
+              </div>
+            </div>
+            <ArrowRight className="w-4 h-4 text-emerald-600 shrink-0" />
+          </div>
+
+          <div className="flex items-center gap-4 min-w-0 flex-1 md:justify-end">
+            <div className="min-w-0 md:text-right space-y-0.5">
+              <div className="text-xs font-mono text-emerald-700 font-semibold">
+                Block 3 · Connected Load
+              </div>
+              <div className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                {activeLoad.name}
+              </div>
+              <div className="text-xs tabular-nums">
+                <MathFormula
+                  formula={`RL = ${formatOhms(rLoadOhm)} · vL = ${formatVoltage(chainResults.vLoad)}`}
+                  className="text-slate-600"
+                />
+              </div>
+            </div>
+            <img
+              src={activeLoad.image}
+              alt={activeLoad.name}
+              referrerPolicy="no-referrer"
+              className="w-24 h-[72px] sm:w-28 sm:h-20 rounded-lg object-cover border border-slate-200 shrink-0 shadow-2xs"
+            />
+          </div>
+        </div>
+
+        {/* Block-by-Block Explanation */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-mono font-semibold text-indigo-600">
+                Block 1 · Signal Source ({activeSource.shortName})
+              </span>
+              <span className="text-[11px] tabular-nums">
+                <MathFormula
+                  formula={`vi1 / vs = ${(chainResults.sourceTransfer * 100).toFixed(1)}%`}
+                  className="text-slate-600 font-semibold"
+                />
+              </span>
+            </div>
+            <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+              <RichMathText text={activeSource.role} className="space-y-1" />
+              <p>
+                Modeled as an ideal source <MathFormula formula={`vs = ${vsMv} mV`} /> in series with internal resistance <MathFormula formula={`Rs = ${formatOhms(rsKohm * 1000)}`} />, it delivers{' '}
+                <MathFormula formula={`vi1 = ${formatVoltage(chainResults.stageNodes[0].vIn)}`} /> into Stage 1 (<MathFormula formula={`Ri1 = ${activeStages[0].riKohm} kΩ`} />) via input voltage division <MathFormula formula="Ri1 / (Rs + Ri1)" />.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-mono font-semibold text-sky-700">
+                Block 2 · {stageCount}-Stage Cascaded Amplifier
+              </span>
+              <span className="text-[11px] font-mono font-semibold text-slate-600 tabular-nums">
+                {chainResults.overallGainDb.toFixed(1)} dB total
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Cascading splits impedance matching and voltage gain across dedicated stages so each stage does what it does best:
+            </p>
+            <ul className="space-y-1 text-xs text-slate-700">
+              {chainResults.stageNodes.map((node, i) => (
+                <li key={node.stage.id} className="flex items-center justify-between gap-2 font-mono">
+                  <span className="font-sans text-slate-800 truncate">
+                    <strong>Stage {i + 1}:</strong>{' '}
+                    {renderStageRoleHtml(node.stage.role)}
+                  </span>
+                  <span className="text-indigo-700 font-semibold shrink-0 tabular-nums">
+                    {node.loadedStageDb >= 0 ? '+' : ''}
+                    {node.loadedStageDb.toFixed(1)} dB
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-mono font-semibold text-emerald-700">
+                Block 3 · Output Load ({activeLoad.shortName})
+              </span>
+              <span className="text-[11px] tabular-nums">
+                <MathFormula
+                  formula={`vL / von = ${(chainResults.loadTransfer * 100).toFixed(1)}%`}
+                  className="text-slate-600 font-semibold"
+                />
+              </span>
+            </div>
+            <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+              <RichMathText text={activeLoad.role} className="space-y-1" />
+              <p>
+                The final stage’s output resistance <MathFormula formula={`Ro${stageCount} = ${formatOhms(activeStages[stageCount - 1].roOhm)}`} /> forms an output divider <MathFormula formula={`RL / (Ro${stageCount} + RL)`} /> with <MathFormula formula={`RL = ${formatOhms(rLoadOhm)}`} />, delivering{' '}
+                <MathFormula formula={`vL = ${formatVoltage(chainResults.vLoad)}`} /> across the load.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Term-by-Term Explanation of the Four Readouts */}
+        <div className="rounded-xl bg-indigo-50/40 border border-indigo-100 p-4 space-y-2.5">
+          <div className="text-[11px] font-mono font-semibold text-indigo-700">
+            What These Four Readouts Mean
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 text-xs text-slate-700 leading-relaxed">
+            <div className="space-y-1">
+              <div className="font-semibold text-slate-900">
+                1. End-to-End Gain (<MathFormula formula="vL / vs" />)
+              </div>
+              <p>
+                True overall amplification from the raw source <MathFormula formula="vs" /> to the final load <MathFormula formula="vL" />, accounting for all source, inter-stage, and load losses. The <strong>unloaded dB</strong> value shows the ideal maximum if zero loading occurred.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <div className="font-semibold text-slate-900">
+                2. Delivered Output (<MathFormula formula="vL" />)
+              </div>
+              <p>
+                The actual usable AC signal voltage appearing across the load <MathFormula formula="RL" /> (speaker, headphones, or ADC), calculated as <MathFormula formula="vL = Av(total) · vs" />. Higher <MathFormula formula="vL" /> means a stronger signal reaching the output device.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <div className="font-semibold text-slate-900">
+                3. Source Transfer (<MathFormula formula="vi1 / vs" />)
+              </div>
+              <p>
+                Percentage of the source voltage that successfully enters Stage 1 via the input divider <MathFormula formula="Ri1 / (Rs + Ri1)" />. Closer to <strong>100%</strong> (<MathFormula formula="Ri1 ≫ Rs" />) means the source is properly matched without signal loss.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <div className="font-semibold text-slate-900">
+                4. Output Transfer (<MathFormula formula="vL / von" />)
+              </div>
+              <p>
+                Percentage of the last stage’s open-circuit output voltage <MathFormula formula="von" /> that reaches the load via <MathFormula formula={`RL / (Ro${stageCount} + RL)`} />. Closer to <strong>100%</strong> (<MathFormula formula={`Ro${stageCount} ≪ RL`} />) means strong load drive with minimal internal drop.
+              </p>
+            </div>
           </div>
         </div>
       </section>
