@@ -494,6 +494,11 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
 }) => {
   // Step 01: Selected component inspector
   const [selectedPart, setSelectedPart] = useState<ComponentPartId>('bias');
+  // Step 02: Direct jump into DC Analysis or AC Analysis
+  const [requestedAnalysis, setRequestedAnalysis] = useState<{
+    mode: 'dc' | 'ac';
+    nonce: number;
+  } | null>(null);
 
   // Step 03: Interactive RC-Coupled BJT Design & Frequency Response Lab
   const [icqMa, setIcqMa] = useState<number>(1.3); // mA -> gm = 50 mA/V at VT = 26 mV
@@ -619,7 +624,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
             1.5 RC Coupled Amplifier using BJT
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
-            Complete engineering analysis of the classic voltage-divider biased Common-Emitter RC-coupled BJT amplifier—from component roles and DC Q-point biasing to the hybrid-π midband model and 3-region frequency response.
+            Complete <strong>DC Analysis</strong> and <strong>AC Analysis</strong> of the voltage-divider biased Common-Emitter RC-coupled BJT amplifier—from component roles and DC Q-point biasing to small-signal AC gain, input/output resistance, and frequency response.
           </p>
         </div>
 
@@ -627,7 +632,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
           type="button"
           onClick={() =>
             onAskTutor(
-              'Walk me step-by-step through the DC biasing, midband small-signal hybrid-π analysis, and low/mid/high frequency response of a single-stage RC-coupled Common-Emitter BJT amplifier.'
+              'Walk me step-by-step through the DC Analysis (biasing & Q-point) and AC Analysis (midband small-signal hybrid-π model and low/high frequency response) of a single-stage RC-coupled Common-Emitter BJT amplifier.'
             )
           }
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0"
@@ -637,25 +642,29 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
         </button>
       </div>
 
-      {/* ==================== 4-STEP LECTURE FLOW STRIP ==================== */}
+      {/* ==================== LECTURE FLOW STRIP (CIRCUIT -> DC -> AC -> LAB -> CHECK) ==================== */}
       <nav
         aria-label="Topic 1.5 classroom flow"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5"
+        className="grid grid-cols-2 lg:grid-cols-5 gap-2.5"
       >
         {[
-          { id: 't15-step1', step: 'STEP 1', title: 'Circuit & Component Roles' },
-          { id: 't15-step2', step: 'STEP 2', title: 'Step-by-Step Derivations' },
-          { id: 't15-step3', step: 'STEP 3', title: 'Live Gain & Frequency Lab' },
-          { id: 't15-step4', step: 'STEP 4', title: 'Classroom Concept Check' },
+          { id: 't15-step1', step: 'STEP 1', title: 'Circuit & Roles', mode: null as 'dc' | 'ac' | null },
+          { id: 't15-step2', step: 'STEP 2A', title: 'DC Analysis', mode: 'dc' as const },
+          { id: 't15-step2', step: 'STEP 2B', title: 'AC Analysis', mode: 'ac' as const },
+          { id: 't15-step3', step: 'STEP 3', title: 'Live Frequency Lab', mode: null as 'dc' | 'ac' | null },
+          { id: 't15-step4', step: 'STEP 4', title: 'Concept Check', mode: null as 'dc' | 'ac' | null },
         ].map((item) => (
           <button
-            key={item.id}
+            key={item.step}
             type="button"
-            onClick={() =>
+            onClick={() => {
+              if (item.mode) {
+                setRequestedAnalysis({ mode: item.mode, nonce: Date.now() });
+              }
               document
                 .getElementById(item.id)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
             className="text-left rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
           >
             <div className="text-[11px] font-mono font-bold text-indigo-600">
@@ -822,9 +831,9 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       </section>
 
       {/* ====================================================================
-       * STEP 02: COMPLETE STEP-BY-STEP DERIVATIONS (DC, MIDBAND, fL, fH)
+       * STEP 02: DC ANALYSIS & AC ANALYSIS (STEP-BY-STEP DERIVATIONS)
        * ==================================================================*/}
-      <Topic5Derivations />
+      <Topic5Derivations requestedMode={requestedAnalysis} />
 
       {/* ====================================================================
        * STEP 03: INTERACTIVE DESIGN & 3-REGION FREQUENCY RESPONSE BENCH

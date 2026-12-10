@@ -9,21 +9,32 @@ import {
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 
+type PrimaryAnalysisId = 'dc' | 'ac';
+type AcSubTabId = 'midband' | 'low' | 'high';
 type DerivationTabId = 'dc' | 'midband' | 'low' | 'high';
 
 interface DerivationTabMeta {
   id: DerivationTabId;
-  stepNum: string;
   label: string;
   shortLabel: string;
 }
 
-const DERIVATION_TABS: DerivationTabMeta[] = [
-  { id: 'dc', stepNum: '1', label: '1. DC Bias & Q-Point', shortLabel: '1. DC Q-Point' },
-  { id: 'midband', stepNum: '2', label: '2. Midband AC (Ri, Ro, Avmid)', shortLabel: '2. Midband AC' },
-  { id: 'low', stepNum: '3', label: '3. Low-Frequency Cutoff (fL)', shortLabel: '3. Low Freq (fL)' },
-  { id: 'high', stepNum: '4', label: '4. High-Frequency & Miller (fH)', shortLabel: '4. High Freq (fH)' },
+const DERIVATION_FLOW: DerivationTabMeta[] = [
+  { id: 'dc', label: '1. DC Analysis (Bias & Q-Point)', shortLabel: 'DC Analysis' },
+  { id: 'midband', label: '2.1 Midband AC (Ri, Ro, Avmid)', shortLabel: 'AC · Midband' },
+  { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: 'AC · Low Freq (fL)' },
+  { id: 'high', label: '2.3 High-Frequency AC (fH)', shortLabel: 'AC · High Freq (fH)' },
 ];
+
+const AC_SUB_TABS: { id: AcSubTabId; label: string; shortLabel: string }[] = [
+  { id: 'midband', label: '2.1 Midband AC (Ri, Ro, Avmid)', shortLabel: '2.1 Midband' },
+  { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: '2.2 Low Freq (fL)' },
+  { id: 'high', label: '2.3 High-Frequency AC (fH & Miller)', shortLabel: '2.3 High Freq (fH)' },
+];
+
+export interface Topic5DerivationsProps {
+  requestedMode?: { mode: PrimaryAnalysisId; nonce: number } | null;
+}
 
 interface StepBlockProps {
   number: string;
@@ -1665,62 +1676,167 @@ const HighFreqMillerSvg: React.FC = () => (
   </svg>
 );
 
-export const Topic5Derivations: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<DerivationTabId>('dc');
+export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
+  requestedMode,
+}) => {
+  const [primaryMode, setPrimaryMode] = useState<PrimaryAnalysisId>('dc');
+  const [acSubTab, setAcSubTab] = useState<AcSubTabId>('midband');
   const [showUnbypassedDiagram, setShowUnbypassedDiagram] = useState<boolean>(false);
 
-  const currentIdx = DERIVATION_TABS.findIndex((t) => t.id === activeTab);
-  const prevTab = currentIdx > 0 ? DERIVATION_TABS[currentIdx - 1] : null;
+  React.useEffect(() => {
+    if (!requestedMode) return;
+    setPrimaryMode(requestedMode.mode);
+    if (requestedMode.mode === 'ac') {
+      setAcSubTab('midband');
+    }
+  }, [requestedMode]);
+
+  const activeTab: DerivationTabId = primaryMode === 'dc' ? 'dc' : acSubTab;
+
+  const selectFlowStep = (id: DerivationTabId) => {
+    if (id === 'dc') {
+      setPrimaryMode('dc');
+    } else {
+      setPrimaryMode('ac');
+      setAcSubTab(id);
+    }
+  };
+
+  const currentIdx = DERIVATION_FLOW.findIndex((t) => t.id === activeTab);
+  const prevTab = currentIdx > 0 ? DERIVATION_FLOW[currentIdx - 1] : null;
   const nextTab =
-    currentIdx < DERIVATION_TABS.length - 1 ? DERIVATION_TABS[currentIdx + 1] : null;
+    currentIdx < DERIVATION_FLOW.length - 1 ? DERIVATION_FLOW[currentIdx + 1] : null;
 
   return (
     <section
       id="t15-step2"
       className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
     >
-      {/* Header + 4-Part Derivation Switcher */}
+      {/* Header + Primary 2-Part Switcher (DC Analysis vs AC Analysis) */}
       <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
             <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-              STEP 02 · COMPLETE STEP-BY-STEP DERIVATIONS
+              STEP 02 · DC ANALYSIS &amp; AC ANALYSIS
             </p>
             <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              DC Q-Point, Midband Hybrid-π Model, Low-Frequency &amp; High-Frequency Derivations
+              DC Analysis and AC Analysis of the RC-Coupled BJT Amplifier
             </h3>
             <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-              Follow the complete four-part engineering analysis of the Common-Emitter (CE) RC-coupled Bipolar Junction Transistor (BJT) amplifier—from Direct Current (DC) biasing to Alternating Current (AC) midband gain and both 3-dB cutoff frequencies.
+              Follow the complete two-part engineering analysis: first solve the <strong>DC Analysis</strong> (biasing &amp; Q-point), then perform the <strong>AC Analysis</strong> (midband small-signal gain, <MathFormula formula="Ri, Ro" />, and low/high cutoff frequencies <MathFormula formula="fL, fH" />).
             </p>
           </div>
         </div>
 
+        {/* Primary 2-Tab Bar: DC Analysis | AC Analysis */}
         <div
-          className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
           role="tablist"
-          aria-label="Topic 1.5 step-by-step derivations"
+          aria-label="Topic 1.5 DC Analysis and AC Analysis"
         >
-          {DERIVATION_TABS.map((tab) => {
-            const selected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3.5 py-2.5 rounded-lg border text-left text-xs font-semibold transition-colors ${
-                  selected
-                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+          <button
+            type="button"
+            role="tab"
+            aria-selected={primaryMode === 'dc'}
+            onClick={() => setPrimaryMode('dc')}
+            className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+              primaryMode === 'dc'
+                ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-amber-300 hover:bg-amber-50/40'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm sm:text-base font-bold">
+                1. DC Analysis
+              </span>
+              <span
+                className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
+                  primaryMode === 'dc'
+                    ? 'bg-amber-700/80 text-amber-50'
+                    : 'bg-amber-100 text-amber-800'
                 }`}
               >
-                <span className="hidden sm:inline">{tab.label}</span>
-                <span className="sm:hidden">{tab.shortLabel}</span>
-              </button>
-            );
-          })}
+                f = 0 Hz
+              </span>
+            </div>
+            <p
+              className={`mt-0.5 text-xs ${
+                primaryMode === 'dc' ? 'text-amber-50' : 'text-slate-500'
+              }`}
+            >
+              DC equivalent circuit, Thévenin bias (<MathFormula formula="VTh, RTh" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />), and Q-point (<MathFormula formula="ICQ, VCEQ" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />)
+            </p>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={primaryMode === 'ac'}
+            onClick={() => setPrimaryMode('ac')}
+            className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+              primaryMode === 'ac'
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm sm:text-base font-bold">
+                2. AC Analysis
+              </span>
+              <span
+                className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
+                  primaryMode === 'ac'
+                    ? 'bg-indigo-700/80 text-indigo-50'
+                    : 'bg-indigo-100 text-indigo-800'
+                }`}
+              >
+                Small-Signal
+              </span>
+            </div>
+            <p
+              className={`mt-0.5 text-xs ${
+                primaryMode === 'ac' ? 'text-indigo-50' : 'text-slate-500'
+              }`}
+            >
+              Midband Hybrid-π (<MathFormula formula="Ri, Ro, Avmid, Avs" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) + Low (<MathFormula formula="fL" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) &amp; High (<MathFormula formula="fH" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) Frequency
+            </p>
+          </button>
         </div>
+
+        {/* Secondary Frequency-Region Sub-Tabs (Shown Only Under 2. AC Analysis) */}
+        {primaryMode === 'ac' && (
+          <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
+            <span className="text-[11px] font-mono font-bold uppercase text-indigo-700 shrink-0">
+              AC Region:
+            </span>
+            <div
+              className="grid grid-cols-3 gap-2 flex-1"
+              role="tablist"
+              aria-label="AC Analysis frequency regions"
+            >
+              {AC_SUB_TABS.map((sub) => {
+                const selected = acSubTab === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setAcSubTab(sub.id)}
+                    className={`px-3 py-2 rounded-lg border text-xs font-semibold transition-colors text-left ${
+                      selected
+                        ? 'bg-indigo-100 text-indigo-950 border-indigo-400'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+                    }`}
+                  >
+                    <span className="hidden md:inline">{sub.label}</span>
+                    <span className="md:hidden">{sub.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Tab Body */}
@@ -2469,7 +2585,7 @@ export const Topic5Derivations: React.FC = () => {
           {prevTab ? (
             <button
               type="button"
-              onClick={() => setActiveTab(prevTab.id)}
+              onClick={() => selectFlowStep(prevTab.id)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -2480,13 +2596,15 @@ export const Topic5Derivations: React.FC = () => {
           )}
 
           <span className="text-[11px] font-mono text-slate-500 hidden sm:inline">
-            Derivation {currentIdx + 1} of {DERIVATION_TABS.length}
+            {primaryMode === 'dc'
+              ? 'Part 1 of 2 · DC Analysis'
+              : `Part 2 of 2 · AC Analysis (${AC_SUB_TABS.findIndex((s) => s.id === acSubTab) + 1}/3)`}
           </span>
 
           {nextTab ? (
             <button
               type="button"
-              onClick={() => setActiveTab(nextTab.id)}
+              onClick={() => selectFlowStep(nextTab.id)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white transition-colors"
             >
               <span>Next: {nextTab.shortLabel}</span>
