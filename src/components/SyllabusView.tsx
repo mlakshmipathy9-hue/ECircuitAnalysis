@@ -99,14 +99,11 @@ export const SyllabusView: React.FC<SyllabusViewProps> = ({ onOpenUnit }) => {
       {/* Page Header + View Mode & Copy Actions */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Electronic Circuit Analysis (ECA) · Official Course Curriculum
-          </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Course Syllabus — Topic-Wise Breakdown
+            Course Syllabus
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
-            Topic-wise split for Units 1 through 5 along with prescribed textbooks and references. Switch between topic-wise list and original paragraph format or copy any unit directly.
+            Topic-wise curriculum for Units 1 through 5 along with prescribed textbooks and references.
           </p>
         </div>
 
@@ -180,34 +177,21 @@ export const SyllabusView: React.FC<SyllabusViewProps> = ({ onOpenUnit }) => {
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <BookOpen
                     className={`w-4 h-4 shrink-0 ${
                       isUnit1 ? 'text-indigo-600' : 'text-slate-500'
                     }`}
                   />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-mono font-semibold text-indigo-600 tabular-nums">
-                        UNIT {unit.unitNumber}
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold text-slate-900 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <span className="font-mono text-sm font-semibold text-indigo-600 tabular-nums shrink-0">
+                        {unit.code}
                       </span>
-                      <span aria-hidden="true" className="text-slate-300">
-                        ·
+                      <span>{unit.title}</span>
+                      <span className="text-xs font-normal text-slate-400 tabular-nums">
+                        ({totalTopicCount} topics)
                       </span>
-                      <span className="text-slate-500 tabular-nums">
-                        {totalTopicCount} Topics
-                      </span>
-                      <span aria-hidden="true" className="text-slate-300">
-                        ·
-                      </span>
-                      <span className="text-slate-500">
-                        {unit.hasFullStudio
-                          ? 'Full 5-Tab Interactive Studio'
-                          : 'Notes & Real-Time Lab'}
-                      </span>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900">
-                      {unit.title}
                     </h3>
                   </div>
                 </div>
@@ -258,14 +242,16 @@ export const SyllabusView: React.FC<SyllabusViewProps> = ({ onOpenUnit }) => {
                         gIdx > 0 ? 'pt-4 border-t border-slate-100' : ''
                       }
                     >
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <h4 className="text-xs font-semibold text-slate-700">
-                          {group.groupTitle}
-                        </h4>
-                        <span className="text-xs font-mono text-slate-400 tabular-nums">
-                          {group.items.length} topics
-                        </span>
-                      </div>
+                      {groupCount > 1 && (
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <h4 className="text-sm font-semibold text-slate-800">
+                            {group.groupTitle}
+                          </h4>
+                          <span className="text-xs font-mono text-slate-400 tabular-nums">
+                            {group.items.length} topics
+                          </span>
+                        </div>
+                      )}
 
                       <ol className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                         {group.items.map((topic, tIdx) => (

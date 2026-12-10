@@ -58,12 +58,12 @@ export const COURSE_UNITS: CourseUnit[] = [
         items: [
           'Introduction',
           'Classification of Amplifiers',
-          'Distortion in amplifiers',
+          'Distortion in Amplifiers',
           'Coupling Schemes',
           'RC Coupled Amplifier using BJT',
           'Cascaded RC Coupled BJT Amplifiers',
-          'Cascode amplifier',
-          'Darlington pair',
+          'Cascode Amplifier',
+          'Darlington Pair',
           'The MOS Differential Pair',
           'Small-Signal Operation of the MOS Differential Pair',
           'The BJT Differential Pair',
@@ -168,7 +168,7 @@ export const COURSE_UNITS: CourseUnit[] = [
     ],
     syllabusTopicGroups: [
       {
-        groupTitle: 'Part A · Feedback Amplifiers',
+        groupTitle: 'Feedback Amplifiers',
         items: [
           'Introduction',
           'The General Feedback Structure',
@@ -181,7 +181,7 @@ export const COURSE_UNITS: CourseUnit[] = [
         ],
       },
       {
-        groupTitle: 'Part B · Oscillators',
+        groupTitle: 'Oscillators',
         items: [
           'General Considerations',
           'Phase Shift Oscillator',
@@ -307,7 +307,7 @@ export const COURSE_UNITS: CourseUnit[] = [
     ],
     syllabusTopicGroups: [
       {
-        groupTitle: 'Part A · Tuned Amplifiers',
+        groupTitle: 'Tuned Amplifiers',
         items: [
           'Introduction',
           'Single Tuned Amplifiers — Q-factor and Frequency Response',
@@ -316,7 +316,7 @@ export const COURSE_UNITS: CourseUnit[] = [
         ],
       },
       {
-        groupTitle: 'Part B · Multivibrators',
+        groupTitle: 'Multivibrators',
         items: [
           'Analysis and Design of Bistable Multivibrator using Transistors',
           'Analysis and Design of Monostable Multivibrator using Transistors',

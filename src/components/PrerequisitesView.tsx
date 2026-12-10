@@ -183,14 +183,11 @@ export const PrerequisitesView: React.FC<PrerequisitesViewProps> = ({
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-sky-700 mb-1">
-            Electronic Circuit Analysis (ECA) · Chronological Prerequisites Roadmap
-          </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Course Prerequisites — Transistor Configurations &amp; Signal Models
+            Course Prerequisites
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
-            Start with the three basic BJT transistor configurations (CB, CE, and CC), then learn large-signal vs. small-signal modeling, device-level signal models, and supporting circuit foundations before entering Unit 1.
+            Review the three basic BJT configurations (CB, CE, and CC), large-signal vs. small-signal modeling, device signal models, and supporting circuit foundations before entering Unit 1.
           </p>
         </div>
 

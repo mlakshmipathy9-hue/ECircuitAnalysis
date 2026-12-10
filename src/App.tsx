@@ -21,6 +21,7 @@ import { LectureNotes } from './components/LectureNotes';
 import { DEFAULT_LAB_PARAMS, GainBandwidthLab } from './components/GainBandwidthLab';
 import { CouplingGuide } from './components/CouplingGuide';
 import { AiCircuitTutor } from './components/AiCircuitTutor';
+import { ProjectorAnnotationLayer } from './components/ProjectorAnnotationLayer';
 
 interface NavTab {
   id: TabId;
@@ -184,7 +185,7 @@ export default function App() {
       }`}
     >
       {/* Dark Slate/Navy Academic Engineering Header (Full-Bleed Projector-Aligned Bar) */}
-      <header className="sticky top-0 z-30 bg-blueprint-dark text-white border-b border-slate-800">
+      <header className="sticky top-0 z-40 bg-blueprint-dark text-white border-b border-slate-800">
         <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Zone 1: Units Drawer Trigger (in Projector Mode or Mobile) + Single-line Brand Wordmark */}
           <div className="flex items-center gap-3 min-w-0">
@@ -521,6 +522,12 @@ export default function App() {
           )}
         </div>
       </div>
+
+      {/* Classroom Projector Pointer & Freehand Pen Overlay */}
+      <ProjectorAnnotationLayer
+        active={projectorMode}
+        resetKey={`${activeSection}-${activeUnit1Topic ?? ''}-${activeTab}`}
+      />
     </div>
   );
 }

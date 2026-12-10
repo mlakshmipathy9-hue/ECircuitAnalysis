@@ -1,10 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   CheckCircle2,
   Cpu,
   Layers,
   MessageSquare,
+  Pause,
+  Play,
   Radio,
   RotateCcw,
   SlidersHorizontal,
@@ -487,6 +489,444 @@ function classifyFromAngle(thetaDeg: number): AmpClassSpec {
   return AMP_CLASSES[3]; // C
 }
 
+/* ============================================================================
+ * SIGNAL-STRENGTH CE OUTPUT CHARACTERISTICS + INPUT/OUTPUT WAVEFORMS SVG
+ * ==========================================================================*/
+const SignalStrengthCeGraph: React.FC<{
+  mode: 'small' | 'large';
+  phaseDeg: number;
+}> = ({ mode, phaseDeg }) => {
+  const isSmall = mode === 'small';
+  const accent = isSmall ? '#4f46e5' : '#d97706';
+  const accentDark = isSmall ? '#3730a3' : '#92400e';
+  const accentSoft = isSmall ? '#eef2ff' : '#fffbeb';
+
+  // Coordinate mapping for CE Output Characteristics (Top-Left)
+  // VCE: 0..10 V -> x = 52..302 (25 px/V)
+  // IC : 0..10 mA -> y = 212..52 (16 px/mA)
+  const vToX = (v: number) => 52 + v * 25;
+  const iToY = (mA: number) => 212 - mA * 16;
+
+  // Operating point Q at (VCE = 5 V, IC = 5 mA, IB = 50 µA)
+  const vQ = 5.0;
+  const iQ = 5.0;
+  const swing = isSmall ? 0.9 : 4.0; // ±0.9 mA/V (small) vs ±4.0 mA/V (large)
+
+  // Point A = positive input peak (up-left on load line), Point B = negative input trough (down-right)
+  const vA = vQ - swing;
+  const iA = iQ + swing;
+  const vB = vQ + swing;
+  const iB = iQ - swing;
+
+  const xQ = vToX(vQ);
+  const yQ = iToY(iQ);
+  const xA = vToX(vA);
+  const yA = iToY(iA);
+  const xB = vToX(vB);
+  const yB = iToY(iB);
+
+  // Generate 5 realistic BJT CE output characteristic curves (IB = 10, 30, 50, 70, 90 µA)
+  const ibCurves = [10, 30, 50, 70, 90].map((ibUa) => {
+    const icNom = ibUa / 10; // β ≈ 100 -> 1, 3, 5, 7, 9 mA
+    const pts: string[] = [];
+    for (let step = 0; step <= 44; step++) {
+      const vce = (step / 44) * 10.2;
+      const knee = 1 - Math.exp(-vce / 0.32);
+      const early = 1 + 0.012 * (vce - 5);
+      const icVal = Math.max(0, Math.min(10.6, icNom * knee * early));
+      pts.push(`${step === 0 ? 'M' : 'L'} ${vToX(vce).toFixed(1)} ${iToY(icVal).toFixed(1)}`);
+    }
+    const endIc = Math.min(10.6, icNom * (1 + 0.012 * 5.2));
+    return {
+      ibUa,
+      path: pts.join(' '),
+      labelY: iToY(endIc) - 4,
+    };
+  });
+
+  // 1.5 cycles (0 .. 3π) for synchronized waveforms:
+  // Peak A at phi = π/2 (frac = 1/6), Trough B at phi = 3π/2 (frac = 1/2)
+  const icWavePath = (() => {
+    const pts: string[] = [];
+    const x0 = 368;
+    const w = 148;
+    for (let k = 0; k <= 90; k++) {
+      const frac = k / 90;
+      const phi = frac * 3 * Math.PI;
+      const raw = Math.sin(phi);
+      // Slight realistic saturation/cutoff rounding on large signal
+      const shaped = isSmall ? raw : Math.tanh(raw * 1.15) / Math.tanh(1.15);
+      const icVal = iQ + swing * shaped;
+      const x = x0 + frac * w;
+      const y = iToY(icVal);
+      pts.push(`${k === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  })();
+
+  const vceWavePath = (() => {
+    const pts: string[] = [];
+    const y0 = 270;
+    const h = 96;
+    for (let k = 0; k <= 90; k++) {
+      const frac = k / 90;
+      const phi = frac * 3 * Math.PI;
+      const raw = Math.sin(phi);
+      const shaped = isSmall ? raw : Math.tanh(raw * 1.15) / Math.tanh(1.15);
+      // 180° inverted: when iB/iC rise (+), vCE drops (-)
+      const vceVal = vQ - swing * shaped;
+      const x = vToX(vceVal);
+      const y = y0 + frac * h;
+      pts.push(`${k === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  })();
+
+  const ibWavePath = (() => {
+    const pts: string[] = [];
+    const x0 = 368;
+    const w = 148;
+    const yMid = 320;
+    const ampPx = isSmall ? 8 : 34; // ±9 µA vs ±40 µA
+    for (let k = 0; k <= 90; k++) {
+      const frac = k / 90;
+      const phi = frac * 3 * Math.PI;
+      const x = x0 + frac * w;
+      const y = yMid - ampPx * Math.sin(phi);
+      pts.push(`${k === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  })();
+
+  // Synchronized static markers (A at frac = 1/6, B at frac = 1/2)
+  const xWaveA = 368 + (1 / 6) * 148; // 392.7
+  const xWaveB = 368 + (1 / 2) * 148; // 442.0
+  const yVceA = 270 + (1 / 6) * 96; // 286.0
+  const yVceB = 270 + (1 / 2) * 96; // 318.0
+  const ibAmpPx = isSmall ? 8 : 34;
+  const yIbA = 320 - ibAmpPx;
+  const yIbB = 320 + ibAmpPx;
+
+  // Live interactive phase-angle tracking (0°..540° = 1.5 cycles)
+  const clampedPhase = Math.max(0, Math.min(540, phaseDeg));
+  const fracNow = clampedPhase / 540;
+  const phiNow = (clampedPhase * Math.PI) / 180;
+  const rawNow = Math.sin(phiNow);
+  const shapedNow = isSmall ? rawNow : Math.tanh(rawNow * 1.15) / Math.tanh(1.15);
+
+  const ibDeltaUa = (isSmall ? 9 : 40) * rawNow;
+  const ibNowUa = 50 + ibDeltaUa;
+  const icNowMa = iQ + swing * shapedNow;
+  const vceNowV = vQ - swing * shapedNow;
+
+  const xNow = vToX(vceNowV);
+  const yNow = iToY(icNowMa);
+  const xWaveNow = 368 + fracNow * 148;
+  const yVceNow = 270 + fracNow * 96;
+  const yIbNow = 320 - ibAmpPx * rawNow;
+
+  const dirIb = Math.abs(rawNow) < 0.08 ? '•' : rawNow > 0 ? '↑' : '↓';
+  const dirIc = dirIb;
+  const dirVce = Math.abs(rawNow) < 0.08 ? '•' : rawNow > 0 ? '↓' : '↑';
+
+  return (
+    <div className="rounded-xl bg-white border border-slate-200/90 p-3 space-y-2.5">
+      <svg
+        viewBox="0 0 540 392"
+        className="w-full h-auto block"
+        role="img"
+        aria-label={`${isSmall ? 'Small-signal' : 'Large-signal'} Common-Emitter output characteristics showing load line, Q-point, input base current waveform iB, output collector current waveform iC, and 180-degree inverted collector-emitter voltage waveform vCE`}
+      >
+        {/* ==================== TOP-LEFT: CE OUTPUT CHARACTERISTICS ==================== */}
+        <text x="180" y="17" textAnchor="middle" fill="#1e293b" fontSize="10.2" fontWeight="700">
+          CE Output Characteristics ({renderSvgNotation('IC', 10.2)} vs. {renderSvgNotation('VCE', 10.2)})
+        </text>
+
+        {/* Saturation Region Shading */}
+        <rect x="52" y="38" width="18" height="174" fill="#ffe4e6" opacity="0.8" />
+        <text
+          x="61"
+          y="124"
+          textAnchor="middle"
+          fill="#be123c"
+          fontSize="7.5"
+          fontWeight="700"
+          transform="rotate(-90 61 124)"
+        >
+          Saturation
+        </text>
+
+        {/* Cutoff Region Shading */}
+        <rect x="52" y="203" width="256" height="9" fill="#f1f5f9" />
+        <text x="276" y="210" textAnchor="end" fill="#64748b" fontSize="7.3" fontWeight="700">
+          Cutoff ({renderSvgNotation('IB', 7.3)} = 0)
+        </text>
+
+        {/* Subtle Grid */}
+        {[2, 5, 8, 10].map((mA) => (
+          <g key={`ic-${mA}`}>
+            <line x1="52" y1={iToY(mA)} x2="306" y2={iToY(mA)} stroke="#f1f5f9" strokeWidth="1" />
+            <text x="46" y={iToY(mA) + 3} textAnchor="end" fill="#64748b" fontSize="8.2" fontFamily="IBM Plex Mono, monospace">
+              {mA}
+            </text>
+          </g>
+        ))}
+        {[2, 5, 8, 10].map((v) => (
+          <g key={`vce-${v}`}>
+            <line x1={vToX(v)} y1="38" x2={vToX(v)} y2="212" stroke="#f1f5f9" strokeWidth="1" />
+            <text x={vToX(v)} y="224" textAnchor="middle" fill="#64748b" fontSize="8.2" fontFamily="IBM Plex Mono, monospace">
+              {v === 10 ? '10V' : `${v}`}
+            </text>
+          </g>
+        ))}
+
+        {/* Axes */}
+        <line x1="52" y1="212" x2="316" y2="212" stroke="#334155" strokeWidth="1.6" />
+        <polygon points="315,209 321,212 315,215" fill="#334155" />
+        <line x1="52" y1="212" x2="52" y2="33" stroke="#334155" strokeWidth="1.6" />
+        <polygon points="49,34 52,28 55,34" fill="#334155" />
+        <text x="16" y="124" textAnchor="middle" fill="#334155" fontSize="9.2" fontWeight="700" transform="rotate(-90 16 124)">
+          {renderSvgNotation('IC', 9.2)} (mA)
+        </text>
+        <text x="320" y="224" textAnchor="end" fill="#334155" fontSize="8.5" fontWeight="700">
+          {renderSvgNotation('VCE', 8.5)} (V)
+        </text>
+
+        {/* Family of CE Base-Current Curves */}
+        {ibCurves.map((c) => (
+          <g key={c.ibUa}>
+            <path
+              d={c.path}
+              fill="none"
+              stroke={c.ibUa === 50 ? '#64748b' : '#94a3b8'}
+              strokeWidth={c.ibUa === 50 ? 1.4 : 1.1}
+            />
+            <text
+              x="306"
+              y={c.labelY}
+              textAnchor="end"
+              fill={c.ibUa === 50 ? '#334155' : '#64748b'}
+              fontSize="7.4"
+              fontWeight={c.ibUa === 50 ? 700 : 600}
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {c.ibUa}µA
+            </text>
+          </g>
+        ))}
+
+        {/* DC / AC Load Line */}
+        <line x1={vToX(0)} y1={iToY(10)} x2={vToX(10)} y2={iToY(0)} stroke="#1e293b" strokeWidth="1.6" />
+        <text x="56" y="45" fill="#334155" fontSize="7.5" fontWeight="700">
+          Load Line
+        </text>
+
+        {/* Linear Patch Highlight Ring (Small-Signal) vs Full-Line Highlight (Large-Signal) */}
+        {isSmall && (
+          <circle
+            cx={xQ}
+            cy={yQ}
+            r="26"
+            fill="#eef2ff"
+            fillOpacity="0.65"
+            stroke="#6366f1"
+            strokeWidth="1.1"
+            strokeDasharray="3 2"
+          />
+        )}
+        <line x1={xA} y1={yA} x2={xB} y2={yB} stroke={accent} strokeWidth="4.2" strokeLinecap="round" />
+
+        {/* Horizontal Projection Lines to Output iC(t) */}
+        <line x1={xA} y1={yA} x2={xWaveA} y2={yA} stroke={accent} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
+        <line x1={xQ} y1={yQ} x2="516" y2={yQ} stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1={xB} y1={yB} x2={xWaveB} y2={yB} stroke={accent} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
+
+        {/* Vertical Projection Lines down to Output vCE(t) */}
+        <line x1={xA} y1={yA} x2={xA} y2={yVceA} stroke={accent} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
+        <line x1={xQ} y1={yQ} x2={xQ} y2="366" stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 3" />
+        <line x1={xB} y1={yB} x2={xB} y2={yVceB} stroke={accent} strokeWidth="1" strokeDasharray="3 3" opacity="0.75" />
+
+        {/* Q, A, B Markers on Load Line */}
+        <circle cx={xQ} cy={yQ} r="4" fill="#0f172a" />
+        <text x={xQ + 8} y={yQ - 6} fill="#0f172a" fontSize="9.2" fontWeight="800">Q</text>
+
+        <circle cx={xA} cy={yA} r="3.6" fill={accent} stroke="#ffffff" strokeWidth="1.2" />
+        <text x={xA - 8} y={yA - 5} textAnchor="end" fill={accentDark} fontSize="8.8" fontWeight="800">A</text>
+
+        <circle cx={xB} cy={yB} r="3.6" fill={accent} stroke="#ffffff" strokeWidth="1.2" />
+        <text x={xB + 8} y={yB + 10} fill={accentDark} fontSize="8.8" fontWeight="800">B</text>
+
+        {/* Swing Callout Tag inside CE Graph */}
+        <rect x="196" y="42" width="106" height="24" rx="5" fill={accentSoft} stroke={accent} strokeWidth="0.9" />
+        <text x="249" y="52.5" textAnchor="middle" fill={accentDark} fontSize="7.7" fontWeight="700">
+          {isSmall ? 'Tiny Linear Region' : 'Full Load-Line Swing'}
+        </text>
+        <text x="249" y="62.5" textAnchor="middle" fill="#475569" fontSize="7.3" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ΔIC', 7.3)} = {isSmall ? '±0.9 mA' : '±4.0 mA'}
+        </text>
+
+        {/* ==================== TOP-RIGHT: OUTPUT CURRENT iC(t) ==================== */}
+        <rect x="352" y="28" width="178" height="194" rx="8" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="1" />
+        <text x="441" y="17" textAnchor="middle" fill="#0f766e" fontSize="10" fontWeight="700">
+          Output Current {renderSvgNotation('ic', 10)}(t)
+        </text>
+
+        {/* iC Axes */}
+        <line x1="368" y1="212" x2="520" y2="212" stroke="#475569" strokeWidth="1.3" />
+        <line x1="368" y1="212" x2="368" y2="38" stroke="#475569" strokeWidth="1.3" />
+        <text x="520" y="207" textAnchor="end" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">t →</text>
+        <text x="374" y={yQ - 4} fill="#64748b" fontSize="7.5" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('IC', 7.5)}=5mA
+        </text>
+
+        {/* iC Waveform */}
+        <path d={icWavePath} fill="none" stroke="#0f766e" strokeWidth="2.3" />
+        <circle cx={xWaveA} cy={yA} r="3.2" fill={accent} />
+        <text x={xWaveA} y={yA - 6} textAnchor="middle" fill={accentDark} fontSize="8.2" fontWeight="800">A</text>
+        <circle cx={xWaveB} cy={yB} r="3.2" fill={accent} />
+        <text x={xWaveB} y={yB + 11} textAnchor="middle" fill={accentDark} fontSize="8.2" fontWeight="800">B</text>
+
+        {/* ==================== BOTTOM-LEFT: OUTPUT VOLTAGE vCE(t) ==================== */}
+        <rect x="46" y="242" width="270" height="140" rx="8" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="1" />
+        <text x="181" y="257" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700">
+          Output Voltage {renderSvgNotation('vce', 9.8)}(t) — 180° Inverted
+        </text>
+
+        {/* Vertical Time Axis at Q-point */}
+        <line x1={xQ} y1="266" x2={xQ} y2="368" stroke="#475569" strokeWidth="1.3" />
+        <polygon points={`${xQ - 3},366 ${xQ},372 ${xQ + 3},366`} fill="#475569" />
+        <text x={xQ + 7} y="373" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">t ↓</text>
+        <text x="54" y="374" fill="#64748b" fontSize="7.4" fontFamily="IBM Plex Mono, monospace">
+          {isSmall ? 'Swing: 4.1–5.9 V' : 'Swing: 1.0–9.0 V'}
+        </text>
+
+        {/* vCE Waveform */}
+        <path d={vceWavePath} fill="none" stroke="#be123c" strokeWidth="2.3" />
+        <circle cx={xA} cy={yVceA} r="3.2" fill={accent} />
+        <text x={xA - 8} y={yVceA + 3} textAnchor="end" fill={accentDark} fontSize="8.2" fontWeight="800">A</text>
+        <circle cx={xB} cy={yVceB} r="3.2" fill={accent} />
+        <text x={xB + 8} y={yVceB + 3} fill={accentDark} fontSize="8.2" fontWeight="800">B</text>
+
+        {/* ==================== BOTTOM-RIGHT: INPUT BASE CURRENT iB(t) ==================== */}
+        <rect x="352" y="242" width="178" height="140" rx="8" fill={accentSoft} stroke={accent} strokeWidth="1" strokeOpacity="0.45" />
+        <text x="441" y="257" textAnchor="middle" fill={accentDark} fontSize="9.8" fontWeight="700">
+          Input Signal {renderSvgNotation('ib', 9.8)}(t)
+        </text>
+
+        {/* iB Axes & DC Bias Line */}
+        <line x1="368" y1="362" x2="520" y2="362" stroke="#475569" strokeWidth="1.2" />
+        <line x1="368" y1="362" x2="368" y2="274" stroke="#475569" strokeWidth="1.2" />
+        <line x1="368" y1="320" x2="518" y2="320" stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 3" />
+        <text x="520" y="357" textAnchor="end" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">t →</text>
+        <text x="373" y="316" fill="#64748b" fontSize="7.4" fontFamily="IBM Plex Mono, monospace">50µA</text>
+
+        {/* iB Waveform */}
+        <path d={ibWavePath} fill="none" stroke={accent} strokeWidth="2.3" />
+        <circle cx={xWaveA} cy={yIbA} r="3" fill={accent} />
+        <text x={xWaveA} y={yIbA - 5} textAnchor="middle" fill={accentDark} fontSize="8" fontWeight="800">A</text>
+        <circle cx={xWaveB} cy={yIbB} r="3" fill={accent} />
+        <text x={xWaveB} y={yIbB + 10} textAnchor="middle" fill={accentDark} fontSize="8" fontWeight="800">B</text>
+
+        <text x="441" y="375" textAnchor="middle" fill={accentDark} fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {isSmall ? 'Tiny Input: ±9 µA (Linear)' : 'Large Input: ±40 µA (Full Drive)'}
+        </text>
+
+        {/* ==================== LIVE INTERACTIVE PHASE TRACKER OVERLAY ==================== */}
+        {/* Synchronized vertical time cursor across iC(t) and iB(t) */}
+        <line
+          x1={xWaveNow}
+          y1="38"
+          x2={xWaveNow}
+          y2="212"
+          stroke="#0f766e"
+          strokeWidth="1.2"
+          strokeDasharray="2 2"
+          opacity="0.7"
+        />
+        <line
+          x1={xWaveNow}
+          y1="274"
+          x2={xWaveNow}
+          y2="362"
+          stroke={accent}
+          strokeWidth="1.2"
+          strokeDasharray="2 2"
+          opacity="0.7"
+        />
+        {/* Synchronized horizontal time cursor across vCE(t) */}
+        <line
+          x1="56"
+          y1={yVceNow}
+          x2="306"
+          y2={yVceNow}
+          stroke="#be123c"
+          strokeWidth="1.2"
+          strokeDasharray="2 2"
+          opacity="0.65"
+        />
+
+        {/* Active Live Projection Beams from Moving Operating Point P */}
+        <line
+          x1={xNow}
+          y1={yNow}
+          x2={xWaveNow}
+          y2={yNow}
+          stroke="#0f766e"
+          strokeWidth="1.8"
+          opacity="0.88"
+        />
+        <line
+          x1={xNow}
+          y1={yNow}
+          x2={xNow}
+          y2={yVceNow}
+          stroke="#be123c"
+          strokeWidth="1.8"
+          opacity="0.88"
+        />
+
+        {/* Moving Live Dots across All 4 Quadrants */}
+        <circle cx={xNow} cy={yNow} r="7.5" fill={accent} opacity="0.22" />
+        <circle cx={xNow} cy={yNow} r="4.6" fill="#0f172a" stroke="#ffffff" strokeWidth="1.6" />
+
+        <circle cx={xWaveNow} cy={yNow} r="6.5" fill="#0f766e" opacity="0.22" />
+        <circle cx={xWaveNow} cy={yNow} r="4.2" fill="#0f766e" stroke="#ffffff" strokeWidth="1.5" />
+
+        <circle cx={xNow} cy={yVceNow} r="6.5" fill="#be123c" opacity="0.22" />
+        <circle cx={xNow} cy={yVceNow} r="4.2" fill="#be123c" stroke="#ffffff" strokeWidth="1.5" />
+
+        <circle cx={xWaveNow} cy={yIbNow} r="6.5" fill={accent} opacity="0.22" />
+        <circle cx={xWaveNow} cy={yIbNow} r="4.2" fill={accent} stroke="#ffffff" strokeWidth="1.5" />
+      </svg>
+
+      {/* Live Synchronized Numerical Readout Strip */}
+      <div className="grid grid-cols-3 gap-1.5 text-[11px] font-mono">
+        <div
+          className="rounded-lg px-2 py-1.5 border text-center"
+          style={{ backgroundColor: accentSoft, borderColor: isSmall ? '#c7d2fe' : '#fde68a' }}
+        >
+          <div className="text-[10px] text-slate-500">Input iB</div>
+          <div className="font-bold tabular-nums" style={{ color: accentDark }}>
+            {ibNowUa.toFixed(1)} µA {dirIb}
+          </div>
+        </div>
+        <div className="rounded-lg px-2 py-1.5 bg-teal-50/70 border border-teal-200 text-center">
+          <div className="text-[10px] text-teal-700">Output iC (0°)</div>
+          <div className="font-bold text-teal-900 tabular-nums">
+            {icNowMa.toFixed(2)} mA {dirIc}
+          </div>
+        </div>
+        <div className="rounded-lg px-2 py-1.5 bg-rose-50/70 border border-rose-200 text-center">
+          <div className="text-[10px] text-rose-700">Output vCE (180°)</div>
+          <div className="font-bold text-rose-900 tabular-nums">
+            {vceNowV.toFixed(2)} V {dirVce}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
   onAskTutor,
 }) => {
@@ -502,12 +942,30 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
     [conductionAngle]
   );
 
-  // Section 03 state: multi-axis taxonomy, stage-count quick explorer & selected frequency band
+  // Section 03 state: multi-axis taxonomy, stage-count quick explorer, frequency band & interactive signal-strength phase
   const [taxonomyAxis, setTaxonomyAxis] = useState<TaxonomyAxis>('stages');
   const [stageCountDemo, setStageCountDemo] = useState<number>(2);
   const [selectedBandId, setSelectedBandId] = useState<string>('audio');
+  const [signalPhaseDeg, setSignalPhaseDeg] = useState<number>(90);
+  const [isPlayingSignalPhase, setIsPlayingSignalPhase] = useState<boolean>(false);
   const activeBand =
     FREQUENCY_BANDS.find((b) => b.id === selectedBandId) ?? FREQUENCY_BANDS[1];
+
+  useEffect(() => {
+    if (!isPlayingSignalPhase || taxonomyAxis !== 'signal') return;
+    let rafId = 0;
+    let lastTs: number | null = null;
+    const step = (ts: number) => {
+      if (lastTs !== null) {
+        const dtSec = Math.min(0.05, (ts - lastTs) / 1000);
+        setSignalPhaseDeg((prev) => (prev + dtSec * 85) % 540);
+      }
+      lastTs = ts;
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlayingSignalPhase, taxonomyAxis]);
 
   // Section 04 state: mini concept check
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -1788,45 +2246,169 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
           )}
 
           {/* AXIS 2: SIGNAL STRENGTH (SMALL-SIGNAL vs LARGE-SIGNAL / POWER) */}
-          {taxonomyAxis === 'signal' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-bold text-indigo-800">
-                    SMALL-SIGNAL (VOLTAGE) AMPLIFIER
-                  </span>
-                  <Activity className="w-4 h-4 text-indigo-600" />
-                </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  Handles tiny microvolt-to-millivolt inputs (like microphones or sensors) where the transistor stays strictly in the linear region around its DC Q-point.
-                </p>
-                <ul className="space-y-1.5 text-xs text-slate-700">
-                  <li><strong>Primary Goal:</strong> Maximize voltage gain (<MathFormula formula="Av" />) and minimize noise/distortion.</li>
-                  <li><strong>Typical Load:</strong> High impedance (next amplifier stage <MathFormula formula="Ri" />, typically kΩ).</li>
-                  <li><strong>Operating Class:</strong> Always <strong>Class A</strong> (360° linear conduction).</li>
-                  <li><strong>Analysis Tool:</strong> Linear small-signal Hybrid-π / T-model (Unit 1).</li>
-                </ul>
-              </div>
+          {taxonomyAxis === 'signal' && (() => {
+            const phaseSin = Math.sin((signalPhaseDeg * Math.PI) / 180);
+            const phaseState =
+              Math.abs(phaseSin) < 0.08
+                ? 'At DC Q-Point (Zero AC Excursion)'
+                : phaseSin > 0
+                  ? 'Positive Input Half-Cycle: iB ↑ → iC ↑ (0° In-Phase), vCE ↓ (180° Inverted)'
+                  : 'Negative Input Half-Cycle: iB ↓ → iC ↓ (0° In-Phase), vCE ↑ (180° Inverted)';
 
-              <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono font-bold text-amber-800">
-                    LARGE-SIGNAL (POWER) AMPLIFIER
-                  </span>
-                  <Cpu className="w-4 h-4 text-amber-600" />
+            return (
+              <div className="space-y-5">
+                {/* Interactive Phase-Shift Control Bar */}
+                <div className="rounded-xl border border-indigo-200 bg-slate-50/90 p-4 space-y-3">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[11px] font-mono font-bold text-indigo-700 uppercase">
+                        Interactive 180° Phase-Shift Explorer (Synchronized Across Both Graphs)
+                      </div>
+                      <p className="text-xs text-slate-600 mt-0.5">
+                        Press <strong>Play</strong> or scrub the input phase angle{' '}
+                        <MathFormula formula="ωt" /> to watch the operating point move along the load line while{' '}
+                        <MathFormula formula="ic" /> tracks <MathFormula formula="ib" /> in phase and{' '}
+                        <MathFormula formula="vce" /> swings <strong>180° opposite</strong>.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setIsPlayingSignalPhase((p) => !p)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
+                          isPlayingSignalPhase
+                            ? 'bg-rose-600 text-white hover:bg-rose-700'
+                            : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                        }`}
+                      >
+                        {isPlayingSignalPhase ? (
+                          <>
+                            <Pause className="w-3.5 h-3.5" />
+                            Pause Cycle
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3.5 h-3.5" />
+                            Play AC Cycle
+                          </>
+                        )}
+                      </button>
+
+                      {[
+                        { deg: 0, label: '0° (Q)' },
+                        { deg: 90, label: '90° (Peak A)' },
+                        { deg: 180, label: '180° (Q)' },
+                        { deg: 270, label: '270° (Trough B)' },
+                      ].map((preset) => {
+                        const isNear = Math.abs(Math.round(signalPhaseDeg) - preset.deg) <= 2;
+                        return (
+                          <button
+                            key={preset.deg}
+                            type="button"
+                            onClick={() => {
+                              setIsPlayingSignalPhase(false);
+                              setSignalPhaseDeg(preset.deg);
+                            }}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors whitespace-nowrap ${
+                              isNear
+                                ? 'bg-slate-900 text-white border-slate-900'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/60'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Phase Angle Slider + Live Phase Direction Readout */}
+                  <div className="flex flex-col md:flex-row md:items-center gap-3 pt-1">
+                    <div className="flex items-center gap-3 flex-1">
+                      <span className="text-xs font-mono font-bold text-slate-700 whitespace-nowrap w-24">
+                        <MathFormula formula="ωt" /> = {Math.round(signalPhaseDeg)}°
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={540}
+                        step={1}
+                        value={Math.round(signalPhaseDeg)}
+                        onChange={(e) => {
+                          setIsPlayingSignalPhase(false);
+                          setSignalPhaseDeg(Number(e.target.value));
+                        }}
+                        aria-label="Input AC signal phase angle in degrees"
+                        className="w-full accent-indigo-600 cursor-pointer"
+                      />
+                    </div>
+                    <div
+                      className={`text-xs font-medium px-3 py-1.5 rounded-lg border shrink-0 ${
+                        Math.abs(phaseSin) < 0.08
+                          ? 'bg-white border-slate-200 text-slate-700'
+                          : phaseSin > 0
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            : 'bg-rose-50 border-rose-200 text-rose-900'
+                      }`}
+                    >
+                      {phaseState}
+                    </div>
+                  </div>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed">
-                  Delivers large output voltage and current swings (watts of AC power) into heavy low-impedance loads like an 8 Ω speaker or RF antenna.
-                </p>
-                <ul className="space-y-1.5 text-xs text-slate-700">
-                  <li><strong>Primary Goal:</strong> Maximize power efficiency (<MathFormula formula="η = PAC / PDC" />) and safe heat dissipation (<MathFormula formula="PD" />).</li>
-                  <li><strong>Typical Load:</strong> Low impedance (4–8 Ω speakers, 50 Ω antennas).</li>
-                  <li><strong>Operating Class:</strong> <strong>Class AB</strong>, <strong>Class B</strong>, or <strong>Class C</strong> (rarely Class A).</li>
-                  <li><strong>Analysis Tool:</strong> Large-signal graphical load lines &amp; thermal models (Unit 4).</li>
-                </ul>
+
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 space-y-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-indigo-800">
+                        SMALL-SIGNAL (VOLTAGE) AMPLIFIER
+                      </span>
+                      <Activity className="w-4 h-4 text-indigo-600" />
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      Handles tiny microvolt-to-millivolt inputs (like microphones or sensors) where the Bipolar Junction Transistor (BJT) stays strictly inside a tiny linear patch around its Direct Current (DC) Q-point.
+                    </p>
+
+                    <SignalStrengthCeGraph mode="small" phaseDeg={signalPhaseDeg} />
+
+                    <ul className="space-y-1.5 text-xs text-slate-700">
+                      <li><strong>Primary Goal:</strong> Maximize voltage gain (<MathFormula formula="Av" />) and minimize noise/distortion.</li>
+                      <li><strong>Load-Line Excursion:</strong> Very small (<MathFormula formula="ΔIC = ±0.9 mA" />, <MathFormula formula="ΔVCE = ∓0.9 V" />) — stays far away from Saturation and Cutoff, so output waveforms are virtually distortion-free.</li>
+                      <li><strong>Typical Load &amp; Class:</strong> High impedance (next stage <MathFormula formula="Ri" />, kΩ range); always <strong>Class A</strong> (360° linear conduction).</li>
+                      <li><strong>Analysis Tool:</strong> Linear small-signal Hybrid-π / T-model (Unit 1).</li>
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 space-y-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-bold text-amber-800">
+                        LARGE-SIGNAL (POWER) AMPLIFIER
+                      </span>
+                      <Cpu className="w-4 h-4 text-amber-600" />
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      Delivers large output voltage and current swings (watts of Alternating Current (AC) power) across almost the entire Common-Emitter (CE) load line into heavy low-impedance loads like an 8 Ω speaker or Radio Frequency (RF) antenna.
+                    </p>
+
+                    <SignalStrengthCeGraph mode="large" phaseDeg={signalPhaseDeg} />
+
+                    <ul className="space-y-1.5 text-xs text-slate-700">
+                      <li><strong>Primary Goal:</strong> Maximize power efficiency (<MathFormula formula="η = PAC / PDC" />) and safe heat dissipation (<MathFormula formula="PD" />).</li>
+                      <li><strong>Load-Line Excursion:</strong> Full swing (<MathFormula formula="ΔIC = ±4.0 mA" />, <MathFormula formula="ΔVCE = ∓4.0 V" />) from near <strong>Saturation</strong> to near <strong>Cutoff</strong> — encounters nonlinear edge curvature, requiring graphical load-line analysis.</li>
+                      <li><strong>Typical Load &amp; Class:</strong> Low impedance (4–8 Ω speakers, 50 Ω antennas); <strong>Class AB</strong>, <strong>Class B</strong>, or <strong>Class C</strong>.</li>
+                      <li><strong>Analysis Tool:</strong> Large-signal graphical load lines &amp; thermal models (Unit 4).</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Plain-English Projection Reading Guide */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong className="text-slate-900">How to Trace the 180° Phase Shift (A → Q → B):</strong>{' '}
+                  When the input base current <MathFormula formula="ib" /> rises to its positive peak (<strong>90°, dot A</strong>), the operating point slides <strong>up-left</strong> along the load line—pushing collector current <MathFormula formula="ic" /> to its <strong>maximum</strong> while pulling collector-emitter voltage <MathFormula formula="vce" /> down to its <strong>minimum</strong> (<strong>180° phase inversion</strong>). When <MathFormula formula="ib" /> falls to its negative trough (<strong>270°, dot B</strong>), the point slides <strong>down-right</strong>—minimum <MathFormula formula="ic" /> and maximum <MathFormula formula="vce" />.
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* AXIS 3: COUPLING METHOD */}
           {taxonomyAxis === 'coupling' && (

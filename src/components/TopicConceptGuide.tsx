@@ -595,6 +595,626 @@ const ConceptGuideDiagram: React.FC<{ diagramId: ConceptGuideDiagramId }> = ({
     );
   }
 
+  if (diagramId === 'hybrid-pi-model') {
+    return (
+      <div className="rounded-xl bg-slate-50/80 border border-slate-200 p-4">
+        <svg
+          viewBox="0 0 680 236"
+          className="w-full max-w-2xl mx-auto h-auto block"
+          role="img"
+          aria-label="Side-by-side comparison showing a real NPN Bipolar Junction Transistor symbol replaced for small AC signals by the Linear AC Hybrid-pi equivalent circuit with r-pi, v-pi, controlled current source gm times v-pi, and output resistance ro"
+        >
+          <defs>
+            <marker id="cg-hpi-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#4f46e5" />
+            </marker>
+            <marker id="cg-hpi-src" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0.5 L6,3.5 L0,6.5 Z" fill="#0f766e" />
+            </marker>
+            <marker id="cg-hpi-ib" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0.5 L5,3 L0,5.5 Z" fill="#d97706" />
+            </marker>
+          </defs>
+
+          {/* Left Panel: Real BJT Symbol */}
+          <rect x="12" y="12" width="176" height="212" rx="12" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1.2" />
+          <text x="100" y="32" textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="700" letterSpacing="0.5">
+            REAL BJT SYMBOL
+          </text>
+
+          {/* BJT circle */}
+          <circle cx="102" cy="112" r="34" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.4" />
+          {/* Base vertical bar */}
+          <line x1="90" y1="90" x2="90" y2="134" stroke="#1e293b" strokeWidth="3" strokeLinecap="round" />
+          {/* Base lead */}
+          <line x1="46" y1="112" x2="90" y2="112" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="46" cy="112" r="3.5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+          <text x="34" y="116" textAnchor="end" fill="#4f46e5" fontSize="12" fontWeight="800">B</text>
+
+          {/* Collector lead */}
+          <line x1="90" y1="101" x2="122" y2="79" stroke="#1e293b" strokeWidth="2" />
+          <line x1="122" y1="79" x2="122" y2="56" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="122" cy="56" r="3.5" fill="#ffffff" stroke="#0f766e" strokeWidth="2" />
+          <text x="132" y="60" fill="#0f766e" fontSize="12" fontWeight="800">C</text>
+
+          {/* Emitter lead with NPN outward arrow */}
+          <line x1="90" y1="123" x2="122" y2="145" stroke="#1e293b" strokeWidth="2" />
+          <polygon points="118,142 108,141 113,133" fill="#1e293b" />
+          <line x1="122" y1="145" x2="122" y2="168" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="122" cy="168" r="3.5" fill="#ffffff" stroke="#475569" strokeWidth="2" />
+          <text x="132" y="172" fill="#475569" fontSize="12" fontWeight="800">E</text>
+
+          {/* Left panel subtitle */}
+          <text x="100" y="196" textAnchor="middle" fill="#64748b" fontSize="9.2" fontWeight="600">
+            Nonlinear Semiconductor
+          </text>
+          <text x="100" y="210" textAnchor="middle" fill="#94a3b8" fontSize="8.5">
+            Hard to solve directly
+          </text>
+
+          {/* Center Transformation Arrow */}
+          <text x="229" y="92" textAnchor="middle" fill="#4f46e5" fontSize="9" fontWeight="700">
+            Replace for
+          </text>
+          <text x="229" y="104" textAnchor="middle" fill="#4f46e5" fontSize="9" fontWeight="700">
+            Small AC Signals
+          </text>
+          <line x1="196" y1="116" x2="258" y2="116" stroke="#4f46e5" strokeWidth="2.4" markerEnd="url(#cg-hpi-arrow)" />
+          <text x="229" y="133" textAnchor="middle" fill="#64748b" fontSize="8.5" fontWeight="600">
+            Set by DC {renderSvgNotation('IC', 8.5)}
+          </text>
+
+          {/* Right Panel: Linear AC Hybrid-π Equivalent */}
+          <rect x="270" y="12" width="398" height="212" rx="12" fill="#ffffff" stroke="#c7d2fe" strokeWidth="1.4" />
+          <text x="469" y="32" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" letterSpacing="0.5">
+            LINEAR AC HYBRID-π MODEL (WHAT IS WHAT)
+          </text>
+
+          {/* Base terminal B and input wire */}
+          <circle cx="294" cy="72" r="3.8" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+          <text x="284" y="76" textAnchor="end" fill="#4f46e5" fontSize="12" fontWeight="800">B</text>
+          <line x1="298" y1="72" x2="342" y2="72" stroke="#1e293b" strokeWidth="2" />
+          {/* Tiny ib current indicator */}
+          <line x1="306" y1="62" x2="326" y2="62" stroke="#d97706" strokeWidth="1.4" markerEnd="url(#cg-hpi-ib)" />
+          <text x="316" y="56" textAnchor="middle" fill="#b45309" fontSize="9" fontWeight="700">
+            {renderSvgNotation('ib', 9)}
+          </text>
+
+          {/* Input Resistance rπ */}
+          <line x1="342" y1="72" x2="342" y2="92" stroke="#1e293b" strokeWidth="2" />
+          <polyline
+            points="342,92 335,97 349,104 335,111 349,118 335,125 349,132 335,139 342,144"
+            fill="none"
+            stroke="#4f46e5"
+            strokeWidth="2.1"
+            strokeLinejoin="round"
+          />
+          <line x1="342" y1="144" x2="342" y2="168" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="342" cy="168" r="2.8" fill="#1e293b" />
+
+          {/* Control voltage vπ across rπ */}
+          <text x="314" y="96" textAnchor="middle" fill="#d97706" fontSize="11.5" fontWeight="800">+</text>
+          <text x="314" y="121" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="800">
+            {renderSvgNotation('vπ', 11.5)}
+          </text>
+          <text x="314" y="146" textAnchor="middle" fill="#d97706" fontSize="11.5" fontWeight="800">−</text>
+          <text x="314" y="159" textAnchor="middle" fill="#92400e" fontSize="7.6" fontWeight="600">
+            Control V
+          </text>
+
+          {/* rπ callout text */}
+          <text x="357" y="109" fill="#4338ca" fontSize="12" fontWeight="800">
+            {renderSvgNotation('rπ', 12)}
+          </text>
+          <text x="357" y="123" fill="#475569" fontSize="8.4" fontWeight="600">
+            Input Resistance
+          </text>
+          <text x="357" y="135" fill="#64748b" fontSize="8.2">
+            (= β / {renderSvgNotation('gm', 8.2)})
+          </text>
+
+          {/* Controlled Current Source gm·vπ */}
+          <line x1="468" y1="72" x2="468" y2="96" stroke="#1e293b" strokeWidth="2" />
+          <polygon
+            points="468,96 490,118 468,140 446,118"
+            fill="#f0fdfa"
+            stroke="#0f766e"
+            strokeWidth="2.1"
+          />
+          <line x1="468" y1="104" x2="468" y2="128" stroke="#0f766e" strokeWidth="2" markerEnd="url(#cg-hpi-src)" />
+          <line x1="468" y1="140" x2="468" y2="168" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="468" cy="168" r="2.8" fill="#1e293b" />
+
+          {/* gm·vπ callout text */}
+          <text x="498" y="109" fill="#0f766e" fontSize="11.5" fontWeight="800">
+            {renderSvgNotation('gm', 11.5)}·{renderSvgNotation('vπ', 11.5)}
+          </text>
+          <text x="498" y="123" fill="#475569" fontSize="8.4" fontWeight="600">
+            Amplifying Source
+          </text>
+          <text x="498" y="135" fill="#64748b" fontSize="8.2">
+            Pulls {renderSvgNotation('ic', 8.2)} down
+          </text>
+
+          {/* Collector top rail */}
+          <line x1="468" y1="72" x2="642" y2="72" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="584" cy="72" r="2.6" fill="#64748b" />
+          <circle cx="642" cy="72" r="3.8" fill="#ffffff" stroke="#0f766e" strokeWidth="2" />
+          <text x="652" y="76" fill="#0f766e" fontSize="12" fontWeight="800">C</text>
+
+          {/* Dashed Output Resistance ro */}
+          <line x1="584" y1="72" x2="584" y2="92" stroke="#64748b" strokeWidth="1.6" strokeDasharray="3 3" />
+          <polyline
+            points="584,92 578,97 590,104 578,111 590,118 578,125 590,132 578,139 584,144"
+            fill="none"
+            stroke="#64748b"
+            strokeWidth="1.8"
+            strokeDasharray="3 2"
+            strokeLinejoin="round"
+          />
+          <line x1="584" y1="144" x2="584" y2="168" stroke="#64748b" strokeWidth="1.6" strokeDasharray="3 3" />
+          <circle cx="584" cy="168" r="2.6" fill="#64748b" />
+
+          {/* ro callout text */}
+          <text x="598" y="109" fill="#475569" fontSize="11.5" fontWeight="800">
+            {renderSvgNotation('ro', 11.5)}
+          </text>
+          <text x="598" y="123" fill="#64748b" fontSize="8.2" fontWeight="600">
+            Output Res.
+          </text>
+          <text x="598" y="135" fill="#94a3b8" fontSize="7.9">
+            (often huge)
+          </text>
+
+          {/* Common Emitter (E) bottom rail */}
+          <line x1="294" y1="168" x2="642" y2="168" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="468" cy="168" r="3.8" fill="#ffffff" stroke="#475569" strokeWidth="2" />
+          <text x="468" y="185" textAnchor="middle" fill="#475569" fontSize="10.5" fontWeight="800">
+            E (Common Emitter Line)
+          </text>
+
+          {/* Bottom summary strip */}
+          <rect x="288" y="195" width="362" height="20" rx="6" fill="#eef2ff" />
+          <text x="469" y="208.5" textAnchor="middle" fill="#3730a3" fontSize="8.8" fontWeight="700">
+            Just Resistors + 1 Controlled Source  ⇒  Solve with Ohm&apos;s Law, KVL &amp; KCL
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (diagramId === 'dependent-sources') {
+    const cards: Array<{
+      x: number;
+      y: number;
+      title: string;
+      acronym: string;
+      inputKind: 'voltage' | 'current';
+      outputKind: 'voltage' | 'current';
+      gainSym: string;
+      inputSym: string;
+      outputLabel: string;
+      example: string;
+      footer: string;
+      accent: string;
+      tint: string;
+      border: string;
+    }> = [
+      {
+        x: 12,
+        y: 12,
+        title: 'Voltage-Controlled Voltage Source',
+        acronym: 'VCVS',
+        inputKind: 'voltage',
+        outputKind: 'voltage',
+        gainSym: 'Av',
+        inputSym: 'vi',
+        outputLabel: 'Voltage Source (+ / −)',
+        example: 'Ex: Op-Amp, V-Amp',
+        footer: 'Voltage Amplifier  •  vo = Av · vi  (Gain in V/V)',
+        accent: '#4338ca',
+        tint: '#eef2ff',
+        border: '#c7d2fe',
+      },
+      {
+        x: 346,
+        y: 12,
+        title: 'Voltage-Controlled Current Source',
+        acronym: 'VCCS',
+        inputKind: 'voltage',
+        outputKind: 'current',
+        gainSym: 'gm',
+        inputSym: 'vi',
+        outputLabel: 'Current Source (Arrow)',
+        example: 'Ex: BJT Hybrid-π, FET',
+        footer: 'Transconductance Amp  •  io = gm · vi  (Gain in A/V)',
+        accent: '#0f766e',
+        tint: '#f0fdfa',
+        border: '#99f6e4',
+      },
+      {
+        x: 12,
+        y: 164,
+        title: 'Current-Controlled Current Source',
+        acronym: 'CCCS',
+        inputKind: 'current',
+        outputKind: 'current',
+        gainSym: 'Ai',
+        inputSym: 'ii',
+        outputLabel: 'Current Source (Arrow)',
+        example: 'Ex: BJT (ic = β · ib)',
+        footer: 'Current Amplifier  •  io = Ai · ii  (Gain in A/A)',
+        accent: '#b45309',
+        tint: '#fffbeb',
+        border: '#fde68a',
+      },
+      {
+        x: 346,
+        y: 164,
+        title: 'Current-Controlled Voltage Source',
+        acronym: 'CCVS',
+        inputKind: 'current',
+        outputKind: 'voltage',
+        gainSym: 'Rm',
+        inputSym: 'ii',
+        outputLabel: 'Voltage Source (+ / −)',
+        example: 'Ex: Photodiode Amp',
+        footer: 'Transresistance Amp  •  vo = Rm · ii  (Gain in V/A = Ω)',
+        accent: '#be123c',
+        tint: '#fff1f2',
+        border: '#fecdd3',
+      },
+    ];
+
+    return (
+      <div className="rounded-xl bg-slate-50/80 border border-slate-200 p-4">
+        <svg
+          viewBox="0 0 680 316"
+          className="w-full max-w-2xl mx-auto h-auto block"
+          role="img"
+          aria-label="Circuit symbols for all four controlled dependent sources: Voltage-Controlled Voltage Source VCVS, Voltage-Controlled Current Source VCCS, Current-Controlled Current Source CCCS, and Current-Controlled Voltage Source CCVS"
+        >
+          <defs>
+            <marker id="cg-ds-ctrl" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0.5 L5,3 L0,5.5 Z" fill="#94a3b8" />
+            </marker>
+            <marker id="cg-ds-iin" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0,0.5 L5,3 L0,5.5 Z" fill="#d97706" />
+            </marker>
+            <marker id="cg-ds-cur-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0.5 L6,3.5 L0,6.5 Z" fill="#0f766e" />
+            </marker>
+            <marker id="cg-ds-cur-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0.5 L6,3.5 L0,6.5 Z" fill="#b45309" />
+            </marker>
+          </defs>
+
+          {cards.map((c) => {
+            const curMarker =
+              c.acronym === 'VCCS' ? 'url(#cg-ds-cur-teal)' : 'url(#cg-ds-cur-amber)';
+            return (
+              <g key={c.acronym} transform={`translate(${c.x}, ${c.y})`}>
+                {/* Card Frame */}
+                <rect
+                  x="0"
+                  y="0"
+                  width="322"
+                  height="140"
+                  rx="11"
+                  fill="#ffffff"
+                  stroke={c.border}
+                  strokeWidth="1.4"
+                />
+
+                {/* Card Header */}
+                <text x="12" y="19" fill="#1e293b" fontSize="9.6" fontWeight="700">
+                  {c.title}
+                </text>
+                <rect x="270" y="6" width="42" height="17" rx="5" fill={c.tint} />
+                <text
+                  x="291"
+                  y="17.8"
+                  textAnchor="middle"
+                  fill={c.accent}
+                  fontSize="9"
+                  fontWeight="800"
+                  fontFamily="IBM Plex Mono, monospace"
+                >
+                  {c.acronym}
+                </text>
+                <line x1="10" y1="28" x2="312" y2="28" stroke="#f1f5f9" strokeWidth="1" />
+
+                {/* Left Side: Controlling Input */}
+                {c.inputKind === 'voltage' ? (
+                  <g>
+                    <line x1="26" y1="50" x2="54" y2="50" stroke="#334155" strokeWidth="1.8" />
+                    <line x1="26" y1="96" x2="54" y2="96" stroke="#334155" strokeWidth="1.8" />
+                    <circle cx="24" cy="50" r="3" fill="#ffffff" stroke="#334155" strokeWidth="1.7" />
+                    <circle cx="24" cy="96" r="3" fill="#ffffff" stroke="#334155" strokeWidth="1.7" />
+                    <rect
+                      x="54"
+                      y="44"
+                      width="32"
+                      height="58"
+                      rx="6"
+                      fill="#f8fafc"
+                      stroke="#cbd5e1"
+                      strokeWidth="1"
+                      strokeDasharray="3 2"
+                    />
+                    <text x="70" y="57" textAnchor="middle" fill={c.accent} fontSize="11" fontWeight="800">
+                      +
+                    </text>
+                    <text x="70" y="76" textAnchor="middle" fill="#1e293b" fontSize="11" fontWeight="800">
+                      {renderSvgNotation('vi', 11)}
+                    </text>
+                    <text x="70" y="95" textAnchor="middle" fill={c.accent} fontSize="11" fontWeight="800">
+                      −
+                    </text>
+                    <text x="58" y="112" textAnchor="middle" fill="#64748b" fontSize="7.6" fontWeight="600">
+                      Control Voltage
+                    </text>
+                  </g>
+                ) : (
+                  <g>
+                    <line x1="26" y1="50" x2="78" y2="50" stroke="#334155" strokeWidth="1.8" />
+                    <line x1="78" y1="50" x2="78" y2="96" stroke="#334155" strokeWidth="1.8" />
+                    <line x1="26" y1="96" x2="78" y2="96" stroke="#334155" strokeWidth="1.8" />
+                    <circle cx="24" cy="50" r="3" fill="#ffffff" stroke="#334155" strokeWidth="1.7" />
+                    <circle cx="24" cy="96" r="3" fill="#ffffff" stroke="#334155" strokeWidth="1.7" />
+                    {/* Input current arrow */}
+                    <line
+                      x1="36"
+                      y1="50"
+                      x2="66"
+                      y2="50"
+                      stroke="#d97706"
+                      strokeWidth="2"
+                      markerEnd="url(#cg-ds-iin)"
+                    />
+                    <text x="52" y="43" textAnchor="middle" fill="#b45309" fontSize="10.5" fontWeight="800">
+                      {renderSvgNotation('ii', 10.5)}
+                    </text>
+                    <text x="54" y="112" textAnchor="middle" fill="#64748b" fontSize="7.6" fontWeight="600">
+                      Control Current
+                    </text>
+                  </g>
+                )}
+
+                {/* Middle Dashed Control Arrow */}
+                <line
+                  x1="92"
+                  y1="73"
+                  x2="138"
+                  y2="73"
+                  stroke="#94a3b8"
+                  strokeWidth="1.4"
+                  strokeDasharray="3 3"
+                  markerEnd="url(#cg-ds-ctrl)"
+                />
+                <text x="114" y="67" textAnchor="middle" fill="#64748b" fontSize="7.6" fontWeight="600">
+                  controls
+                </text>
+
+                {/* Right Side: Diamond Dependent Source Symbol */}
+                <line x1="170" y1="38" x2="170" y2="52" stroke="#1e293b" strokeWidth="1.9" />
+                <line x1="170" y1="94" x2="170" y2="108" stroke="#1e293b" strokeWidth="1.9" />
+                <circle cx="170" cy="38" r="2.8" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
+                <circle cx="170" cy="108" r="2.8" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
+
+                <polygon
+                  points="170,52 192,73 170,94 148,73"
+                  fill={c.tint}
+                  stroke={c.accent}
+                  strokeWidth="2.1"
+                />
+
+                {c.outputKind === 'voltage' ? (
+                  <g>
+                    <text x="170" y="69" textAnchor="middle" fill={c.accent} fontSize="12" fontWeight="800">
+                      +
+                    </text>
+                    <text x="170" y="87" textAnchor="middle" fill={c.accent} fontSize="12" fontWeight="800">
+                      −
+                    </text>
+                  </g>
+                ) : (
+                  <line
+                    x1="170"
+                    y1="84"
+                    x2="170"
+                    y2="62"
+                    stroke={c.accent}
+                    strokeWidth="2.1"
+                    markerEnd={curMarker}
+                  />
+                )}
+
+                {/* Source Expression & Meaning */}
+                <text x="202" y="64" fill={c.accent} fontSize="12" fontWeight="800">
+                  {renderSvgNotation(c.gainSym, 12)} · {renderSvgNotation(c.inputSym, 12)}
+                </text>
+                <text x="202" y="79" fill="#334155" fontSize="8.3" fontWeight="700">
+                  {c.outputLabel}
+                </text>
+                <text x="202" y="93" fill="#64748b" fontSize="8">
+                  {c.example}
+                </text>
+
+                {/* Bottom Footer Bar */}
+                <rect x="10" y="117" width="302" height="17" rx="5" fill={c.tint} />
+                <text x="161" y="128.5" textAnchor="middle" fill={c.accent} fontSize="8.1" fontWeight="700">
+                  {c.footer}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    );
+  }
+
+  if (diagramId === 'miller-effect') {
+    return (
+      <div className="rounded-xl bg-slate-50/80 border border-slate-200 p-4">
+        <svg
+          viewBox="0 0 680 232"
+          className="w-full max-w-2xl mx-auto h-auto block"
+          role="img"
+          aria-label="Miller Effect diagram comparing a tiny 2 pF bridging capacitor C-mu across an inverting amplifier of gain minus 50 against its equivalent huge grounded input Miller capacitance CM,in of 102 pF and small output capacitance CM,out of 2 pF"
+        >
+          <defs>
+            <marker id="cg-mil-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#4f46e5" />
+            </marker>
+          </defs>
+
+          {/* Left Panel: Physical Bridging Capacitor Cµ */}
+          <rect x="12" y="12" width="282" height="208" rx="12" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1.3" />
+          <text x="153" y="30" textAnchor="middle" fill="#475569" fontSize="9.3" fontWeight="700" letterSpacing="0.4">
+            PHYSICAL BRIDGING CAPACITOR ({renderSvgNotation('Cµ', 9.3)})
+          </text>
+
+          {/* Top bridging branch with Cµ */}
+          <line x1="72" y1="126" x2="72" y2="66" stroke="#e11d48" strokeWidth="1.9" />
+          <line x1="72" y1="66" x2="147" y2="66" stroke="#e11d48" strokeWidth="1.9" />
+          <line x1="147" y1="53" x2="147" y2="79" stroke="#e11d48" strokeWidth="2.6" />
+          <line x1="159" y1="53" x2="159" y2="79" stroke="#e11d48" strokeWidth="2.6" />
+          <line x1="159" y1="66" x2="234" y2="66" stroke="#e11d48" strokeWidth="1.9" />
+          <line x1="234" y1="66" x2="234" y2="126" stroke="#e11d48" strokeWidth="1.9" />
+
+          <text x="153" y="47" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="800">
+            Tiny {renderSvgNotation('Cµ', 10)} = 2 pF
+          </text>
+          <text x="153" y="92" textAnchor="middle" fill="#9f1239" fontSize="8.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            Voltage across = (1 + |{renderSvgNotation('Av', 8.6)}|)·{renderSvgNotation('vi', 8.6)} = 51 mV!
+          </text>
+
+          {/* Inverting Amplifier Triangle */}
+          <line x1="42" y1="126" x2="112" y2="126" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="72" cy="126" r="3.2" fill="#e11d48" />
+          <circle cx="40" cy="126" r="3.5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+          <text x="31" y="130" textAnchor="end" fill="#4f46e5" fontSize="11" fontWeight="800">
+            {renderSvgNotation('vi', 11)}
+          </text>
+          <text x="58" y="148" textAnchor="middle" fill="#4338ca" fontSize="8.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            +1 mV ↑
+          </text>
+
+          <polygon points="112,101 112,151 194,126" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" strokeLinejoin="round" />
+          <text x="142" y="130" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="800">
+            {renderSvgNotation('Av', 10.5)} = −50
+          </text>
+
+          <line x1="194" y1="126" x2="264" y2="126" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="234" cy="126" r="3.2" fill="#e11d48" />
+          <circle cx="266" cy="126" r="3.5" fill="#ffffff" stroke="#0f766e" strokeWidth="2" />
+          <text x="275" y="130" fill="#0f766e" fontSize="11" fontWeight="800">
+            {renderSvgNotation('vo', 11)}
+          </text>
+          <text x="248" y="148" textAnchor="middle" fill="#be123c" fontSize="8.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            −50 mV ↓
+          </text>
+
+          {/* Left panel summary box */}
+          <rect x="22" y="172" width="262" height="36" rx="7" fill="#fff1f2" stroke="#fecdd3" strokeWidth="1" />
+          <text x="153" y="187" textAnchor="middle" fill="#9f1239" fontSize="8.4" fontWeight="700">
+            Input goes UP (+1 mV) &amp; Output goes DOWN (−50 mV)
+          </text>
+          <text x="153" y="200" textAnchor="middle" fill="#be123c" fontSize="8.1" fontWeight="600">
+            51 mV total across {renderSvgNotation('Cµ', 8.1)} ⇒ feels 51× bigger to input!
+          </text>
+
+          {/* Center Transformation Arrow */}
+          <text x="332" y="102" textAnchor="middle" fill="#4f46e5" fontSize="8.8" fontWeight="700">
+            Miller&apos;s
+          </text>
+          <text x="332" y="113" textAnchor="middle" fill="#4f46e5" fontSize="8.8" fontWeight="700">
+            Theorem
+          </text>
+          <line x1="302" y1="124" x2="358" y2="124" stroke="#4f46e5" strokeWidth="2.4" markerEnd="url(#cg-mil-arrow)" />
+          <text x="332" y="140" textAnchor="middle" fill="#64748b" fontSize="8" fontWeight="600">
+            Split to GND
+          </text>
+
+          {/* Right Panel: Equivalent Grounded Miller Capacitances */}
+          <rect x="370" y="12" width="298" height="208" rx="12" fill="#ffffff" stroke="#c7d2fe" strokeWidth="1.4" />
+          <text x="519" y="30" textAnchor="middle" fill="#4338ca" fontSize="9.3" fontWeight="700" letterSpacing="0.4">
+            EQUIVALENT MILLER CAPACITANCES
+          </text>
+
+          {/* Input Line & Amp & Output Line */}
+          <line x1="392" y1="106" x2="478" y2="106" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="390" cy="106" r="3.4" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+          <text x="383" y="110" textAnchor="end" fill="#4f46e5" fontSize="10.5" fontWeight="800">
+            {renderSvgNotation('vi', 10.5)}
+          </text>
+
+          <polygon points="478,83 478,129 552,106" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" strokeLinejoin="round" />
+          <text x="506" y="110" textAnchor="middle" fill="#312e81" fontSize="10" fontWeight="800">
+            {renderSvgNotation('Av', 10)} = −50
+          </text>
+
+          <line x1="552" y1="106" x2="644" y2="106" stroke="#1e293b" strokeWidth="2" />
+          <circle cx="646" cy="106" r="3.4" fill="#ffffff" stroke="#0f766e" strokeWidth="2" />
+          <text x="653" y="110" fill="#0f766e" fontSize="10.5" fontWeight="800">
+            {renderSvgNotation('vo', 10.5)}
+          </text>
+
+          {/* Huge Input Miller Capacitance CM,in */}
+          <circle cx="434" cy="106" r="3.2" fill="#e11d48" />
+          <line x1="434" y1="106" x2="434" y2="132" stroke="#e11d48" strokeWidth="2.2" />
+          <line x1="420" y1="132" x2="448" y2="132" stroke="#e11d48" strokeWidth="2.8" />
+          <line x1="420" y1="141" x2="448" y2="141" stroke="#e11d48" strokeWidth="2.8" />
+          <line x1="434" y1="141" x2="434" y2="164" stroke="#e11d48" strokeWidth="2.2" />
+          {/* Ground symbol left */}
+          <line x1="422" y1="164" x2="446" y2="164" stroke="#475569" strokeWidth="1.8" />
+          <line x1="426" y1="169" x2="442" y2="169" stroke="#475569" strokeWidth="1.5" />
+          <line x1="430" y1="174" x2="438" y2="174" stroke="#475569" strokeWidth="1.3" />
+
+          {/* CM,in callout above wire */}
+          <text x="434" y="54" textAnchor="middle" fill="#be123c" fontSize="10.5" fontWeight="800">
+            {renderSvgNotation('CM,in', 10.5)}
+          </text>
+          <text x="434" y="67" textAnchor="middle" fill="#475569" fontSize="8" fontWeight="600">
+            = {renderSvgNotation('Cµ', 8)}·(1 + |{renderSvgNotation('Av', 8)}|)
+          </text>
+          <text x="434" y="81" textAnchor="middle" fill="#e11d48" fontSize="9.2" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+            = 102 pF (HUGE!)
+          </text>
+
+          {/* Small Output Miller Capacitance CM,out */}
+          <circle cx="600" cy="106" r="3" fill="#0f766e" />
+          <line x1="600" y1="106" x2="600" y2="132" stroke="#0f766e" strokeWidth="1.8" />
+          <line x1="589" y1="132" x2="611" y2="132" stroke="#0f766e" strokeWidth="2.2" />
+          <line x1="589" y1="141" x2="611" y2="141" stroke="#0f766e" strokeWidth="2.2" />
+          <line x1="600" y1="141" x2="600" y2="164" stroke="#0f766e" strokeWidth="1.8" />
+          {/* Ground symbol right */}
+          <line x1="588" y1="164" x2="612" y2="164" stroke="#475569" strokeWidth="1.8" />
+          <line x1="592" y1="169" x2="608" y2="169" stroke="#475569" strokeWidth="1.5" />
+          <line x1="596" y1="174" x2="604" y2="174" stroke="#475569" strokeWidth="1.3" />
+
+          {/* CM,out callout above wire */}
+          <text x="600" y="54" textAnchor="middle" fill="#0f766e" fontSize="10.5" fontWeight="800">
+            {renderSvgNotation('CM,out', 10.5)}
+          </text>
+          <text x="600" y="67" textAnchor="middle" fill="#475569" fontSize="8" fontWeight="600">
+            ≈ {renderSvgNotation('Cµ', 8)}
+          </text>
+          <text x="600" y="81" textAnchor="middle" fill="#0f766e" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            ≈ 2.04 pF (Tiny)
+          </text>
+
+          {/* Right panel bottom strip */}
+          <rect x="382" y="186" width="274" height="22" rx="6" fill="#eef2ff" />
+          <text x="519" y="200.5" textAnchor="middle" fill="#3730a3" fontSize="8.5" fontWeight="700">
+            Big {renderSvgNotation('CM,in', 8.5)} leaks high frequencies to ground ⇒ drops {renderSvgNotation('fH', 8.5)}
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl bg-slate-50/80 border border-slate-200 p-4">
       <svg

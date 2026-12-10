@@ -82,22 +82,16 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                 : 'bg-slate-50/70 border-slate-200/70 text-slate-800 hover:bg-slate-100/80'
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" />
               <span
-                className={`inline-flex items-center gap-1.5 text-sm font-bold ${
+                className={`text-sm font-bold ${
                   isSyllabusActive ? 'text-emerald-900' : 'text-slate-900'
                 }`}
               >
-                <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" />
                 Syllabus
               </span>
-              <span className="text-[11px] font-mono text-slate-500">
-                Copy-Ready
-              </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-              Units 1–5 syllabus, textbooks &amp; references
-            </p>
           </button>
         )}
       </li>
@@ -129,22 +123,16 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                 : 'bg-slate-50/70 border-slate-200/70 text-slate-800 hover:bg-slate-100/80'
             }`}
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ClipboardCheck className="w-4 h-4 text-sky-600 shrink-0" />
               <span
-                className={`inline-flex items-center gap-1.5 text-sm font-bold ${
+                className={`text-sm font-bold ${
                   isPrerequisitesActive ? 'text-sky-900' : 'text-slate-900'
                 }`}
               >
-                <ClipboardCheck className="w-4 h-4 text-sky-600 shrink-0" />
                 Prerequisites
               </span>
-              <span className="text-[11px] font-mono text-slate-500">
-                Foundations
-              </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-              Large &amp; small-signal models, circuit laws &amp; topologies
-            </p>
           </button>
         )}
       </li>
@@ -195,26 +183,15 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                   aria-current={isActive && !activeUnit1Topic ? 'page' : undefined}
                   className="flex-1 text-left px-3.5 py-3 focus-visible:outline-2 focus-visible:outline-indigo-600"
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span
-                      className={`font-mono font-semibold ${
-                        isActive ? 'text-indigo-700' : 'text-slate-500'
-                      }`}
-                    >
-                      {unit.code}
-                    </span>
-                    <span
-                      className={`text-[11px] ${
-                        isActive
-                          ? 'text-emerald-700 font-medium'
-                          : 'text-slate-400'
-                      }`}
-                    >
-                      {unit.hasFullStudio ? '12 Topics' : 'Notes & Lab'}
-                    </span>
+                  <div
+                    className={`text-xs font-mono font-semibold ${
+                      isActive ? 'text-indigo-700' : 'text-slate-500'
+                    }`}
+                  >
+                    {unit.code}
                   </div>
                   <div
-                    className={`mt-1 text-sm leading-snug ${
+                    className={`mt-0.5 text-sm leading-snug ${
                       isActive
                         ? 'font-bold text-slate-900'
                         : 'font-semibold text-slate-800'
@@ -222,9 +199,6 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                   >
                     {unit.title}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                    {unit.subtitle}
-                  </p>
                 </button>
 
                 {isUnit1 && (

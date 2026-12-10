@@ -1022,10 +1022,10 @@ const TunedMultivibratorLab: React.FC = () => {
 };
 
 const CALCULATOR_TITLE: Record<Exclude<UnitId, 'unit-1'>, string> = {
-  'unit-2': 'Interactive High-Frequency Hybrid-π, Miller & fT / fβ Lab',
-  'unit-3': 'Interactive Feedback Topologies & Oscillators Lab',
-  'unit-4': 'Interactive Power Amplifier Efficiency & Dissipation Lab',
-  'unit-5': 'Interactive Tuned RF Selectivity & Multivibrator Timing Lab',
+  'unit-2': 'High-Frequency Hybrid-π, Miller & fT / fβ Lab',
+  'unit-3': 'Feedback Topologies & Oscillators Lab',
+  'unit-4': 'Power Amplifier Efficiency & Dissipation Lab',
+  'unit-5': 'Tuned Radio Frequency (RF) & Multivibrator Timing Lab',
 };
 
 export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
@@ -1040,11 +1040,8 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            {unit.code} · Electronic Circuit Analysis Syllabus
-          </p>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {unit.title}
+            {unit.code}: {unit.title}
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">{unit.subtitle}</p>
         </div>
@@ -1054,29 +1051,24 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
           onClick={onOpenUnit1}
           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors self-start lg:self-auto whitespace-nowrap shrink-0"
         >
-          Back to Unit 1 Studio
+          Open Unit 1
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
       {/* Interactive Real-Time Calculator Card */}
       <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2.5">
-            <SlidersHorizontal className="w-4 h-4 text-indigo-600 shrink-0" />
-            <h3 className="text-base font-bold text-slate-900">
-              {unit.id === 'unit-2' ? (
-                <>
-                  Interactive High-Frequency Hybrid-π, Miller &amp; <MathFormula formula="fT" /> / <MathFormula formula="fβ" /> Lab
-                </>
-              ) : (
-                CALCULATOR_TITLE[unit.id]
-              )}
-            </h3>
-          </div>
-          <span className="text-xs font-mono text-slate-500 hidden sm:inline">
-            Real-Time Component Solver
-          </span>
+        <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+          <SlidersHorizontal className="w-4 h-4 text-indigo-600 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">
+            {unit.id === 'unit-2' ? (
+              <>
+                High-Frequency Hybrid-π, Miller &amp; <MathFormula formula="fT" /> / <MathFormula formula="fβ" /> Lab
+              </>
+            ) : (
+              CALCULATOR_TITLE[unit.id]
+            )}
+          </h3>
         </div>
 
         {unit.id === 'unit-2' && <FrequencyResponseCalculator />}
@@ -1088,7 +1080,7 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
       {/* Governing Equations */}
       <section className="rounded-xl bg-indigo-50/50 border border-indigo-100 p-5 sm:p-6">
         <h3 className="text-sm font-bold text-indigo-950 mb-3">
-          Key Governing Equations — {unit.code}
+          Key Governing Equations
         </h3>
         <div className="space-y-2">
           {unit.keyFormulas.map((eq, idx) => (
@@ -1105,10 +1097,12 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
               key={idx}
               className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-2"
             >
-              <div className="text-xs font-mono font-semibold text-indigo-600">
-                Concept 0{idx + 1}
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-xs font-mono font-semibold text-indigo-600 shrink-0">
+                  0{idx + 1}
+                </span>
+                <h3 className="text-base font-bold text-slate-900">{note.heading}</h3>
               </div>
-              <h3 className="text-base font-bold text-slate-900">{note.heading}</h3>
               <div className="text-sm text-slate-700 leading-relaxed">
                 <RichMathText text={note.body} />
               </div>

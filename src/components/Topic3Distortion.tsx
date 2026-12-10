@@ -322,52 +322,50 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
     };
   }, [drivePct, biasOffsetPct, curvaturePct, deadZonePct]);
 
-  // Compute clean 1-cycle side-by-side illustrative waveforms for Card A (Amplitude) & Card B (Phase)
+  // Compute clean 1.5-cycle single-tone pure sine waveforms for Card A (Amplitude) & Card B (Phase)
   const linearCardWaves = useMemo(() => {
-    const x0 = 18;
-    const w = 364;
-    const cy = 78;
-    const amp = 44;
-    const pts = 140;
+    const x0 = 24;
+    const w = 352;
+    const cy = 80;
+    const amp = 40;
+    const pts = 160;
+    const totalRad = 3 * Math.PI; // 1.5 clear single-tone cycles
+    const phaseShiftRad = 0.92; // ~53° time lag for Phase Distortion
 
     const idealPts: string[] = [];
     const ampOutPts: string[] = [];
-    const ampF3Pts: string[] = [];
     const phaseOutPts: string[] = [];
-    const phaseF3Pts: string[] = [];
 
     for (let i = 0; i <= pts; i++) {
       const frac = i / pts;
-      const t = frac * 2 * Math.PI; // 1 clear cycle
+      const t = frac * totalRad;
       const x = x0 + frac * w;
       const cmd = i === 0 ? 'M' : 'L';
 
-      const f1 = Math.sin(t);
-      const f3Ideal = 0.42 * Math.sin(3 * t);
-      const ideal = f1 + f3Ideal;
+      // Ideal single-tone pure sine wave (100% midband amplitude, 0° reference phase)
+      const ideal = Math.sin(t);
+      // Amplitude distortion: same single-tone frequency & phase, reduced amplitude (50%)
+      const ampOut = 0.5 * Math.sin(t);
+      // Phase distortion: same single-tone frequency & 100% amplitude, shifted in time by Δφ
+      const phaseOut = Math.sin(t - phaseShiftRad);
 
-      // Amplitude distortion: 3f1 shrunk to 25% (high-frequency roll-off)
-      const f3Amp = 0.1 * Math.sin(3 * t);
-      const ampOut = f1 + f3Amp;
-
-      // Phase distortion: 3f1 keeps 100% height, shifted in time by +1.5 rad
-      const f3Phase = 0.42 * Math.sin(3 * t + 1.5);
-      const phaseOut = f1 + f3Phase;
-
-      const scale = 0.85;
-      idealPts.push(`${cmd} ${x.toFixed(1)} ${(cy - ideal * amp * scale).toFixed(1)}`);
-      ampOutPts.push(`${cmd} ${x.toFixed(1)} ${(cy - ampOut * amp * scale).toFixed(1)}`);
-      ampF3Pts.push(`${cmd} ${x.toFixed(1)} ${(cy - f3Amp * amp * scale).toFixed(1)}`);
-      phaseOutPts.push(`${cmd} ${x.toFixed(1)} ${(cy - phaseOut * amp * scale).toFixed(1)}`);
-      phaseF3Pts.push(`${cmd} ${x.toFixed(1)} ${(cy - f3Phase * amp * scale).toFixed(1)}`);
+      idealPts.push(`${cmd} ${x.toFixed(1)} ${(cy - ideal * amp).toFixed(1)}`);
+      ampOutPts.push(`${cmd} ${x.toFixed(1)} ${(cy - ampOut * amp).toFixed(1)}`);
+      phaseOutPts.push(`${cmd} ${x.toFixed(1)} ${(cy - phaseOut * amp).toFixed(1)}`);
     }
+
+    const xPeak1Ideal = x0 + (Math.PI / 2 / totalRad) * w; // ~82.7
+    const xPeak1Shifted = x0 + ((Math.PI / 2 + phaseShiftRad) / totalRad) * w; // ~117.1
 
     return {
       ideal: idealPts.join(' '),
       ampOut: ampOutPts.join(' '),
-      ampF3: ampF3Pts.join(' '),
       phaseOut: phaseOutPts.join(' '),
-      phaseF3: phaseF3Pts.join(' '),
+      cy,
+      yPeakIdeal: cy - amp,
+      yPeakAmp: cy - amp * 0.5,
+      xPeak1Ideal,
+      xPeak1Shifted,
     };
   }, []);
 
@@ -578,7 +576,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
       </section>
 
       {/* ====================================================================
-       * STEP 02: LINEAR DISTORTION (AMPLITUDE & PHASE — ZERO NEW FREQUENCIES)
+       * STEP 02: LINEAR DISTORTION (AMPLITUDE & PHASE — SINGLE-TONE WAVEFORMS)
        * ==================================================================*/}
       <section id="t13-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-sky-50/50 space-y-2">
@@ -589,118 +587,12 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
             Amplitude (Frequency) Distortion vs. Phase (Delay) Distortion
           </h3>
           <p className="text-sm text-slate-600">
-            A linear circuit never harms a single pure sine wave—but real speech, music, and digital pulses are built from <strong>multiple frequencies added together</strong>. Compare how unequal gain (Amplitude Distortion) or unequal delay (Phase Distortion) warps a multi-tone signal without inventing a single new frequency.
+            Using a clean <strong>single-tone pure sine wave</strong> (<MathFormula formula="f1" />), compare how linear reactive elements (coupling/bypass and internal transistor capacitors) alter either the <strong>height</strong> (Amplitude Distortion) or the <strong>time alignment</strong> (Phase Distortion) of the sine wave—without inventing a single new frequency.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          {/* Prerequisite Concept: Single Tone vs. Multiple Tones */}
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-mono font-bold text-indigo-800">
-                START HERE · WHY SINGLE TONE STAYS PURE, WHILE MULTIPLE TONES DISTORT
-              </div>
-              <span className="text-[11px] font-mono font-semibold text-indigo-700 bg-white border border-indigo-200 px-2 py-0.5 rounded">
-                Linear Distortion Only Appears With 2+ Frequencies
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Left: Single Tone */}
-              <div className="rounded-lg bg-white border border-emerald-200 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900">
-                    1. Single Tone (1 Pure Frequency, e.g., <MathFormula formula="f1 = 1 kHz" />)
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-emerald-700">
-                    Shape Unchanged ✓
-                  </span>
-                </div>
-
-                <svg
-                  viewBox="0 0 380 96"
-                  className="w-full h-auto block rounded bg-emerald-50/40 border border-emerald-100"
-                  role="img"
-                  aria-label="Single pure sine wave passing through a linear amplifier remains a pure sine wave even if scaled or shifted in time"
-                >
-                  <line x1="14" y1="50" x2="366" y2="50" stroke="#cbd5e1" strokeWidth="1" />
-                  {/* Input pure sine wave (dashed) */}
-                  <path
-                    d="M 18 50 Q 62 24 106 50 T 194 50 T 282 50 T 362 50"
-                    fill="none"
-                    stroke="#94a3b8"
-                    strokeWidth="1.6"
-                    strokeDasharray="4 3"
-                  />
-                  {/* Output pure sine wave: slightly smaller & shifted right by Δt — STILL A PURE SINE! */}
-                  <path
-                    d="M 32 50 Q 76 18 120 50 T 208 50 T 296 50 T 366 42"
-                    fill="none"
-                    stroke="#059669"
-                    strokeWidth="2.5"
-                  />
-                  <text x="190" y="14" textAnchor="middle" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    Scaled taller/shorter or shifted in time → STILL a 100% pure sine!
-                  </text>
-                  <text x="190" y="88" textAnchor="middle" fill="#047857" fontSize="8.8" fontWeight="600">
-                    Dashed = Input {renderSvgNotation('f1', 8.8)} · Solid = Output {renderSvgNotation('f1', 8.8)} (Exact Sine Shape Kept)
-                  </text>
-                </svg>
-
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  <strong>What is a Single Tone?</strong> A signal containing <strong>only one frequency</strong> (a pure sine wave like a tuning fork or test oscillator). In a linear circuit, changing its gain only makes it taller/shorter, and shifting its phase only slides it slightly left/right in time—its <strong>waveform shape stays a pure sine wave</strong>.
-                </p>
-              </div>
-
-              {/* Right: Multiple Tones */}
-              <div className="rounded-lg bg-white border border-sky-200 p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900">
-                    2. Multiple Tones (Real Speech, Music, Pulses: <MathFormula formula="f1 + 3f1 + 5f1" />)
-                  </span>
-                  <span className="text-[11px] font-mono font-semibold text-sky-700">
-                    Shape Warps!
-                  </span>
-                </div>
-
-                <svg
-                  viewBox="0 0 380 96"
-                  className="w-full h-auto block rounded bg-sky-50/40 border border-sky-100"
-                  role="img"
-                  aria-label="Multi-tone composite wave changing shape when different frequency components receive unequal gain or unequal time delay"
-                >
-                  <line x1="14" y1="50" x2="366" y2="50" stroke="#cbd5e1" strokeWidth="1" />
-                  {/* Ideal flat-top composite input (dashed) */}
-                  <path
-                    d="M 18 50 C 32 16, 46 26, 62 24 C 78 22, 92 16, 106 50 C 120 84, 134 74, 150 76 C 166 78, 180 84, 194 50 C 208 16, 222 26, 238 24 C 254 22, 268 16, 282 50 C 296 84, 310 74, 326 76 C 342 78, 356 84, 366 56"
-                    fill="none"
-                    stroke="#94a3b8"
-                    strokeWidth="1.6"
-                    strokeDasharray="4 3"
-                  />
-                  {/* Distorted output where 3f1 loses gain or shifts */}
-                  <path
-                    d="M 18 50 Q 62 18 106 50 T 194 50 T 282 50 T 366 50"
-                    fill="none"
-                    stroke="#0284c7"
-                    strokeWidth="2.5"
-                  />
-                  <text x="190" y="14" textAnchor="middle" fill="#0369a1" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    Different tones get different gain or delay → Combined shape warps!
-                  </text>
-                  <text x="190" y="88" textAnchor="middle" fill="#0369a1" fontSize="8.8" fontWeight="600">
-                    Dashed = Original Multi-Tone Pulse · Solid = Warped Output (Same Frequencies)
-                  </text>
-                </svg>
-
-                <p className="text-xs text-slate-700 leading-relaxed">
-                  <strong>What are Multiple Tones?</strong> Real-world waveforms—human voice, music chords, and digital pulses—are <strong>sums of many frequencies at once</strong> (low, mid, and high tones added together). If the amplifier boosts or delays those tones <em>unequally</em>, they no longer add up the same way, so the combined shape changes (creating <strong>Amplitude</strong> or <strong>Phase</strong> distortion below).
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Two Linear Distortion Types Explained Side-by-Side WITH Clear Waveforms */}
+          {/* Two Linear Distortion Types Explained Side-by-Side WITH Single-Tone Waveforms */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* TYPE A: Amplitude (Frequency) Distortion */}
             <div className="rounded-xl bg-sky-50/40 border border-sky-200 p-4 space-y-3">
@@ -713,33 +605,78 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                 </span>
               </div>
 
-              {/* Waveform Diagram A */}
+              {/* Single-Tone Waveform Diagram A */}
               <div className="rounded-lg bg-white border border-sky-200/80 p-2.5">
                 <svg
-                  viewBox="0 0 400 156"
+                  viewBox="0 0 400 158"
                   className="w-full h-auto block"
                   role="img"
-                  aria-label="Amplitude distortion waveform showing sharp flat-top input pulse rounding into a smooth hump because high-frequency 3f1 component loses gain"
+                  aria-label="Single-tone amplitude distortion waveform showing a pure sine wave keeping its exact frequency and phase while its peak height drops compared to ideal midband gain"
                 >
-                  <text x="18" y="16" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    Input = {renderSvgNotation('f1', 9.5)} + {renderSvgNotation('3f1', 9.5)} (Dashed)  →  Output Rounded (Solid)
+                  <text x="16" y="16" fill="#0369a1" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    Single-Tone ({renderSvgNotation('f1', 9.3)}): Expected (Dashed) vs. Attenuated (Solid)
                   </text>
-                  <line x1="16" y1="78" x2="384" y2="78" stroke="#cbd5e1" strokeWidth="1.2" />
-                  {/* Shrunk 3f1 component */}
-                  <path d={linearCardWaves.ampF3} fill="none" stroke="#38bdf8" strokeWidth="1.3" strokeDasharray="2 2" opacity="0.9" />
-                  {/* Ideal flat-top pulse reference */}
-                  <path d={linearCardWaves.ideal} fill="none" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="5 3" />
-                  {/* Distorted rounded output */}
+                  {/* Axes */}
+                  <line x1="20" y1={linearCardWaves.cy} x2="382" y2={linearCardWaves.cy} stroke="#cbd5e1" strokeWidth="1.2" />
+                  <line x1="24" y1="26" x2="24" y2="132" stroke="#cbd5e1" strokeWidth="1.2" />
+
+                  {/* Expected ideal midband single-tone sine (dashed) */}
+                  <path d={linearCardWaves.ideal} fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeDasharray="5 3" />
+                  {/* Attenuated single-tone sine (solid blue, same phase & frequency) */}
                   <path d={linearCardWaves.ampOut} fill="none" stroke="#0284c7" strokeWidth="2.8" strokeLinejoin="round" />
-                  {/* Callout */}
-                  <text x="200" y="145" textAnchor="middle" fill="#0369a1" fontSize="9.5" fontWeight="700">
-                    {renderSvgNotation('f1', 9.5)} stays 100%, {renderSvgNotation('3f1', 9.5)} shrinks to 25% → Sharp pulse corners round off!
+
+                  {/* Peak height comparison guides */}
+                  <line
+                    x1={linearCardWaves.xPeak1Ideal}
+                    y1={linearCardWaves.yPeakIdeal}
+                    x2="134"
+                    y2={linearCardWaves.yPeakIdeal}
+                    stroke="#64748b"
+                    strokeWidth="1"
+                    strokeDasharray="2 2"
+                  />
+                  <line
+                    x1={linearCardWaves.xPeak1Ideal}
+                    y1={linearCardWaves.yPeakAmp}
+                    x2="134"
+                    y2={linearCardWaves.yPeakAmp}
+                    stroke="#0284c7"
+                    strokeWidth="1"
+                    strokeDasharray="2 2"
+                  />
+                  <line
+                    x1="128"
+                    y1={linearCardWaves.yPeakIdeal + 2}
+                    x2="128"
+                    y2={linearCardWaves.yPeakAmp - 2}
+                    stroke="#0284c7"
+                    strokeWidth="1.6"
+                  />
+                  <polygon
+                    points={`125,${linearCardWaves.yPeakIdeal + 5} 128,${linearCardWaves.yPeakIdeal} 131,${linearCardWaves.yPeakIdeal + 5}`}
+                    fill="#0284c7"
+                  />
+                  <polygon
+                    points={`125,${linearCardWaves.yPeakAmp - 5} 128,${linearCardWaves.yPeakAmp} 131,${linearCardWaves.yPeakAmp - 5}`}
+                    fill="#0284c7"
+                  />
+                  <rect x="138" y="34" width="118" height="27" rx="5" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="0.9" />
+                  <text x="197" y="45.5" textAnchor="middle" fill="#0369a1" fontSize="8.3" fontWeight="700">
+                    Gain Drops ({renderSvgNotation('|Av(f)|', 8.3)} ↓)
+                  </text>
+                  <text x="197" y="56.5" textAnchor="middle" fill="#0c4a6e" fontSize="7.6" fontFamily="IBM Plex Mono, monospace">
+                    Same freq · 0° shift
+                  </text>
+
+                  {/* Bottom Caption */}
+                  <text x="200" y="147" textAnchor="middle" fill="#0369a1" fontSize="9.1" fontWeight="700">
+                    Same pure sine frequency {renderSvgNotation('f1', 9.1)} — peak height shrinks outside midband!
                   </text>
                 </svg>
               </div>
 
               <p className="text-xs text-slate-700 leading-relaxed">
-                <strong>What happens to the waveform:</strong> When gain drops below <MathFormula formula="fL" /> (coupling/bypass capacitors <MathFormula formula="CC, CE" />) or above <MathFormula formula="fH" /> (internal transistor capacitances <MathFormula formula="Cπ, Cµ" />), high-frequency components like <MathFormula formula="3f1" /> shrink while <MathFormula formula="f1" /> stays tall—rounding off sharp corners on square waves and muffling crisp treble in audio.
+                <strong>What happens:</strong> Whenever the input frequency falls below <MathFormula formula="fL" /> (coupling/bypass capacitors <MathFormula formula="CC, CE" />) or rises above <MathFormula formula="fH" /> (internal transistor capacitances <MathFormula formula="Cπ, Cµ" />), the amplifier gain <MathFormula formula="|Av(f)|" /> drops below its midband value <MathFormula formula="Avmid" />. A single tone shrinks in height while staying a pure sine wave; in multi-frequency music or pulses, unequal gain across frequencies rounds sharp corners and muffles bass or treble.
               </p>
               <p className="text-xs text-emerald-900 bg-emerald-50/80 border border-emerald-200/80 rounded-lg px-3 py-1.5 leading-relaxed">
                 <strong>Remedy:</strong> Widen passband (<MathFormula formula="fL" /> lower, <MathFormula formula="fH" /> higher), use Cascode stages to suppress Miller capacitance, and apply negative feedback.
@@ -753,37 +690,79 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                   B. Phase (Delay) Distortion
                 </div>
                 <span className="text-[11px] font-mono font-semibold text-amber-800 bg-white border border-amber-200 px-2 py-0.5 rounded">
-                  Unequal Delay <MathFormula formula="φ(f)" />
+                  Time Shift <MathFormula formula="φ(f)" />
                 </span>
               </div>
 
-              {/* Waveform Diagram B */}
+              {/* Single-Tone Waveform Diagram B */}
               <div className="rounded-lg bg-white border border-amber-200/80 p-2.5">
                 <svg
-                  viewBox="0 0 400 156"
+                  viewBox="0 0 400 158"
                   className="w-full h-auto block"
                   role="img"
-                  aria-label="Phase distortion waveform showing symmetric flat-top input pulse tilting and spiking sideways because 3f1 keeps 100 percent amplitude but shifts in time relative to f1"
+                  aria-label="Single-tone phase distortion waveform showing a pure sine wave keeping 100 percent of its amplitude and exact frequency while shifting horizontally in time by delta phi"
                 >
-                  <text x="18" y="16" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                    Input = {renderSvgNotation('f1', 9.5)} + {renderSvgNotation('3f1', 9.5)} (Dashed)  →  Output Tilted &amp; Spiked (Solid)
+                  <text x="16" y="16" fill="#b45309" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+                    Single-Tone ({renderSvgNotation('f1', 9.3)}): Reference (Dashed) vs. Delayed (Solid)
                   </text>
-                  <line x1="16" y1="78" x2="384" y2="78" stroke="#cbd5e1" strokeWidth="1.2" />
-                  {/* Time-shifted 3f1 component (still 100% height!) */}
-                  <path d={linearCardWaves.phaseF3} fill="none" stroke="#f59e0b" strokeWidth="1.4" strokeDasharray="2 2" opacity="0.85" />
-                  {/* Ideal flat-top pulse reference */}
-                  <path d={linearCardWaves.ideal} fill="none" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="5 3" />
-                  {/* Distorted tilted/spiked output */}
+                  {/* Axes */}
+                  <line x1="20" y1={linearCardWaves.cy} x2="382" y2={linearCardWaves.cy} stroke="#cbd5e1" strokeWidth="1.2" />
+                  <line x1="24" y1="26" x2="24" y2="132" stroke="#cbd5e1" strokeWidth="1.2" />
+
+                  {/* Reference single-tone sine (dashed) */}
+                  <path d={linearCardWaves.ideal} fill="none" stroke="#94a3b8" strokeWidth="1.9" strokeDasharray="5 3" />
+                  {/* Phase-shifted single-tone sine (solid amber, 100% height, shifted right) */}
                   <path d={linearCardWaves.phaseOut} fill="none" stroke="#d97706" strokeWidth="2.8" strokeLinejoin="round" />
-                  {/* Callout */}
-                  <text x="200" y="145" textAnchor="middle" fill="#b45309" fontSize="9.5" fontWeight="700">
-                    Both stay 100% tall, but {renderSvgNotation('3f1', 9.5)} shifts in time → Pulse tilts &amp; spikes!
+
+                  {/* Peak-to-peak horizontal phase shift indicator */}
+                  <line
+                    x1={linearCardWaves.xPeak1Ideal}
+                    y1="25"
+                    x2={linearCardWaves.xPeak1Ideal}
+                    y2={linearCardWaves.yPeakIdeal}
+                    stroke="#64748b"
+                    strokeWidth="1.1"
+                    strokeDasharray="2 2"
+                  />
+                  <line
+                    x1={linearCardWaves.xPeak1Shifted}
+                    y1="25"
+                    x2={linearCardWaves.xPeak1Shifted}
+                    y2={linearCardWaves.yPeakIdeal}
+                    stroke="#d97706"
+                    strokeWidth="1.1"
+                    strokeDasharray="2 2"
+                  />
+                  <line
+                    x1={linearCardWaves.xPeak1Ideal + 2}
+                    y1="30"
+                    x2={linearCardWaves.xPeak1Shifted - 2}
+                    y2="30"
+                    stroke="#b45309"
+                    strokeWidth="1.8"
+                  />
+                  <polygon
+                    points={`${linearCardWaves.xPeak1Shifted - 5},27 ${linearCardWaves.xPeak1Shifted},30 ${linearCardWaves.xPeak1Shifted - 5},33`}
+                    fill="#b45309"
+                  />
+
+                  <rect x="132" y="24" width="126" height="27" rx="5" fill="#fef3c7" stroke="#fcd34d" strokeWidth="0.9" />
+                  <text x="195" y="35.5" textAnchor="middle" fill="#b45309" fontSize="8.3" fontWeight="700">
+                    Phase Shift Δφ (Delay Δt)
+                  </text>
+                  <text x="195" y="46.5" textAnchor="middle" fill="#78350f" fontSize="7.6" fontFamily="IBM Plex Mono, monospace">
+                    100% height · Shifted →
+                  </text>
+
+                  {/* Bottom Caption */}
+                  <text x="200" y="147" textAnchor="middle" fill="#b45309" fontSize="9.1" fontWeight="700">
+                    Same height &amp; pure sine frequency {renderSvgNotation('f1', 9.1)} — delayed horizontally in time!
                   </text>
                 </svg>
               </div>
 
               <p className="text-xs text-slate-700 leading-relaxed">
-                <strong>What happens to the waveform:</strong> Even if gain <MathFormula formula="|Av|" /> is 100% flat for every frequency, reactive capacitors delay fast and slow components unequally (phase shift <MathFormula formula="φ(f)" /> not proportional to <MathFormula formula="f" />). Because the peaks of <MathFormula formula="f1" /> and <MathFormula formula="3f1" /> no longer line up, the symmetric flat top tilts and spikes dramatically!
+                <strong>What happens:</strong> Reactive capacitors introduce a frequency-dependent phase shift <MathFormula formula="φ(f)" />, sliding the output sine wave horizontally in time by <MathFormula formula="Δt = Δφ / (2πf)" /> even when amplitude stays 100% intact. For a single tone, it simply arrives slightly earlier or later; when a complex waveform contains multiple frequencies delayed by different times, its peaks drift apart and warp the shape.
               </p>
               <p className="text-xs text-emerald-900 bg-emerald-50/80 border border-emerald-200/80 rounded-lg px-3 py-1.5 leading-relaxed">
                 <strong>Remedy:</strong> Keep all signal frequencies well inside the flat midband far from <MathFormula formula="fL" /> and <MathFormula formula="fH" />, or insert phase-equalizer networks.
@@ -792,7 +771,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
           </div>
 
           <div className="rounded-lg bg-slate-900 text-slate-100 px-4 py-3 text-xs leading-relaxed">
-            <strong>Key Exam Rule:</strong> In both Amplitude and Phase distortion, the output still contains ONLY the original input frequencies—<strong>zero new frequencies</strong> are created.
+            <strong>Key Exam Rule:</strong> In both Amplitude and Phase distortion, a single pure sine wave stays a pure sine wave at the exact same frequency <MathFormula formula="f1" className="text-emerald-300" />—<strong>zero new frequencies</strong> are created (unlike nonlinear distortion in Steps 03 &amp; 04). Waveform shape distortion appears when real multi-frequency signals (speech, music, pulses) suffer unequal gain or unequal time delay across their frequency components.
           </div>
         </div>
       </section>

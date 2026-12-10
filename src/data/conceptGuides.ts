@@ -5,7 +5,10 @@ export type ConceptGuideDiagramId =
   | 'phase-response'
   | 'impedance-matching'
   | 'thd-spectrum'
-  | 'imd-spectrum';
+  | 'imd-spectrum'
+  | 'hybrid-pi-model'
+  | 'dependent-sources'
+  | 'miller-effect';
 
 export interface ConceptGuideSection {
   id: string;
@@ -129,12 +132,34 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
   },
   '1.2': {
     topicId: '1.2',
-    sections: [],
+    tagline:
+      'Understanding the four fundamental controlled (dependent) sources—VCVS, VCCS, CCCS, and CCVS—and how their diamond circuit symbols represent the four basic classes of electronic amplifiers.',
+    sections: [
+      {
+        id: 't12-dependent-sources',
+        heading: 'The Four Controlled (Dependent) Sources & Their Circuit Symbols',
+        paragraphs: [
+          'Unlike an ordinary battery or signal generator (an **independent source**, drawn as a circle) whose value stays fixed, a **controlled (dependent) source**—always drawn as a **diamond**—produces an output voltage or current whose strength depends on a voltage or current measured somewhere else in the circuit. Every transistor and amplifier model relies on one of these four diamond symbols.',
+          'Read each name in two halves: **[What acts as the control knob]** — controlled — **[What the diamond produces]**. A diamond with `+` and `−` signs inside always produces a **voltage**; a diamond with an **arrow** inside always produces a **current**. Together, these four dependent sources define the four fundamental amplifier classes: Voltage, Transconductance, Current, and Transresistance amplifiers.',
+        ],
+        formulaLabel: 'The Four Controlled-Source Equations',
+        formula: 'VCVS: vo = Av·vi   |   VCCS: io = gm·vi   |   CCCS: io = Ai·ii   |   CCVS: vo = Rm·ii',
+        keyPoints: [
+          '**Voltage-Controlled Voltage Source (VCVS)** (`vo = Av · vi`): A voltage at the input controls a voltage at the output (diamond with `+`/`−`). Models a standard **Voltage Amplifier** such as an Operational Amplifier (Op-Amp) or audio preamplifier.',
+          '**Voltage-Controlled Current Source (VCCS)** (`io = gm · vi`): A voltage at the input controls a current at the output (diamond with arrow). Models a **Transconductance Amplifier**, a Metal-Oxide-Semiconductor Field-Effect Transistor (MOSFET), and the Bipolar Junction Transistor (BJT) Hybrid-π model (`ic = gm · vπ`).',
+          '**Current-Controlled Current Source (CCCS)** (`io = Ai · ii`): A current at the input controls a current at the output (diamond with arrow). Models a **Current Amplifier** and the classic BJT current-gain view (`ic = β · ib`).',
+          '**Current-Controlled Voltage Source (CCVS)** (`vo = Rm · ii`): A current at the input controls a voltage at the output (diamond with `+`/`−`). Models a **Transresistance (Transimpedance) Amplifier**, widely used to convert tiny photodiode sensor currents into usable voltages.',
+        ],
+        analogy:
+          'Think of a dimmer switch vs. a water valve: the **control half** is whether you turn a knob with voltage (`vi`) or push a lever with current (`ii`), and the **source half** is whether the output delivers steady pressure (voltage `+`/`−`) or steady flow rate (current arrow).',
+        diagramId: 'dependent-sources',
+      },
+    ],
   },
   '1.3': {
     topicId: '1.3',
     tagline:
-      'Clear, first-principles guide to Total Harmonic Distortion (THD) and Intermodulation Distortion (IMD) in nonlinear amplifiers.',
+      'Clear, first-principles guide to Total Harmonic Distortion (THD), Intermodulation Distortion (IMD), and Miller Capacitance (the main cause of high-frequency amplitude and phase distortion).',
     sections: [
       {
         id: 't13-thd',
@@ -175,6 +200,25 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
           'Imagine two nearby radio stations broadcasting at `10.0 MHz` and `10.1 MHz`: IMD makes those two signals collide inside a nonlinear receiver and create phantom ghost stations at `9.9 MHz` and `10.2 MHz` that jam neighboring channels.',
         diagramId: 'imd-spectrum',
       },
+      {
+        id: 't13-miller',
+        heading: 'Miller Capacitance (In Simple Terms)',
+        paragraphs: [
+          'Every real Bipolar Junction Transistor (BJT) or Metal-Oxide-Semiconductor Field-Effect Transistor (MOSFET) has a tiny built-in capacitor (`Cµ`, typically just `2 pF`) sitting directly between its **input** and its **output**. Normally, a `2 pF` capacitor is so tiny you would barely notice it.',
+          'However, in an inverting amplifier (like a Common-Emitter stage with gain `Av = −50`), whenever the input goes **up** by `+1 mV`, the output swings **down** by `−50 mV`. Because the two sides of that tiny capacitor move in **opposite directions**, the total voltage across it becomes `51 mV` instead of just `1 mV`. Because the input now has to charge a `51×` bigger voltage swing, that tiny `2 pF` capacitor acts like a **giant `102 pF` capacitor** connected right at the input! This magnified input capacitance is called **Miller Capacitance (`CM,in`)**, and it drains away high-frequency signals—causing the amplifier’s gain to drop much earlier at high frequencies.',
+        ],
+        formulaLabel: 'Simple Miller Capacitance Rule (Inverting Amplifier)',
+        formula: 'CM,in = Cµ · (1 + |Av|)   |   Example: 2 pF × (1 + 50) = 102 pF',
+        keyPoints: [
+          'Tiny Capacitor Acts Giant: Multiplying `Cµ` by `(1 + |Av|)` turns a tiny `2 pF` internal capacitor into a big `102 pF` load at the input.',
+          'Why It Happens: Input moves up while output flips down (`180°` inversion), stretching the voltage across `Cµ` by `(1 + |Av|)` times.',
+          'Why It Hurts Speed: A big capacitor at the input lets fast (high-frequency) signals leak to ground, lowering the amplifier’s upper cutoff frequency (`fH`).',
+          'Simple Fix: Keep the voltage gain of the first transistor low (using a **Cascode Amplifier**) so `Cµ` is never multiplied by a large number.',
+        ],
+        analogy:
+          'Imagine holding one end of a rubber band while a friend holds the other end: if you pull your side `1 cm` left and your friend yanks their side `50 cm` right, the band stretches `51 cm`—making a tiny rubber band feel `51×` heavier to pull!',
+        diagramId: 'miller-effect',
+      },
     ],
   },
   '1.4': {
@@ -183,7 +227,30 @@ export const CONCEPT_GUIDES: Record<string, TopicConceptGuideData> = {
   },
   '1.5': {
     topicId: '1.5',
-    sections: [],
+    tagline:
+      'Beginner-friendly guide to the Linear AC Hybrid-π Model—why we replace a real transistor with simple circuit elements for Alternating Current (AC) analysis, and what every symbol means.',
+    sections: [
+      {
+        id: 't15-hybrid-pi',
+        heading: 'Linear AC Hybrid-π Model (What It Is For & What Each Part Means)',
+        paragraphs: [
+          'A real Bipolar Junction Transistor (BJT) is a nonlinear semiconductor device, so you cannot directly apply Ohm’s Law (`V = I · R`) to a transistor symbol to calculate Alternating Current (AC) voltage gain (`Av`), input resistance (`Ri`), or output resistance (`Ro`). For tiny AC input signals (typically a few millivolts), the transistor behaves almost like a straight line around its Direct Current (DC) operating point. The **Linear AC Hybrid-π Model** takes advantage of this by swapping the BJT symbol (`B`, `C`, `E`) for simple resistors and one controlled current source—turning the entire amplifier into an ordinary circuit you can solve with basic Ohm’s Law, Kirchhoff’s Voltage Law (KVL), and Kirchhoff’s Current Law (KCL).',
+          'Why is it called **"Hybrid-π"**? First, it is **Hybrid** because it mixes both resistance (`rπ`, `ro`) and transconductance (`gm`) in one compact picture. Second, when high-frequency internal transistor capacitances (`Cπ` across `B–E` and `Cµ` bridging `B–C`) are drawn in, the components physically form the shape of the Greek letter **π** (pi). Every value inside this AC model is set directly by the DC collector current `IC` that you already calculated in DC bias analysis.',
+        ],
+        formulaLabel: 'Core Hybrid-π AC Model Values (Set Directly by DC Collector Current IC)',
+        formula: 'gm = IC / VT   |   rπ = β / gm   |   ro = VA / IC   (VT ≈ 26 mV at 300 K)',
+        keyPoints: [
+          '`B`, `C`, `E` Terminals: The exact same Base, Collector, and Emitter pins of the real transistor. In a Common-Emitter amplifier, `E` is the common bottom line shared by both input and output.',
+          '`rπ` (Base–Emitter Input Resistance): The AC resistance seen looking into the Base (`rπ = β / gm`, typically `1 kΩ` to `3 kΩ`). It shows how much AC base current `ib` flows for a given input voltage.',
+          '`vπ` (Input Control Voltage across `rπ`): The tiny AC signal voltage actually appearing between Base and Emitter (`vπ = vbe`). Think of `vπ` as the “control knob” that tells the transistor how much to amplify.',
+          '`gm · vπ` (Controlled Current Source from `C` to `E`): The amplifying heart of the transistor. Whenever a tiny AC voltage `vπ` appears across `rπ`, this diamond source pulls a much larger AC current `ic = gm · vπ` downward into the Collector (`gm` is transconductance in `mA/V`, measuring how strongly input voltage controls output current).',
+          '`ro` (Internal Output Resistance across `C`–`E`): Accounts for a slight upward tilt in the transistor’s output curves (`ro = VA / IC`, typically `50 kΩ` to `100 kΩ`). Because `ro` is usually much larger than the collector resistor `RC`, it is drawn dashed and often ignored in basic hand calculations.',
+        ],
+        analogy:
+          'Think of replacing a complex car engine with a simple throttle rule for small pedal movements: instead of calculating internal combustion physics, you just use one input stiffness (`rπ` — how hard the pedal pushes back) and one multiplier (`gm` — how much extra thrust you get for a tiny nudge `vπ`).',
+        diagramId: 'hybrid-pi-model',
+      },
+    ],
   },
   '1.6': {
     topicId: '1.6',
