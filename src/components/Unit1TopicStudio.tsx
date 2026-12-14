@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { ArrowLeft, BookOpen, BookOpenText, Layers, MessageSquare } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  BookOpenText,
+  ClipboardCheck,
+  Layers,
+  MessageSquare,
+  Wrench,
+} from 'lucide-react';
 import { COURSE_UNITS } from '../data/units';
 import { Topic1Introduction } from './Topic1Introduction';
 import { Topic2Classification } from './Topic2Classification';
@@ -7,7 +15,10 @@ import { Topic3Distortion } from './Topic3Distortion';
 import { Topic4CouplingSchemes } from './Topic4CouplingSchemes';
 import { Topic5RcCoupledBjt } from './Topic5RcCoupledBjt';
 import { Topic6CascadedRcBjt } from './Topic6CascadedRcBjt';
+import { Topic7CascodeAmplifier } from './Topic7CascodeAmplifier';
 import { TopicConceptGuide } from './TopicConceptGuide';
+import { TopicQuizPanel } from './TopicQuizPanel';
+import { TopicDesignProblemsPanel } from './TopicDesignProblemsPanel';
 
 export interface Unit1TopicItem {
   id: string; // e.g. '1.1'..'1.12'
@@ -15,7 +26,7 @@ export interface Unit1TopicItem {
   implemented: boolean;
 }
 
-type TopicViewMode = 'studio' | 'guide';
+type TopicViewMode = 'guide' | 'studio' | 'quiz' | 'design';
 
 const unit1Data = COURSE_UNITS[0];
 const rawTopics = unit1Data.syllabusTopicGroups[0]?.items ?? [];
@@ -23,7 +34,7 @@ const rawTopics = unit1Data.syllabusTopicGroups[0]?.items ?? [];
 export const UNIT_1_TOPICS: Unit1TopicItem[] = rawTopics.map((title, idx) => ({
   id: `1.${idx + 1}`,
   title,
-  implemented: idx <= 5, // Topics 1.1–1.6 implemented; 1.7+ queued until user says next topic
+  implemented: idx <= 6, // Topics 1.1–1.7 implemented; 1.8+ queued until user says next topic
 }));
 
 interface Unit1TopicStudioProps {
@@ -83,9 +94,9 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
           </span>
         </div>
 
-        {/* Per-Topic View Tabs: Concept Guide vs Interactive Studio */}
+        {/* Per-Topic View Tabs: Concept Guide, Interactive Studio, Quiz, Design Problems */}
         <div
-          className="inline-flex items-center p-1 bg-slate-100 border border-slate-200/80 rounded-lg self-start lg:self-auto shrink-0"
+          className="inline-flex flex-wrap items-center gap-0.5 p-1 bg-slate-100 border border-slate-200/80 rounded-lg self-start lg:self-auto shrink-0"
           role="tablist"
           aria-label="Topic workspace mode"
         >
@@ -117,6 +128,34 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
             <Layers className="w-3.5 h-3.5" />
             Interactive Studio
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'quiz'}
+            onClick={() => setViewMode('quiz')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              viewMode === 'quiz'
+                ? 'bg-white text-indigo-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ClipboardCheck className="w-3.5 h-3.5" />
+            Quiz
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'design'}
+            onClick={() => setViewMode('design')}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              viewMode === 'design'
+                ? 'bg-white text-indigo-700 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Wrench className="w-3.5 h-3.5" />
+            Design Problems
+          </button>
         </div>
       </div>
 
@@ -127,6 +166,22 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
           topicTitle={currentTopic.title}
           isTopicImplemented={currentTopic.implemented}
           onSwitchToStudio={() => setViewMode('studio')}
+        />
+      ) : viewMode === 'quiz' ? (
+        <TopicQuizPanel
+          key={`quiz-${currentTopic.id}`}
+          topicId={currentTopic.id}
+          topicTitle={currentTopic.title}
+          isTopicImplemented={currentTopic.implemented}
+          onAskTutor={onAskTutor}
+        />
+      ) : viewMode === 'design' ? (
+        <TopicDesignProblemsPanel
+          key={`design-${currentTopic.id}`}
+          topicId={currentTopic.id}
+          topicTitle={currentTopic.title}
+          isTopicImplemented={currentTopic.implemented}
+          onAskTutor={onAskTutor}
         />
       ) : currentTopic.id === '1.1' ? (
         <Topic1Introduction onAskTutor={onAskTutor} />
@@ -140,6 +195,8 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
         <Topic5RcCoupledBjt onAskTutor={onAskTutor} />
       ) : currentTopic.id === '1.6' ? (
         <Topic6CascadedRcBjt onAskTutor={onAskTutor} />
+      ) : currentTopic.id === '1.7' ? (
+        <Topic7CascodeAmplifier onAskTutor={onAskTutor} />
       ) : (
         <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
           <div className="space-y-1.5">
@@ -148,7 +205,7 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
             </h2>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
               This dedicated topic module is queued next in our topic-by-topic course build. Right now Topics{' '}
-              <strong className="text-slate-900">1.1–1.6</strong> are complete—say &ldquo;next topic&rdquo; whenever you are ready to build{' '}
+              <strong className="text-slate-900">1.1–1.7</strong> are complete—say &ldquo;next topic&rdquo; whenever you are ready to build{' '}
               <strong className="text-slate-900">{currentTopic.id} {currentTopic.title}</strong>.
             </p>
           </div>
@@ -156,11 +213,11 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
-              onClick={() => onSelectTopic('1.6')}
+              onClick={() => onSelectTopic('1.7')}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Return to Topic 1.6 (Cascaded RC Coupled BJT Amplifiers)
+              Return to Topic 1.7 (Cascode Amplifier)
             </button>
 
             <button

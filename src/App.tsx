@@ -30,7 +30,6 @@ interface NavTab {
 }
 
 const NAV_TABS: NavTab[] = [
-  { id: 'quiz', label: 'Prerequisites Quiz', shortLabel: 'Quiz' },
   { id: 'tutor', label: 'AI ECA Tutor', shortLabel: 'AI Tutor' },
 ];
 

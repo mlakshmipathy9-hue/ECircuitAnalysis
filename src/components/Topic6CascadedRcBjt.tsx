@@ -279,9 +279,633 @@ const TwoStageRcCascadeSvg: React.FC = () => (
   </svg>
 );
 
+type AcDerivStep = 1 | 2 | 3 | 4;
+
+interface AcDerivStepInfo {
+  step: AcDerivStep;
+  shortTitle: string;
+  heading: string;
+  bullets: string[];
+}
+
+const AC_DERIVATION_STEPS: AcDerivStepInfo[] = [
+  {
+    step: 1,
+    shortTitle: '1. Full Circuit',
+    heading: 'Start With the Full 2-Stage RC-Coupled Circuit (From Step 01)',
+    bullets: [
+      'Contains DC supply `+VCC`, bias dividers (`R11, R12` and `R21, R22`), collector loads (`RC1, RC2`), and emitter resistors (`RE1, RE2`).',
+      'Has five external capacitors: coupling caps `CC1, CC2, CC3` and emitter bypass caps `CE1, CE2`.',
+      'Goal: convert this full DC + AC schematic into a clean midband AC small-signal model.',
+    ],
+  },
+  {
+    step: 2,
+    shortTitle: '2. Short Caps & +VCC',
+    heading: 'Apply Midband AC Superposition: Short Capacitors & Ground +VCC',
+    bullets: [
+      '**Rule 1 (Ground DC Supply):** Set `+VCC = 0 V` for AC → top ends of `R11, RC1, R21, RC2` all connect to **AC ground**.',
+      '**Rule 2 (Short Coupling Caps):** At midband, `XC ≈ 0 Ω` → `CC1, CC2, CC3` become plain wires.',
+      '**Rule 3 (Short Bypass Caps):** `CE1` and `CE2` short across `RE1` and `RE2`, connecting emitters `E1` and `E2` directly to **AC ground**.',
+    ],
+  },
+  {
+    step: 3,
+    shortTitle: '3. Hybrid-π (All R)',
+    heading: 'Fold +VCC to AC Ground & Replace Q1, Q2 With Hybrid-π Models',
+    bullets: [
+      'Replace each transistor (`Q1, Q2`) with its small-signal Hybrid-π model: base-emitter resistance `rπ` and current source `gm · vπ`.',
+      '**Stage 1 Input Node:** `R11`, `R12`, and `rπ1` all stand in parallel to AC ground → `Ri1 = R11 ∥ R12 ∥ rπ1`.',
+      '**Inter-Stage Node (C1 = B2):** Because `CC2` is a short, `RC1`, `R21`, `R22`, and `rπ2` all sit in parallel to AC ground → `Ri2 = R21 ∥ R22 ∥ rπ2`.',
+    ],
+  },
+  {
+    step: 4,
+    shortTitle: '4. Final AC Model & Gain',
+    heading: 'Group Parallel Resistors Into Ri1 & Ri2 and Compute 2-Stage Gain',
+    bullets: [
+      'Combine `Ri1 = R11 ∥ R12 ∥ rπ1` at Stage 1 input and `Ri2 = R21 ∥ R22 ∥ rπ2` at Stage 2 input.',
+      'Stage 1 now drives the combined load `R\'L1 = RC1 ∥ Ri2`, giving `vπ2 = −gm1 · vπ1 · R\'L1`.',
+      'Stage 2 drives `RC2 ∥ RL`, so overall midband gain multiplies: `Av(total) = Av1(loaded) × Av2`.',
+    ],
+  },
+];
+
+const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) => {
+  /* Full-width, high-contrast 820x265 SVG designed for back-row classroom projector legibility */
+  if (step === 1 || step === 2) {
+    const isShorted = step === 2;
+    return (
+      <svg
+        viewBox="0 0 820 265"
+        className="w-full h-auto block"
+        role="img"
+        aria-label={
+          step === 1
+            ? 'Full 2-stage RC-coupled BJT circuit with DC supply VCC and five capacitors'
+            : 'Midband AC step showing all capacitors replaced by short wires, emitter resistors bypassed, and VCC connected to AC ground'
+        }
+      >
+        {/* Top +VCC Rail */}
+        <line
+          x1="138"
+          y1="34"
+          x2="554"
+          y2="34"
+          stroke={isShorted ? '#4338ca' : '#b91c1c'}
+          strokeWidth="3"
+          strokeDasharray={isShorted ? '8 5' : undefined}
+        />
+        <text
+          x="346"
+          y="21"
+          textAnchor="middle"
+          fill={isShorted ? '#312e81' : '#991b1b'}
+          fontSize="13"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {isShorted ? '+VCC → AC GROUND (0 V AC)' : '+VCC (DC SUPPLY RAIL)'}
+        </text>
+
+        {/* Bottom Ground Rail */}
+        <line x1="20" y1="232" x2="800" y2="232" stroke="#1e293b" strokeWidth="3" />
+        <text
+          x="410"
+          y="252"
+          textAnchor="middle"
+          fill="#1e293b"
+          fontSize="12.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {isShorted ? 'COMMON AC GROUND (E1 = E2 = +VCC)' : 'GROUND (0 V)'}
+        </text>
+
+        {/* Input vi -> CC1 -> Base 1 */}
+        <circle cx="34" cy="134" r="4.8" fill="#4338ca" />
+        <text x="34" y="117" textAnchor="middle" fill="#312e81" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vi', 14)}
+        </text>
+        {isShorted ? (
+          <>
+            <line x1="34" y1="134" x2="144" y2="134" stroke="#047857" strokeWidth="3.4" />
+            <rect x="48" y="106" width="80" height="19" rx="4" fill="#d1fae5" stroke="#047857" strokeWidth="1.5" />
+            <text x="88" y="119" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CC1 = SHORT
+            </text>
+          </>
+        ) : (
+          <>
+            <line x1="34" y1="134" x2="76" y2="134" stroke="#4338ca" strokeWidth="2.6" />
+            <line x1="76" y1="119" x2="76" y2="149" stroke="#0369a1" strokeWidth="3.2" />
+            <line x1="86" y1="119" x2="86" y2="149" stroke="#0369a1" strokeWidth="3.2" />
+            <line x1="86" y1="134" x2="144" y2="134" stroke="#4338ca" strokeWidth="2.6" />
+            <text x="81" y="110" textAnchor="middle" fill="#0369a1" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation('CC1', 13)}
+            </text>
+          </>
+        )}
+
+        {/* Stage 1 Bias Divider R11, R12 */}
+        <line x1="144" y1="34" x2="144" y2="54" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="134" y="54" width="20" height="46" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="144" y1="100" x2="144" y2="162" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="134" y="162" width="20" height="46" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="144" y1="208" x2="144" y2="232" stroke="#1e293b" strokeWidth="2.4" />
+        <text x="125" y="82" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('R11', 12.5)}
+        </text>
+        <text x="125" y="190" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('R12', 12.5)}
+        </text>
+
+        {/* Stage 1 BJT Q1 */}
+        <line x1="144" y1="134" x2="206" y2="134" stroke="#1e293b" strokeWidth="2.4" />
+        <circle cx="230" cy="134" r="24" fill="#eef2ff" stroke="#4338ca" strokeWidth="2.4" />
+        <line x1="220" y1="120" x2="220" y2="148" stroke="#1e1b4b" strokeWidth="3.2" />
+        <line x1="220" y1="127" x2="248" y2="110" stroke="#1e1b4b" strokeWidth="2.4" />
+        <line x1="220" y1="141" x2="248" y2="158" stroke="#1e1b4b" strokeWidth="2.4" />
+        <polygon points="240,149 248,158 236,157" fill="#1e1b4b" />
+        <text x="202" y="108" textAnchor="end" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q1', 13.5)}
+        </text>
+
+        {/* Stage 1 Collector RC1 */}
+        <line x1="248" y1="34" x2="248" y2="52" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="238" y="52" width="20" height="42" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="248" y1="94" x2="248" y2="110" stroke="#1e293b" strokeWidth="2.4" />
+        <text x="265" y="78" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC1', 12.5)}
+        </text>
+
+        {/* Stage 1 Emitter RE1 + Bypass CE1 */}
+        <line
+          x1="248"
+          y1="158"
+          x2="248"
+          y2="170"
+          stroke={isShorted ? '#94a3b8' : '#1e293b'}
+          strokeWidth="2.2"
+        />
+        <rect
+          x="238"
+          y="170"
+          width="20"
+          height="40"
+          rx="3"
+          fill={isShorted ? '#f8fafc' : '#ffffff'}
+          stroke={isShorted ? '#94a3b8' : '#1e293b'}
+          strokeWidth="2"
+          strokeDasharray={isShorted ? '4 3' : undefined}
+        />
+        <line
+          x1="248"
+          y1="210"
+          x2="248"
+          y2="232"
+          stroke={isShorted ? '#94a3b8' : '#1e293b'}
+          strokeWidth="2.2"
+        />
+        <text
+          x="232"
+          y="195"
+          textAnchor="end"
+          fill={isShorted ? '#64748b' : '#0f172a'}
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation('RE1', 12)}
+        </text>
+        {isShorted && (
+          <>
+            <line x1="236" y1="172" x2="260" y2="208" stroke="#dc2626" strokeWidth="2.4" />
+            <line x1="260" y1="172" x2="236" y2="208" stroke="#dc2626" strokeWidth="2.4" />
+          </>
+        )}
+        {isShorted ? (
+          <>
+            <polyline
+              points="248,162 296,162 296,232"
+              fill="none"
+              stroke="#047857"
+              strokeWidth="3.2"
+            />
+            <text x="304" y="191" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CE1=SHORT
+            </text>
+            <text x="304" y="206" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              (E1→GND)
+            </text>
+          </>
+        ) : (
+          <>
+            <polyline points="248,162 296,162 296,188" fill="none" stroke="#0369a1" strokeWidth="2.2" />
+            <line x1="285" y1="188" x2="307" y2="188" stroke="#0369a1" strokeWidth="3" />
+            <line x1="285" y1="196" x2="307" y2="196" stroke="#0369a1" strokeWidth="3" />
+            <line x1="296" y1="196" x2="296" y2="232" stroke="#0369a1" strokeWidth="2.2" />
+            <text x="313" y="197" fill="#0369a1" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation('CE1', 12)}
+            </text>
+          </>
+        )}
+
+        {/* Inter-Stage Coupling CC2 (Collector 1 -> Base 2) */}
+        {isShorted ? (
+          <>
+            <polyline
+              points="248,102 428,102 428,134"
+              fill="none"
+              stroke="#047857"
+              strokeWidth="3.4"
+            />
+            <rect x="308" y="75" width="84" height="19" rx="4" fill="#d1fae5" stroke="#047857" strokeWidth="1.5" />
+            <text x="350" y="88" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CC2 = SHORT
+            </text>
+          </>
+        ) : (
+          <>
+            <line x1="248" y1="102" x2="342" y2="102" stroke="#be123c" strokeWidth="2.6" />
+            <line x1="342" y1="88" x2="342" y2="116" stroke="#be123c" strokeWidth="3.2" />
+            <line x1="352" y1="88" x2="352" y2="116" stroke="#be123c" strokeWidth="3.2" />
+            <polyline points="352,102 428,102 428,134" fill="none" stroke="#be123c" strokeWidth="2.6" />
+            <text x="347" y="80" textAnchor="middle" fill="#9f1239" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation('CC2', 13)}
+            </text>
+          </>
+        )}
+
+        {/* Stage 2 Bias Divider R21, R22 */}
+        <line x1="428" y1="34" x2="428" y2="54" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="418" y="54" width="20" height="46" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="428" y1="100" x2="428" y2="162" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="418" y="162" width="20" height="46" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="428" y1="208" x2="428" y2="232" stroke="#1e293b" strokeWidth="2.4" />
+        <text x="410" y="82" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('R21', 12.5)}
+        </text>
+        <text x="410" y="190" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('R22', 12.5)}
+        </text>
+
+        {/* Stage 2 BJT Q2 */}
+        <line x1="428" y1="134" x2="490" y2="134" stroke="#1e293b" strokeWidth="2.4" />
+        <circle cx="514" cy="134" r="24" fill="#ecfdf5" stroke="#047857" strokeWidth="2.4" />
+        <line x1="504" y1="120" x2="504" y2="148" stroke="#064e3b" strokeWidth="3.2" />
+        <line x1="504" y1="127" x2="532" y2="110" stroke="#064e3b" strokeWidth="2.4" />
+        <line x1="504" y1="141" x2="532" y2="158" stroke="#064e3b" strokeWidth="2.4" />
+        <polygon points="524,149 532,158 520,157" fill="#064e3b" />
+        <text x="486" y="108" textAnchor="end" fill="#065f46" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q2', 13.5)}
+        </text>
+
+        {/* Stage 2 Collector RC2 */}
+        <line x1="532" y1="34" x2="532" y2="52" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="522" y="52" width="20" height="42" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="532" y1="94" x2="532" y2="110" stroke="#1e293b" strokeWidth="2.4" />
+        <text x="549" y="78" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC2', 12.5)}
+        </text>
+
+        {/* Stage 2 Emitter RE2 + Bypass CE2 */}
+        <line
+          x1="532"
+          y1="158"
+          x2="532"
+          y2="170"
+          stroke={isShorted ? '#94a3b8' : '#1e293b'}
+          strokeWidth="2.2"
+        />
+        <rect
+          x="522"
+          y="170"
+          width="20"
+          height="40"
+          rx="3"
+          fill={isShorted ? '#f8fafc' : '#ffffff'}
+          stroke={isShorted ? '#94a3b8' : '#1e293b'}
+          strokeWidth="2"
+          strokeDasharray={isShorted ? '4 3' : undefined}
+        />
+        <line
+          x1="532"
+          y1="210"
+          x2="532"
+          y2="232"
+          stroke={isShorted ? '#94a3b8' : '#1e293b'}
+          strokeWidth="2.2"
+        />
+        <text
+          x="516"
+          y="195"
+          textAnchor="end"
+          fill={isShorted ? '#64748b' : '#0f172a'}
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation('RE2', 12)}
+        </text>
+        {isShorted && (
+          <>
+            <line x1="520" y1="172" x2="544" y2="208" stroke="#dc2626" strokeWidth="2.4" />
+            <line x1="544" y1="172" x2="520" y2="208" stroke="#dc2626" strokeWidth="2.4" />
+          </>
+        )}
+        {isShorted ? (
+          <>
+            <polyline
+              points="532,162 580,162 580,232"
+              fill="none"
+              stroke="#047857"
+              strokeWidth="3.2"
+            />
+            <text x="588" y="191" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CE2=SHORT
+            </text>
+            <text x="588" y="206" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              (E2→GND)
+            </text>
+          </>
+        ) : (
+          <>
+            <polyline points="532,162 580,162 580,188" fill="none" stroke="#0369a1" strokeWidth="2.2" />
+            <line x1="569" y1="188" x2="591" y2="188" stroke="#0369a1" strokeWidth="3" />
+            <line x1="569" y1="196" x2="591" y2="196" stroke="#0369a1" strokeWidth="3" />
+            <line x1="580" y1="196" x2="580" y2="232" stroke="#0369a1" strokeWidth="2.2" />
+            <text x="597" y="197" fill="#0369a1" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation('CE2', 12)}
+            </text>
+          </>
+        )}
+
+        {/* Output CC3 -> RL -> vo */}
+        {isShorted ? (
+          <>
+            <line x1="532" y1="102" x2="780" y2="102" stroke="#047857" strokeWidth="3.4" />
+            <rect x="602" y="75" width="84" height="19" rx="4" fill="#d1fae5" stroke="#047857" strokeWidth="1.5" />
+            <text x="644" y="88" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              CC3 = SHORT
+            </text>
+          </>
+        ) : (
+          <>
+            <line x1="532" y1="102" x2="632" y2="102" stroke="#047857" strokeWidth="2.6" />
+            <line x1="632" y1="88" x2="632" y2="116" stroke="#0369a1" strokeWidth="3.2" />
+            <line x1="642" y1="88" x2="642" y2="116" stroke="#0369a1" strokeWidth="3.2" />
+            <line x1="642" y1="102" x2="780" y2="102" stroke="#047857" strokeWidth="2.6" />
+            <text x="637" y="80" textAnchor="middle" fill="#0369a1" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation('CC3', 13)}
+            </text>
+          </>
+        )}
+
+        {/* RL and vo */}
+        <line x1="722" y1="102" x2="722" y2="144" stroke="#1e293b" strokeWidth="2.4" />
+        <rect x="712" y="144" width="20" height="54" rx="3" fill="#ecfdf5" stroke="#047857" strokeWidth="2.4" />
+        <line x1="722" y1="198" x2="722" y2="232" stroke="#1e293b" strokeWidth="2.4" />
+        <text x="740" y="176" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RL', 13)}
+        </text>
+        <circle cx="780" cy="102" r="4.8" fill="#047857" />
+        <text x="780" y="84" textAnchor="middle" fill="#065f46" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vo', 14)}
+        </text>
+      </svg>
+    );
+  }
+
+  /* Step 3: Expanded Hybrid-π AC Circuit with EVERY parallel resistor clearly legible */
+  if (step === 3) {
+    return (
+      <svg
+        viewBox="0 0 820 265"
+        className="w-full h-auto block"
+        role="img"
+        aria-label="Expanded 2-stage Hybrid-pi AC equivalent circuit showing R11, R12, rpi1 in parallel at Stage 1 input and RC1, R21, R22, rpi2 in parallel between Stage 1 and Stage 2"
+      >
+        {/* Common AC Ground */}
+        <line x1="20" y1="222" x2="800" y2="222" stroke="#1e293b" strokeWidth="3" />
+        <text x="410" y="246" textAnchor="middle" fill="#1e293b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          COMMON AC GROUND (E1 = E2 = +VCC FOLDED DOWN)
+        </text>
+
+        {/* Stage 1 Input Group Box: R11 || R12 || rpi1 */}
+        <rect x="56" y="34" width="154" height="176" rx="10" fill="#eef2ff" stroke="#6366f1" strokeWidth="1.8" strokeDasharray="6 4" />
+        <text x="133" y="54" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Ri1 = R11 ∥ R12 ∥ rπ1', 11.5)}
+        </text>
+
+        {/* vi -> bus */}
+        <circle cx="28" cy="96" r="4.8" fill="#4338ca" />
+        <text x="28" y="78" textAnchor="middle" fill="#312e81" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vi', 14)}
+        </text>
+        <line x1="28" y1="96" x2="184" y2="96" stroke="#4338ca" strokeWidth="2.8" />
+
+        {/* R11, R12, rpi1 */}
+        {[
+          { x: 82, label: 'R11', fill: '#ffffff', stroke: '#1e293b' },
+          { x: 133, label: 'R12', fill: '#ffffff', stroke: '#1e293b' },
+          { x: 184, label: 'rπ1', fill: '#e0e7ff', stroke: '#4338ca' },
+        ].map((r) => (
+          <g key={r.label}>
+            <line x1={r.x} y1="96" x2={r.x} y2="124" stroke={r.stroke} strokeWidth="2.2" />
+            <rect x={r.x - 10} y="124" width="20" height="52" rx="3" fill={r.fill} stroke={r.stroke} strokeWidth="2.2" />
+            <line x1={r.x} y1="176" x2={r.x} y2="222" stroke={r.stroke} strokeWidth="2.2" />
+            <text x={r.x} y="200" textAnchor="middle" fill={r.stroke} fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation(r.label, 12)}
+            </text>
+          </g>
+        ))}
+        <text x="216" y="154" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vπ1', 12.5)}
+        </text>
+
+        {/* Stage 1 Dependent Source gm1·vπ1 */}
+        <line x1="274" y1="96" x2="274" y2="122" stroke="#be123c" strokeWidth="2.6" />
+        <polygon points="274,122 298,150 274,178 250,150" fill="#fff1f2" stroke="#be123c" strokeWidth="2.4" />
+        <line x1="274" y1="135" x2="274" y2="162" stroke="#be123c" strokeWidth="2.6" />
+        <polygon points="268,157 280,157 274,167" fill="#be123c" />
+        <line x1="274" y1="178" x2="274" y2="222" stroke="#be123c" strokeWidth="2.6" />
+        <text x="274" y="72" textAnchor="middle" fill="#9f1239" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('gm1·vπ1', 13)}
+        </text>
+
+        {/* Inter-Stage Node Box: RC1 || R21 || R22 || rpi2 */}
+        <rect x="320" y="34" width="228" height="176" rx="10" fill="#fff1f2" stroke="#fb7185" strokeWidth="1.8" strokeDasharray="6 4" />
+        <text x="434" y="54" textAnchor="middle" fill="#881337" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC1 ∥ (R21 ∥ R22 ∥ rπ2 = Ri2)', 11.5)}
+        </text>
+
+        <line x1="274" y1="96" x2="520" y2="96" stroke="#be123c" strokeWidth="2.8" />
+
+        {/* Sub-bracket highlighting Ri2 = R21 || R22 || rpi2 */}
+        <path d="M 392 86 L 392 79 L 536 79 L 536 86" fill="none" stroke="#be123c" strokeWidth="1.8" />
+        <text x="464" y="74" textAnchor="middle" fill="#9f1239" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Ri2', 11)}
+        </text>
+
+        {[
+          { x: 350, label: 'RC1', fill: '#ffffff', stroke: '#1e293b' },
+          { x: 408, label: 'R21', fill: '#ffe4e6', stroke: '#9f1239' },
+          { x: 464, label: 'R22', fill: '#ffe4e6', stroke: '#9f1239' },
+          { x: 520, label: 'rπ2', fill: '#fecdd3', stroke: '#be123c' },
+        ].map((r) => (
+          <g key={r.label}>
+            <line x1={r.x} y1="96" x2={r.x} y2="124" stroke={r.stroke} strokeWidth="2.2" />
+            <rect x={r.x - 10} y="124" width="20" height="52" rx="3" fill={r.fill} stroke={r.stroke} strokeWidth="2.2" />
+            <line x1={r.x} y1="176" x2={r.x} y2="222" stroke={r.stroke} strokeWidth="2.2" />
+            <text x={r.x} y="200" textAnchor="middle" fill={r.stroke} fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation(r.label, 12)}
+            </text>
+          </g>
+        ))}
+        <text x="554" y="154" fill="#9f1239" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vπ2', 12.5)}
+        </text>
+
+        {/* Stage 2 Dependent Source gm2·vπ2 */}
+        <line x1="612" y1="96" x2="612" y2="122" stroke="#047857" strokeWidth="2.6" />
+        <polygon points="612,122 636,150 612,178 588,150" fill="#ecfdf5" stroke="#047857" strokeWidth="2.4" />
+        <line x1="612" y1="135" x2="612" y2="162" stroke="#047857" strokeWidth="2.6" />
+        <polygon points="606,157 618,157 612,167" fill="#047857" />
+        <line x1="612" y1="178" x2="612" y2="222" stroke="#047857" strokeWidth="2.6" />
+        <text x="612" y="72" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('gm2·vπ2', 13)}
+        </text>
+
+        {/* Output RC2 || RL -> vo */}
+        <line x1="612" y1="96" x2="786" y2="96" stroke="#047857" strokeWidth="2.8" />
+        {[
+          { x: 686, label: 'RC2', fill: '#ffffff', stroke: '#1e293b' },
+          { x: 742, label: 'RL', fill: '#ecfdf5', stroke: '#047857' },
+        ].map((r) => (
+          <g key={r.label}>
+            <line x1={r.x} y1="96" x2={r.x} y2="124" stroke={r.stroke} strokeWidth="2.2" />
+            <rect x={r.x - 10} y="124" width="20" height="52" rx="3" fill={r.fill} stroke={r.stroke} strokeWidth="2.2" />
+            <line x1={r.x} y1="176" x2={r.x} y2="222" stroke={r.stroke} strokeWidth="2.2" />
+            <text x={r.x} y="200" textAnchor="middle" fill={r.stroke} fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+              {renderSvgNotation(r.label, 12)}
+            </text>
+          </g>
+        ))}
+        <circle cx="786" cy="96" r="4.8" fill="#047857" />
+        <text x="786" y="78" textAnchor="middle" fill="#065f46" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vo', 14)}
+        </text>
+      </svg>
+    );
+  }
+
+  /* Step 4: Final Clean Grouped 2-Stage AC Equivalent Circuit (Ri1 & Ri2) */
+  return (
+    <svg
+      viewBox="0 0 820 265"
+      className="w-full h-auto block"
+      role="img"
+      aria-label="Final grouped 2-stage midband AC equivalent circuit showing RC1 in parallel with Ri2 between Stage 1 and Stage 2"
+    >
+      {/* Common AC Ground */}
+      <line x1="24" y1="222" x2="796" y2="222" stroke="#1e293b" strokeWidth="3" />
+      <text x="410" y="246" textAnchor="middle" fill="#1e293b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        COMMON AC GROUND (E1 = E2 = {renderSvgNotation('VCC', 12.5)})
+      </text>
+
+      {/* Stage 1 Input: vi -> Ri1 */}
+      <circle cx="42" cy="96" r="5" fill="#4338ca" />
+      <text x="42" y="76" textAnchor="middle" fill="#312e81" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vi', 14.5)}
+      </text>
+      <line x1="42" y1="96" x2="136" y2="96" stroke="#4338ca" strokeWidth="2.8" />
+      <line x1="136" y1="96" x2="136" y2="122" stroke="#4338ca" strokeWidth="2.4" />
+      <rect x="124" y="122" width="24" height="58" rx="4" fill="#eef2ff" stroke="#4338ca" strokeWidth="2.4" />
+      <line x1="136" y1="180" x2="136" y2="222" stroke="#4338ca" strokeWidth="2.4" />
+      <text x="136" y="72" textAnchor="middle" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Ri1', 13.5)}
+      </text>
+      <text x="160" y="156" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vπ1', 13)}
+      </text>
+
+      {/* Stage 1 Dependent Source gm1·vπ1 */}
+      <line x1="260" y1="96" x2="260" y2="120" stroke="#be123c" strokeWidth="2.6" />
+      <polygon points="260,120 286,150 260,180 234,150" fill="#fff1f2" stroke="#be123c" strokeWidth="2.4" />
+      <line x1="260" y1="134" x2="260" y2="162" stroke="#be123c" strokeWidth="2.6" />
+      <polygon points="254,157 266,157 260,168" fill="#be123c" />
+      <line x1="260" y1="180" x2="260" y2="222" stroke="#be123c" strokeWidth="2.6" />
+      <text x="260" y="72" textAnchor="middle" fill="#9f1239" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('gm1·vπ1', 13.5)}
+      </text>
+
+      {/* Inter-stage node: RC1 || Ri2 highlight */}
+      <rect x="318" y="42" width="188" height="168" rx="10" fill="#fff1f2" stroke="#fb7185" strokeWidth="2" strokeDasharray="6 4" />
+      <text x="412" y="64" textAnchor="middle" fill="#881337" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation("R'L1 = RC1 ∥ Ri2", 12.5)}
+      </text>
+
+      <line x1="260" y1="96" x2="462" y2="96" stroke="#be123c" strokeWidth="3" />
+      {/* RC1 */}
+      <line x1="358" y1="96" x2="358" y2="122" stroke="#1e293b" strokeWidth="2.4" />
+      <rect x="346" y="122" width="24" height="58" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.4" />
+      <line x1="358" y1="180" x2="358" y2="222" stroke="#1e293b" strokeWidth="2.4" />
+      <text x="358" y="201" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RC1', 12.5)}
+      </text>
+
+      {/* Ri2 */}
+      <line x1="462" y1="96" x2="462" y2="122" stroke="#be123c" strokeWidth="2.6" />
+      <rect x="450" y="122" width="24" height="58" rx="4" fill="#ffe4e6" stroke="#be123c" strokeWidth="2.4" />
+      <line x1="462" y1="180" x2="462" y2="222" stroke="#be123c" strokeWidth="2.6" />
+      <text x="462" y="201" textAnchor="middle" fill="#881337" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Ri2', 12.5)}
+      </text>
+      <text x="514" y="156" fill="#9f1239" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vπ2', 13)}
+      </text>
+
+      {/* Stage 2 Dependent Source gm2·vπ2 */}
+      <line x1="586" y1="96" x2="586" y2="120" stroke="#047857" strokeWidth="2.6" />
+      <polygon points="586,120 612,150 586,180 560,150" fill="#ecfdf5" stroke="#047857" strokeWidth="2.4" />
+      <line x1="586" y1="134" x2="586" y2="162" stroke="#047857" strokeWidth="2.6" />
+      <polygon points="580,157 592,157 586,168" fill="#047857" />
+      <line x1="586" y1="180" x2="586" y2="222" stroke="#047857" strokeWidth="2.6" />
+      <text x="586" y="72" textAnchor="middle" fill="#065f46" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('gm2·vπ2', 13.5)}
+      </text>
+
+      {/* Output RC2 || RL -> vo */}
+      <line x1="586" y1="96" x2="780" y2="96" stroke="#047857" strokeWidth="3" />
+      <line x1="670" y1="96" x2="670" y2="122" stroke="#1e293b" strokeWidth="2.4" />
+      <rect x="658" y="122" width="24" height="58" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.4" />
+      <line x1="670" y1="180" x2="670" y2="222" stroke="#1e293b" strokeWidth="2.4" />
+      <text x="670" y="74" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RC2', 13)}
+      </text>
+
+      <line x1="734" y1="96" x2="734" y2="122" stroke="#047857" strokeWidth="2.4" />
+      <rect x="722" y="122" width="24" height="58" rx="4" fill="#ecfdf5" stroke="#047857" strokeWidth="2.4" />
+      <line x1="734" y1="180" x2="734" y2="222" stroke="#047857" strokeWidth="2.4" />
+      <text x="734" y="74" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RL', 13)}
+      </text>
+
+      <circle cx="780" cy="96" r="5" fill="#047857" />
+      <text x="780" y="76" textAnchor="middle" fill="#065f46" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vo', 14.5)}
+      </text>
+    </svg>
+  );
+};
+
 export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
   onAskTutor,
 }) => {
+  // Interactive 4-Step AC Equivalent Circuit Derivation Viewer (Step 02)
+  const [acDerivStep, setAcDerivStep] = useState<AcDerivStep>(4);
+
   // Interactive Cascade & Bandwidth Lab Controls
   const [stageCount, setStageCount] = useState<number>(2);
   const [rc1Kohm, setRc1Kohm] = useState<number>(4.7);
@@ -595,177 +1219,140 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
       <section id="t16-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
           <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 02 · SMALL-SIGNAL HYBRID-π CASCADE ANALYSIS
+            STEP 02 · 2-STAGE AC EQUIVALENT CIRCUIT &amp; GAIN CALCULATION
           </p>
           <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            2-Stage Midband Equivalent Circuit &amp; Live 5-Step Derivation
+            How to Calculate 2-Stage Midband Gain (Step-by-Step)
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Always analyze a multistage cascade <strong>from output back to input</strong> (or stage-by-stage once <MathFormula formula="Ri2" /> is known). The numbers below stay live-synced with your sliders in Step 03!
+            Replace each transistor with its small-signal AC model (Hybrid-π) and find Stage 1’s load <MathFormula formula="R'L1" /> first. All numbers stay live-synced with the sliders in Step 03.
           </p>
         </div>
 
-        <div className="p-5 sm:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          {/* Left: 2-Stage Hybrid-π Equivalent SVG */}
-          <div className="xl:col-span-6 rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 space-y-3">
-            <div className="text-xs font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-indigo-600" />
-              MIDBAND AC HYBRID-π CASCADE (<MathFormula formula="CC1, CC2, CC3, CE1, CE2" className="text-indigo-900" /> = SHORTS)
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Full-Width Projector-Clear Circuit + Synchronized Derivation */}
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                <Cpu className="w-4 h-4 text-indigo-600" />
+                STEP {acDerivStep} OF 4 · {AC_DERIVATION_STEPS[acDerivStep - 1].shortTitle.toUpperCase()}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setAcDerivStep((prev) => (prev === 4 ? 1 : ((prev + 1) as AcDerivStep)))
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
+              >
+                {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
 
-            <svg
-              viewBox="0 0 640 198"
-              className="w-full h-auto block"
-              role="img"
-              aria-label="Two-stage midband hybrid-pi equivalent circuit showing RC1 in parallel with Ri2 between Stage 1 and Stage 2"
+            {/* Full-Width Large Circuit Canvas for Projector Legibility */}
+            <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+              <div className="max-w-5xl mx-auto">
+                <CascadeAcDerivationDiagram step={acDerivStep} />
+              </div>
+            </div>
+
+            {/* 4-Step Interactive Switcher Directly Below the Circuit */}
+            <div
+              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              role="tablist"
+              aria-label="Derive 2-stage AC equivalent circuit step by step"
             >
-              {/* Common AC Ground */}
-              <line x1="20" y1="168" x2="620" y2="168" stroke="#334155" strokeWidth="2.2" />
-              <text x="320" y="186" textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                COMMON AC GROUND (E1 = E2 = {renderSvgNotation('VCC', 9.5)})
-              </text>
-
-              {/* Stage 1 Input: vi -> Ri1 */}
-              <circle cx="34" cy="70" r="3.8" fill="#4f46e5" />
-              <text x="34" y="58" textAnchor="middle" fill="#4f46e5" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('vi', 11)}
-              </text>
-              <line x1="34" y1="70" x2="108" y2="70" stroke="#4f46e5" strokeWidth="2" />
-              <line x1="108" y1="70" x2="108" y2="96" stroke="#4f46e5" strokeWidth="1.8" />
-              <rect x="98" y="96" width="20" height="44" rx="3" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
-              <line x1="108" y1="140" x2="108" y2="168" stroke="#4f46e5" strokeWidth="1.8" />
-              <text x="108" y="54" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('Ri1', 10.5)}
-              </text>
-              <text x="128" y="122" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('vπ1', 10)}
-              </text>
-
-              {/* Stage 1 Dependent Source gm1·vπ1 */}
-              <line x1="204" y1="70" x2="204" y2="94" stroke="#e11d48" strokeWidth="2" />
-              <polygon points="204,94 224,118 204,142 184,118" fill="#fff1f2" stroke="#e11d48" strokeWidth="1.8" />
-              <line x1="204" y1="105" x2="204" y2="128" stroke="#e11d48" strokeWidth="2" />
-              <polygon points="199,124 209,124 204,132" fill="#e11d48" />
-              <line x1="204" y1="142" x2="204" y2="168" stroke="#e11d48" strokeWidth="2" />
-              <text x="204" y="54" textAnchor="middle" fill="#be123c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('gm1·vπ1', 10.5)}
-              </text>
-
-              {/* Inter-stage node: RC1 || Ri2 highlight */}
-              <rect x="248" y="36" width="144" height="124" rx="8" fill="#fff1f2" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
-              <text x="320" y="51" textAnchor="middle" fill="#9f1239" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation("R'L1 = RC1 ∥ Ri2", 9.5)}
-              </text>
-
-              <line x1="204" y1="70" x2="360" y2="70" stroke="#e11d48" strokeWidth="2.2" />
-              {/* RC1 */}
-              <line x1="278" y1="70" x2="278" y2="96" stroke="#334155" strokeWidth="1.8" />
-              <rect x="269" y="96" width="18" height="44" rx="3" fill="#ffffff" stroke="#334155" strokeWidth="1.8" />
-              <line x1="278" y1="140" x2="278" y2="168" stroke="#334155" strokeWidth="1.8" />
-              <text x="278" y="156" textAnchor="middle" fill="#334155" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('RC1', 9.5)}
-              </text>
-
-              {/* Ri2 */}
-              <line x1="360" y1="70" x2="360" y2="96" stroke="#e11d48" strokeWidth="2" />
-              <rect x="351" y="96" width="18" height="44" rx="3" fill="#ffe4e6" stroke="#e11d48" strokeWidth="1.8" />
-              <line x1="360" y1="140" x2="360" y2="168" stroke="#e11d48" strokeWidth="2" />
-              <text x="360" y="156" textAnchor="middle" fill="#9f1239" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('Ri2', 9.5)}
-              </text>
-              <text x="380" y="122" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('vπ2', 10)}
-              </text>
-
-              {/* Stage 2 Dependent Source gm2·vπ2 */}
-              <line x1="456" y1="70" x2="456" y2="94" stroke="#059669" strokeWidth="2" />
-              <polygon points="456,94 476,118 456,142 436,118" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-              <line x1="456" y1="105" x2="456" y2="128" stroke="#059669" strokeWidth="2" />
-              <polygon points="451,124 461,124 456,132" fill="#059669" />
-              <line x1="456" y1="142" x2="456" y2="168" stroke="#059669" strokeWidth="2" />
-              <text x="456" y="54" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('gm2·vπ2', 10.5)}
-              </text>
-
-              {/* Output RC2 || RL -> vo */}
-              <line x1="456" y1="70" x2="604" y2="70" stroke="#059669" strokeWidth="2.2" />
-              <line x1="522" y1="70" x2="522" y2="96" stroke="#334155" strokeWidth="1.8" />
-              <rect x="513" y="96" width="18" height="44" rx="3" fill="#ffffff" stroke="#334155" strokeWidth="1.8" />
-              <line x1="522" y1="140" x2="522" y2="168" stroke="#334155" strokeWidth="1.8" />
-              <text x="522" y="56" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('RC2', 10)}
-              </text>
-
-              <line x1="572" y1="70" x2="572" y2="96" stroke="#059669" strokeWidth="1.8" />
-              <rect x="563" y="96" width="18" height="44" rx="3" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-              <line x1="572" y1="140" x2="572" y2="168" stroke="#059669" strokeWidth="1.8" />
-              <text x="572" y="56" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('RL', 10)}
-              </text>
-
-              <circle cx="604" cy="70" r="3.8" fill="#059669" />
-              <text x="604" y="56" textAnchor="middle" fill="#059669" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('vo', 11.5)}
-              </text>
-            </svg>
-
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Notice the exact voltage divider built right into the red box: <MathFormula formula="vπ2 = −gm1 · vπ1 · (RC1 ∥ Ri2)" />. Because Stage 2 draws AC base current through <MathFormula formula="Ri2" />, Stage 1’s output voltage drops whenever <MathFormula formula="Ri2" /> is small.
-            </p>
-          </div>
-
-          {/* Right: Live 5-Step Numerical Derivation synced to Lab sliders */}
-          <div className="xl:col-span-6 rounded-xl border border-slate-200 bg-white p-4 space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold text-slate-900">
-                Live 5-Step Cascade Calculation
-              </span>
-              <span className="text-[10px] font-mono font-semibold text-indigo-700">
-                SYNCED WITH LAB SLIDERS ↓
-              </span>
+              {AC_DERIVATION_STEPS.map((item) => {
+                const isActive = acDerivStep === item.step;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setAcDerivStep(item.step)}
+                    className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
+                      isActive
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                    }`}
+                  >
+                    {item.shortTitle}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-slate-700">1. Effective Stage 1 Load:</span>
-                <span className="font-mono text-slate-900">
-                  <MathFormula formula="R'L1 = RC1 ∥ Ri2" /> = {rc1Kohm.toFixed(1)} ∥ {ri2Kohm.toFixed(1)} ={' '}
-                  <strong className="text-rose-700">{calc.rlEff1Kohm.toFixed(2)} kΩ</strong>
-                </span>
-              </div>
+            {/* Relevant Derivation Paired Directly Together With the Selected Circuit */}
+            {AC_DERIVATION_STEPS.filter((item) => item.step === acDerivStep).map((item) => (
+              <div
+                key={item.step}
+                className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
+              >
+                <div className="text-sm sm:text-base font-bold text-slate-900">
+                  Step {item.step} Derivation — {item.heading}
+                </div>
+                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
+                  {item.bullets.map((pt) => (
+                    <li key={pt}>
+                      <RichMathText text={pt} inline />
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-slate-700">2. Unloaded Stage 1 Gain:</span>
-                <span className="font-mono text-slate-900">
-                  <MathFormula formula="Av1(open) = −gm1 · RC1" /> ={' '}
-                  <strong>−{calc.av1Open.toFixed(1)} V/V</strong>
-                </span>
-              </div>
+                {/* When Final AC Model (Step 4) Is Shown, Display Only the Symbolic 5-Step Gain Equations */}
+                {acDerivStep === 4 && (
+                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
+                    <div className="text-sm font-bold text-slate-900">
+                      2-Stage Midband Gain Equations (From This Final AC Circuit)
+                    </div>
 
-              <div className="rounded-lg bg-rose-50/70 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-rose-900">3. Loaded Stage 1 Gain:</span>
-                <span className="font-mono text-rose-950">
-                  <MathFormula formula="Av1(loaded) = −gm1 · R'L1" className="text-rose-950" /> ={' '}
-                  <strong>−{calc.av1Loaded.toFixed(1)} V/V</strong> ({calc.av1Db.toFixed(1)} dB)
-                </span>
-              </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-800">1. Effective Stage 1 Load:</span>
+                        <MathFormula formula="R'L1 = RC1 ∥ Ri2" className="font-bold text-rose-700" />
+                      </div>
 
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-slate-700">4. Stage 2 Gain (<MathFormula formula="RC2 ∥ RL = 2.35 kΩ" />):</span>
-                <span className="font-mono text-slate-900">
-                  <MathFormula formula="Av2 = −gm2 · (RC2 ∥ RL)" /> ={' '}
-                  <strong>−{calc.av2Mag.toFixed(1)} V/V</strong> ({calc.av2Db.toFixed(1)} dB)
-                </span>
-              </div>
+                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-800">2. Unloaded Stage 1 Gain:</span>
+                        <MathFormula formula="Av1(open) = −gm1 · RC1" className="font-bold text-slate-900" />
+                      </div>
 
-              <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-emerald-900">5. Overall 2-Stage Gain:</span>
-                <span className="font-mono text-emerald-950">
-                  <MathFormula formula="Av(total)" className="text-emerald-950" /> ={' '}
-                  <strong>+{calc.av2StageTotal.toFixed(0)} V/V</strong> (<strong>{calc.av2StageDb.toFixed(1)} dB</strong>, 0° In-Phase)
-                </span>
+                      <div className="rounded-lg bg-rose-50/70 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-rose-900">3. Loaded Stage 1 Gain:</span>
+                        <MathFormula formula="Av1(loaded) = −gm1 · R'L1" className="font-bold text-rose-950" />
+                      </div>
+
+                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-slate-800">4. Stage 2 Gain:</span>
+                        <MathFormula formula="Av2 = −gm2 · (RC2 ∥ RL)" className="font-bold text-slate-900" />
+                      </div>
+
+                      <div className="lg:col-span-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 space-y-1.5">
+                        <div className="font-bold text-emerald-950">5. Overall 2-Stage Gain:</div>
+                        <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs sm:text-sm text-emerald-950">
+                          <div>
+                            <span className="font-semibold">Linear: </span>
+                            <MathFormula
+                              formula="Av(total) = Av1(loaded) · Av2 = +gm1 · gm2 · (RC1 ∥ Ri2) · (RC2 ∥ RL)"
+                              className="font-bold text-emerald-950"
+                            />{' '}
+                            <span className="text-xs text-emerald-800">(− × − = + → 0° in-phase)</span>
+                          </div>
+                          <div>
+                            <span className="font-semibold">In dB: </span>
+                            <MathFormula
+                              formula="Av(total, dB) = Av1(dB) + Av2(dB)"
+                              className="font-bold text-emerald-950"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
