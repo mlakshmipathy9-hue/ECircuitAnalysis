@@ -2,8 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  XCircle,
-  RotateCcw,
   MessageSquare,
   SlidersHorizontal,
   ArrowRight,
@@ -188,71 +186,6 @@ const CHAIN_PRESETS: ChainPreset[] = [
   },
 ];
 
-interface MiniQuestion {
-  id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC_1_QUIZ: MiniQuestion[] = [
-  {
-    id: 't1-q1',
-    prompt:
-      'Three cascaded amplifier stages have loaded voltage gains of `Av1 = 10`, `Av2 = 20`, and `Av3 = 5`. What is the overall voltage gain in linear ratio and in decibels?',
-    options: [
-      { id: 'a', label: '`Av = 35 V/V` (`30.9 dB`)' },
-      { id: 'b', label: '`Av = 1000 V/V` (`60 dB`)' },
-      { id: 'c', label: '`Av = 1000 V/V` (`30 dB`)' },
-      { id: 'd', label: '`Av = 200 V/V` (`46 dB`)' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Linear stage gains **multiply**: `Av(total) = 10 × 20 × 5 = 1000 V/V`. In decibels, stage gains **add**: `20·log10(10) + 20·log10(20) + 20·log10(5) = 20 + 26.02 + 13.98 = 60 dB` (matching `20·log10(1000) = 60 dB`).',
-  },
-  {
-    id: 't1-q2',
-    prompt:
-      'A weak sensor has internal resistance `Rs = 10 kΩ`. To transfer at least `95%` of the sensor voltage into Stage 1, what input resistance `Ri1` should the input stage provide?',
-    options: [
-      { id: 'a', label: '`Ri1 ≪ Rs` (around `500 Ω`)' },
-      { id: 'b', label: '`Ri1 = Rs = 10 kΩ`' },
-      { id: 'c', label: '`Ri1 ≥ 190 kΩ` (`Ri1 ≫ Rs`)' },
-      { id: 'd', label: '`Ri1` does not affect voltage transfer from a resistive source.' },
-    ],
-    correctId: 'c',
-    explanation:
-      'By voltage division at the input port, `vi1 / vs = Ri1 / (Rs + Ri1) ≥ 0.95 ⇒ Ri1 ≥ 19 · Rs = 190 kΩ`. That is why multistage voltage amplifiers open with a **high-`Ri` input stage**.',
-  },
-  {
-    id: 't1-q3',
-    prompt:
-      'Which ordering of specialized stages best fulfills a general-purpose multistage audio amplifier driving a low-impedance speaker?',
-    options: [
-      {
-        id: 'a',
-        label: 'Low-`Ri` Power Stage → High-Gain Stage → High-`Ri` Buffer',
-      },
-      {
-        id: 'b',
-        label: 'High-`Ri` Input Stage → High-Gain Intermediate Stage(s) → Low-`Ro` Output Driver',
-      },
-      {
-        id: 'c',
-        label: 'Three identical Low-`Ro` unity-gain buffers in cascade',
-      },
-      {
-        id: 'd',
-        label: 'A single high-`RC` Common-Emitter stage connected directly to the speaker',
-      },
-    ],
-    correctId: 'b',
-    explanation:
-      'Cascading assigns each requirement to a dedicated stage: the **input stage** prevents source loading (high `Ri`), **intermediate stages** build voltage gain (`Av`), and the **output stage** supplies load current without voltage drop (low `Ro ≪ RL`).',
-  },
-];
-
 function formatVoltage(volts: number): string {
   const abs = Math.abs(volts);
   if (abs >= 1) return `${volts.toFixed(2)} V`;
@@ -331,9 +264,6 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
   const [activePresetId, setActivePresetId] = useState<string>('proper-3stage');
   const [selectedSourceId, setSelectedSourceId] = useState<string>(CHAIN_PRESETS[1].sourceId);
   const [selectedLoadId, setSelectedLoadId] = useState<string>(CHAIN_PRESETS[1].loadId);
-
-  // Mini quiz state
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
 
   const activeSource =
     REAL_WORLD_SOURCES.find((s) => s.id === selectedSourceId) ?? REAL_WORLD_SOURCES[0];
@@ -442,12 +372,6 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
 
   const isSevereAttenuation =
     chainResults.sourceTransfer < 0.5 || chainResults.loadTransfer < 0.5;
-
-  const quizAnsweredCount = Object.keys(quizAnswers).length;
-  const quizCorrectCount = TOPIC_1_QUIZ.reduce(
-    (acc, q) => acc + (quizAnswers[q.id] === q.correctId ? 1 : 0),
-    0
-  );
 
   return (
     <div className="space-y-8">
@@ -1698,123 +1622,6 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
               </p>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* SECTION C: Topic 1.1 Mini Concept Check */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              05. Topic 1.1 Mini Concept Check
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Test your grasp of cascaded gain multiplication, decibel addition, and impedance roles.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="text-xs font-mono font-semibold text-slate-700 tabular-nums">
-              Score: {quizCorrectCount} / {TOPIC_1_QUIZ.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setQuizAnswers({})}
-              disabled={quizAnsweredCount === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 disabled:opacity-40 transition-colors whitespace-nowrap"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-5">
-          {TOPIC_1_QUIZ.map((q, qIdx) => {
-            const chosen = quizAnswers[q.id];
-            const isAnswered = Boolean(chosen);
-            const isRight = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3.5"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono font-semibold text-indigo-600">
-                    Check 1.1.{qIdx + 1}
-                  </span>
-                  {isAnswered && (
-                    <span
-                      className={`inline-flex items-center gap-1 font-semibold ${
-                        isRight ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
-                    >
-                      {isRight ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          Correct
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-3.5 h-3.5" />
-                          Incorrect
-                        </>
-                      )}
-                    </span>
-                  )}
-                </div>
-
-                <div className="text-sm font-medium text-slate-900">
-                  <RichMathText text={q.prompt} />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {q.options.map((opt) => {
-                    const isSelected = chosen === opt.id;
-                    const isCorrectOpt = opt.id === q.correctId;
-
-                    let style =
-                      'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-800';
-                    if (isAnswered) {
-                      if (isCorrectOpt) {
-                        style =
-                          'bg-emerald-50/75 border-emerald-500 text-emerald-950';
-                      } else if (isSelected && !isCorrectOpt) {
-                        style = 'bg-rose-50/75 border-rose-400 text-rose-950';
-                      } else {
-                        style = 'bg-slate-50 border-slate-200 text-slate-500';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setQuizAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left rounded-lg border p-3 text-sm transition-colors flex items-start gap-2.5 ${style}`}
-                      >
-                        <span className="font-mono text-xs font-semibold uppercase mt-0.5 text-slate-500 shrink-0">
-                          {opt.id}.
-                        </span>
-                        <span className="flex-1">
-                          <RichMathText text={opt.label} />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/80 p-3.5 text-xs sm:text-sm text-slate-700">
-                    <RichMathText text={q.explanation} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

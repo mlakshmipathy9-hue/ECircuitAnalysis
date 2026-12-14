@@ -563,6 +563,318 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
         'Single CE gives `fH(CE) = 0.88 MHz` (Fail); Cascode achieves `fH(Cascode) = 9.76 MHz` (`> 5 MHz` Pass) at identical `|Av| = 120 V/V`.',
     },
   ],
+  '1.8': [
+    {
+      id: 'dp-18-1',
+      level: 'Standard Design',
+      title: 'Design a Darlington Emitter-Follower Buffer for a High-Z Sensor',
+      scenario:
+        'Design a DC-biased Darlington Emitter Follower from `VCC = 12 V` using matched silicon BJTs (`β1 = β2 = 100`, `VBE = 0.7 V`) to drive an `RL = 100 Ω` load from a sensor with `Rsig = 20 kΩ` at `IE2 = 10 mA`, ensuring input loading loss stays under `10%`.',
+      specs: [
+        { label: 'Supply VCC', value: '12 V' },
+        { label: 'Bias Current IE2', value: '10 mA (re2 = 2.5 Ω)' },
+        { label: 'Transistors Q1, Q2', value: 'β1 = β2 = 100, VBE(total) = 1.4 V' },
+        { label: 'Source & Load', value: 'Rsig = 20 kΩ, RL = 100 Ω' },
+      ],
+      deliverables: [
+        'Emitter resistor `RE` for `VE2 = 5.0 V` (centered swing) and required `VB1`.',
+        'Single bias resistor `RB` from `+VCC` to `B1` (or stiff high-Z divider) and effective `Ri(Darlington)`.',
+        'Verify loaded voltage transfer `vo / vs` and compare with a Single Emitter Follower.',
+      ],
+      hint: 'Remember `VB1 = VE2 + 1.4 V`, `IB1 = IE2 / [(β1+1)(β2+1)]`, and `Rib ≈ (β1+1)(β2+1)·(RE∥RL)`.',
+      steps: [
+        {
+          heading: '1. Size RE and Compute Required Base Bias Current IB1',
+          formula: 'RE = 5.0 V / 10 mA = 500 Ω (use 470 Ω)  |  IB1 = 10 mA / (101 × 101) = 0.98 µA',
+          note: 'Notice that `10 mA` of emitter current requires less than `1 µA` of base drive!',
+        },
+        {
+          heading: '2. Size Bias Resistor RB for VB1 = 5.0 + 1.4 = 6.4 V',
+          formula: 'RB = (VCC − VB1) / IB1 = (12 − 6.4) V / 0.98 µA ≈ 5.7 MΩ  (or use 470 kΩ / 560 kΩ divider with bootstrap)',
+          note: 'With `RB` large (e.g. `500 kΩ` bootstrapped to `> 2 MΩ`), `Rib = 101² × (470∥100) = 842 kΩ`, giving `Ri ≈ 600 kΩ ≫ 20 kΩ`.',
+        },
+        {
+          heading: '3. Verify Loaded Voltage Transfer vs. Single CC',
+          formula: 'Darlington: vo/vs ≈ [600/(20+600)] × 0.95 = 0.92 (92%)   vs.   Single CC: Rib = 8.5 kΩ ⇒ vo/vs = 0.29 (29%)',
+          note: 'The Darlington buffer preserves `92%` of the sensor voltage where a single BJT loses over `70%`!',
+        },
+      ],
+      finalDesign:
+        '`RE = 470 Ω`, `IE2 ≈ 10 mA`, `VB1 = 6.4 V`, `Ri ≥ 600 kΩ` → delivers `92%` of `vs` into `RL = 100 Ω` with `< 1 µA` base current.',
+    },
+    {
+      id: 'dp-18-2',
+      level: 'Exam / Lab Design',
+      title: 'Design a Microcontroller-Driven Darlington Relay / Motor Switch',
+      scenario:
+        'A `3.3 V` microcontroller GPIO pin can safely supply at most `IB1(max) = 1.0 mA`. Design a Darlington switching stage (`β1 = 80`, `β2 = 50`, `VBE(total) = 1.4 V`, `VCE(sat) = 0.9 V`) to energize a `12 V`, `1.2 A` DC solenoid coil.',
+      specs: [
+        { label: 'MCU Drive Output', value: '3.3 V logic, IB1 ≤ 1.0 mA' },
+        { label: 'Solenoid Load', value: '12 V rail, IC2 = 1.2 A' },
+        { label: 'Darlington Params', value: 'β1 = 80, β2 = 50, VBE(total) = 1.4 V' },
+        { label: 'Saturation Target', value: 'Overdrive factor = 2× minimum IB1' },
+      ],
+      deliverables: [
+        'Minimum base current `IB1(min)` and `2×` overdriven base current `IB1`.',
+        'Series base limiting resistor `RB` from the `3.3 V` GPIO pin.',
+        'Power dissipated in the Darlington package when ON (`PD = IC2 · VCE(sat)`) and heatsink check.',
+      ],
+      hint: 'Compute `β(Darlington) ≈ β1·β2`, find `IB1 = 2 · (IC2 / β(Darlington))`, then apply Ohm’s law `RB = (3.3 V − 1.4 V) / IB1`.',
+      steps: [
+        {
+          heading: '1. Find Composite β and Required Overdriven Base Current',
+          formula: 'β(Darlington) = 80 × 50 + 80 + 50 = 4130  ⇒  IB1(min) = 1.2 A / 4130 = 0.29 mA  ⇒  IB1(sat) = 0.58 mA',
+          note: '`0.58 mA` is safely below the MCU’s `1.0 mA` limit (`2×` saturation overdrive guarantees solid ON switching).',
+        },
+        {
+          heading: '2. Compute Series Base Resistor RB',
+          formula: 'RB = (3.3 V − VBE(total)) / IB1 = (3.3 − 1.4) V / 0.58 mA = 3.28 kΩ  ⇒  choose standard 3.3 kΩ',
+          note: 'Always subtract the full `1.4 V` double junction drop—forgetting the second `0.7 V` would under-drive the switch!',
+        },
+        {
+          heading: '3. Check Power Dissipation & Flyback Protection',
+          formula: 'PD = IC2 · VCE(sat) = 1.2 A × 0.9 V = 1.08 W  (+ add 1N4007 flyback diode across solenoid coil)',
+          note: 'Because `VCE(sat) ≈ 0.9 V` is higher than a single BJT (`0.2 V`), a TO-220 package (e.g., TIP120) with a small clip-on heatsink is recommended.',
+        },
+      ],
+      finalDesign:
+        'Use `RB = 3.3 kΩ` (draws `0.58 mA` from `3.3 V` MCU), TO-220 Darlington (`PD = 1.08 W`), and a reverse flyback diode across the `12 V` coil.',
+    },
+  ],
+  '1.9': [
+    {
+      id: 'dp-19-1',
+      level: 'Standard Design',
+      title: 'Design a Symmetric MOS Differential Pair for Target Overdrive & Full-Steering Range',
+      scenario:
+        'Design a matched NMOS differential pair powered from `±2.5 V` rails with a tail current source `ISS = 0.8 mA`. Use `kn\' = 200 µA/V²` and `Vtn = 0.5 V`. Size `(W/L)` so each transistor operates at quiescent overdrive `VOV = 0.25 V`, and select equal drain resistors `RD` to set quiescent drain voltages `VD1 = VD2 = +1.5 V`.',
+      specs: [
+        { label: 'Supply Rails', value: 'VDD = +2.5 V, −VSS = −2.5 V' },
+        { label: 'Tail Bias Current', value: 'ISS = 0.8 mA (ID1 = ID2 = 0.4 mA)' },
+        { label: 'MOSFET Process', value: 'kn\' = 200 µA/V², Vtn = 0.5 V, VOV = 0.25 V' },
+        { label: 'Quiescent Drain Bias', value: 'VD1 = VD2 = +1.5 V' },
+      ],
+      deliverables: [
+        'Required aspect ratio `W/L` for matched transistors `M1` and `M2`.',
+        'Drain load resistors `RD` and quiescent source voltage `VS` (with `vG1 = vG2 = 0 V`).',
+        'Saturation check (`VDS > VOV`) and full current-steering input threshold `|vid(max)|`.',
+      ],
+      hint: 'In DC balance, `ID = ISS / 2 = 0.4 mA`. Plug `ID` and `VOV = 0.25 V` into `ID = (1/2) kn\' (W/L) VOV²`, then find `RD = (VDD − VD) / ID` and `|vid(max)| = √2 · VOV`.',
+      steps: [
+        {
+          heading: '1. Find Quiescent Drain Current & Aspect Ratio W/L',
+          formula: 'ID1 = ID2 = ISS / 2 = 0.4 mA  ⇒  W/L = 2·ID / (kn\' · VOV²) = 2(0.4 mA) / (0.2 mA/V² · 0.0625 V²) = 64',
+          note: 'Both `M1` and `M2` are drawn identically with `W/L = 64` (common-centroid layout on silicon) to preserve symmetry.',
+        },
+        {
+          heading: '2. Size Equal Drain Resistors RD & Locate Common-Source Node VS',
+          formula: 'RD = (VDD − VD) / ID = (2.5 − 1.5) V / 0.4 mA = 2.5 kΩ  |  VGS = Vtn + VOV = 0.75 V  ⇒  VS = 0 − 0.75 = −0.75 V',
+          note: 'Verify saturation: `VDS = VD − VS = 1.5 − (−0.75) = 2.25 V ≫ VOV = 0.25 V` (deep in saturation!).',
+        },
+        {
+          heading: '3. Compute Full Current-Steering Threshold |vid(max)|',
+          formula: '|vid(max)| = √2 · VOV = 1.414 × 0.25 V = 0.354 V',
+          note: 'For `vid ≥ +0.354 V`, `iD1 = 0.8 mA` and `iD2 = 0 mA`; for `vid ≤ −0.354 V`, `iD2 = 0.8 mA` and `iD1 = 0 mA`.',
+        },
+      ],
+      finalDesign:
+        'Use matched `M1, M2` with `W/L = 64`, `RD = 2.5 kΩ`, `VS = −0.75 V`, `VDS = 2.25 V` (saturated), and full-steering boundary `|vid(max)| = 0.354 V`.',
+    },
+    {
+      id: 'dp-19-2',
+      level: 'Exam / Lab Design',
+      title: 'Determine Input Common-Mode Range (ICMR) & Large-Signal Differential Steering',
+      scenario:
+        'Using the differential pair from Problem 1 (`VDD = +2.5 V`, `−VSS = −2.5 V`, `ISS = 0.8 mA`, `RD = 2.5 kΩ`, `Vtn = 0.5 V`, `VOV = 0.25 V`, and tail current source minimum compliance `VCS = 0.4 V`), find the valid Input Common-Mode Range (`VCM(min)` to `VCM(max)`), and calculate exact drain currents `iD1`, `iD2` and differential output `vod = vD2 − vD1` when `vid = +0.20 V` (at `VCM = 0 V`).',
+      specs: [
+        { label: 'Bias & Loads', value: 'VDD = ±2.5 V, ISS = 0.8 mA, RD = 2.5 kΩ' },
+        { label: 'Device Parameters', value: 'Vtn = 0.5 V, VOV = 0.25 V, VGS = 0.75 V' },
+        { label: 'Tail Compliance', value: 'VCS = 0.4 V above −VSS' },
+        { label: 'Large-Signal Test', value: 'Apply vid = +0.20 V at VCM = 0 V' },
+      ],
+      deliverables: [
+        'Upper common-mode limit `VCM(max)` (triode boundary) and lower limit `VCM(min)` (tail compliance boundary).',
+        'Exact large-signal drain currents `iD1` and `iD2` at `vid = +0.20 V`.',
+        'Resulting drain voltages `vD1`, `vD2`, and differential output `vod = vD2 − vD1`.',
+      ],
+      hint: 'Check `|vid| < √2·VOV` first, then substitute `x = vid / (2·VOV)` into `iD1,2 = (ISS/2) ± (ISS/2)·(vid/VOV)·√(1 − (vid / (2·VOV))²)`.',
+      steps: [
+        {
+          heading: '1. Compute Upper & Lower Common-Mode Limits (ICMR)',
+          formula: 'VCM(max) = VDD − (ISS/2)·RD + Vtn = 2.5 − 1.0 + 0.5 = +2.00 V  |  VCM(min) = −VSS + VCS + VGS = −2.5 + 0.4 + 0.75 = −1.35 V',
+          note: 'Total allowable common-mode swing is `3.35 V` (`−1.35 V ≤ VCM ≤ +2.00 V`). Beyond `+2.00 V`, `M1, M2` enter triode; below `−1.35 V`, the tail source drops out.',
+        },
+        {
+          heading: '2. Evaluate Large-Signal Current Steering at vid = +0.20 V',
+          formula: 'vid / VOV = 0.20 / 0.25 = 0.80  ⇒  √(1 − (0.80/2)²) = √(1 − 0.16) = 0.9165  ⇒  ΔiD = (0.4 mA)(0.80)(0.9165) = 0.293 mA',
+          note: 'Thus `iD1 = 0.400 + 0.293 = 0.693 mA` (`86.6%` of `ISS`) and `iD2 = 0.400 − 0.293 = 0.107 mA` (`13.4%` of `ISS`). Check KCL: `0.693 + 0.107 = 0.800 mA`!',
+        },
+        {
+          heading: '3. Find Drain Voltages & Differential Output vod',
+          formula: 'vD1 = 2.5 − (0.693 mA)(2.5 kΩ) = +0.768 V  |  vD2 = 2.5 − (0.107 mA)(2.5 kΩ) = +2.233 V  ⇒  vod = vD2 − vD1 = +1.465 V',
+          note: 'Notice that `iD1 − iD2 = 0.586 mA`, and `vod = (iD1 − iD2)·RD = 0.586 mA × 2.5 kΩ = +1.465 V`. Both transistors stay cleanly saturated.',
+        },
+      ],
+      finalDesign:
+        'Valid ICMR is `−1.35 V ≤ VCM ≤ +2.00 V` (`3.35 V` window). At `vid = +0.20 V`, `iD1 = 0.693 mA`, `iD2 = 0.107 mA`, and `vod = +1.465 V`.',
+    },
+  ],
+  '1.10': [
+    {
+      id: 'dp-110-1',
+      level: 'Standard Design',
+      title: 'Small-Signal Differential Gain, Output Resistance & Single-Ended CMRR Design',
+      scenario:
+        'A matched NMOS differential pair is biased with tail current `ISS = 0.8 mA` at quiescent overdrive `VOV = 0.20 V`. Each MOSFET has Early voltage `VA = 40 V` (`ro = VA / ID`), and equal drain resistors `RD = 5 kΩ` are connected to `+VDD`. The tail current source has finite output resistance `RSS = 40 kΩ`. Find exact differential gain `Ad` (both differential and single-ended outputs), differential output resistance `Rod`, and single-ended `CMRR` in dB.',
+      specs: [
+        { label: 'Bias Point', value: 'ISS = 0.8 mA (ID = 0.4 mA each), VOV = 0.20 V' },
+        { label: 'Channel-Length Mod.', value: 'VA = 40 V ⇒ ro = 100 kΩ' },
+        { label: 'Drain Loads', value: 'RD1 = RD2 = 5.0 kΩ' },
+        { label: 'Tail Source Output Res.', value: 'RSS = 40 kΩ' },
+      ],
+      deliverables: [
+        'Small-signal transconductance `gm` and device output resistance `ro`.',
+        'Differential-output gain `Ad` and single-ended gain `|Ad(SE)|` (including `ro`).',
+        'Differential output resistance `Rod` and single-ended `CMRR` (linear and in dB).',
+      ],
+      hint: 'Compute `gm = ISS / VOV` and `ro = VA / (ISS/2)` first. Remember to include `RD ∥ ro` in `Ad`, and use `2·RSS` in the common-mode half-circuit!',
+      steps: [
+        {
+          heading: '1. Compute Small-Signal Parameters gm & ro',
+          formula: 'ID = ISS / 2 = 0.4 mA  |  gm = 2·ID / VOV = 0.8 mA / 0.20 V = 4.0 mA/V  |  ro = VA / ID = 40 V / 0.4 mA = 100 kΩ',
+          note: 'Effective drain load per half-circuit is `RD ∥ ro = 5 kΩ ∥ 100 kΩ = 4.762 kΩ` (a `4.8%` drop from finite `ro`).',
+        },
+        {
+          heading: '2. Evaluate Differential & Single-Ended Gains + Output Resistance',
+          formula: 'Ad = gm·(RD∥ro) = 4.0 × 4.762 = 19.05 V/V (25.6 dB)  |  |Ad(SE)| = 9.52 V/V (19.6 dB)  |  Rod = 2·(RD∥ro) = 9.52 kΩ',
+          note: 'Taking output single-endedly drops voltage gain by exactly half (`−6.0 dB`).',
+        },
+        {
+          heading: '3. Compute Single-Ended Common-Mode Gain & CMRR',
+          formula: '|Acm(SE)| = RD / (1/gm + 2·RSS) = 5 kΩ / (0.25 kΩ + 80 kΩ) = 0.0623 V/V  ⇒  CMRR(SE) = 9.52 / 0.0623 = 152.8 (43.7 dB)',
+          note: 'Quick check using `1/2 + gm·RSS`: `0.5 + (4.0 mA/V)(40 kΩ) = 160.5` (`44.1 dB`, close to exact `43.7 dB` with `ro`).',
+        },
+      ],
+      finalDesign:
+        '`gm = 4.0 mA/V`, `Ad = 19.05 V/V` (`25.6 dB`), `|Ad(SE)| = 9.52 V/V`, `Rod = 9.52 kΩ`, and single-ended `CMRR = 43.7 dB`.',
+    },
+    {
+      id: 'dp-110-2',
+      level: 'Exam / Lab Design',
+      title: 'Sizing Tail Resistance RSS to Meet an 80 dB CMRR Spec Under 2% Load Mismatch',
+      scenario:
+        'An integrated instrumentation front-end uses a MOS differential pair with differential output (`vod = vd2 − vd1`), `gm = 2.5 mA/V`, and nominal `RD = 4 kΩ` (`ro ≫ RD`). Manufacturing tolerances introduce up to `ΔRD / RD = 2%` resistor mismatch between the two drain loads. Determine the minimum tail current-source output resistance `RSS` required to guarantee `CMRR ≥ 80 dB`, and verify the resulting output hum when `vcm = 100 mV` accompanies a `1 mV` signal.',
+      specs: [
+        { label: 'Target CMRR', value: '≥ 80 dB (10,000 V/V)' },
+        { label: 'Transconductance', value: 'gm = 2.5 mA/V (1/gm = 400 Ω)' },
+        { label: 'Load Tolerance', value: 'RD = 4 kΩ, ΔRD / RD = 2% (ΔRD = 80 Ω)' },
+        { label: 'Interference Test', value: 'vid = 1 mV, vcm = 100 mV' },
+      ],
+      deliverables: [
+        'Differential gain `Ad` and maximum allowable common-mode-to-differential gain `|Acm(diff)|`.',
+        'Minimum required tail output resistance `RSS` to hit `CMRR = 80 dB`.',
+        'Output desired signal amplitude vs. leaked common-mode hum amplitude.',
+      ],
+      hint: 'Convert `80 dB` to linear (`10^(80/20) = 10,000`) and solve `CMRR(diff) = (1 + 2·gm·RSS) / (ΔRD / RD) ≥ 10,000` for `RSS`.',
+      steps: [
+        {
+          heading: '1. Convert Target CMRR to Linear Ratio & Find Ad',
+          formula: 'CMRR(linear) = 10^(80/20) = 10,000  |  Ad = gm·RD = (2.5 mA/V)(4 kΩ) = 10.0 V/V (20 dB)',
+          note: 'To reach `CMRR ≥ 10,000` with `Ad = 10`, the leaked differential common-mode gain must stay below `|Acm(diff)| ≤ 10 / 10,000 = 0.001 V/V` (`−60 dB`).',
+        },
+        {
+          heading: '2. Solve for Minimum Tail Resistance RSS',
+          formula: '(1 + 2·gm·RSS) / 0.02 ≥ 10,000  ⇒  2·gm·RSS ≥ 199  ⇒  RSS ≥ 199 / (2 × 2.5 mA/V) = 39.8 kΩ',
+          note: 'Choose `RSS ≥ 40 kΩ` (easily achieved with a simple NMOS current source; a cascode tail source provides `> 500 kΩ` for extra margin!).',
+        },
+        {
+          heading: '3. Verify Signal vs. Leaked Hum at the Output',
+          formula: 'vo(signal) = Ad·vid = 10 × 1 mV = 10.0 mV  |  vo(hum) = |Acm(diff)|·vcm = 0.001 × 100 mV = 0.10 mV',
+          note: 'Even though the `100 mV` hum is `100×` stronger than the `1 mV` signal at the input, at the output the desired signal is `100×` stronger (`+40 dB` SNR)!',
+        },
+      ],
+      finalDesign:
+        'Use a tail current source with `RSS ≥ 40 kΩ` (or cascode tail for margin) to guarantee `CMRR ≥ 80 dB` even under `2%` load mismatch, suppressing `100 mV` hum to just `0.10 mV`.',
+    },
+  ],
+  '1.11': [
+    {
+      id: 'dp-111-1',
+      level: 'Standard Design',
+      title: 'Design a Plain BJT Differential Amplifier for Gain, Rid & Single-Ended CMRR',
+      scenario:
+        'A matched NPN BJT differential pair (`β = 120`, `VT = 25 mV`, `VA = 100 V`) operates from `±5 V` supplies with tail current `IEE = 1.2 mA` (`REE = 50 kΩ`). Choose equal collector resistors `RC` to set quiescent collector voltages `VC1 = VC2 = +2.6 V`, then calculate differential gain `Ad` (including `ro`), differential input resistance `Rid`, and single-ended `CMRR` in dB.',
+      specs: [
+        { label: 'Supply Rails', value: 'VCC = +5 V, −VEE = −5 V' },
+        { label: 'Tail Current Source', value: 'IEE = 1.2 mA, REE = 50 kΩ' },
+        { label: 'BJT Parameters', value: 'β = 120 (α = 0.9917), VT = 25 mV, VA = 100 V' },
+        { label: 'Quiescent Collectors', value: 'VC1 = VC2 = +2.6 V' },
+      ],
+      deliverables: [
+        'Collector resistors `RC` and small-signal parameters `gm`, `re`, `rπ`, and `ro`.',
+        'Differential-output gain `Ad = vod / vid` and differential input resistance `Rid`.',
+        'Single-ended common-mode gain `|Acm(SE)|` and single-ended `CMRR` (dB).',
+      ],
+      hint: 'In balance, `IE = IEE / 2 = 0.6 mA` and `IC = α·IE`. Find `RC = (VCC − VC) / IC`, `gm = IC / VT`, `rπ = β / gm`, `Rid = 2·rπ`, and use `2·REE` in the CM half-circuit.',
+      steps: [
+        {
+          heading: '1. Size Collector Resistors RC & Find Small-Signal Parameters',
+          formula: 'IE = 0.60 mA, IC = 0.595 mA  ⇒  RC = (5.0 − 2.6) / 0.595 mA = 4.03 kΩ (use 4.0 kΩ)',
+          note: 'Small-signal parameters: `gm = 0.595 / 0.025 = 23.8 mA/V`, `re = 25 / 0.6 = 41.7 Ω`, `rπ = 120 / 23.8 = 5.04 kΩ`, and `ro = 100 V / 0.595 mA = 168 kΩ`.',
+        },
+        {
+          heading: '2. Compute Differential Gain Ad & Input Resistance Rid',
+          formula: 'RC ∥ ro = 4.0 ∥ 168 = 3.91 kΩ  ⇒  Ad = gm·(RC∥ro) = 23.8 × 3.91 = 93.0 V/V (39.4 dB)  |  Rid = 2·rπ = 10.1 kΩ',
+          note: 'Notice how much higher `Ad` (`93 V/V`) is compared to a MOSFET pair at the same `1.2 mA` tail current, but `Rid` is finite at `10.1 kΩ`!',
+        },
+        {
+          heading: '3. Evaluate Single-Ended Common-Mode Gain & CMRR',
+          formula: '|Acm(SE)| = α·RC / (re + 2·REE) = 0.992 × 4.0 kΩ / (0.042 + 100) kΩ = 0.0397 V/V  ⇒  CMRR(SE) = (93.0 / 2) / 0.0397 = 1171 (61.4 dB)',
+          note: 'Even single-ended output achieves `61.4 dB` CMRR because BJT `gm·REE` (`23.8 mA/V × 50 kΩ = 1190`) is huge!',
+        },
+      ],
+      finalDesign:
+        'Use `RC = 4.0 kΩ`, yielding `gm = 23.8 mA/V`, `Ad = 93.0 V/V` (`39.4 dB`), `Rid = 10.1 kΩ`, and single-ended `CMRR = 61.4 dB`.',
+    },
+    {
+      id: 'dp-111-2',
+      level: 'Exam / Lab Design',
+      title: 'Add Emitter Degeneration Re to Boost Rid ≥ 50 kΩ & Expand Linear Range',
+      scenario:
+        'A sensor with source resistance `Rsig = 5 kΩ` feeds a BJT differential pair (`IEE = 1.0 mA`, `β = 100`, `VT = 25 mV`, `RC = 5 kΩ`, `ro ≫ RC`). A plain pair (`Re = 0`) only has `Rid = 10.1 kΩ`, causing severe `33%` input loading and distorting signals above `15 mV`. Choose equal emitter degeneration resistors `Re` so `Rid ≥ 50 kΩ`, then find the new stabilized gain `Ad`, input loading efficiency, and expanded linear input window.',
+      specs: [
+        { label: 'Bias & Transistors', value: 'IEE = 1.0 mA (re = 50 Ω), β = 100, RC = 5 kΩ' },
+        { label: 'Target Input Resistance', value: 'Rid ≥ 50 kΩ (for Rsig = 5 kΩ)' },
+        { label: 'Topology Upgrade', value: 'Insert matched Re in each emitter lead' },
+        { label: 'Goal', value: 'Size Re, compute new Ad & linear range' },
+      ],
+      deliverables: [
+        'Minimum emitter degeneration resistor `Re` to achieve `Rid ≥ 50 kΩ`.',
+        'New differential voltage gain `Ad` (and comparison with plain `Re = 0` gain).',
+        'Improved input voltage transfer factor `Rid / (Rsig + Rid)` and linear range boost.',
+      ],
+      hint: 'Solve `Rid = 2(β + 1)(re + Re) ≥ 50 kΩ` for `Re`, then compute `Ad = α·RC / (re + Re)` and expansion factor `1 + Re / re`.',
+      steps: [
+        {
+          heading: '1. Size Emitter Degeneration Resistor Re for Rid ≥ 50 kΩ',
+          formula: 're = VT / (IEE/2) = 25 mV / 0.5 mA = 50 Ω  ⇒  2(101)(50 + Re) ≥ 50,000  ⇒  Re ≥ 247.5 − 50 = 197.5 Ω',
+          note: 'Choose standard `Re = 200 Ω` in each emitter lead, giving `Rid = 2(101)(250 Ω) = 50.5 kΩ` (`5×` larger than the plain pair!).',
+        },
+        {
+          heading: '2. Calculate Stabilized Differential Gain Ad',
+          formula: 'Ad = α·RC / (re + Re) = 0.99 × 5000 Ω / (50 + 200) Ω = 19.8 V/V (25.9 dB)   [vs. 99 V/V plain]',
+          note: 'Because `Re` (`200 Ω`) is `4×` larger than `re` (`50 Ω`), the gain is now mostly set by the precision resistor ratio `RC / Re` and varies far less with temperature!',
+        },
+        {
+          heading: '3. Verify Loading Improvement & Expanded Linear Range',
+          formula: 'ηin = 50.5 / (5 + 50.5) = 91.0% (up from 66.9%)  |  Linear Expansion = (re + Re) / re = 5.0×  (±250 mV range!)',
+          note: 'Trading `14 dB` of excess open-loop gain wins `5×` wider linear input swing, `5×` higher `Rid`, and rock-solid thermal stability.',
+        },
+      ],
+      finalDesign:
+        'Insert matched `Re = 200 Ω` emitter resistors: `Rid` rises to `50.5 kΩ` (`91%` signal transfer from `5 kΩ` source), `Ad = 19.8 V/V`, and linear input range expands `5×`!',
+    },
+  ],
 };
 
 interface TopicDesignProblemsPanelProps {

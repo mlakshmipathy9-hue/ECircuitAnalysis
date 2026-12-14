@@ -16,6 +16,10 @@ import { Topic4CouplingSchemes } from './Topic4CouplingSchemes';
 import { Topic5RcCoupledBjt } from './Topic5RcCoupledBjt';
 import { Topic6CascadedRcBjt } from './Topic6CascadedRcBjt';
 import { Topic7CascodeAmplifier } from './Topic7CascodeAmplifier';
+import { Topic8DarlingtonPair } from './Topic8DarlingtonPair';
+import { Topic9MosDiffPair } from './Topic9MosDiffPair';
+import { Topic10MosDiffSmallSignal } from './Topic10MosDiffSmallSignal';
+import { Topic11BjtDiffPair } from './Topic11BjtDiffPair';
 import { TopicConceptGuide } from './TopicConceptGuide';
 import { TopicQuizPanel } from './TopicQuizPanel';
 import { TopicDesignProblemsPanel } from './TopicDesignProblemsPanel';
@@ -34,7 +38,7 @@ const rawTopics = unit1Data.syllabusTopicGroups[0]?.items ?? [];
 export const UNIT_1_TOPICS: Unit1TopicItem[] = rawTopics.map((title, idx) => ({
   id: `1.${idx + 1}`,
   title,
-  implemented: idx <= 6, // Topics 1.1–1.7 implemented; 1.8+ queued until user says next topic
+  implemented: idx <= 10, // Topics 1.1–1.11 implemented; 1.12 queued until user says next topic
 }));
 
 interface Unit1TopicStudioProps {
@@ -197,6 +201,14 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
         <Topic6CascadedRcBjt onAskTutor={onAskTutor} />
       ) : currentTopic.id === '1.7' ? (
         <Topic7CascodeAmplifier onAskTutor={onAskTutor} />
+      ) : currentTopic.id === '1.8' ? (
+        <Topic8DarlingtonPair onAskTutor={onAskTutor} />
+      ) : currentTopic.id === '1.9' ? (
+        <Topic9MosDiffPair onAskTutor={onAskTutor} />
+      ) : currentTopic.id === '1.10' ? (
+        <Topic10MosDiffSmallSignal onAskTutor={onAskTutor} />
+      ) : currentTopic.id === '1.11' ? (
+        <Topic11BjtDiffPair onAskTutor={onAskTutor} />
       ) : (
         <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
           <div className="space-y-1.5">
@@ -205,7 +217,7 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
             </h2>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
               This dedicated topic module is queued next in our topic-by-topic course build. Right now Topics{' '}
-              <strong className="text-slate-900">1.1–1.7</strong> are complete—say &ldquo;next topic&rdquo; whenever you are ready to build{' '}
+              <strong className="text-slate-900">1.1–1.11</strong> are complete—say &ldquo;next topic&rdquo; whenever you are ready to build{' '}
               <strong className="text-slate-900">{currentTopic.id} {currentTopic.title}</strong>.
             </p>
           </div>
@@ -213,11 +225,11 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
-              onClick={() => onSelectTopic('1.7')}
+              onClick={() => onSelectTopic('1.11')}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Return to Topic 1.7 (Cascode Amplifier)
+              Return to Topic 1.11 (The BJT Differential Pair)
             </button>
 
             <button

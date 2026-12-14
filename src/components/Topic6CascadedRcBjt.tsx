@@ -3,89 +3,16 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Cpu,
   Layers,
   MessageSquare,
-  RotateCcw,
   SlidersHorizontal,
-  XCircle,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 
 interface Topic6CascadedRcBjtProps {
   onAskTutor: (prompt: string) => void;
 }
-
-interface ConceptCheckQ {
-  id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC6_QUESTIONS: ConceptCheckQ[] = [
-  {
-    id: 'q1-loading-effect',
-    prompt:
-      'In a 2-stage cascaded RC-coupled Common-Emitter amplifier, why is the actual voltage gain of Stage 1 (`|Av1(loaded)|`) ALWAYS smaller than its standalone unloaded gain (`|Av1(open)| = gm1 · RC1`)?',
-    options: [
-      { id: 'a', label: 'The coupling capacitor `CC2` drops half of the midband voltage.' },
-      {
-        id: 'b',
-        label: 'Stage 2’s input resistance (`Ri2 = R21 ∥ R22 ∥ rπ2`) appears in parallel with `RC1`, reducing the effective AC load to `R\'L1 = RC1 ∥ Ri2 < RC1`.',
-      },
-      { id: 'c', label: 'Stage 2 draws DC collector current away from Stage 1 through `CC2`.' },
-      { id: 'd', label: 'Cascading reduces the transconductance `gm1` of `Q1`.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'At midband, `CC2` is an AC short circuit, connecting Stage 2’s input resistance `Ri2` directly in parallel with `RC1`. Since parallel resistance is always smaller than either branch (`R\'L1 = RC1 ∥ Ri2 < RC1`), Stage 1’s gain drops proportionally.',
-  },
-  {
-    id: 'q2-phase-cascade',
-    prompt:
-      'A student cascades two identical Common-Emitter RC-coupled stages in midband. What is the net midband phase shift between input `vi` and final output `vo`, and what happens if a 3rd Common-Emitter stage is added?',
-    options: [
-      { id: 'a', label: '2 stages: `180°` (inverted); 3 stages: `0°` (in-phase).' },
-      { id: 'b', label: '2 stages: `0°` (in-phase, `180° + 180° = 360°`); 3 stages: `180°` (inverted).' },
-      { id: 'c', label: 'Both 2 stages and 3 stages remain `180°` inverted.' },
-      { id: 'd', label: 'Both 2 stages and 3 stages have `0°` phase shift.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Each Common-Emitter stage contributes a `180°` inversion (`Avk < 0`). An **even** number of stages (`n = 2`) multiplies two negatives into a positive overall gain (`360° ≡ 0°`, in-phase), whereas an **odd** number (`n = 3`) yields an inverted (`180°`) output.',
-  },
-  {
-    id: 'q3-bw-shrinkage',
-    prompt:
-      'Two identical non-interacting amplifier stages each have an upper cutoff frequency of `fH1 = 100 kHz`. When cascaded (`n = 2`), what is the overall upper −3 dB cutoff frequency `fH(2)`?',
-    options: [
-      { id: 'a', label: '`200 kHz` (bandwidth doubles with 2 stages)' },
-      { id: 'b', label: '`100 kHz` (cutoff frequency stays unchanged)' },
-      { id: 'c', label: '`64.4 kHz` (since `fH(2) = 100 kHz · √(2^(1/2) − 1) = 64.4 kHz`)' },
-      { id: 'd', label: '`50.0 kHz` (bandwidth exactly halves)' },
-    ],
-    correctId: 'c',
-    explanation:
-      'At `fH1`, each stage drops by `−3 dB`, so two cascaded stages would already be down by `−6 dB`! The overall `−3 dB` point occurs earlier at `fH(n) = fH1 · √(2^(1/n) − 1)`. For `n = 2`, the shrinkage factor is `√(1.414 − 1) = 0.644`, giving `64.4 kHz`.',
-  },
-  {
-    id: 'q4-reduce-loading',
-    prompt:
-      'How can a circuit designer minimize inter-stage loading loss between Stage 1 and Stage 2 in a cascaded amplifier?',
-    options: [
-      { id: 'a', label: 'Make Stage 2’s input resistance much larger than Stage 1’s collector resistor (`Ri2 ≫ RC1`), or insert a high-`Ri` Emitter Follower buffer.' },
-      { id: 'b', label: 'Make `Ri2` as small as possible (`Ri2 ≪ RC1`).' },
-      { id: 'c', label: 'Remove the coupling capacitor `CC2` completely without re-biasing.' },
-      { id: 'd', label: 'Make `RC1` ten times larger than `Ri2`.' },
-    ],
-    correctId: 'a',
-    explanation:
-      'Because `R\'L1 = RC1 ∥ Ri2 = RC1 · [Ri2 / (RC1 + Ri2)]`, loading loss vanishes as `Ri2 / RC1` becomes large. Making `Ri2 ≥ 10 · RC1` (via higher bias resistors, unbypassed emitter degeneration, or a Common-Collector buffer) keeps over `90%` of Stage 1’s unloaded gain.',
-  },
-];
 
 /* ============================================================================
  * 2-STAGE CASCADED RC-COUPLED BJT SCHEMATIC SVG
@@ -914,9 +841,6 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
   const [fL1Hz, setFL1Hz] = useState<number>(50);
   const [fH1Khz, setFH1Khz] = useState<number>(200);
 
-  // Concept Check state
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-
   // Live Cascade Calculations
   const calc = useMemo(() => {
     const rlEff1Kohm = (rc1Kohm * ri2Kohm) / (rc1Kohm + ri2Kohm); // R'L1 = RC1 || Ri2
@@ -1001,11 +925,6 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
     };
   }, [stageCount, rc1Kohm, ri2Kohm, gm1MaPerV, fL1Hz, fH1Khz]);
 
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = TOPIC6_QUESTIONS.filter(
-    (q) => answers[q.id] === q.correctId
-  ).length;
-
   return (
     <div className="space-y-8">
       {/* ==================== PAGE HERO HEADER ==================== */}
@@ -1032,37 +951,6 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
           Ask AI Tutor about Topic 1.6
         </button>
       </div>
-
-      {/* ==================== 4-STEP LECTURE FLOW STRIP ==================== */}
-      <nav
-        aria-label="Topic 1.6 classroom flow"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5"
-      >
-        {[
-          { id: 't16-step1', step: 'STEP 1', title: '2-Stage Cascade & Loading' },
-          { id: 't16-step2', step: 'STEP 2', title: 'Hybrid-π Cascade Analysis' },
-          { id: 't16-step3', step: 'STEP 3', title: 'Loading & Bandwidth Lab' },
-          { id: 't16-step4', step: 'STEP 4', title: 'Classroom Concept Check' },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() =>
-              document
-                .getElementById(item.id)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-            className="text-left rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
-          >
-            <div className="text-[11px] font-mono font-bold text-indigo-600">
-              {item.step}
-            </div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 truncate">
-              {item.title}
-            </div>
-          </button>
-        ))}
-      </nav>
 
       {/* ==================== WHAT IS CASCADING? (BRIDGE FROM TOPIC 1.5) ==================== */}
       <section className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
@@ -1688,108 +1576,6 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
               />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * STEP 04: TOPIC 1.6 CLASSROOM CONCEPT CHECK
-       * ==================================================================*/}
-      <section id="t16-step4" className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 04 · CLASSROOM WRAP-UP &amp; CONCEPT CHECK
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              Topic 1.6 Mastery Check ({correctCount} / {TOPIC6_QUESTIONS.length} Correct)
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Poll the class on each question before selecting an option to reveal the step-by-step verification.
-            </p>
-          </div>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Check
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {TOPIC6_QUESTIONS.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isCorrect = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
-              >
-                <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-                  <span className="font-mono text-indigo-600 mr-2">Q{idx + 1}.</span>
-                  <RichMathText text={q.prompt} inline />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {q.options.map((opt) => {
-                    const selected = chosen === opt.id;
-                    const showRight = chosen && opt.id === q.correctId;
-                    const showWrong = selected && opt.id !== q.correctId;
-
-                    let btnStyle =
-                      'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
-                    if (showRight) {
-                      btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
-                    } else if (showWrong) {
-                      btnStyle = 'border-rose-400 bg-rose-50 text-rose-950';
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-start gap-2 ${btnStyle}`}
-                      >
-                        <span className="font-mono font-bold uppercase text-[11px] mt-0.5 shrink-0">
-                          {opt.id})
-                        </span>
-                        <span className="leading-snug">
-                          <RichMathText text={opt.label} inline />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {chosen && (
-                  <div
-                    className={`rounded-lg px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2 ${
-                      isCorrect
-                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-950'
-                        : 'bg-rose-50 border border-rose-200 text-rose-950'
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    )}
-                    <div>
-                      <strong>{isCorrect ? 'Correct! ' : 'Check again: '}</strong>
-                      <RichMathText text={q.explanation} inline />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

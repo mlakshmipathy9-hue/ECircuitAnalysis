@@ -2,16 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   ArrowDownRight,
-  CheckCircle2,
   Cpu,
+  Eye,
   Layers,
   MessageSquare,
   Pause,
   Play,
   Radio,
-  RotateCcw,
   SlidersHorizontal,
-  XCircle,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 
@@ -456,62 +454,6 @@ const PARAMETER_CLASSIFICATION_ROWS: ParameterClassificationRow[] = [
     basis: 'The amplifying semiconductor or IC element used inside the stage.',
     sectionId: 't12-sec3',
     axis: 'device',
-  },
-];
-
-/* ============================================================================
- * 04. TOPIC 1.2 MINI CONCEPT CHECK QUESTIONS
- * ==========================================================================*/
-interface MiniQuestion {
-  id: string;
-  prompt: string;
-  options: { id: string; text: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC2_QUESTIONS: MiniQuestion[] = [
-  {
-    id: 't12-q1',
-    prompt:
-      'A photodiode generates a tiny output current proportional to light intensity, and we want a clean output voltage proportional to that current. Which amplifier type is required, and what are its ideal `Ri` and `Ro`?',
-    options: [
-      { id: 'a', text: 'Voltage amplifier (`Ri = ∞`, `Ro = 0`)' },
-      { id: 'b', text: 'Transresistance amplifier (`Ri = 0`, `Ro = 0`)' },
-      { id: 'c', text: 'Transconductance amplifier (`Ri = ∞`, `Ro = ∞`)' },
-      { id: 'd', text: 'Current amplifier (`Ri = 0`, `Ro = ∞`)' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Converting an input **current** (`ii`) into an output **voltage** (`vo`) defines a **Transresistance (Transimpedance) Amplifier** (`Rm = vo / ii`). Ideal `Ri = 0 Ω` captures 100% of the photodiode current, and ideal `Ro = 0 Ω` delivers the full voltage to any load.',
-  },
-  {
-    id: 't12-q2',
-    prompt:
-      'Which amplifier operating class conducts for slightly more than `180°` (between `180°` and `360°`) to eliminate crossover distortion while maintaining much higher efficiency than Class A?',
-    options: [
-      { id: 'a', text: 'Class A' },
-      { id: 'b', text: 'Class B' },
-      { id: 'c', text: 'Class AB' },
-      { id: 'd', text: 'Class C' },
-    ],
-    correctId: 'c',
-    explanation:
-      '**Class AB** biases each transistor slightly above cutoff (`180° < θ < 360°`), supplying a small quiescent current that bridges the `0.7 V` base–emitter dead zone and eliminates Class B crossover distortion without Class A’s heavy standby heat loss.',
-  },
-  {
-    id: 't12-q3',
-    prompt:
-      'Why is a Class C amplifier (`θ < 180°`) suited for RF transmitters but unusable for high-fidelity audio amplification?',
-    options: [
-      { id: 'a', text: 'Class C has lower efficiency than Class A.' },
-      { id: 'b', text: 'Class C outputs brief nonlinear current pulses that require a narrowband LC tuned tank to reconstruct a single-frequency RF sine wave.' },
-      { id: 'c', text: 'Class C cannot amplify frequencies above 20 kHz.' },
-      { id: 'd', text: 'Class C always has unity voltage gain.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Because Class C conducts for less than half a cycle (`θ < 180°`), its collector current is a stream of sharp pulses rich in harmonics. An **LC tuned circuit** filters out harmonics at a single RF carrier frequency, whereas audio spans `20 Hz – 20 kHz` and would suffer severe distortion.',
   },
 ];
 
@@ -1045,14 +987,6 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, [isPlayingSignalPhase, taxonomyAxis]);
 
-  // Section 04 state: mini concept check
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = TOPIC2_QUESTIONS.reduce(
-    (sum, q) => sum + (answers[q.id] === q.correctId ? 1 : 0),
-    0
-  );
-
   const handleJumpToParameter = (sectionId: string, axis?: TaxonomyAxis) => {
     if (axis) {
       setTaxonomyAxis(axis);
@@ -1152,6 +1086,71 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
       estEffLabel,
     };
   }, [conductionAngle]);
+
+  // Dynamic slider guidance: explains what changing θ does & what to observe on the graph
+  const sliderObservation = useMemo(() => {
+    const offAngle = 360 - conductionAngle;
+    const dutyPct = Math.round((conductionAngle / 360) * 100);
+    const qPct = Math.round(waveformData.qNorm * 100);
+
+    if (conductionAngle >= 355) {
+      return {
+        tone: 'border-indigo-200 bg-indigo-50/60',
+        titleColor: 'text-indigo-900',
+        bulletAccent: 'text-indigo-600',
+        meaning:
+          'Sliding to `360°` places the DC Q-point right in the middle of the active region so the transistor never turns OFF during either half-cycle of `vi(t)`.',
+        observations: [
+          `Green dashed \`ICQ\` line sits high (~${qPct}% of peak), meaning continuous DC standby current flows even when \`vi(t) = 0\`.`,
+          'Shaded `iC(t)` trace mirrors the entire `360°` input sine wave with zero flat-line cutoff (`0°` OFF) — giving maximum linearity.',
+          'Check `ηmax` on the right: efficiency drops to its lowest value (`25%–50%`) because the transistor dissipates steady DC heat all cycle long.',
+        ],
+      };
+    }
+
+    if (conductionAngle > 185) {
+      return {
+        tone: 'border-sky-200 bg-sky-50/60',
+        titleColor: 'text-sky-900',
+        bulletAccent: 'text-sky-600',
+        meaning:
+          `Lowering \`θ\` to \`${conductionAngle}°\` shifts the DC Q-point down toward cutoff, leaving only a small idle trickle current (~${qPct}% of peak) so the transistor conducts for slightly over half the cycle (${dutyPct}% ON).`,
+        observations: [
+          `Watch the green dashed \`ICQ\` line drop closer to \`0 mA\` — standby heat waste shrinks dramatically compared to Class A.`,
+          `In \`iC(t)\`, the bottom trough clips flat at \`0 mA\` for \`${offAngle}°\` of each cycle, while conduction extends past \`180°\` to bridge the \`0.7 V\` dead zone.`,
+          'Notice `ηmax` climbs into the `50%–78%` range: pairing two complementary Class AB transistors rebuilds a clean sine wave with no crossover distortion.',
+        ],
+      };
+    }
+
+    if (conductionAngle >= 175) {
+      return {
+        tone: 'border-emerald-200 bg-emerald-50/60',
+        titleColor: 'text-emerald-900',
+        bulletAccent: 'text-emerald-600',
+        meaning:
+          'At `θ ≈ 180°`, the DC bias is lowered all the way to the cutoff edge (`ICQ = 0 mA`) so the transistor conducts only during the positive half-cycle of `vi(t)`.',
+        observations: [
+          'The green dashed `ICQ` line disappears right onto the `0 mA` axis — zero idle DC power is wasted when there is no input signal.',
+          'Look at `iC(t)`: it becomes a half-wave rectified sine (`180°` ON, `180°` completely flat at `0 mA`). A single transistor alone loses the entire negative half.',
+          'Check `ηmax`: efficiency jumps to `78.5%` (`π/4`), but a push-pull pair is required (and real BJTs add a slight `0.7 V` crossover notch).',
+        ],
+      };
+    }
+
+    return {
+      tone: 'border-amber-200 bg-amber-50/70',
+      titleColor: 'text-amber-950',
+      bulletAccent: 'text-amber-700',
+      meaning:
+        `Dragging \`θ\` below \`180°\` (now \`${conductionAngle}°\`, only ${dutyPct}% ON) reverse-biases the transistor deep below cutoff so it turns ON only during the highest peaks of \`vi(t)\`.`,
+      observations: [
+        'No `ICQ` line appears because the Q-point is below `0 mA` — the transistor stays completely OFF for `'+offAngle+'°` of every `360°` cycle.',
+        'Watch `iC(t)` narrow into tall, sharp current pulses around `90°` and `450°`; this severe distortion makes Class C unusable for audio.',
+        'Check `ηmax`: efficiency surges above `80%–90%` because current flows only in brief bursts, and an RF `LC` tank circuit restores a pure carrier sine wave.',
+      ],
+    };
+  }, [conductionAngle, waveformData.qNorm]);
 
   return (
     <div className="space-y-8">
@@ -1855,6 +1854,46 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
                   <span>180° (Class B)</span>
                   <span>220° (Class AB)</span>
                   <span>360° (Class A)</span>
+                </div>
+
+                {/* Live Angle Explanation & What to Observe */}
+                <div
+                  className={`mt-2 rounded-lg border p-3 space-y-2 transition-colors ${sliderObservation.tone}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className={`text-xs font-bold inline-flex items-center gap-1.5 ${sliderObservation.titleColor}`}
+                    >
+                      <Eye className="w-3.5 h-3.5 shrink-0" />
+                      Why θ = {conductionAngle}° Matters &amp; What to Observe
+                    </span>
+                    <span className="text-[11px] font-mono font-semibold text-slate-700 tabular-nums">
+                      ON {conductionAngle}° · OFF {360 - conductionAngle}°
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-800 leading-relaxed">
+                    <RichMathText text={sliderObservation.meaning} inline />
+                  </p>
+                  <div className="pt-1.5 border-t border-slate-900/10 space-y-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-slate-700">
+                      What to observe right now:
+                    </div>
+                    <ul className="space-y-1 text-xs text-slate-700 leading-snug">
+                      {sliderObservation.observations.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-1.5">
+                          <span
+                            className={`font-bold leading-snug ${sliderObservation.bulletAccent}`}
+                            aria-hidden="true"
+                          >
+                            •
+                          </span>
+                          <span>
+                            <RichMathText text={item} inline />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2697,116 +2736,6 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
               ))}
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * SECTION 04: TOPIC 1.2 MINI CONCEPT CHECK
-       * ==================================================================*/}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              04. QUICK CONCEPT CHECK
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              Topic 1.2 Mastery Check ({correctCount} / {TOPIC2_QUESTIONS.length} Correct)
-            </h3>
-          </div>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Check
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {TOPIC2_QUESTIONS.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isAnswered = Boolean(chosen);
-            const isCorrect = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-                    <span className="font-mono text-indigo-600 mr-2">Q0{idx + 1}.</span>
-                    <RichMathText text={q.prompt} inline />
-                  </div>
-                  {isAnswered && (
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
-                        isCorrect ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
-                    >
-                      {isCorrect ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          Correct
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-4 h-4" />
-                          Review
-                        </>
-                      )}
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {q.options.map((opt) => {
-                    const isPicked = chosen === opt.id;
-                    const isRight = opt.id === q.correctId;
-                    let cls =
-                      'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-800';
-                    if (isAnswered) {
-                      if (isRight) {
-                        cls = 'bg-emerald-50/80 border-emerald-500 text-emerald-950';
-                      } else if (isPicked && !isRight) {
-                        cls = 'bg-rose-50/80 border-rose-400 text-rose-950';
-                      } else {
-                        cls = 'bg-slate-50 border-slate-200 text-slate-500';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm transition-colors flex items-start gap-2.5 ${cls}`}
-                      >
-                        <span className="font-mono font-bold uppercase text-xs mt-0.5 shrink-0">
-                          {opt.id}.
-                        </span>
-                        <span className="flex-1 leading-snug">
-                          <RichMathText text={opt.text} inline />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <strong className="text-slate-900">Explanation: </strong>
-                    <RichMathText text={q.explanation} inline />
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

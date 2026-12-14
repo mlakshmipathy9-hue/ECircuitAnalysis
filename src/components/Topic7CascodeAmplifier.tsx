@@ -2,14 +2,11 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   ArrowRight,
-  CheckCircle2,
   Cpu,
   Layers,
   MessageSquare,
-  RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
-  XCircle,
   Zap,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
@@ -136,85 +133,6 @@ const CASCODE_DERIV_STEPS: DerivStepInfo[] = [
       'Stage 2 (`Q2` CB) passes current `α2 · ie2 ≈ gm1 · vπ1` into `R\'L = RC ∥ RL`, producing the full voltage gain **`Av(Cascode) = −gm1 · R\'L`**.',
       'All key symbolic equations derived directly from this final model are listed below.',
     ],
-  },
-];
-
-interface ConceptCheckQ {
-  id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC7_QUESTIONS: ConceptCheckQ[] = [
-  {
-    id: 'q1-topology',
-    prompt:
-      'Which two BJT configurations are combined to form a Cascode amplifier, and what is the role of capacitor `CB` on `Q2`’s base?',
-    options: [
-      { id: 'a', label: 'Common-Collector (`Q1`) driving Common-Emitter (`Q2`); `CB` couples the output.' },
-      {
-        id: 'b',
-        label: 'Common-Emitter (`Q1`) driving Common-Base (`Q2`); `CB` holds `Q2`’s base at AC ground (`vb2 = 0`).',
-      },
-      { id: 'c', label: 'Two Common-Base stages in series; `CB` increases DC collector current.' },
-      { id: 'd', label: 'Common-Base (`Q1`) driving Common-Collector (`Q2`); `CB` blocks AC signals.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'A BJT Cascode stacks a **Common-Emitter input stage (`Q1`)** directly under a **Common-Base output stage (`Q2`)**. Capacitor `CB` acts as an AC short to ground so `Q2`’s base stays fixed at `0 V` AC while maintaining its DC bias voltage `VB2`.',
-  },
-  {
-    id: 'q2-av1-unity',
-    prompt:
-      'Why is the voltage gain of the bottom CE transistor `Q1` approximately `Av1 ≈ −1` in a Cascode amplifier?',
-    options: [
-      { id: 'a', label: '`Q1` is biased in cutoff so it cannot amplify voltage.' },
-      { id: 'b', label: 'Emitter resistor `RE` is left unbypassed.' },
-      {
-        id: 'c',
-        label: '`Q1`’s collector is loaded by `Q2`’s small CB input resistance `re2 = 1/gm2`, giving `Av1 = −gm1 · re2 = −gm1 / gm2 ≈ −1`.',
-      },
-      { id: 'd', label: 'Collector resistor `RC` is shorted out at midband.' },
-    ],
-    correctId: 'c',
-    explanation:
-      'Because `Q1` and `Q2` share the same DC bias current (`IC1 ≈ IC2`), `gm1 ≈ gm2`. Looking into `Q2`’s emitter presents `re2 = 1/gm2` to `Q1`’s collector, clamping `Av1 = −gm1 · (1/gm2) ≈ −1`.',
-  },
-  {
-    id: 'q3-miller-bandwidth',
-    prompt:
-      'How does clamping `Q1`’s gain to `Av1 ≈ −1` dramatically improve the upper cutoff frequency `fH` compared to a single CE amplifier with the same overall gain `|Av| = 100`?',
-    options: [
-      {
-        id: 'a',
-        label: 'Input Miller capacitance drops from `Cµ(1 + 100) = 101 · Cµ` down to `Cµ(1 + 1) = 2 · Cµ`, greatly reducing the input RC time constant.',
-      },
-      { id: 'b', label: 'It physically removes `Cµ` from inside the silicon transistor.' },
-      { id: 'c', label: 'It cuts the overall midband voltage gain `|Av|` by a factor of 100.' },
-      { id: 'd', label: 'It doubles `rπ1` and halves `gm1`.' },
-    ],
-    correctId: 'a',
-    explanation:
-      'By Miller’s theorem, `CM,in = Cµ(1 − Av1)`. In a single CE stage with `Av = −100`, `CM,in = 101·Cµ`. In a Cascode, `Av1 ≈ −1` drops `CM,in` to just `2·Cµ`—extending `fH` dramatically while preserving the full overall gain `Av(Cascode) = −gm · R\'L`!',
-  },
-  {
-    id: 'q4-tradeoff',
-    prompt:
-      'What is the main DC design trade-off of stacking two transistors (`Q1` and `Q2`) vertically in a Cascode amplifier?',
-    options: [
-      { id: 'a', label: 'Zero voltage gain at midband frequencies.' },
-      { id: 'b', label: 'Very low output resistance compared to a single CE stage.' },
-      {
-        id: 'c',
-        label: 'Reduced output voltage swing / higher minimum supply voltage `VCC` needed to keep both `Q1` and `Q2` in the active region.',
-      },
-      { id: 'd', label: 'Inability to invert the input signal phase.' },
-    ],
-    correctId: 'c',
-    explanation:
-      'Because `Q1`, `Q2`, `RC`, and `RE` are stacked in series between `+VCC` and ground, two collector-emitter drops (`VCE1 + VCE2`) consume DC voltage headroom, leaving slightly less peak-to-peak output swing than a single CE stage on the same supply.',
   },
 ];
 
@@ -1147,9 +1065,6 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
   const [rsigKohm, setRsigKohm] = useState<number>(1.5);
   const [cmuPf, setCmuPf] = useState<number>(3.0);
 
-  // Step 04 Concept Check State
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-
   const selectedBlockSpec =
     CASCODE_BLOCKS.find((b) => b.id === activeBlock) ?? CASCODE_BLOCKS[0];
 
@@ -1252,10 +1167,6 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
     return `${(hz / 1e3).toFixed(0)} kHz`;
   };
 
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const applyPreset = (preset: 'standard' | 'highgain' | 'rf') => {
     if (preset === 'standard') {
       setRLPrimeKohm(4.0);
@@ -1274,11 +1185,6 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
       setCmuPf(1.5);
     }
   };
-
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = TOPIC7_QUESTIONS.filter(
-    (q) => answers[q.id] === q.correctId
-  ).length;
 
   return (
     <div className="space-y-6">
@@ -1310,33 +1216,6 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
             Ask AI Tutor About Cascode
           </button>
         </div>
-
-        {/* Classroom Quick Jump Navigation */}
-        <nav
-          aria-label="Topic 1.7 lecture steps"
-          className="mt-5 pt-4 border-t border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-2"
-        >
-          {[
-            { id: 't17-step1', num: 'Step 01', title: 'CE–CB Circuit & Roles' },
-            { id: 't17-step2', num: 'Step 02', title: '4-Step AC Derivation' },
-            { id: 't17-step3', num: 'Step 03', title: 'Miller & fH Live Lab' },
-            { id: 't17-step4', num: 'Step 04', title: 'Concept Check Quiz' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollToSection(item.id)}
-              className="text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-300 transition-colors"
-            >
-              <div className="text-[11px] font-mono font-bold text-indigo-600">
-                {item.num}
-              </div>
-              <div className="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 truncate">
-                {item.title}
-              </div>
-            </button>
-          ))}
-        </nav>
       </section>
 
       {/* ==================== WHAT IS A CASCODE? (BRIDGE FROM TOPIC 1.6) ==================== */}
@@ -2167,112 +2046,6 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
               </tbody>
             </table>
           </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * STEP 04: CLASSROOM CONCEPT CHECK
-       * ==================================================================*/}
-      <section
-        id="t17-step4"
-        className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 04 · CLASSROOM WRAP-UP &amp; CONCEPT CHECK
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              Topic 1.7 Mastery Check ({correctCount} / {TOPIC7_QUESTIONS.length} Correct)
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Poll the class on each question before clicking an option to reveal the verification.
-            </p>
-          </div>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Check
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {TOPIC7_QUESTIONS.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isCorrect = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
-              >
-                <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-                  <span className="font-mono text-indigo-600 mr-2">Q{idx + 1}.</span>
-                  <RichMathText text={q.prompt} inline />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {q.options.map((opt) => {
-                    const selected = chosen === opt.id;
-                    const showRight = chosen && opt.id === q.correctId;
-                    const showWrong = selected && opt.id !== q.correctId;
-
-                    let btnStyle =
-                      'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
-                    if (showRight) {
-                      btnStyle =
-                        'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
-                    } else if (showWrong) {
-                      btnStyle = 'border-rose-400 bg-rose-50 text-rose-950';
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-start gap-2 ${btnStyle}`}
-                      >
-                        <span className="font-mono font-bold uppercase text-[11px] mt-0.5 shrink-0">
-                          {opt.id})
-                        </span>
-                        <span className="leading-snug">
-                          <RichMathText text={opt.label} inline />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {chosen && (
-                  <div
-                    className={`rounded-lg px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2 ${
-                      isCorrect
-                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-950'
-                        : 'bg-rose-50 border border-rose-200 text-rose-950'
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    )}
-                    <div>
-                      <strong>{isCorrect ? 'Correct! ' : 'Check again: '}</strong>
-                      <RichMathText text={q.explanation} inline />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

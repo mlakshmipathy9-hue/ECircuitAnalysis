@@ -562,6 +562,323 @@ const TOPIC_QUIZZES: Record<string, QuizQuestion[]> = {
         'Stage 1 (`Q1`, CE) inverts the signal by `180°` (`Av1 ≈ −1`) while Stage 2 (`Q2`, CB) is non-inverting (`Av2 = +gm2·R\'L`), so the net Cascode output is `180°` inverted just like a single CE stage.',
     },
   ],
+  '1.8': [
+    {
+      id: 't18-q1',
+      tag: 'Exam Favorite',
+      prompt:
+        'Two silicon BJTs with `β1 = 100` and `β2 = 150` are wired as a Darlington pair. What is the exact effective current gain `β(Darlington)`?',
+      options: [
+        { id: 'a', label: '`250`' },
+        { id: 'b', label: '`15,250` (`β1·β2 + β1 + β2`)' },
+        { id: 'c', label: '`1,500`' },
+        { id: 'd', label: '`125`' },
+      ],
+      correctId: 'b',
+      explanation:
+        'Because `ie1 = (β1 + 1)ib1 = ib2`, total collector current is `ic = β1·ib1 + β2(β1 + 1)ib1 = (β1·β2 + β1 + β2)ib1 = (15000 + 100 + 150)ib1 = 15,250 · ib1`.',
+    },
+    {
+      id: 't18-q2',
+      tag: 'Conceptual',
+      prompt:
+        'Why is the minimum turn-on voltage `VBE(total)` of a silicon Darlington pair approximately `1.4 V` instead of `0.7 V`?',
+      options: [
+        { id: 'a', label: 'Because `Q1` and `Q2` are connected with their base-emitter junctions in series (`VBE1 + VBE2 ≈ 0.7 + 0.7 = 1.4 V`).' },
+        { id: 'b', label: 'Because both collectors are shorted to ground.' },
+        { id: 'c', label: 'Because a coupling capacitor drops `0.7 V` of DC.' },
+        { id: 'd', label: 'Because `β1 · β2` doubles the silicon bandgap.' },
+      ],
+      correctId: 'a',
+      explanation:
+        'Input base voltage at `B1` must forward-bias `Q1`’s base-emitter diode (`0.7 V`) AND `Q2`’s base-emitter diode (`0.7 V`) in series before collector current flows.',
+    },
+    {
+      id: 't18-q3',
+      tag: 'Analytical',
+      prompt:
+        'A Darlington Emitter Follower (`β1 = 100`, `β2 = 100`) drives an effective emitter load `R\'E = RE ∥ RL = 100 Ω`. Neglecting `re1, re2`, what is the approximate base input resistance `Rib` looking into `Q1`’s base?',
+      options: [
+        { id: 'a', label: '`10 kΩ`' },
+        { id: 'b', label: '`100 kΩ`' },
+        { id: 'c', label: '`≈ 1.0 MΩ` (`β1 · β2 · R\'E = 100 × 100 × 100 Ω`)' },
+        { id: 'd', label: '`100 Ω`' },
+      ],
+      correctId: 'c',
+      explanation:
+        'Double impedance reflection multiplies `R\'E` by `(β2 + 1)` across `Q2` and again by `(β1 + 1)` across `Q1`: `Rib ≈ β1 · β2 · R\'E = 10,000 × 100 Ω = 1.0 MΩ`.',
+    },
+    {
+      id: 't18-q4',
+      tag: 'Conceptual',
+      prompt:
+        'What is the midband voltage gain `Av` and output phase shift of a Darlington Emitter Follower (`CC–CC`)?',
+      options: [
+        { id: 'a', label: '`Av ≈ +1` (`0°` in-phase — non-inverting buffer)' },
+        { id: 'b', label: '`Av ≈ −100` (`180°` inverted)' },
+        { id: 'c', label: '`Av ≈ +10,000` (`0°` in-phase)' },
+        { id: 'd', label: '`Av ≈ −1` (`180°` inverted)' },
+      ],
+      correctId: 'a',
+      explanation:
+        'Both `Q1` and `Q2` are Common-Collector stages, so the Darlington Emitter Follower has near-unity non-inverting voltage gain (`Av ≈ +1`, `0°` phase) while delivering huge current gain.',
+    },
+    {
+      id: 't18-q5',
+      tag: 'Exam Favorite',
+      prompt:
+        'Why is the collector-emitter saturation voltage `VCE(sat)` of a Darlington pair (`≈ 0.9 V`) higher than that of a single BJT (`≈ 0.2 V`)?',
+      options: [
+        { id: 'a', label: 'Because `Q2`’s collector cannot drop lower than `VBE2 + VCE1(sat) ≈ 0.7 V + 0.2 V = 0.9 V` without cutting off `Q1`.' },
+        { id: 'b', label: 'Because `RE` is always connected in series with the collector.' },
+        { id: 'c', label: 'Because `Q1` is always reverse-biased.' },
+        { id: 'd', label: 'Because Darlington pairs only operate with Germanium devices.' },
+      ],
+      correctId: 'a',
+      explanation:
+        'Since `C1` and `C2` are tied together, `VCE2 = VCE1 + VBE2`. Even when `Q1` is fully saturated (`VCE1(sat) ≈ 0.2 V`), `Q2` still requires `VBE2 ≈ 0.7 V`, keeping `VCE2(sat) ≥ 0.9 V`.',
+    },
+  ],
+  '1.9': [
+    {
+      id: 't19-q1',
+      tag: 'Conceptual',
+      prompt:
+        'In a symmetric MOS differential pair biased by an ideal tail current source `ISS = 0.8 mA` with both gates grounded (`vG1 = vG2 = 0 V`), what are the quiescent drain currents `ID1` and `ID2`?',
+      options: [
+        { id: 'a', label: '`ID1 = 0.8 mA`, `ID2 = 0.8 mA`' },
+        { id: 'b', label: '`ID1 = 0.4 mA`, `ID2 = 0.4 mA` (equal `ISS / 2` split)' },
+        { id: 'c', label: '`ID1 = 0.8 mA`, `ID2 = 0 mA`' },
+        { id: 'd', label: '`ID1 = 0 mA`, `ID2 = 0 mA` (both transistors cut off)' },
+      ],
+      correctId: 'b',
+      explanation:
+        'By symmetry, `M1` and `M2` share the same `VGS = −VS` so `ID1 = ID2`. By KCL at the common source node `S`, `ID1 + ID2 = ISS`, giving `ID1 = ID2 = ISS / 2 = 0.4 mA`.',
+    },
+    {
+      id: 't19-q2',
+      tag: 'Conceptual',
+      prompt:
+        'When an identical common-mode voltage `VCM` (within the valid ICMR) is applied to both gates (`vG1 = vG2 = VCM`) of a matched MOS differential pair with an ideal tail source `ISS`, what happens to `vS` and the differential output `vod = vD2 − vD1`?',
+      options: [
+        { id: 'a', label: '`vS` stays fixed at `0 V`, and `vod` rises linearly with `VCM`.' },
+        { id: 'b', label: '`vS` tracks `VCM` (`vS = VCM − VGS`), currents stay locked at `ISS / 2`, and `vod = 0 V`.' },
+        { id: 'c', label: 'All current steers into `M1`, driving `vD1` to `−VSS`.' },
+        { id: 'd', label: 'Both `iD1` and `iD2` double because `VGS` increases by `VCM`.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'Because `ISS` enforces constant total current and `M1, M2` are matched, `VGS` remains constant. Thus the common-source node floats right along with the input (`vS = VCM − VGS`), drain currents stay fixed at `ISS / 2`, and `vod = vD2 − vD1 = 0 V`.',
+    },
+    {
+      id: 't19-q3',
+      tag: 'Analytical',
+      prompt:
+        'For a MOS differential pair operating at quiescent overdrive voltage `VOV = 0.25 V`, what minimum differential input magnitude `|vid(max)|` steers `100%` of the tail current `ISS` into one transistor (cutting off the other)?',
+      options: [
+        { id: 'a', label: '`VOV = 0.25 V`' },
+        { id: 'b', label: '`√2 · VOV ≈ 0.354 V`' },
+        { id: 'c', label: '`2 · VOV = 0.50 V`' },
+        { id: 'd', label: '`Vtn = 0.50 V`' },
+      ],
+      correctId: 'b',
+      explanation:
+        'When `M1` carries the full `ISS` (`2×` its quiescent `ISS/2`), its required overdrive grows by `√2` to `√2 · VOV`, while `M2` reaches the cutoff edge (`VGS2 = Vtn`). Therefore `|vid(max)| = VGS1 − VGS2 = √2 · VOV ≈ 1.414 × 0.25 V = 0.354 V`.',
+    },
+    {
+      id: 't19-q4',
+      tag: 'Exam Favorite',
+      prompt:
+        'What physical failure defines the upper Input Common-Mode Range limit `VCM(max)` of a resistive-load NMOS differential pair?',
+      options: [
+        { id: 'a', label: 'The tail current source `ISS` runs out of voltage compliance `VCS`.' },
+        { id: 'b', label: '`M1` and `M2` exit saturation and enter the triode region when `VCM` exceeds `VD + Vtn`.' },
+        { id: 'c', label: 'Both `M1` and `M2` enter cutoff because `VGS < Vtn`.' },
+        { id: 'd', label: 'The drain resistors `RD` short-circuit to ground.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'Saturation requires `VGD ≤ Vtn`, i.e., `VCM ≤ VD + Vtn = VDD − (ISS/2)·RD + Vtn`. Pushing `VCM` higher drives `M1` and `M2` into the triode region, severely degrading gain and linearity.',
+    },
+    {
+      id: 't19-q5',
+      tag: 'Exam Favorite',
+      prompt:
+        'What sets the lower Input Common-Mode Range limit `VCM(min) = −VSS + VCS + VGS`?',
+      options: [
+        { id: 'a', label: 'Minimum voltage headroom `VCS` needed to keep the tail current source `ISS` in saturation (active).' },
+        { id: 'b', label: 'Drain resistor power dissipation limit in `RD`.' },
+        { id: 'c', label: 'Gate-oxide breakdown of `M1` and `M2`.' },
+        { id: 'd', label: 'Channel-length modulation `λ` of `M1` and `M2`.' },
+      ],
+      correctId: 'a',
+      explanation:
+        'As `VCM` drops, the common-source node follows downward (`vS = VCM − VGS`). Once `vS` falls below `−VSS + VCS`, the tail current-source transistor enters triode and can no longer hold `ISS` constant.',
+    },
+  ],
+  '1.10': [
+    {
+      id: 't110-q1',
+      tag: 'Conceptual',
+      prompt:
+        'When a pure differential small-signal input (`vg1 = +vid/2`, `vg2 = −vid/2`) is applied to a matched MOS differential pair with finite tail resistance `RSS`, why does the common-source Node S behave as a **virtual AC ground** (`vs = 0 V`)?',
+      options: [
+        { id: 'a', label: 'Because `RSS` is always shorted to ground by a bypass capacitor.' },
+        {
+          id: 'b',
+          label: 'Because `M1` and `M2` produce equal and opposite AC drain currents (`id1 = +id`, `id2 = −id`) that sum to zero at Node S (`is = 0`).',
+        },
+        { id: 'c', label: 'Because MOSFET gates draw zero DC current.' },
+        { id: 'd', label: 'Because both `M1` and `M2` enter cutoff for small signals.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'By symmetry, `id1 = +(gm/2)·vid` and `id2 = −(gm/2)·vid`. Their sum entering `RSS` is `id1 + id2 = 0`, so the AC voltage drop `vs = 0 · RSS = 0 V` regardless of the value of `RSS`!',
+    },
+    {
+      id: 't110-q2',
+      tag: 'Analytical',
+      prompt:
+        'A symmetric MOS differential pair has `gm = 2.0 mA/V`, drain resistors `RD = 5 kΩ`, and negligible channel-length modulation (`ro → ∞`). What are the **differential-output gain** `Ad = vod / vid` and **single-ended output gain** `|Ad(SE)|`?',
+      options: [
+        { id: 'a', label: '`Ad = 20 V/V` and `|Ad(SE)| = 10 V/V`' },
+        { id: 'b', label: '`Ad = 10 V/V` and `|Ad(SE)| = 5 V/V`' },
+        { id: 'c', label: '`Ad = 5 V/V` and `|Ad(SE)| = 2.5 V/V`' },
+        { id: 'd', label: '`Ad = 10 V/V` and `|Ad(SE)| = 10 V/V`' },
+      ],
+      correctId: 'b',
+      explanation:
+        'From the differential half-circuit, `vd1 = −(1/2)·gm·RD·vid = −5·vid` and `vd2 = +5·vid`. Taking the single-ended output gives `|Ad(SE)| = 5 V/V`, while the differential output `vod = vd2 − vd1` doubles it back to `Ad = gm·RD = 10 V/V`.',
+    },
+    {
+      id: 't110-q3',
+      tag: 'Exam Favorite',
+      prompt:
+        'When constructing the **Common-Mode Half-Circuit** for a MOS differential pair biased by a tail resistance `RSS`, what degeneration resistance appears in the source of each half-circuit transistor?',
+      options: [
+        { id: 'a', label: '`0 Ω` (virtual ground)' },
+        { id: 'b', label: '`RSS / 2`' },
+        { id: 'c', label: '`RSS`' },
+        { id: 'd', label: '`2·RSS` (because `RSS = 2·RSS ∥ 2·RSS`)' },
+      ],
+      correctId: 'd',
+      explanation:
+        'Rewriting the shared tail resistance as two parallel `2·RSS` resistors (`2·RSS ∥ 2·RSS = RSS`) allows slicing cleanly along the symmetry line with zero cross-current—giving each common-mode half-circuit a source degeneration of `2·RSS`.',
+    },
+    {
+      id: 't110-q4',
+      tag: 'Analytical',
+      prompt:
+        'For a MOS differential pair with `gm = 2.0 mA/V` and tail output resistance `RSS = 50 kΩ` (neglecting `ro`), what is the **single-ended output** `CMRR` (linear and in dB)?',
+      options: [
+        { id: 'a', label: '`50.5 V/V` (`34.1 dB`)' },
+        { id: 'b', label: '`100.5 V/V` (`40.0 dB`)' },
+        { id: 'c', label: '`200 V/V` (`46.0 dB`)' },
+        { id: 'd', label: '`∞` (`∞ dB`)' },
+      ],
+      correctId: 'b',
+      explanation:
+        'For single-ended output, `|Ad(SE)| = (1/2)gm·RD` and `|Acm(SE)| = RD / (1/gm + 2·RSS)`, so `CMRR(SE) = (1/2) + gm·RSS = 0.5 + (2 mA/V)(50 kΩ) = 100.5 V/V`, which is `20·log10(100.5) = 40.0 dB`.',
+    },
+    {
+      id: 't110-q5',
+      tag: 'Exam Favorite',
+      prompt:
+        'In a differentially-taken output (`vod = vd2 − vd1`) with finite tail resistance `RSS`, what happens to `CMRR` if the two drain resistors have a `1%` mismatch (`ΔRD / RD = 0.01`) instead of being perfectly equal?',
+      options: [
+        { id: 'a', label: '`CMRR` stays infinite because `vod = vd2 − vd1` always subtracts out `vcm`.' },
+        {
+          id: 'b',
+          label: 'Common-mode current produces unequal drops across `RD` and `RD + ΔRD`, reducing `CMRR` from `∞` to `(1 + 2·gm·RSS) / (ΔRD / RD)`.',
+        },
+        { id: 'c', label: 'Differential gain `Ad` drops to zero.' },
+        { id: 'd', label: 'Input resistance `Rid` drops from `∞` to `2·RSS`.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'With mismatch `ΔRD`, common-mode current `icm = vcm / (1/gm + 2·RSS)` creates a differential error `vod(cm) = −icm·ΔRD`, giving finite `CMRR ≈ (2·gm·RSS) / (ΔRD / RD)`. Halving `ΔRD/RD` or doubling `RSS` improves CMRR by `+6 dB`.',
+    },
+  ],
+  '1.11': [
+    {
+      id: 't111-q1',
+      tag: 'Conceptual',
+      prompt:
+        'Approximately what differential input voltage magnitude `|vid|` steers `98%` of the tail current `IEE` into one transistor of a plain (`Re = 0`) BJT differential pair at room temperature (`VT = 25 mV`)?',
+      options: [
+        { id: 'a', label: '`±VT ≈ ±25 mV`' },
+        { id: 'b', label: '`±4·VT ≈ ±100 mV` (`tanh(2) ≈ 0.964`, `1/(1 + e^(−4)) ≈ 98.2%`)' },
+        { id: 'c', label: '`±700 mV` (one `VBE` drop)' },
+        { id: 'd', label: '`±√2 · VOV ≈ ±350 mV`' },
+      ],
+      correctId: 'b',
+      explanation:
+        'From `iE1 = IEE / (1 + e^(−vid/VT))`, when `vid = +4·VT = +100 mV`, `iE1 / IEE = 1 / (1 + e^(−4)) = 98.2%`. This makes BJT pairs switch much more sharply than MOSFET pairs!',
+    },
+    {
+      id: 't111-q2',
+      tag: 'Analytical',
+      prompt:
+        'A matched BJT differential pair is biased with `IEE = 1.0 mA`, `β = 100`, `VT = 25 mV`, and `Re = 0`. What is its **differential input resistance** `Rid`?',
+      options: [
+        { id: 'a', label: '`∞` (infinite like a MOSFET)' },
+        { id: 'b', label: '`rπ ≈ 5.0 kΩ`' },
+        { id: 'c', label: '`2·rπ = 2(β + 1)·re ≈ 10.1 kΩ`' },
+        { id: 'd', label: '`2·REE ≈ 200 kΩ`' },
+      ],
+      correctId: 'c',
+      explanation:
+        'Each BJT carries `IE = IEE / 2 = 0.5 mA`, giving `re = VT / IE = 25 mV / 0.5 mA = 50 Ω` and `rπ = (β + 1)·re = 5.05 kΩ`. Across the differential input, `rπ1` and `rπ2` sit in series, so `Rid = 2·rπ = 10.1 kΩ`.',
+    },
+    {
+      id: 't111-q3',
+      tag: 'Analytical',
+      prompt:
+        'For the same BJT pair (`IEE = 1.0 mA`, `α ≈ 1`, `VT = 25 mV`, `ro → ∞`) with collector resistors `RC = 4 kΩ`, what is the differential-output small-signal voltage gain `Ad = vod / vid`?',
+      options: [
+        { id: 'a', label: '`20 V/V`' },
+        { id: 'b', label: '`40 V/V`' },
+        { id: 'c', label: '`80 V/V` (`gm = 20 mA/V`, `Ad = gm·RC = 80`)' },
+        { id: 'd', label: '`160 V/V`' },
+      ],
+      correctId: 'c',
+      explanation:
+        'At `IC ≈ IEE / 2 = 0.5 mA`, `gm = IC / VT = 0.5 mA / 25 mV = 20 mA/V`. From the differential half-circuit, `Ad = gm·RC = (20 mA/V)(4 kΩ) = 80 V/V` (`38.1 dB`).',
+    },
+    {
+      id: 't111-q4',
+      tag: 'Exam Favorite',
+      prompt:
+        'How does inserting two matched small emitter degeneration resistors `Re` (one in each emitter lead above Node E) change a BJT differential pair?',
+      options: [
+        { id: 'a', label: 'It increases differential gain `Ad` and narrows the linear input range.' },
+        {
+          id: 'b',
+          label: 'It reduces gain (`Ad = α·RC/(re + Re)`), while **increasing** differential input resistance `Rid = 2(β + 1)(re + Re)` and **widening** the linear input range.',
+        },
+        { id: 'c', label: 'It eliminates the need for a tail current source `IEE`.' },
+        { id: 'd', label: 'It reduces common-mode input resistance `Ricm` to zero.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'Local emitter degeneration trades excess BJT gain for wider linear input swing (`1 + gm·Re` factor), stabilized gain (`≈ RC / Re` when `Re ≫ re`), and boosted `Rid = 2(β + 1)(re + Re)`.',
+    },
+    {
+      id: 't111-q5',
+      tag: 'Exam Favorite',
+      prompt:
+        'What is the **common-mode input resistance** `Ricm` seen looking into both bases tied together (`vB1 = vB2 = vcm`) of a BJT differential pair with tail output resistance `REE`?',
+      options: [
+        { id: 'a', label: '`2·rπ`' },
+        { id: 'b', label: '`REE`' },
+        { id: 'c', label: '`Ricm ≈ (β + 1)·REE` (parallel combination of two `(β + 1)(re + 2·REE)` half-circuits)' },
+        { id: 'd', label: '`re / 2`' },
+      ],
+      correctId: 'c',
+      explanation:
+        'Each common-mode half-circuit has input resistance `Ricm(half) = (β + 1)(re + 2·REE) ≈ 2(β + 1)·REE`. Looking into both bases tied together puts the two halves in parallel, yielding `Ricm = ½ · Ricm(half) ≈ (β + 1)·REE` (still multi-MΩ!).',
+    },
+  ],
 };
 
 interface TopicQuizPanelProps {

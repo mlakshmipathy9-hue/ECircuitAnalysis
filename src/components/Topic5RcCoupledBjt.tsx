@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
-  CheckCircle2,
   Layers,
   MessageSquare,
-  RotateCcw,
   SlidersHorizontal,
-  XCircle,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 import { Topic5Derivations } from './Topic5Derivations';
@@ -145,82 +142,6 @@ const COMPONENT_SPECS: ComponentSpec[] = [
       'Gives maximum open-circuit gain (`Avo = −gm · RC`).',
       'Connecting a small `RL` loads down the output.',
     ],
-  },
-];
-
-interface ConceptCheckQ {
-  id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC5_QUESTIONS: ConceptCheckQ[] = [
-  {
-    id: 'q1-re-ce-pair',
-    prompt:
-      'Why does a standard RC-coupled Common-Emitter BJT amplifier include BOTH an emitter resistor `RE` AND a parallel emitter bypass capacitor `CE`?',
-    options: [
-      { id: 'a', label: '`RE` blocks AC signals while `CE` blocks DC current.' },
-      {
-        id: 'b',
-        label: '`RE` stabilizes the DC Q-point via negative feedback, while `CE` shorts `RE` for midband AC to preserve high voltage gain.',
-      },
-      { id: 'c', label: 'Both `RE` and `CE` act together to boost the upper cutoff frequency `fH`.' },
-      { id: 'd', label: '`CE` sets the DC collector voltage `VCE` near `VCC / 2`.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'At DC, `CE` is an open circuit so `RE` provides negative DC feedback to stabilize `IC`. At midband AC, `CE` is an AC short circuit across `RE` so the emitter is grounded for AC, preventing AC degeneration from dropping the voltage gain.',
-  },
-  {
-    id: 'q2-gain-calc',
-    prompt:
-      'A bypassed RC-coupled BJT amplifier is biased at `IC = 1.3 mA` (`VT = 26 mV`), with `RC = 4 kΩ` and `RL = 4 kΩ`. Neglecting `ro`, what is its midband voltage gain `Avmid`?',
-    options: [
-      { id: 'a', label: '`Avmid = −200 V/V`' },
-      { id: 'b', label: '`Avmid = −100 V/V` (`180°` inverted)' },
-      { id: 'c', label: '`Avmid = +100 V/V` (in-phase)' },
-      { id: 'd', label: '`Avmid = −50 V/V`' },
-    ],
-    correctId: 'b',
-    explanation:
-      'First compute `gm = IC / VT = 1.3 mA / 26 mV = 50 mA/V`. Next find the effective AC collector load `R\'L = RC ∥ RL = 4 kΩ ∥ 4 kΩ = 2 kΩ`. Therefore `Avmid = −gm · R\'L = −(50 mA/V)(2 kΩ) = −100 V/V` (minus sign denotes `180°` phase inversion).',
-  },
-  {
-    id: 'q3-high-freq',
-    prompt:
-      'In an RC-coupled BJT amplifier, what physical mechanism causes the voltage gain to roll off in the **high-frequency region (`f > fH`)**?',
-    options: [
-      { id: 'a', label: 'Coupling capacitors `CC1` and `CC2` become open circuits.' },
-      { id: 'b', label: 'The emitter bypass capacitor `CE` loses its DC voltage.' },
-      {
-        id: 'c',
-        label: 'Internal BJT junction capacitances (`Cπ` and Miller-multiplied `Cµ`) and stray capacitances shunt high-frequency AC current to ground.',
-      },
-      { id: 'd', label: 'Bias resistors `R1` and `R2` increase in resistance with frequency.' },
-    ],
-    correctId: 'c',
-    explanation:
-      'At high frequencies, `CC1`, `CC2`, and `CE` are dead shorts—they do NOT cause high-frequency roll-off. Instead, tiny internal transistor capacitances (`Cπ` and Miller-magnified `Cµ`) develop low reactance and bypass the high-frequency signal to AC ground.',
-  },
-  {
-    id: 'q4-open-ce',
-    prompt:
-      'During a lab experiment, the emitter bypass capacitor `CE` accidentally becomes open-circuited (disconnected). What happens to the amplifier?',
-    options: [
-      { id: 'a', label: 'The transistor goes into cutoff (`IC = 0`).' },
-      {
-        id: 'b',
-        label: 'DC Q-point (`IC, VCE`) stays unchanged, midband AC gain `|Avmid|` drops sharply, and input resistance `Ri` increases.',
-      },
-      { id: 'c', label: 'Midband AC gain increases and phase shift changes from `180°` to `0°`.' },
-      { id: 'd', label: 'DC supply current doubles and `RC` overheats.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Because `CE` is already an open circuit at DC, removing it has zero effect on `IC` or `VCE`. For AC, however, `RE` is now unbypassed—creating AC emitter degeneration that raises `Ri` toward `R1 ∥ R2 ∥ [rπ + (β+1)·RE]` and cuts voltage gain dramatically to `≈ −(RC ∥ RL) / RE`.',
   },
 ];
 
@@ -536,11 +457,6 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
 }) => {
   // Step 01: Selected component inspector
   const [selectedPart, setSelectedPart] = useState<ComponentPartId>('bias');
-  // Step 02: Direct jump into DC Analysis or AC Analysis
-  const [requestedAnalysis, setRequestedAnalysis] = useState<{
-    mode: 'dc' | 'ac';
-    nonce: number;
-  } | null>(null);
 
   // Step 03: Interactive RC-Coupled BJT Design & Frequency Response Lab
   const [icqMa, setIcqMa] = useState<number>(1.3); // mA -> gm = 50 mA/V at VT = 26 mV
@@ -548,9 +464,6 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
   const [rlKohm, setRlKohm] = useState<number>(4.7); // kΩ
   const [cc1Uf, setCc1Uf] = useState<number>(4.7); // µF
   const [ceBypassed, setCeBypassed] = useState<boolean>(true); // CE connected vs removed
-
-  // Step 04: Concept Check state
-  const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const activeComponent =
     COMPONENT_SPECS.find((c) => c.id === selectedPart) ?? COMPONENT_SPECS[0];
@@ -652,11 +565,6 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       ? `${(hz / 1e3).toFixed(1)} kHz`
       : `${hz.toFixed(1)} Hz`;
 
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = TOPIC5_QUESTIONS.filter(
-    (q) => answers[q.id] === q.correctId
-  ).length;
-
   return (
     <div className="space-y-8">
       {/* ==================== PAGE HERO HEADER ==================== */}
@@ -683,41 +591,6 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
           Ask AI Tutor about Topic 1.5
         </button>
       </div>
-
-      {/* ==================== LECTURE FLOW STRIP (CIRCUIT -> DC -> AC -> LAB -> CHECK) ==================== */}
-      <nav
-        aria-label="Topic 1.5 classroom flow"
-        className="grid grid-cols-2 lg:grid-cols-5 gap-2.5"
-      >
-        {[
-          { id: 't15-step1', step: 'STEP 1', title: 'Circuit & Roles', mode: null as 'dc' | 'ac' | null },
-          { id: 't15-step2', step: 'STEP 2A', title: 'DC Analysis', mode: 'dc' as const },
-          { id: 't15-step2', step: 'STEP 2B', title: 'AC Analysis', mode: 'ac' as const },
-          { id: 't15-step3', step: 'STEP 3', title: 'Live Frequency Lab', mode: null as 'dc' | 'ac' | null },
-          { id: 't15-step4', step: 'STEP 4', title: 'Concept Check', mode: null as 'dc' | 'ac' | null },
-        ].map((item) => (
-          <button
-            key={item.step}
-            type="button"
-            onClick={() => {
-              if (item.mode) {
-                setRequestedAnalysis({ mode: item.mode, nonce: Date.now() });
-              }
-              document
-                .getElementById(item.id)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            className="text-left rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
-          >
-            <div className="text-[11px] font-mono font-bold text-indigo-600">
-              {item.step}
-            </div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 truncate">
-              {item.title}
-            </div>
-          </button>
-        ))}
-      </nav>
 
       {/* ====================================================================
        * STEP 01: COMPLETE CIRCUIT & INTERACTIVE COMPONENT ROLE INSPECTOR
@@ -887,7 +760,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       {/* ====================================================================
        * STEP 02: DC ANALYSIS & AC ANALYSIS (STEP-BY-STEP DERIVATIONS)
        * ==================================================================*/}
-      <Topic5Derivations requestedMode={requestedAnalysis} />
+      <Topic5Derivations requestedMode={null} />
 
       {/* ====================================================================
        * STEP 03: INTERACTIVE DESIGN & 3-REGION FREQUENCY RESPONSE BENCH
@@ -1197,108 +1070,6 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
           <div className="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
             <strong>Notice Gain–Bandwidth Trade-Off:</strong> Increasing <MathFormula formula="IC" /> or <MathFormula formula="RC" /> raises midband gain <MathFormula formula="|Avmid|" />, which enlarges Miller capacitance <MathFormula formula="CM,in = Cµ(1 + |Avmid|)" /> and pulls <MathFormula formula="fH" /> lower!
           </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * STEP 04: TOPIC 1.5 CLASSROOM CONCEPT CHECK
-       * ==================================================================*/}
-      <section id="t15-step4" className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 04 · CLASSROOM WRAP-UP &amp; CONCEPT CHECK
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              Topic 1.5 Mastery Check ({correctCount} / {TOPIC5_QUESTIONS.length} Correct)
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Poll the class on each question before selecting an option to reveal the step-by-step verification.
-            </p>
-          </div>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Check
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {TOPIC5_QUESTIONS.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isCorrect = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
-              >
-                <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-                  <span className="font-mono text-indigo-600 mr-2">Q{idx + 1}.</span>
-                  <RichMathText text={q.prompt} inline />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {q.options.map((opt) => {
-                    const selected = chosen === opt.id;
-                    const showRight = chosen && opt.id === q.correctId;
-                    const showWrong = selected && opt.id !== q.correctId;
-
-                    let btnStyle =
-                      'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
-                    if (showRight) {
-                      btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
-                    } else if (showWrong) {
-                      btnStyle = 'border-rose-400 bg-rose-50 text-rose-950';
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-start gap-2 ${btnStyle}`}
-                      >
-                        <span className="font-mono font-bold uppercase text-[11px] mt-0.5 shrink-0">
-                          {opt.id})
-                        </span>
-                        <span className="leading-snug">
-                          <RichMathText text={opt.label} inline />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {chosen && (
-                  <div
-                    className={`rounded-lg px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2 ${
-                      isCorrect
-                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-950'
-                        : 'bg-rose-50 border border-rose-200 text-rose-950'
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    )}
-                    <div>
-                      <strong>{isCorrect ? 'Correct! ' : 'Check again: '}</strong>
-                      <RichMathText text={q.explanation} inline />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

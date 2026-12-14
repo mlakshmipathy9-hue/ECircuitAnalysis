@@ -2,11 +2,8 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  CheckCircle2,
   MessageSquare,
-  RotateCcw,
   SlidersHorizontal,
-  XCircle,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 
@@ -80,88 +77,6 @@ const LAB_PRESETS: LabPreset[] = [
   },
 ];
 
-/* ============================================================================
- * 02. TOPIC 1.3 CONCEPT CHECK QUESTIONS
- * ==========================================================================*/
-interface MiniQuestion {
-  id: string;
-  prompt: string;
-  options: { id: string; text: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC3_QUESTIONS: MiniQuestion[] = [
-  {
-    id: 't13-q1',
-    prompt:
-      'An amplifier output contains a fundamental component plus `D2 = 6%` (2nd harmonic) and `D3 = 8%` (3rd harmonic), with higher harmonics negligible. What is its Total Harmonic Distortion (THD)?',
-    options: [
-      { id: 'a', text: '`7%`' },
-      { id: 'b', text: '`10%`' },
-      { id: 'c', text: '`14%`' },
-      { id: 'd', text: '`48%`' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Harmonic components add in root-sum-square (not linearly): `THD = √(D2^2 + D3^2) = √(6^2 + 8^2) = √(36 + 64) = √100 = 10%`.',
-  },
-  {
-    id: 't13-q2',
-    prompt:
-      'Which key test immediately distinguishes **linear distortion** (amplitude or phase) from **nonlinear distortion** (harmonic or intermodulation)?',
-    options: [
-      {
-        id: 'a',
-        text: 'Linear distortion only happens in MOSFETs, whereas nonlinear distortion only happens in BJTs.',
-      },
-      {
-        id: 'b',
-        text: 'Linear distortion creates NO new frequencies, whereas nonlinear distortion generates brand-new frequency components not present in the input.',
-      },
-      {
-        id: 'c',
-        text: 'Linear distortion only occurs at huge input voltages, whereas nonlinear distortion occurs only at tiny signals.',
-      },
-      {
-        id: 'd',
-        text: 'Linear distortion cannot change the shape of a square wave.',
-      },
-    ],
-    correctId: 'b',
-    explanation:
-      'A linear system can only scale amplitudes or shift phases of frequencies already present in the input—it can **never** create new frequencies. Only **nonlinear** elements generate harmonics (`2f1, 3f1`) and intermodulation spurs (`f1 ± f2`).',
-  },
-  {
-    id: 't13-q3',
-    prompt:
-      'When a pure sine wave enters a symmetrically clipped amplifier (both top and bottom peaks clipped equally), which harmonics dominate the output spectrum?',
-    options: [
-      { id: 'a', text: 'Only even harmonics (`D2, D4`)' },
-      { id: 'b', text: 'Predominantly odd harmonics (`D3, D5`), while even harmonics cancel out' },
-      { id: 'c', text: 'Only DC offset (`0 Hz`) with zero AC harmonics' },
-      { id: 'd', text: 'Sub-harmonics (`f1 / 2`) below the fundamental' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Because symmetric clipping preserves odd-function half-wave symmetry (`v(-t) = -v(t)`), all **even harmonics (`D2, D4`) vanish** and **odd harmonics (`D3, D5, ...`)** dominate—the exact same symmetry reason balanced push-pull amplifiers cancel 2nd-harmonic distortion.',
-  },
-  {
-    id: 't13-q4',
-    prompt:
-      'Two close radio channels (`f1 = 10.0 MHz`, `f2 = 10.1 MHz`) pass through a nonlinear amplifier. Why are 3rd-order Intermodulation Distortion (IMD) products (`9.9 MHz`, `10.2 MHz`) far harder to remove than harmonics (`20.0 MHz`)?',
-    options: [
-      { id: 'a', text: 'Because harmonics have higher voltage amplitude than the fundamental signal.' },
-      { id: 'b', text: 'Because `9.9 MHz` and `10.2 MHz` sit right inside the operating passband beside the wanted channels, so narrowing the output filter also cuts the wanted signals.' },
-      { id: 'c', text: 'Because Intermodulation Distortion (IMD) is a form of linear distortion that cannot be measured.' },
-      { id: 'd', text: 'Because bandpass filters can only block frequencies below `1 MHz`.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Harmonics like `2f1 = 20.0 MHz` sit far outside the `9.8–10.3 MHz` bandpass doorway and are blocked effortlessly. By contrast, `2f1 − f2 = 9.9 MHz` and `2f2 − f1 = 10.2 MHz` stand shoulder-to-shoulder inside the passband—shrinking a real filter to block them cuts straight into `10.0 MHz` and `10.1 MHz` too.',
-  },
-];
-
 export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
   onAskTutor,
 }) => {
@@ -174,14 +89,6 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
 
   // Step 04 two-tone IMD bandpass filter doorway state
   const [imdFilterMode, setImdFilterMode] = useState<'normal' | 'tight'>('normal');
-
-  // Section 04 mini concept check state
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = TOPIC3_QUESTIONS.reduce(
-    (sum, q) => sum + (answers[q.id] === q.correctId ? 1 : 0),
-    0
-  );
 
   const applyPreset = (p: LabPreset) => {
     setActivePresetId(p.id);
@@ -397,38 +304,6 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
           Ask AI Tutor about Topic 1.3
         </button>
       </div>
-
-      {/* ==================== 5-STEP LECTURE FLOW STRIP ==================== */}
-      <nav
-        aria-label="Topic 1.3 classroom flow"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"
-      >
-        {[
-          { id: 't13-step1', step: 'STEP 1', title: 'What Is Distortion?' },
-          { id: 't13-step2', step: 'STEP 2', title: 'Linear (Amplitude & Phase)' },
-          { id: 't13-step3', step: 'STEP 3', title: 'Nonlinear: Harmonics (THD)' },
-          { id: 't13-step4', step: 'STEP 4', title: 'Nonlinear: Two-Tone (IMD)' },
-          { id: 't13-step5', step: 'STEP 5', title: 'Classroom Mastery Check' },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() =>
-              document
-                .getElementById(item.id)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-            className="text-left rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
-          >
-            <div className="text-[11px] font-mono font-bold text-indigo-600">
-              {item.step}
-            </div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 truncate">
-              {item.title}
-            </div>
-          </button>
-        ))}
-      </nav>
 
       {/* ====================================================================
        * STEP 01: WHAT IS DISTORTION? (LINEAR VS. NONLINEAR ROADMAP)
@@ -1507,119 +1382,6 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * STEP 05: TOPIC 1.3 CLASSROOM CONCEPT CHECK
-       * ==================================================================*/}
-      <section id="t13-step5" className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 05 · CLASSROOM WRAP-UP &amp; CONCEPT CHECK
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              Topic 1.3 Mastery Check ({correctCount} / {TOPIC3_QUESTIONS.length} Correct)
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Poll the class on each question before selecting an option to reveal the step-by-step verification.
-            </p>
-          </div>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Check
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {TOPIC3_QUESTIONS.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isAnswered = Boolean(chosen);
-            const isCorrect = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-                    <span className="font-mono text-indigo-600 mr-2">Q0{idx + 1}.</span>
-                    <RichMathText text={q.prompt} inline />
-                  </div>
-                  {isAnswered && (
-                    <span
-                      className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 ${
-                        isCorrect ? 'text-emerald-700' : 'text-rose-700'
-                      }`}
-                    >
-                      {isCorrect ? (
-                        <>
-                          <CheckCircle2 className="w-4 h-4" />
-                          Correct
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-4 h-4" />
-                          Review
-                        </>
-                      )}
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {q.options.map((opt) => {
-                    const isPicked = chosen === opt.id;
-                    const isRight = opt.id === q.correctId;
-                    let cls =
-                      'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-800';
-                    if (isAnswered) {
-                      if (isRight) {
-                        cls = 'bg-emerald-50/80 border-emerald-500 text-emerald-950';
-                      } else if (isPicked && !isRight) {
-                        cls = 'bg-rose-50/80 border-rose-400 text-rose-950';
-                      } else {
-                        cls = 'bg-slate-50 border-slate-200 text-slate-500';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm transition-colors flex items-start gap-2.5 ${cls}`}
-                      >
-                        <span className="font-mono font-bold uppercase text-xs mt-0.5 shrink-0">
-                          {opt.id}.
-                        </span>
-                        <span className="flex-1 leading-snug">
-                          <RichMathText text={opt.text} inline />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {isAnswered && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <strong className="text-slate-900">Explanation: </strong>
-                    <RichMathText text={q.explanation} inline />
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>

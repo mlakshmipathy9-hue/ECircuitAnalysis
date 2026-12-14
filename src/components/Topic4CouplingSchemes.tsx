@@ -8,9 +8,7 @@ import {
   Flame,
   Layers,
   MessageSquare,
-  RotateCcw,
   SlidersHorizontal,
-  XCircle,
   Zap,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
@@ -203,73 +201,6 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     rc: 'Poor (`µF` capacitors consume huge silicon area)',
     transformer: 'Impossible on standard silicon chips',
     direct: 'Universal standard for Op-Amps & analog ICs',
-  },
-];
-
-interface ConceptCheckQ {
-  id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
-  correctId: string;
-  explanation: string;
-}
-
-const TOPIC4_QUESTIONS: ConceptCheckQ[] = [
-  {
-    id: 'q1-dc-sensor',
-    prompt:
-      'A biomedical engineer must amplify a slow `0.05 Hz` to `2 Hz` sensor signal (nearly DC). Which coupling scheme is mandatory between stages?',
-    options: [
-      { id: 'a', label: 'RC coupling with a small `0.1 µF` capacitor' },
-      { id: 'b', label: 'Transformer coupling with a `10:1` turns ratio' },
-      { id: 'c', label: 'Direct (DC) coupling using balanced differential stages' },
-      { id: 'd', label: 'Any coupling scheme works equally well at `0 Hz`' },
-    ],
-    correctId: 'c',
-    explanation:
-      'At `f → 0 Hz`, an RC coupling capacitor becomes an open circuit (`XC → ∞`) and a transformer produces zero induced secondary voltage (no changing magnetic flux). Only **Direct Coupling** passes DC and ultra-low frequencies without attenuation.',
-  },
-  {
-    id: 'q2-xfmr-turns',
-    prompt:
-      'An output transistor requires an effective collector load of `R\'L = 2 kΩ` for maximum power transfer, but must drive an `RL = 8 Ω` loudspeaker. What transformer turns ratio `a = N1 / N2` is required?',
-    options: [
-      { id: 'a', label: '`a = 250 : 1`' },
-      { id: 'b', label: '`a ≈ 15.8 : 1` (since `√(2000 / 8) = √250 ≈ 15.8`)' },
-      { id: 'c', label: '`a = 8 : 1`' },
-      { id: 'd', label: '`a = 4 : 1`' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Impedance reflects by the square of the turns ratio: `R\'L = (N1 / N2)² · RL = a² · RL`. Solving for `a` gives `a = √(R\'L / RL) = √(2000 / 8) = √250 ≈ 15.8 : 1`.',
-  },
-  {
-    id: 'q3-rc-cap',
-    prompt:
-      'In a 2-stage RC-coupled amplifier, if you double the coupling capacitor `CC` from `4.7 µF` to `10 µF` (keeping `RC1` and `Ri2` fixed), what happens to the lower cutoff frequency `fL`?',
-    options: [
-      { id: 'a', label: '`fL` roughly doubles, cutting off more bass frequencies.' },
-      { id: 'b', label: '`fL` roughly halves, extending the amplifier’s low-frequency response.' },
-      { id: 'c', label: 'Midband gain `Avmid` doubles.' },
-      { id: 'd', label: 'The upper cutoff frequency `fH` halves.' },
-    ],
-    correctId: 'b',
-    explanation:
-      'Because `fL = 1 / [2π · (RC1 + Ri2) · CC]`, increasing `CC` lowers `fL` inversely—allowing lower bass frequencies to pass before capacitive reactance `XC` rolls off the gain. Midband gain and `fH` remain unaffected.',
-  },
-  {
-    id: 'q4-ic-direct',
-    prompt:
-      'Why do monolithic Operational Amplifiers (ICs) rely almost exclusively on Direct Coupling, and what major drawback must their designers overcome?',
-    options: [
-      { id: 'a', label: 'Capacitors & inductors take huge silicon area; drawback is amplified DC thermal drift (`ΔVBE`).' },
-      { id: 'b', label: 'Direct coupling gives galvanic isolation; drawback is transformer core hum.' },
-      { id: 'c', label: 'Direct coupling blocks DC bias automatically; drawback is poor bass response.' },
-      { id: 'd', label: 'Direct coupling lowers power consumption; drawback is inability to amplify AC.' },
-    ],
-    correctId: 'a',
-    explanation:
-      'Large microfarad capacitors and magnetic transformers cannot fit on a silicon die, making **Direct Coupling** mandatory for ICs. Its main challenge—amplified thermal DC drift (`ΔVBE ≈ −2 mV/°C`)—is solved using matched differential-pair input stages.',
   },
 ];
 
@@ -816,9 +747,6 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
   const [tempRiseC, setTempRiseC] = useState<number>(25); // Direct coupling ΔT in °C
   const [diffPairStab, setDiffPairStab] = useState<boolean>(false); // Differential pair stabilization
 
-  // Concept Check state
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-
   const schemeSpec =
     COUPLING_SCHEMES.find((s) => s.id === activeScheme) ?? COUPLING_SCHEMES[0];
 
@@ -922,11 +850,6 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
     };
   }, [rcPhysics]);
 
-  const answeredCount = Object.keys(answers).length;
-  const correctCount = TOPIC4_QUESTIONS.filter(
-    (q) => answers[q.id] === q.correctId
-  ).length;
-
   return (
     <div className="space-y-8">
       {/* ==================== PAGE HERO HEADER ==================== */}
@@ -953,37 +876,6 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
           Ask AI Tutor about Topic 1.4
         </button>
       </div>
-
-      {/* ==================== 4-STEP LECTURE FLOW STRIP ==================== */}
-      <nav
-        aria-label="Topic 1.4 classroom flow"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2.5"
-      >
-        {[
-          { id: 't14-step1', step: 'STEP 1', title: 'Why Coupling & 3 Schemes' },
-          { id: 't14-step2', step: 'STEP 2', title: 'Circuit & Frequency Lab' },
-          { id: 't14-step3', step: 'STEP 3', title: 'Matching & Full Matrix' },
-          { id: 't14-step4', step: 'STEP 4', title: 'Classroom Concept Check' },
-        ].map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() =>
-              document
-                .getElementById(item.id)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
-            className="text-left rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
-          >
-            <div className="text-[11px] font-mono font-bold text-indigo-600">
-              {item.step}
-            </div>
-            <div className="text-xs sm:text-sm font-semibold text-slate-900 mt-0.5 truncate">
-              {item.title}
-            </div>
-          </button>
-        ))}
-      </nav>
 
       {/* ====================================================================
        * STEP 01: WHY COUPLING IS NEEDED + THE 3 CLASSIC COUPLING SCHEMES
@@ -1769,108 +1661,6 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
               <MathFormula formula="a = √(Ro / RL)" className="text-amber-300" />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ====================================================================
-       * STEP 04: TOPIC 1.4 CLASSROOM CONCEPT CHECK
-       * ==================================================================*/}
-      <section id="t14-step4" className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 04 · CLASSROOM WRAP-UP &amp; CONCEPT CHECK
-            </p>
-            <h3 className="text-lg font-bold text-slate-900">
-              Topic 1.4 Mastery Check ({correctCount} / {TOPIC4_QUESTIONS.length} Correct)
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Poll the class on each question before selecting an option to reveal the step-by-step verification.
-            </p>
-          </div>
-          {answeredCount > 0 && (
-            <button
-              type="button"
-              onClick={() => setAnswers({})}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Check
-            </button>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {TOPIC4_QUESTIONS.map((q, idx) => {
-            const chosen = answers[q.id];
-            const isCorrect = chosen === q.correctId;
-
-            return (
-              <div
-                key={q.id}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3"
-              >
-                <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-                  <span className="font-mono text-indigo-600 mr-2">Q{idx + 1}.</span>
-                  <RichMathText text={q.prompt} inline />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {q.options.map((opt) => {
-                    const selected = chosen === opt.id;
-                    const showRight = chosen && opt.id === q.correctId;
-                    const showWrong = selected && opt.id !== q.correctId;
-
-                    let btnStyle =
-                      'border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
-                    if (showRight) {
-                      btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
-                    } else if (showWrong) {
-                      btnStyle = 'border-rose-400 bg-rose-50 text-rose-950';
-                    }
-
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() =>
-                          setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                        }
-                        className={`text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-start gap-2 ${btnStyle}`}
-                      >
-                        <span className="font-mono font-bold uppercase text-[11px] mt-0.5 shrink-0">
-                          {opt.id})
-                        </span>
-                        <span className="leading-snug">
-                          <RichMathText text={opt.label} inline />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {chosen && (
-                  <div
-                    className={`rounded-lg px-3.5 py-2.5 text-xs leading-relaxed flex items-start gap-2 ${
-                      isCorrect
-                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-950'
-                        : 'bg-rose-50 border border-rose-200 text-rose-950'
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    )}
-                    <div>
-                      <strong>{isCorrect ? 'Correct! ' : 'Check again: '}</strong>
-                      <RichMathText text={q.explanation} inline />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
         </div>
       </section>
     </div>
