@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Cpu,
+  RotateCcw,
   TrendingDown,
   Zap,
 } from 'lucide-react';
@@ -56,24 +57,24 @@ const StepBlock: React.FC<StepBlockProps> = ({
       badge: 'bg-slate-800 text-white',
     },
     indigo: {
-      border: 'border-indigo-200',
-      bg: 'bg-indigo-50/45',
-      badge: 'bg-indigo-600 text-white',
+      border: 'border-slate-200',
+      bg: 'bg-slate-50/70',
+      badge: 'bg-[#1e3a5f] text-white',
     },
     emerald: {
-      border: 'border-emerald-200',
-      bg: 'bg-emerald-50/45',
-      badge: 'bg-emerald-700 text-white',
+      border: 'border-slate-200',
+      bg: 'bg-slate-50/70',
+      badge: 'bg-[#1e3a5f] text-white',
     },
     amber: {
-      border: 'border-amber-200',
-      bg: 'bg-amber-50/45',
-      badge: 'bg-amber-600 text-white',
+      border: 'border-slate-200',
+      bg: 'bg-slate-50/70',
+      badge: 'bg-[#1e3a5f] text-white',
     },
     sky: {
-      border: 'border-sky-200',
-      bg: 'bg-sky-50/45',
-      badge: 'bg-sky-700 text-white',
+      border: 'border-slate-200',
+      bg: 'bg-slate-50/70',
+      badge: 'bg-[#1e3a5f] text-white',
     },
   };
 
@@ -445,136 +446,6 @@ const TheveninDcEquivalentSvg: React.FC = () => (
     <line x1="230" y1="182" x2="230" y2="202" stroke="#0f172a" strokeWidth="1.8" />
     <text x="236" y="143" fill="#475569" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       ↓{renderSvgNotation('IE', 8.8)}
-    </text>
-  </svg>
-);
-
-/* ============================================================================
- * SVG 1D: SMALL-SIGNAL TANGENT SLOPE AT Q-POINT -> HYBRID-π PARAMETERS
- * ==========================================================================*/
-const SmallSignalSlopeSvg: React.FC = () => (
-  <svg
-    viewBox="0 0 540 198"
-    className="w-full h-auto block"
-    role="img"
-    aria-label="Exponential BJT collector current versus base-emitter voltage curve showing how a tiny AC signal v-pi moves along the tangent slope gm at the DC Q-point to form the hybrid-pi small-signal model"
-  >
-    {/* LEFT PANEL: EXPONENTIAL iC vs vBE CURVE */}
-    <rect x="6" y="6" width="292" height="186" rx="9" fill="#ffffff" stroke="#c7d2fe" strokeWidth="1.3" />
-    <text x="152" y="23" textAnchor="middle" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      WHY DC {renderSvgNotation('IC', 9.5)} SETS AC {renderSvgNotation('gm', 9.5)} (TANGENT SLOPE AT Q)
-    </text>
-
-    {/* Axes */}
-    <line x1="54" y1="158" x2="282" y2="158" stroke="#334155" strokeWidth="1.6" />
-    <line x1="54" y1="34" x2="54" y2="158" stroke="#334155" strokeWidth="1.6" />
-    <polygon points="50,38 58,38 54,30" fill="#334155" />
-    <polygon points="278,154 278,162 286,158" fill="#334155" />
-    <text x="46" y="42" textAnchor="end" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('iC', 9.5)}
-    </text>
-    <text x="278" y="173" textAnchor="end" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vBE', 9.5)}
-    </text>
-
-    {/* Exponential curve */}
-    <path
-      d="M 60 156 C 122 155, 162 138, 192 94 C 210 68, 224 48, 238 33"
-      fill="none"
-      stroke="#0f172a"
-      strokeWidth="2.2"
-    />
-
-    {/* Tangent line at Q (192, 94) */}
-    <line x1="154" y1="145" x2="234" y2="38" stroke="#4f46e5" strokeWidth="2" strokeDasharray="5 3" />
-
-    {/* Dashed Q-point coordinates */}
-    <line x1="54" y1="94" x2="192" y2="94" stroke="#d97706" strokeWidth="1.2" strokeDasharray="3 3" />
-    <line x1="192" y1="94" x2="192" y2="158" stroke="#d97706" strokeWidth="1.2" strokeDasharray="3 3" />
-    <text x="48" y="97" textAnchor="end" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('IC', 9.5)}
-    </text>
-    <text x="192" y="172" textAnchor="middle" fill="#b45309" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('VBE', 9)} (0.7 V)
-    </text>
-
-    {/* Small-signal rise/run triangle on tangent */}
-    <line x1="192" y1="94" x2="215" y2="94" stroke="#0284c7" strokeWidth="2.2" />
-    <line x1="215" y1="94" x2="215" y2="63" stroke="#059669" strokeWidth="2.2" />
-    <text x="206" y="107" textAnchor="middle" fill="#0369a1" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vπ', 9)}
-    </text>
-    <text x="220" y="81" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('ic = gm·vπ', 9)}
-    </text>
-
-    {/* Q-Point Dot */}
-    <circle cx="192" cy="94" r="4.6" fill="#d97706" stroke="#ffffff" strokeWidth="1.4" />
-    <text x="183" y="85" textAnchor="end" fill="#92400e" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Q-Point
-    </text>
-
-    {/* Slope note */}
-    <text x="64" y="56" fill="#4338ca" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Slope at Q:
-    </text>
-    <text x="64" y="69" fill="#312e81" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('gm = ic / vπ = IC / VT', 9.2)}
-    </text>
-
-    {/* RIGHT PANEL: RESULTING HYBRID-π AC MODEL */}
-    <rect x="308" y="6" width="226" height="186" rx="9" fill="#eef2ff" fillOpacity="0.65" stroke="#a5b4fc" strokeWidth="1.3" />
-    <text x="421" y="23" textAnchor="middle" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      LINEAR AC HYBRID-π MODEL
-    </text>
-
-    {/* Emitter common rail */}
-    <line x1="322" y1="156" x2="520" y2="156" stroke="#334155" strokeWidth="1.8" />
-    <text x="421" y="170" textAnchor="middle" fill="#475569" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Emitter (E)
-    </text>
-
-    {/* Base terminal -> rπ */}
-    <circle cx="332" cy="64" r="3.4" fill="#4f46e5" />
-    <text x="332" y="53" textAnchor="middle" fill="#4f46e5" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      B
-    </text>
-    <line x1="332" y1="64" x2="362" y2="64" stroke="#4f46e5" strokeWidth="1.8" />
-    <line x1="362" y1="64" x2="362" y2="86" stroke="#4f46e5" strokeWidth="1.8" />
-    <rect x="353" y="86" width="18" height="38" rx="3" fill="#ffffff" stroke="#4f46e5" strokeWidth="1.8" />
-    <line x1="362" y1="124" x2="362" y2="156" stroke="#4f46e5" strokeWidth="1.8" />
-    <text x="378" y="102" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('rπ', 9.5)}
-    </text>
-    <text x="378" y="116" fill="#4f46e5" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      +{renderSvgNotation('vπ', 8.8)}−
-    </text>
-
-    {/* Dependent current source gm·vπ */}
-    <line x1="436" y1="64" x2="436" y2="84" stroke="#059669" strokeWidth="1.8" />
-    <polygon points="436,84 452,104 436,124 420,104" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-    <line x1="436" y1="93" x2="436" y2="114" stroke="#059669" strokeWidth="1.8" />
-    <polygon points="432,110 440,110 436,117" fill="#059669" />
-    <line x1="436" y1="124" x2="436" y2="156" stroke="#059669" strokeWidth="1.8" />
-    <text x="436" y="53" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('gm·vπ', 9.5)}
-    </text>
-
-    {/* Collector bus + ro */}
-    <line x1="436" y1="64" x2="512" y2="64" stroke="#059669" strokeWidth="1.8" />
-    <line x1="484" y1="64" x2="484" y2="86" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3 2" />
-    <rect x="476" y="86" width="16" height="38" rx="3" fill="#ffffff" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3 2" />
-    <line x1="484" y1="124" x2="484" y2="156" stroke="#64748b" strokeWidth="1.5" strokeDasharray="3 2" />
-    <text x="498" y="109" fill="#475569" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('ro', 9.2)}
-    </text>
-    <circle cx="512" cy="64" r="3.4" fill="#059669" />
-    <text x="512" y="53" textAnchor="middle" fill="#059669" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      C
-    </text>
-
-    <text x="421" y="185" textAnchor="middle" fill="#4338ca" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      All 3 AC values come directly from DC {renderSvgNotation('IC', 8.5)}!
     </text>
   </svg>
 );
@@ -1682,6 +1553,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
   const [primaryMode, setPrimaryMode] = useState<PrimaryAnalysisId>('dc');
   const [acSubTab, setAcSubTab] = useState<AcSubTabId>('midband');
   const [showUnbypassedDiagram, setShowUnbypassedDiagram] = useState<boolean>(false);
+  const [revealedDcStages, setRevealedDcStages] = useState<number>(1);
 
   React.useEffect(() => {
     if (!requestedMode) return;
@@ -1713,14 +1585,11 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
       className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
     >
       {/* Header + Primary 2-Part Switcher (DC Analysis vs AC Analysis) */}
-      <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 space-y-4">
+      <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-              STEP 02 · DC ANALYSIS &amp; AC ANALYSIS
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              DC Analysis and AC Analysis of the RC-Coupled BJT Amplifier
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              2. Theory and Derivations: DC and AC Analysis
             </h3>
             <p className="mt-1 text-sm text-slate-600 max-w-3xl">
               Follow the complete two-part engineering analysis: first solve the <strong>DC Analysis</strong> (biasing &amp; Q-point), then perform the <strong>AC Analysis</strong> (midband small-signal gain, <MathFormula formula="Ri, Ro" />, and low/high cutoff frequencies <MathFormula formula="fL, fH" />).
@@ -1741,8 +1610,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             onClick={() => setPrimaryMode('dc')}
             className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
               primaryMode === 'dc'
-                ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
-                : 'bg-white text-slate-800 border-slate-200 hover:border-amber-300 hover:bg-amber-50/40'
+                ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-[#1e3a5f]/40 hover:bg-slate-50'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1752,8 +1621,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               <span
                 className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
                   primaryMode === 'dc'
-                    ? 'bg-amber-700/80 text-amber-50'
-                    : 'bg-amber-100 text-amber-800'
+                    ? 'bg-[#142944] text-slate-100'
+                    : 'bg-slate-100 text-[#1e3a5f]'
                 }`}
               >
                 f = 0 Hz
@@ -1761,7 +1630,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             </div>
             <p
               className={`mt-0.5 text-xs ${
-                primaryMode === 'dc' ? 'text-amber-50' : 'text-slate-500'
+                primaryMode === 'dc' ? 'text-slate-200' : 'text-slate-500'
               }`}
             >
               DC equivalent circuit, Thévenin bias (<MathFormula formula="VTh, RTh" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />), and Q-point (<MathFormula formula="ICQ, VCEQ" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />)
@@ -1775,8 +1644,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             onClick={() => setPrimaryMode('ac')}
             className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
               primaryMode === 'ac'
-                ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
+                ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-[#1e3a5f]/40 hover:bg-slate-50'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1786,8 +1655,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               <span
                 className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
                   primaryMode === 'ac'
-                    ? 'bg-indigo-700/80 text-indigo-50'
-                    : 'bg-indigo-100 text-indigo-800'
+                    ? 'bg-[#142944] text-slate-100'
+                    : 'bg-slate-100 text-[#1e3a5f]'
                 }`}
               >
                 Small-Signal
@@ -1795,7 +1664,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             </div>
             <p
               className={`mt-0.5 text-xs ${
-                primaryMode === 'ac' ? 'text-indigo-50' : 'text-slate-500'
+                primaryMode === 'ac' ? 'text-slate-200' : 'text-slate-500'
               }`}
             >
               Midband Hybrid-π (<MathFormula formula="Ri, Ro, Avmid, Avs" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) + Low (<MathFormula formula="fL" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) &amp; High (<MathFormula formula="fH" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) Frequency
@@ -1848,7 +1717,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 sm:p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-indigo-600 text-white shrink-0">
+                  <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1e3a5f] text-white shrink-0">
                     1.1
                   </span>
                   <h4 className="text-sm sm:text-base font-bold text-slate-900">
@@ -1861,11 +1730,11 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                The <strong>Quiescent Point (Q-point)</strong>—also called the <em>quiet</em> or <em>no-signal</em> operating point—is the steady Direct Current (DC) operating point of a transistor when <strong>no Alternating Current (AC) input signal</strong> is applied (<MathFormula formula="vi = 0" />). It is represented by the coordinate pair{' '}
-                <MathFormula formula="Q = (ICQ, VCEQ)" /> on the Common-Emitter (CE) output characteristics, where{' '}
-                <MathFormula formula="ICQ" /> is the steady DC collector current and{' '}
-                <MathFormula formula="VCEQ" /> is the steady DC collector–emitter voltage (written simply as{' '}
-                <MathFormula formula="IC" /> and <MathFormula formula="VCE" /> in the bias steps below).
+                The <strong>Quiescent Point (Q-point)</strong>—also called the <em>quiet</em> or <em>no-signal</em> operating point—is the steady Direct Current (DC) operating point of a transistor when <strong>no Alternating Current (AC) input signal</strong> is applied (<MathFormula formula="vi = 0" />). It is written in standard notation as{' '}
+                <MathFormula formula="Q = (ICQ, VCEQ)" />, where{' '}
+                <MathFormula formula="ICQ" /> is the <strong>quiescent collector current</strong> and{' '}
+                <MathFormula formula="VCEQ" /> is the <strong>quiescent collector–emitter voltage</strong> (written simply as{' '}
+                <MathFormula formula="IC" /> and <MathFormula formula="VCE" /> in the bias steps below). On the DC load-line graph, <MathFormula formula="VCE" /> is plotted along the horizontal (X) axis and <MathFormula formula="IC" /> along the vertical (Y) axis, so the plotted Q-point coordinates correspond to <MathFormula formula="(VCEQ, ICQ)" /> in <MathFormula formula="(X, Y)" /> order.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
@@ -1880,7 +1749,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               </div>
             </div>
 
-            {/* Full-Width 3-Stage Visual Transformation from Basic Circuit -> DC Equivalent */}
+            {/* Full-Width 3-Stage Visual Transformation from Basic Circuit -> DC Equivalent (Revealed 1 by 1) */}
             <div className="rounded-xl border border-amber-200 bg-amber-50/35 p-4 sm:p-5 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="text-xs font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
@@ -1888,11 +1757,45 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   1.2 HOW THE DC EQUIVALENT CIRCUIT IS DERIVED FROM THE BASIC AMPLIFIER (3 STAGES)
                 </div>
                 <span className="text-[11px] font-mono text-amber-800">
-                  Superposition at <MathFormula formula="f = 0 Hz" className="text-amber-900" />
+                  Superposition at <MathFormula formula="f = 0 Hz" className="text-amber-900" /> · Stage {revealedDcStages} of 3
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+              {/* 3-Stage Progress Strip */}
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { stage: 1, label: 'Stage A: Basic + DC Rules' },
+                  { stage: 2, label: 'Stage B: Raw DC Divider' },
+                  { stage: 3, label: 'Stage C: Thévenin Equivalent' },
+                ].map((item) => {
+                  const isRevealed = revealedDcStages >= item.stage;
+                  const isCurrent = revealedDcStages === item.stage;
+                  return (
+                    <button
+                      key={item.stage}
+                      type="button"
+                      onClick={() => setRevealedDcStages(item.stage)}
+                      className={`px-2.5 py-1.5 rounded border text-left text-[11px] font-semibold transition-colors ${
+                        isCurrent
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
+                          : isRevealed
+                            ? 'bg-white text-[#102a4c] border-amber-300 hover:bg-amber-50'
+                            : 'bg-white/60 text-slate-400 border-slate-200 hover:border-amber-300 hover:text-slate-600'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className={`grid gap-4 items-stretch ${
+                  revealedDcStages <= 2
+                    ? 'grid-cols-1 lg:grid-cols-2'
+                    : 'grid-cols-1 lg:grid-cols-3'
+                }`}
+              >
                 {/* Stage 1 */}
                 <div className="rounded-xl bg-white border border-amber-200/80 p-3.5 flex flex-col justify-between space-y-2.5">
                   <div className="space-y-2">
@@ -1911,239 +1814,250 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   </p>
                 </div>
 
-                {/* Stage 2 */}
-                <div className="rounded-xl bg-white border border-amber-200/80 p-3.5 flex flex-col justify-between space-y-2.5">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900">
-                        Stage B: Raw DC Divider Circuit
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-indigo-700">
-                        Thévenin Cut
-                      </span>
+                {/* Component Fate Summary — shown next to Stage A circuit only when Stage A is selected */}
+                {revealedDcStages === 1 && (
+                  <div className="rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col">
+                    <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-mono font-bold text-slate-800 uppercase">
+                      What Happens to Each Part at DC (f = 0 Hz)?
                     </div>
-                    <VoltageDividerDcSvg />
+                    <div className="flex-1 flex flex-col divide-y divide-slate-200 text-xs">
+                      <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="font-mono font-bold text-slate-900 shrink-0">
+                          <MathFormula formula="vi" />
+                        </span>
+                        <span className="text-slate-600 text-right">
+                          Zeroed (<MathFormula formula="0 V" />) &amp; isolated by open <MathFormula formula="CC1" />
+                        </span>
+                      </div>
+                      <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="font-mono font-bold text-rose-700 shrink-0">
+                          <MathFormula formula="CC1, CC2" className="text-rose-700" />
+                        </span>
+                        <span className="text-slate-600 text-right">
+                          <strong>Open circuits</strong> (<MathFormula formula="XC = ∞" />); disconnect source &amp; <MathFormula formula="RL" />
+                        </span>
+                      </div>
+                      <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="font-mono font-bold text-rose-700 shrink-0">
+                          <MathFormula formula="CE" className="text-rose-700" />
+                        </span>
+                        <span className="text-slate-600 text-right">
+                          <strong>Open circuit</strong>; leaves <MathFormula formula="RE" /> active for DC stability
+                        </span>
+                      </div>
+                      <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="font-mono font-bold text-slate-500 shrink-0">
+                          <MathFormula formula="RL" className="text-slate-500" />
+                        </span>
+                        <span className="text-slate-600 text-right">
+                          Removed from DC circuit (carries <MathFormula formula="0 mA" /> DC)
+                        </span>
+                      </div>
+                      <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3 bg-amber-50/40">
+                        <span className="font-mono font-bold text-amber-900 shrink-0">
+                          <MathFormula formula="R1, R2, +VCC" className="text-amber-900" />
+                        </span>
+                        <span className="text-slate-700 text-right">
+                          Reduced via Thévenin into <MathFormula formula="VTh" /> &amp; <MathFormula formula="RTh" />
+                        </span>
+                      </div>
+                      <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3 bg-emerald-50/40">
+                        <span className="font-mono font-bold text-emerald-900 shrink-0">
+                          <MathFormula formula="Q1, RC, RE" className="text-emerald-900" />
+                        </span>
+                        <span className="text-slate-700 text-right">
+                          Remain intact to set Q-point (<MathFormula formula="IC, VCE" />)
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
-                    Erasing the open branches leaves only <MathFormula formula="+VCC, R1, R2, Q1, RC" />, and <MathFormula formula="RE" />. Make a Thévenin cut just left of the Base (<MathFormula formula="B" />).
-                  </p>
-                </div>
+                )}
+
+                {/* Stage 2 */}
+                {revealedDcStages >= 2 && (
+                  <div className="rounded-xl bg-white border border-amber-200/80 p-3.5 flex flex-col justify-between space-y-2.5">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900">
+                          Stage B: Raw DC Divider Circuit
+                        </span>
+                        <span className="text-[10px] font-mono font-bold text-indigo-700">
+                          Thévenin Cut
+                        </span>
+                      </div>
+                      <VoltageDividerDcSvg />
+                    </div>
+                    <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                      Erasing the open branches leaves only <MathFormula formula="+VCC, R1, R2, Q1, RC" />, and <MathFormula formula="RE" />. Make a Thévenin cut just left of the Base (<MathFormula formula="B" />).
+                    </p>
+                  </div>
+                )}
 
                 {/* Stage 3 */}
-                <div className="rounded-xl bg-white border border-amber-200/80 p-3.5 flex flex-col justify-between space-y-2.5">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900">
-                        Stage C: Thévenin DC Equivalent
-                      </span>
-                      <span className="text-[10px] font-mono font-bold text-emerald-700">
-                        KVL Ready
-                      </span>
+                {revealedDcStages >= 3 && (
+                  <div className="rounded-xl bg-white border border-amber-200/80 p-3.5 flex flex-col justify-between space-y-2.5">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900">
+                          Stage C: Thévenin DC Equivalent
+                        </span>
+                        <span className="text-[10px] font-mono font-bold text-emerald-700">
+                          KVL Ready
+                        </span>
+                      </div>
+                      <TheveninDcEquivalentSvg />
                     </div>
-                    <TheveninDcEquivalentSvg />
+                    <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                      Replace <MathFormula formula="R1, R2, +VCC" /> with <MathFormula formula="VTh" /> and <MathFormula formula="RTh" />. Now write <strong>Loop 1</strong> for <MathFormula formula="IB, IC" /> and <strong>Loop 2</strong> for <MathFormula formula="VCE" />.
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
-                    Replace <MathFormula formula="R1, R2, +VCC" /> with <MathFormula formula="VTh" /> and <MathFormula formula="RTh" />. Now write <strong>Loop 1</strong> for <MathFormula formula="IB, IC" /> and <strong>Loop 2</strong> for <MathFormula formula="VCE" />.
-                  </p>
+                )}
+              </div>
+
+              {/* Bottom Stage-by-Stage Reveal Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-amber-200/70">
+                <div className="flex items-center gap-2">
+                  {revealedDcStages > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setRevealedDcStages((prev) => Math.max(1, prev - 1))}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      Hide Stage {revealedDcStages === 3 ? 'C' : 'B'}
+                    </button>
+                  )}
+                  {revealedDcStages > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setRevealedDcStages(1)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Reset
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 ml-auto">
+                  {revealedDcStages < 3 && (
+                    <button
+                      type="button"
+                      onClick={() => setRevealedDcStages(3)}
+                      className="px-3 py-1.5 rounded border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    >
+                      Show All 3 Stages
+                    </button>
+                  )}
+                  {revealedDcStages < 3 ? (
+                    <button
+                      type="button"
+                      onClick={() => setRevealedDcStages((prev) => Math.min(3, prev + 1))}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#1e3a5f] text-white text-xs font-semibold hover:bg-[#162d4b] transition-colors"
+                    >
+                      {revealedDcStages === 1
+                        ? 'Reveal Stage B: Raw DC Divider'
+                        : 'Reveal Stage C: Thévenin Equivalent'}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <span className="text-xs font-semibold text-emerald-800">
+                      All 3 derivation stages revealed
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              {/* Left (7 cols): Complete 5-Step DC Derivation */}
-              <div className="xl:col-span-7 space-y-3.5">
-                <StepBlock
-                  number="Step 1"
-                  title="Derive the DC Equivalent Circuit from the Basic Circuit (Superposition)"
-                  accent="amber"
-                >
-                  <p>
-                    Because the basic amplifier contains both a DC supply (<MathFormula formula="+VCC" />) and an AC signal (<MathFormula formula="vi" />), apply the <strong>Superposition Theorem</strong> for the DC pass (<MathFormula formula="f = 0 Hz" />):
-                  </p>
-                  <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
-                    <li>
-                      <strong>Rule 1 — Turn Off AC Input:</strong> Set the small-signal input voltage source <MathFormula formula="vi = 0 V" /> (replace with a short to ground).
-                    </li>
-                    <li>
-                      <strong>Rule 2 — Open-Circuit All Capacitors:</strong> Capacitive reactance is <MathFormula formula="XC = 1 / (2πf·C)" />. At <MathFormula formula="f = 0 Hz" />, <MathFormula formula="XC → ∞ Ω" />, so <MathFormula formula="CC1" />, <MathFormula formula="CC2" />, and <MathFormula formula="CE" /> become <strong>open circuits</strong>.
-                    </li>
-                    <li>
-                      <strong>Rule 3 — Erase Disconnected Branches:</strong> Opening <MathFormula formula="CC1" /> isolates the input source <MathFormula formula="vi" />; opening <MathFormula formula="CC2" /> isolates the external load <MathFormula formula="RL" /> (zero DC current flows in <MathFormula formula="RL" />); opening <MathFormula formula="CE" /> removes the bypass path so <MathFormula formula="RE" /> stays fully active in the DC circuit.
-                    </li>
-                  </ul>
-                  <p className="text-xs text-slate-600 pt-0.5">
-                    Result: Only the DC voltage-divider bias circuit (<MathFormula formula="+VCC, R1, R2, RC, RE, Q1" />) remains—shown in <strong>Stage B</strong> above.
-                  </p>
-                </StepBlock>
+            {/* Complete 4-Step DC Derivation */}
+            <div className="space-y-3.5">
+              <StepBlock
+                number="Step 1"
+                title="Derive the DC Equivalent Circuit from the Basic Circuit (Superposition)"
+                accent="amber"
+              >
+                <p>
+                  Because the basic amplifier contains both a DC supply (<MathFormula formula="+VCC" />) and an AC signal (<MathFormula formula="vi" />), apply the <strong>Superposition Theorem</strong> for the DC pass (<MathFormula formula="f = 0 Hz" />):
+                </p>
+                <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+                  <li>
+                    <strong>Rule 1 — Turn Off AC Input:</strong> Set the small-signal input voltage source <MathFormula formula="vi = 0 V" /> (replace with a short to ground).
+                  </li>
+                  <li>
+                    <strong>Rule 2 — Open-Circuit All Capacitors:</strong> Capacitive reactance is <MathFormula formula="XC = 1 / (2πf·C)" />. At <MathFormula formula="f = 0 Hz" />, <MathFormula formula="XC → ∞ Ω" />, so <MathFormula formula="CC1" />, <MathFormula formula="CC2" />, and <MathFormula formula="CE" /> become <strong>open circuits</strong>.
+                  </li>
+                  <li>
+                    <strong>Rule 3 — Erase Disconnected Branches:</strong> Opening <MathFormula formula="CC1" /> isolates the input source <MathFormula formula="vi" />; opening <MathFormula formula="CC2" /> isolates the external load <MathFormula formula="RL" /> (zero DC current flows in <MathFormula formula="RL" />); opening <MathFormula formula="CE" /> removes the bypass path so <MathFormula formula="RE" /> stays fully active in the DC circuit.
+                  </li>
+                </ul>
+                <p className="text-xs text-slate-600 pt-0.5">
+                  Result: Only the DC voltage-divider bias circuit (<MathFormula formula="+VCC, R1, R2, RC, RE, Q1" />) remains—shown in <strong>Stage B</strong> above.
+                </p>
+              </StepBlock>
 
-                <StepBlock number="Step 2" title="Thévenin Reduction of the Base Voltage Divider (Stage B → Stage C)" accent="slate">
-                  <p>
-                    To solve the input loop with a single equation, disconnect the transistor Base (<MathFormula formula="B" />) and replace the <MathFormula formula="R1–R2–VCC" /> divider on the left with its Thévenin voltage <MathFormula formula="VTh" /> (open-circuit voltage across <MathFormula formula="R2" />) and Thévenin resistance <MathFormula formula="RTh" /> (found by grounding <MathFormula formula="+VCC" />, putting <MathFormula formula="R1" /> in parallel with <MathFormula formula="R2" />):
-                  </p>
-                  <MathFormula
-                    display
-                    formula="VTh = VCC · [ R2 / (R1 + R2) ]     and     RTh = R1 ∥ R2 = (R1 · R2) / (R1 + R2)"
-                  />
-                </StepBlock>
+              <StepBlock number="Step 2" title="Thévenin Reduction of the Base Voltage Divider (Stage B → Stage C)" accent="slate">
+                <p>
+                  To solve the input loop with a single equation, disconnect the transistor Base (<MathFormula formula="B" />) and replace the <MathFormula formula="R1–R2–VCC" /> divider on the left with its Thévenin voltage <MathFormula formula="VTh" /> (open-circuit voltage across <MathFormula formula="R2" />) and Thévenin resistance <MathFormula formula="RTh" /> (found by grounding <MathFormula formula="+VCC" />, putting <MathFormula formula="R1" /> in parallel with <MathFormula formula="R2" />):
+                </p>
+                <MathFormula
+                  display
+                  formula="VTh = VCC · [ R2 / (R1 + R2) ]     and     RTh = R1 ∥ R2 = (R1 · R2) / (R1 + R2)"
+                />
+              </StepBlock>
 
-                <StepBlock number="Step 3" title="Input Loop Kirchhoff's Voltage Law (KVL) → Derive IB and IC" accent="slate">
-                  <p>
-                    Tracing <strong>Loop 1</strong> in Stage C from <MathFormula formula="VTh" /> through <MathFormula formula="RTh" />, the forward-biased Base-Emitter junction (<MathFormula formula="VBE ≈ 0.7 V" /> for Silicon), and emitter resistor <MathFormula formula="RE" /> to ground:
-                  </p>
-                  <MathFormula display formula="VTh − IB · RTh − VBE − IE · RE = 0" />
-                  <p>
-                    Since the emitter current equals <MathFormula formula="IE = IB + IC = (β + 1) · IB" />, substitute <MathFormula formula="IE" /> and collect the <MathFormula formula="IB" /> terms:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="VTh − VBE = IB · [ RTh + (β + 1) · RE ]   ⇒   IB = (VTh − VBE) / [ RTh + (β + 1) · RE ]"
-                  />
-                  <p>
-                    Now substitute <MathFormula formula="IB" /> into the collector current equation <MathFormula formula="IC = β · IB" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="IC = β · IB = [ β · (VTh − VBE) ] / [ RTh + (β + 1) · RE ]"
-                  />
-                  <p>
-                    If the voltage divider is designed so that <MathFormula formula="(β + 1) · RE ≫ RTh" /> (i.e., <MathFormula formula="RTh" /> is negligible in the denominator), the equation simplifies step by step:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="IC ≈ [ β / (β + 1) ] · [ (VTh − VBE) / RE ]   ⇒   IC ≈ (VTh − VBE) / RE   (since β / (β + 1) ≈ 1)"
-                  />
-                  <p className="text-xs text-slate-600">
-                    <strong>Why Voltage-Divider Bias Is Preferred:</strong> Because <MathFormula formula="β" /> cancels out completely when <MathFormula formula="RTh ≤ 0.1 · β · RE" /> (a stiff divider), <MathFormula formula="IC" /> stays rock-steady even if temperature changes or the transistor is replaced.
-                  </p>
-                </StepBlock>
+              <StepBlock number="Step 3" title="Input Loop Kirchhoff's Voltage Law (KVL) → Derive IB and IC" accent="slate">
+                <p>
+                  Tracing <strong>Loop 1</strong> in Stage C from <MathFormula formula="VTh" /> through <MathFormula formula="RTh" />, the forward-biased Base-Emitter junction (<MathFormula formula="VBE ≈ 0.7 V" /> for Silicon), and emitter resistor <MathFormula formula="RE" /> to ground:
+                </p>
+                <MathFormula display formula="VTh − IB · RTh − VBE − IE · RE = 0" />
+                <p>
+                  Since the emitter current equals <MathFormula formula="IE = IB + IC = (β + 1) · IB" />, substitute <MathFormula formula="IE" /> and collect the <MathFormula formula="IB" /> terms:
+                </p>
+                <MathFormula
+                  display
+                  formula="VTh − VBE = IB · [ RTh + (β + 1) · RE ]   ⇒   IB = (VTh − VBE) / [ RTh + (β + 1) · RE ]"
+                />
+                <p>
+                  Now substitute <MathFormula formula="IB" /> into the collector current equation <MathFormula formula="IC = β · IB" />:
+                </p>
+                <MathFormula
+                  display
+                  formula="IC = β · IB = [ β · (VTh − VBE) ] / [ RTh + (β + 1) · RE ]"
+                />
+                <p>
+                  If the voltage divider is designed so that <MathFormula formula="(β + 1) · RE ≫ RTh" /> (i.e., <MathFormula formula="RTh" /> is negligible in the denominator), the equation simplifies step by step:
+                </p>
+                <MathFormula
+                  display
+                  formula="IC ≈ [ β / (β + 1) ] · [ (VTh − VBE) / RE ]   ⇒   IC ≈ (VTh − VBE) / RE   (since β / (β + 1) ≈ 1)"
+                />
+                <p className="text-xs text-slate-600">
+                  <strong>Why Voltage-Divider Bias Is Preferred:</strong> Because <MathFormula formula="β" /> cancels out completely when <MathFormula formula="RTh ≤ 0.1 · β · RE" /> (a stiff divider), <MathFormula formula="IC" /> stays rock-steady even if temperature changes or the transistor is replaced.
+                </p>
+              </StepBlock>
 
-                <StepBlock number="Step 4" title="Output Loop KVL → Derive Collector-Emitter Voltage (VCE)" accent="slate">
-                  <p>
-                    Tracing <strong>Loop 2</strong> in Stage C from <MathFormula formula="+VCC" /> down through <MathFormula formula="RC" />, across Collector-Emitter (<MathFormula formula="VCE" />), and through <MathFormula formula="RE" /> to ground (using <MathFormula formula="IE ≈ IC" /> for <MathFormula formula="β ≫ 1" />):
-                  </p>
-                  <MathFormula display formula="VCC − IC · RC − VCE − IE · RE = 0   ⇒   VCE ≈ VCC − IC · (RC + RE)" />
-                  <p className="text-xs text-slate-600">
-                    <strong>Active-Region Verification:</strong> Confirm <MathFormula formula="VCE > VCE(sat) ≈ 0.2 V" /> (ideally near <MathFormula formula="VCC / 2" />) so both positive and negative AC swings stay unclipped.
-                  </p>
-                </StepBlock>
+              <StepBlock number="Step 4" title="Output Loop KVL → Derive Collector-Emitter Voltage (VCE)" accent="slate">
+                <p>
+                  Tracing <strong>Loop 2</strong> in Stage C from <MathFormula formula="+VCC" /> down through <MathFormula formula="RC" />, across Collector-Emitter (<MathFormula formula="VCE" />), and through <MathFormula formula="RE" /> to ground (using <MathFormula formula="IE ≈ IC" /> for <MathFormula formula="β ≫ 1" />):
+                </p>
+                <MathFormula display formula="VCC − IC · RC − VCE − IE · RE = 0   ⇒   VCE ≈ VCC − IC · (RC + RE)" />
+                <p className="text-xs text-slate-600">
+                  <strong>Active-Region Verification:</strong> Confirm <MathFormula formula="VCE > VCE(sat) ≈ 0.2 V" /> (ideally near <MathFormula formula="VCC / 2" />) so both positive and negative AC swings stay unclipped.
+                </p>
+              </StepBlock>
 
-                {/* Q-Point Result Summary combining Step 3 (IC) and Step 4 (VCE) */}
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
-                    <div className="text-[11px] font-mono font-bold text-emerald-800 uppercase">
-                      Result · DC Operating Point (Q-Point)
-                    </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      Combining <MathFormula formula="IC" /> from Step 3 and <MathFormula formula="VCE" /> from Step 4 gives the transistor&apos;s quiescent point (e.g., <MathFormula formula="Q = (1.3 mA, 4.6 V)" /> for the lab defaults).
-                    </p>
+              {/* Q-Point Result Summary combining Step 3 (IC) and Step 4 (VCE) */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <div className="text-[11px] font-mono font-bold text-emerald-800 uppercase">
+                    Result · DC Operating Point (Q-Point)
                   </div>
-                  <div className="rounded-lg bg-white border border-emerald-300 px-3.5 py-2 text-sm sm:text-base font-bold text-emerald-950 shrink-0 self-start sm:self-center">
-                    <MathFormula formula="Q = (ICQ, VCEQ)" />
-                  </div>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    Combining the quiescent collector current <MathFormula formula="ICQ" /> (Step 3) and the quiescent collector–emitter voltage <MathFormula formula="VCEQ" /> (Step 4) defines the DC operating point <MathFormula formula="Q = (ICQ, VCEQ)" />—for example, <MathFormula formula="Q = (1.3 mA, 4.6 V)" /> for the lab defaults (plotted at <MathFormula formula="(4.6 V, 1.3 mA)" /> on the <MathFormula formula="IC" /> vs. <MathFormula formula="VCE" /> DC load line).
+                  </p>
                 </div>
-
-                <StepBlock number="Step 5" title="Convert DC Current (IC) into AC Model Values (gm, rπ, ro)" accent="indigo">
-                  <p>
-                    Before we analyze the AC signal in Tab 2, we replace the transistor with <strong>3 simple AC numbers</strong>. Think of DC current <MathFormula formula="IC" /> as setting the &ldquo;sensitivity&rdquo; of the transistor: higher <MathFormula formula="IC" /> puts the transistor on a steeper part of its curve, making it amplify AC signals more strongly.
-                  </p>
-
-                  <div className="rounded-lg bg-white border border-indigo-200/80 p-2.5">
-                    <SmallSignalSlopeSvg />
-                  </div>
-
-                  <div className="space-y-2.5 pt-1">
-                    {/* 1. gm */}
-                    <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="text-xs font-bold text-indigo-900">
-                        1. Transconductance (<MathFormula formula="gm" className="text-indigo-900" />) — Signal amplification strength
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Tells you how much AC output current (<MathFormula formula="ic" />) you get for a small AC input voltage (<MathFormula formula="vπ" />). Simply divide DC current <MathFormula formula="IC" /> by the room-temperature constant <MathFormula formula="VT = 26 mV" />:
-                      </p>
-                      <MathFormula display formula="gm = IC / VT     (gives  ic = gm · vπ)" />
-                    </div>
-
-                    {/* 2. rπ */}
-                    <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="text-xs font-bold text-indigo-900">
-                        2. Base Input Resistance (<MathFormula formula="rπ" className="text-indigo-900" />) — AC resistance seen at the Base
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Since AC input resistance is <MathFormula formula="vπ / ib" /> and <MathFormula formula="ib = ic / β = (gm · vπ) / β" />, <MathFormula formula="vπ" /> cancels out leaving:
-                      </p>
-                      <MathFormula display formula="rπ = β / gm" />
-                    </div>
-
-                    {/* 3. ro */}
-                    <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="text-xs font-bold text-indigo-900">
-                        3. Internal Output Resistance (<MathFormula formula="ro" className="text-indigo-900" />) — Usually ignored in basic calculations
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Found by dividing the transistor&apos;s Early Voltage <MathFormula formula="VA" /> (typically <MathFormula formula="50 V–100 V" />) by <MathFormula formula="IC" />:
-                      </p>
-                      <MathFormula display formula="ro = VA / IC     (very large, 50 kΩ–100 kΩ ≫ RC, so RC ∥ ro ≈ RC)" />
-                    </div>
-                  </div>
-                </StepBlock>
-              </div>
-
-              {/* Right (5 cols): Component Fate Summary + Worked Numerical Check */}
-              <div className="xl:col-span-5 space-y-4">
-                <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-                  <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-mono font-bold text-slate-800 uppercase">
-                    What Happens to Each Part at DC (f = 0 Hz)?
-                  </div>
-                  <div className="divide-y divide-slate-200 text-xs">
-                    <div className="p-3 flex items-start justify-between gap-3">
-                      <span className="font-mono font-bold text-slate-900 shrink-0">
-                        <MathFormula formula="vi" />
-                      </span>
-                      <span className="text-slate-600 text-right">
-                        Zeroed (<MathFormula formula="0 V" />) &amp; isolated by open <MathFormula formula="CC1" />
-                      </span>
-                    </div>
-                    <div className="p-3 flex items-start justify-between gap-3">
-                      <span className="font-mono font-bold text-rose-700 shrink-0">
-                        <MathFormula formula="CC1, CC2" className="text-rose-700" />
-                      </span>
-                      <span className="text-slate-600 text-right">
-                        <strong>Open circuits</strong> (<MathFormula formula="XC = ∞" />); disconnect source &amp; <MathFormula formula="RL" />
-                      </span>
-                    </div>
-                    <div className="p-3 flex items-start justify-between gap-3">
-                      <span className="font-mono font-bold text-rose-700 shrink-0">
-                        <MathFormula formula="CE" className="text-rose-700" />
-                      </span>
-                      <span className="text-slate-600 text-right">
-                        <strong>Open circuit</strong>; leaves <MathFormula formula="RE" /> active for DC stability
-                      </span>
-                    </div>
-                    <div className="p-3 flex items-start justify-between gap-3">
-                      <span className="font-mono font-bold text-slate-500 shrink-0">
-                        <MathFormula formula="RL" className="text-slate-500" />
-                      </span>
-                      <span className="text-slate-600 text-right">
-                        Removed from DC circuit (carries <MathFormula formula="0 mA" /> DC)
-                      </span>
-                    </div>
-                    <div className="p-3 flex items-start justify-between gap-3 bg-amber-50/40">
-                      <span className="font-mono font-bold text-amber-900 shrink-0">
-                        <MathFormula formula="R1, R2, +VCC" className="text-amber-900" />
-                      </span>
-                      <span className="text-slate-700 text-right">
-                        Reduced via Thévenin into <MathFormula formula="VTh" /> &amp; <MathFormula formula="RTh" />
-                      </span>
-                    </div>
-                    <div className="p-3 flex items-start justify-between gap-3 bg-emerald-50/40">
-                      <span className="font-mono font-bold text-emerald-900 shrink-0">
-                        <MathFormula formula="Q1, RC, RE" className="text-emerald-900" />
-                      </span>
-                      <span className="text-slate-700 text-right">
-                        Remain intact to set Q-point (<MathFormula formula="IC, VCE" />)
-                      </span>
-                    </div>
-                  </div>
+                <div className="rounded-lg bg-white border border-emerald-300 px-3.5 py-2 text-sm sm:text-base font-bold text-emerald-950 shrink-0 self-start sm:self-center">
+                  <MathFormula formula="Q = (ICQ, VCEQ)" />
                 </div>
               </div>
             </div>
@@ -2166,7 +2080,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     onClick={() => setShowUnbypassedDiagram(false)}
                     className={`px-2.5 py-1 rounded font-semibold transition-colors ${
                       !showUnbypassedDiagram
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-[#1e3a5f] text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -2177,7 +2091,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     onClick={() => setShowUnbypassedDiagram(true)}
                     className={`px-2.5 py-1 rounded font-semibold transition-colors ${
                       showUnbypassedDiagram
-                        ? 'bg-amber-600 text-white'
+                        ? 'bg-[#1e3a5f] text-white'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -2635,7 +2549,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             <button
               type="button"
               onClick={() => selectFlowStep(nextTab.id)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1e3a5f] hover:bg-[#142944] text-xs font-semibold text-white transition-colors"
             >
               <span>Next: {nextTab.shortLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -2648,9 +2562,9 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   .getElementById('t15-step3')
                   ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#102a4c] hover:bg-[#1b3f73] text-xs font-semibold text-white transition-colors"
             >
-              <span>Verify Live in Step 03 Lab</span>
+              <span>Go to Laboratory Exercise</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}

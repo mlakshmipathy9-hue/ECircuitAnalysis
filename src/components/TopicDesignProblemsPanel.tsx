@@ -5,11 +5,10 @@ import {
   Eye,
   EyeOff,
   Lightbulb,
-  MessageSquare,
   RotateCcw,
-  Wrench,
 } from 'lucide-react';
-import { MathFormula, RichMathText } from './MathFormula';
+import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { Topic15NumericalProblems } from './Topic15NumericalProblems';
 
 interface DesignProblem {
   id: string;
@@ -23,6 +22,8 @@ interface DesignProblem {
     heading: string;
     formula: string;
     note: string;
+    bullets?: string[];
+    visual?: 'bjt-qpoint-loadline' | 'bjt-dc-thevenin';
   }[];
   finalDesign: string;
 }
@@ -407,6 +408,57 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
       ],
       finalDesign:
         'Select `CC1 = 10 µF`, `CC2 = 3.3 µF`, and `CE = 150 µF` (or `220 µF`) to guarantee `fL ≈ 42 Hz < 50 Hz`.',
+    },
+    {
+      id: 'dp-15-3',
+      level: 'Standard Design',
+      title: 'Find the DC Operating Point (Q-Point) of an RC-Coupled BJT Amplifier',
+      scenario:
+        'A voltage-divider biased RC-coupled CE BJT amplifier operates from `VCC = 15 V` with `R1 = 40 kΩ`, `R2 = 10 kΩ`, `RC = 2.2 kΩ`, `RE = 1.0 kΩ`, and an AC-coupled load `RL = 10 kΩ` (`CC1 = 10 µF`, `CC2 = 10 µF`, `CE = 100 µF`). Using a Silicon NPN BJT with `β = 100` and `VBE = 0.7 V`, determine the exact DC Q-point `(VCEQ, ICQ)` and verify that the transistor is biased in the active region.',
+      specs: [
+        { label: 'Supply VCC', value: '15 V' },
+        { label: 'Bias Divider R1, R2', value: 'R1 = 40 kΩ, R2 = 10 kΩ' },
+        { label: 'RC, RE & AC Load RL', value: 'RC = 2.2 kΩ, RE = 1.0 kΩ, RL = 10 kΩ' },
+        { label: 'BJT Parameters', value: 'β = 100, VBE = 0.7 V' },
+      ],
+      deliverables: [
+        'Thevenin equivalent bias voltage `Vth` and resistance `Rth` at the base.',
+        'Quiescent currents `IBQ`, `ICQ`, and `IEQ`.',
+        'DC node voltages (`VB`, `VE`, `VC`), collector-emitter voltage `VCEQ`, and DC load-line verification.',
+      ],
+      hint: 'At DC (`f = 0 Hz`), open-circuit `CC1`, `CC2`, and `CE` (`RL` has zero effect on the Q-point and `RE` stays in the DC loop). Replace `R1`, `R2`, and `VCC` with their Thevenin equivalent `(Vth, Rth)` before writing base-emitter KVL.',
+      steps: [
+        {
+          heading: '1. Form the DC Equivalent Circuit & Base Thevenin Equivalent',
+          formula: 'Vth = VCC · R2 / (R1 + R2) = 15 × 10 / (40 + 10) = 3.00 V   |   Rth = R1 ∥ R2 = (40 × 10) / 50 = 8.00 kΩ',
+          note: 'All capacitors (`CC1`, `CC2`, `CE`) act as open circuits at DC, so `RL` is isolated and `RE` remains unbypassed in the DC loop. Note `Rth = 8.0 kΩ ≤ 0.1·β·RE = 10 kΩ` (stiff divider).',
+          visual: 'bjt-dc-thevenin',
+        },
+        {
+          heading: '2. Apply Base-Emitter KVL to Solve for IBQ, ICQ, and IEQ',
+          formula: 'IBQ = (Vth − VBE) / (Rth + (β + 1)·RE) = (3.00 − 0.70) / (8.00 kΩ + 101 × 1.0 kΩ) = 2.30 / 109 kΩ = 21.1 µA',
+          note: 'Multiply by `β` and `(β + 1)`: `ICQ = β·IBQ = 100 × 21.1 µA = 2.11 mA`, and `IEQ = (β + 1)·IBQ = 2.13 mA`.',
+        },
+        {
+          heading: '3. Compute Node Voltages and Collector-Emitter Voltage VCEQ',
+          formula: 'VC = VCC − ICQ·RC = 15 − (2.11 mA)(2.2 kΩ) = 10.36 V   |   VE = IEQ·RE = 2.13 V   ⇒   VCEQ = VC − VE = 8.23 V',
+          note: 'Base voltage is `VB = VE + VBE = 2.13 + 0.70 = 2.83 V` (matching `Vth − IBQ·Rth = 3.00 − 0.17 = 2.83 V`).',
+        },
+        {
+          heading: '4. Verify Active-Region Operation on the DC Load Line',
+          formula: 'VCE(cutoff) = VCC = 15.0 V   |   IC(sat) = VCC / (RC + RE) = 15.0 / 3.2 kΩ = 4.69 mA',
+          note: 'This step checks two practical questions: (1) Is the BJT really acting as a linear amplifier (Active Region)? and (2) Does the Q-point leave balanced room for an AC wave to swing without clipping?',
+          bullets: [
+            '**Active Region check (`VC > VB`):** For an NPN amplifier, the Base–Emitter junction must be forward-biased (`VB = 2.83 V > VE = 2.13 V` ✓) and the Collector–Base junction must be reverse-biased (`VC = 10.36 V > VB = 2.83 V` ✓). That proves the transistor is in the **Active Region**, not saturated.',
+            '**Safe margin above Saturation (`VCEQ ≫ VCE(sat)`):** In saturation the BJT acts like a closed switch with `VCE(sat) ≈ 0.2 V`, flattening the bottom of the output wave. At `VCEQ = 8.23 V`, we sit far above `0.2 V`.',
+            '**Centered near `VCC / 2 = 7.5 V`:** Because `VCE` can only swing between `~0 V` (saturation) and `15 V` (cutoff), sitting near halfway (`8.23 V ≈ 7.5 V`) gives the AC output wave almost equal room to swing upward and downward without clipping.',
+            '**Why `ICQ ≈ 45%` of `IC(sat)`:** Collector current along the DC load line spans from `0 mA` (cutoff) to `IC(sat) = 4.69 mA` (saturation). Since `2.11 mA / 4.69 mA = 45%`, the Q-point sits right near the `50%` middle of the load line.',
+          ],
+          visual: 'bjt-qpoint-loadline',
+        },
+      ],
+      finalDesign:
+        'DC Q-Point: `ICQ = 2.11 mA`, `VCEQ = 8.23 V` (`IBQ = 21.1 µA`, `IEQ = 2.13 mA`, `VB = 2.83 V`, `VE = 2.13 V`, `VC = 10.36 V`) — verified Active Region near the center of the `15 V / 4.69 mA` DC load line.',
     },
   ],
   '1.6': [
@@ -875,6 +927,815 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
         'Insert matched `Re = 200 Ω` emitter resistors: `Rid` rises to `50.5 kΩ` (`91%` signal transfer from `5 kΩ` source), `Ad = 19.8 V/V`, and linear input range expands `5×`!',
     },
   ],
+  '1.12': [
+    {
+      id: 'dp-112-1',
+      level: 'Standard Design',
+      title: 'MOS Differential Pair Offset Budget & Overdrive Sizing for VOS(rms) ≤ 4 mV',
+      scenario:
+        'An IC designer builds a matched NMOS differential pair with resistor tolerance `ΔRD / RD = 2%`, aspect-ratio tolerance `Δ(W/L)/(W/L) = 1.5%`, and threshold mismatch `ΔVt = 2.5 mV`. If the pair is biased at `VOV = 0.30 V`, compute the worst-case and RMS input offset voltage `VOS`, check the DC output shift when `Ad = 100 V/V`, and determine the maximum overdrive `VOV` allowed if the spec tightens to `VOS(rms) ≤ 3.5 mV`.',
+      specs: [
+        { label: 'Load & W/L Tolerance', value: 'ΔRD/RD = 2.0%, Δ(W/L)/(W/L) = 1.5%' },
+        { label: 'Threshold Mismatch', value: 'ΔVt = 2.5 mV' },
+        { label: 'Initial Overdrive & Gain', value: 'VOV = 0.30 V, Ad = 100 V/V' },
+        { label: 'Target RMS Spec', value: 'VOS(rms) ≤ 3.5 mV' },
+      ],
+      deliverables: [
+        'Individual offset terms `VOS1` (`ΔRD`), `VOS2` (`ΔW/L`), and `VOS3` (`ΔVt`) at `VOV = 0.30 V`.',
+        'Worst-case `VOS`, statistical `VOS(rms)`, and resulting DC output error `VOD = Ad · VOS(rms)`.',
+        'Maximum allowable overdrive `VOV(max)` to meet `VOS(rms) ≤ 3.5 mV`.',
+      ],
+      hint: 'Compute `VOS1 = (VOV/2)(ΔRD/RD)` and `VOS2 = (VOV/2)(Δ(W/L)/(W/L))`, then combine with `ΔVt` via RMS `√(VOS1² + VOS2² + ΔVt²)`.',
+      steps: [
+        {
+          heading: '1. Evaluate All Three MOS Offset Components at VOV = 0.30 V',
+          formula: 'VOV/2 = 150 mV  ⇒  VOS1 = 150 × 0.02 = 3.00 mV  |  VOS2 = 150 × 0.015 = 2.25 mV  |  VOS3 = ΔVt = 2.50 mV',
+          note: 'Notice that at `VOV = 0.30 V`, resistor mismatch (`3.0 mV`) actually exceeds threshold mismatch (`2.5 mV`).',
+        },
+        {
+          heading: '2. Compute Worst-Case, RMS Offset & Amplified Output Error',
+          formula: 'VOS(worst) = 7.75 mV  |  VOS(rms) = √(3.00² + 2.25² + 2.50²) = √20.31 = 4.51 mV  ⇒  VOD(rms) = 100 × 4.51 mV = 0.451 V',
+          note: '`4.51 mV` exceeds the `3.5 mV` RMS target, so we must lower `VOV` (by widening `W/L` at the same `ISS`).',
+        },
+        {
+          heading: '3. Solve for Maximum Overdrive VOV to Hit VOS(rms) ≤ 3.5 mV',
+          formula: '[(VOV/2)²·(0.02² + 0.015²)] + 2.5² ≤ 3.5²  ⇒  (VOV/2)²·(0.000625) ≤ 6.0  ⇒  VOV/2 ≤ 98.0 mV  ⇒  VOV ≤ 0.196 V',
+          note: 'Lowering `VOV` from `0.30 V` to `0.18 V` cuts `VOS(rms)` to `3.36 mV`—meeting spec without changing process tolerances!',
+        },
+      ],
+      finalDesign:
+        'At `VOV = 0.30 V`, `VOS(rms) = 4.51 mV` (`VOD = 0.45 V`). Reducing overdrive to `VOV ≤ 0.19 V` meets `VOS(rms) ≤ 3.5 mV` cleanly.',
+    },
+    {
+      id: 'dp-112-2',
+      level: 'Exam / Lab Design',
+      title: 'BJT Bias-Current Compensation & Total Worst-Case DC Error Analysis',
+      scenario:
+        'A precision BJT differential amplifier (`IEE = 0.4 mA`, nominal `β = 100` with `Δβ / β = 15%`, `VT = 25 mV`, `Ad = 250 V/V`) has `ΔRC / RC = 1%` and `ΔIS / IS = 2%`. A transducer with `RS1 = 50 kΩ` connects to the `+` base while the `−` base was originally wired directly to ground (`RS2 = 0 Ω`). Compute the total worst-case input offset and DC output voltage **before** and **after** inserting a matching compensation resistor `RS2 = 50 kΩ` at the `−` base.',
+      specs: [
+        { label: 'BJT Bias & Beta', value: 'IEE = 0.4 mA (IC ≈ 0.2 mA), β = 100, Δβ/β = 15%' },
+        { label: 'Internal Mismatches', value: 'ΔRC/RC = 1%, ΔIS/IS = 2%, VT = 25 mV' },
+        { label: 'Source & Gain', value: 'RS1 = 50 kΩ, Ad = 250 V/V (±5 V rails)' },
+        { label: 'Comparison', value: 'Unmatched (RS2 = 0) vs. Matched (RS2 = 50 kΩ)' },
+      ],
+      deliverables: [
+        'Internal mismatch offset `VOS(int)`, input bias current `IB`, and input offset current `IOS`.',
+        'Total input error and output DC shift `VOD` when `RS2 = 0 Ω` (unmatched).',
+        'Total input error and output DC shift `VOD` after adding `RS2 = 50 kΩ` (matched).',
+      ],
+      hint: 'Find `IB ≈ (IEE/2) / β` and `IOS = IB·(Δβ/β)`. Compare `IB·RS1` (unmatched) against `IOS·RS1` (matched)!',
+      steps: [
+        {
+          heading: '1. Find Internal VOS, Input Bias Current IB & Offset Current IOS',
+          formula: 'VOS(int) = 25 mV·(0.01 + 0.02) = 0.75 mV  |  IB ≈ 200 µA / 100 = 2.0 µA  |  IOS = 2.0 µA × 0.15 = 0.30 µA',
+          note: 'Notice how tiny the BJT internal mismatch offset is (`0.75 mV`) compared to potential bias-current drops!',
+        },
+        {
+          heading: '2. Unmatched Case (RS1 = 50 kΩ, RS2 = 0 Ω)',
+          formula: 'ΔV(bias) = IB·RS1 = (2.0 µA)(50 kΩ) = 100.0 mV  ⇒  VOS(tot) = 100.75 mV  ⇒  VOD = 250 × 0.10075 = 25.2 V (RAIL CLIPPED!)',
+          note: 'The unmatched `50 kΩ` base resistor turns a tiny `2 µA` base current into a massive `100 mV` error—completely saturating the amplifier!',
+        },
+        {
+          heading: '3. Matched Compensation Case (Add RS2 = 50 kΩ)',
+          formula: 'ΔV(bias) = IOS·RS = (0.30 µA)(50 kΩ) = 15.0 mV  ⇒  VOS(tot) = 15.75 mV  ⇒  VOD = 250 × 0.01575 = 3.94 V (Inside ±5 V!)',
+          note: 'Matching `RS2 = RS1 = 50 kΩ` slashes the bias-current error by `6.7×` (`100 mV → 15 mV`) and pulls the output back off the supply rail! (For even lower error with `50 kΩ` sources, use a higher-`β` super-beta BJT or MOS/JFET input pair.)',
+        },
+      ],
+      finalDesign:
+        'Adding a matching `RS2 = 50 kΩ` resistor cuts total input error from `100.75 mV` (hard rail clip) down to `15.75 mV` (`VOD = 3.94 V`, inside ±5 V).',
+    },
+  ],
+};
+
+const BjtDcTheveninCircuitSvg: React.FC = () => {
+  // Reusable vertical resistor centered at (x, cy) with total span y1..y2 (body 44 px)
+  const vResistor = (x: number, y1: number, y2: number, stroke = '#1e293b', dashed = false) => {
+    const cy = (y1 + y2) / 2;
+    const d = [
+      `M ${x} ${y1}`,
+      `L ${x} ${cy - 22}`,
+      `L ${x + 6} ${cy - 17}`,
+      `L ${x - 6} ${cy - 9}`,
+      `L ${x + 6} ${cy - 1}`,
+      `L ${x - 6} ${cy + 7}`,
+      `L ${x + 6} ${cy + 15}`,
+      `L ${x} ${cy + 20}`,
+      `L ${x} ${y2}`,
+    ].join(' ');
+    return (
+      <path
+        d={d}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeDasharray={dashed ? '3 2.5' : undefined}
+      />
+    );
+  };
+
+  // Reusable horizontal resistor centered at (cx, y) with total span x1..x2 (body 44 px)
+  const hResistor = (x1: number, x2: number, y: number, stroke = '#1e293b') => {
+    const cx = (x1 + x2) / 2;
+    const d = [
+      `M ${x1} ${y}`,
+      `L ${cx - 22} ${y}`,
+      `L ${cx - 17} ${y - 6}`,
+      `L ${cx - 9} ${y + 6}`,
+      `L ${cx - 1} ${y - 6}`,
+      `L ${cx + 7} ${y + 6}`,
+      `L ${cx + 15} ${y - 6}`,
+      `L ${cx + 20} ${y}`,
+      `L ${x2} ${y}`,
+    ].join(' ');
+    return <path d={d} fill="none" stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />;
+  };
+
+  // Ground symbol starting flush at (x, y)
+  const gnd = (x: number, y: number, stroke = '#1e293b') => (
+    <g stroke={stroke} strokeWidth="1.7" strokeLinecap="round">
+      <line x1={x} y1={y} x2={x} y2={y + 8} />
+      <line x1={x - 10} y1={y + 8} x2={x + 10} y2={y + 8} />
+      <line x1={x - 6.5} y1={y + 12} x2={x + 6.5} y2={y + 12} />
+      <line x1={x - 3} y1={y + 16} x2={x + 3} y2={y + 16} />
+    </g>
+  );
+
+  // Flush IEEE NPN BJT centered at (cx, cy): Base bar at cx-10, C/E axis at cx+8, C exit cy-18, E exit cy+18
+  const npnBjt = (cx: number, cy: number, idSuffix: string) => (
+    <g>
+      <circle cx={cx} cy={cy} r="21" fill="#ffffff" stroke="#334155" strokeWidth="1.6" />
+      {/* Base vertical bar */}
+      <line x1={cx - 10} y1={cy - 12} x2={cx - 10} y2={cy + 12} stroke="#0f172a" strokeWidth="2.4" />
+      {/* Collector diagonal + vertical stub to circle exit */}
+      <line x1={cx - 10} y1={cy - 5} x2={cx + 8} y2={cy - 17} stroke="#0f172a" strokeWidth="1.8" />
+      <line x1={cx + 8} y1={cy - 17} x2={cx + 8} y2={cy - 22} stroke="#0f172a" strokeWidth="1.8" />
+      {/* Emitter diagonal with NPN outward arrow + vertical stub */}
+      <line x1={cx - 10} y1={cy + 5} x2={cx + 8} y2={cy + 17} stroke="#0f172a" strokeWidth="1.8" />
+      <polygon
+        points={`${cx + 7},${cy + 16.5} ${cx - 1},${cy + 15.5} ${cx + 2.5},${cy + 9.5}`}
+        fill="#0f172a"
+        data-bjt={idSuffix}
+      />
+      <line x1={cx + 8} y1={cy + 17} x2={cx + 8} y2={cy + 22} stroke="#0f172a" strokeWidth="1.8" />
+    </g>
+  );
+
+  return (
+    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3">
+      <svg
+        viewBox="0 0 740 318"
+        className="w-full h-auto"
+        role="img"
+        aria-label="Step 1 DC Equivalent Circuit of the RC-Coupled BJT Amplifier showing open-circuited capacitors CC1, CC2, CE on the left and the Base Thevenin Equivalent Circuit on the right"
+      >
+        <defs>
+          <marker
+            id="dc-curr-arrow"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto"
+          >
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#4f46e5" />
+          </marker>
+          <marker
+            id="dc-trans-arrow"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6.5"
+            markerHeight="6.5"
+            orient="auto"
+          >
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#4338ca" />
+          </marker>
+        </defs>
+
+        {/* ===================== PANEL 1: FULL RC-COUPLED CIRCUIT AT DC ===================== */}
+        <rect x="6" y="8" width="368" height="302" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.2" />
+        <text
+          x="190"
+          y="27"
+          textAnchor="middle"
+          fontSize="10.5"
+          fontWeight="700"
+          fill="#0f172a"
+          fontFamily="ui-monospace, SFMono-Regular, monospace"
+        >
+          1A. RC-COUPLED CIRCUIT AT DC (CAPACITORS = OPEN)
+        </text>
+
+        {/* +VCC Rail */}
+        <line x1="118" y1="60" x2="212" y2="60" stroke="#0f172a" strokeWidth="2" />
+        <line x1="165" y1="48" x2="165" y2="60" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="165" cy="48" r="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="165" y="42" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">
+          +{renderSvgNotation('VCC', 10)} = 15 V
+        </text>
+
+        {/* Voltage Divider R1, R2 */}
+        {vResistor(118, 60, 166)}
+        <text x="106" y="109" textAnchor="end" fontSize="10" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('R1', 10)}
+        </text>
+        <text x="106" y="122" textAnchor="end" fontSize="9.5" fill="#475569">
+          40 kΩ
+        </text>
+
+        {vResistor(118, 166, 268)}
+        <text x="106" y="213" textAnchor="end" fontSize="10" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('R2', 10)}
+        </text>
+        <text x="106" y="226" textAnchor="end" fontSize="9.5" fill="#475569">
+          10 kΩ
+        </text>
+
+        {/* Base Node + Wire to Q1 */}
+        <circle cx="118" cy="166" r="3.2" fill="#0f172a" />
+        <line x1="118" y1="166" x2="194" y2="166" stroke="#0f172a" strokeWidth="1.8" />
+
+        {/* Input Coupling Capacitor CC1 (OPEN at DC) */}
+        <circle cx="24" cy="166" r="2.8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
+        <text x="24" y="154" textAnchor="middle" fontSize="9.5" fill="#64748b">
+          {renderSvgNotation('vs', 9.5)}
+        </text>
+        <line x1="27" y1="166" x2="54" y2="166" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 2.5" />
+        <line x1="54" y1="154" x2="54" y2="178" stroke="#e11d48" strokeWidth="2" />
+        <line x1="63" y1="154" x2="63" y2="178" stroke="#e11d48" strokeWidth="2" />
+        <line x1="63" y1="166" x2="118" y2="166" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 2.5" />
+        <text x="58.5" y="147" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#e11d48">
+          OPEN
+        </text>
+        <text x="58.5" y="191" textAnchor="middle" fontSize="9" fontWeight="600" fill="#be123c">
+          {renderSvgNotation('CC1', 9)}
+        </text>
+
+        {/* Collector Resistor RC */}
+        {vResistor(212, 60, 134)}
+        <text x="224" y="93" fontSize="10" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('RC', 10)}
+        </text>
+        <text x="224" y="106" fontSize="9.5" fill="#475569">
+          2.2 kΩ
+        </text>
+        <line x1="212" y1="134" x2="212" y2="144" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="212" cy="134" r="3.2" fill="#0f172a" />
+
+        {/* BJT Q1 */}
+        {npnBjt(204, 166, 'p1')}
+        <text x="179" y="146" textAnchor="end" fontSize="9.5" fontWeight="700" fill="#334155">
+          {renderSvgNotation('Q1', 9.5)}
+        </text>
+
+        {/* Emitter Resistor RE */}
+        <line x1="212" y1="188" x2="212" y2="198" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="212" cy="198" r="3.2" fill="#0f172a" />
+        {vResistor(212, 198, 268)}
+        <text x="200" y="230" textAnchor="end" fontSize="10" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('RE', 10)}
+        </text>
+        <text x="200" y="243" textAnchor="end" fontSize="9.5" fill="#475569">
+          1.0 kΩ
+        </text>
+
+        {/* Output Coupling Capacitor CC2 + Isolated RL */}
+        <line x1="212" y1="134" x2="264" y2="134" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 2.5" />
+        <line x1="264" y1="122" x2="264" y2="146" stroke="#e11d48" strokeWidth="2" />
+        <line x1="273" y1="122" x2="273" y2="146" stroke="#e11d48" strokeWidth="2" />
+        <line x1="273" y1="134" x2="314" y2="134" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 2.5" />
+        <text x="268.5" y="116" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#e11d48">
+          OPEN
+        </text>
+        <text x="268.5" y="157" textAnchor="middle" fontSize="9" fontWeight="600" fill="#be123c">
+          {renderSvgNotation('CC2', 9)}
+        </text>
+        {vResistor(314, 134, 206, '#94a3b8', true)}
+        {gnd(314, 206, '#94a3b8')}
+        <text x="326" y="166" fontSize="9.5" fontWeight="700" fill="#64748b">
+          {renderSvgNotation('RL', 9.5)}
+        </text>
+        <text x="326" y="178" fontSize="8.5" fill="#94a3b8">
+          10 kΩ
+        </text>
+        <text x="326" y="190" fontSize="8" fontStyle="italic" fill="#94a3b8">
+          (no DC)
+        </text>
+
+        {/* Emitter Bypass Capacitor CE (OPEN at DC) */}
+        <path
+          d="M 212 198 L 260 198 L 260 228"
+          fill="none"
+          stroke="#94a3b8"
+          strokeWidth="1.5"
+          strokeDasharray="3 2.5"
+        />
+        <line x1="248" y1="228" x2="272" y2="228" stroke="#e11d48" strokeWidth="2" />
+        <line x1="248" y1="236" x2="272" y2="236" stroke="#e11d48" strokeWidth="2" />
+        <path
+          d="M 260 236 L 260 268 L 212 268"
+          fill="none"
+          stroke="#94a3b8"
+          strokeWidth="1.5"
+          strokeDasharray="3 2.5"
+        />
+        <text x="278" y="232" fontSize="9" fontWeight="700" fill="#be123c">
+          {renderSvgNotation('CE', 9)}
+        </text>
+        <text x="278" y="244" fontSize="8.5" fontWeight="700" fill="#e11d48">
+          OPEN
+        </text>
+
+        {/* Ground Rail Panel 1 */}
+        <line x1="118" y1="268" x2="212" y2="268" stroke="#0f172a" strokeWidth="2" />
+        {gnd(165, 268)}
+
+        {/* Highlight dashed box around Base Divider being Thevenized */}
+        <rect
+          x="74"
+          y="72"
+          width="60"
+          height="184"
+          rx="6"
+          fill="none"
+          stroke="#6366f1"
+          strokeWidth="1.2"
+          strokeDasharray="4 3"
+        />
+        <text x="104" y="298" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#4338ca">
+          Thevenize {renderSvgNotation('R1, R2, VCC', 8.5)}
+        </text>
+
+        {/* ===================== TRANSITION ARROW ===================== */}
+        <line
+          x1="378"
+          y1="162"
+          x2="404"
+          y2="162"
+          stroke="#4338ca"
+          strokeWidth="2.2"
+          markerEnd="url(#dc-trans-arrow)"
+        />
+        <text x="392" y="148" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#4338ca">
+          DC
+        </text>
+        <text x="392" y="178" textAnchor="middle" fontSize="8" fontWeight="600" fill="#4338ca">
+          Thév.
+        </text>
+
+        {/* ===================== PANEL 2: DC THEVENIN EQUIVALENT ===================== */}
+        <rect x="410" y="8" width="324" height="302" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#a5b4fc" strokeWidth="1.2" />
+        <text
+          x="572"
+          y="27"
+          textAnchor="middle"
+          fontSize="10.5"
+          fontWeight="700"
+          fill="#312e81"
+          fontFamily="ui-monospace, SFMono-Regular, monospace"
+        >
+          1B. DC THEVENIN EQUIVALENT (FOR KVL)
+        </text>
+
+        {/* BJT Parameter Badge */}
+        <rect x="634" y="40" width="90" height="32" rx="6" fill="#ffffff" stroke="#c7d2fe" strokeWidth="1" />
+        <text x="679" y="53" textAnchor="middle" fontSize="9" fontWeight="700" fill="#312e81">
+          β = 100
+        </text>
+        <text x="679" y="66" textAnchor="middle" fontSize="9" fontWeight="600" fill="#4338ca">
+          {renderSvgNotation('VBE', 9)} = 0.7 V
+        </text>
+
+        {/* +VCC Node */}
+        <line x1="594" y1="48" x2="594" y2="60" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="594" cy="48" r="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="594" y="42" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">
+          +{renderSvgNotation('VCC', 10)} = 15 V
+        </text>
+
+        {/* Vth Voltage Source at x=478, y=217 */}
+        <line x1="478" y1="166" x2="478" y2="202" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="478" cy="217" r="15" fill="#ffffff" stroke="#4338ca" strokeWidth="1.8" />
+        <text x="478" y="213" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4338ca">
+          +
+        </text>
+        <text x="478" y="227" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4338ca">
+          −
+        </text>
+        <line x1="478" y1="232" x2="478" y2="268" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="457" y="214" textAnchor="end" fontSize="10" fontWeight="700" fill="#312e81">
+          {renderSvgNotation('Vth', 10)}
+        </text>
+        <text x="457" y="227" textAnchor="end" fontSize="9.5" fontWeight="600" fill="#4338ca">
+          3.00 V
+        </text>
+
+        {/* Rth Horizontal Resistor along y=166 from x=478 to x=576 */}
+        {hResistor(478, 554, 166)}
+        <line x1="554" y1="166" x2="576" y2="166" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="516" y="146" textAnchor="middle" fontSize="10" fontWeight="700" fill="#312e81">
+          {renderSvgNotation('Rth', 10)} = 8.00 kΩ
+        </text>
+
+        {/* IBQ current arrow */}
+        <line
+          x1="546"
+          y1="158"
+          x2="566"
+          y2="158"
+          stroke="#4f46e5"
+          strokeWidth="1.6"
+          markerEnd="url(#dc-curr-arrow)"
+        />
+        <text x="555" y="152" textAnchor="middle" fontSize="9" fontWeight="700" fill="#4338ca">
+          {renderSvgNotation('IBQ', 9)}
+        </text>
+        <circle cx="566" cy="166" r="2.8" fill="#4338ca" />
+        <text x="562" y="180" textAnchor="end" fontSize="9" fontWeight="700" fill="#4338ca">
+          {renderSvgNotation('VB', 9)}
+        </text>
+
+        {/* RC vertical at x=594 */}
+        {vResistor(594, 60, 134)}
+        <text x="606" y="94" fontSize="10" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('RC', 10)} = 2.2 kΩ
+        </text>
+        <line x1="594" y1="134" x2="594" y2="144" stroke="#0f172a" strokeWidth="1.8" />
+        {/* ICQ arrow */}
+        <line
+          x1="585"
+          y1="118"
+          x2="585"
+          y2="136"
+          stroke="#4f46e5"
+          strokeWidth="1.6"
+          markerEnd="url(#dc-curr-arrow)"
+        />
+        <text x="579" y="130" textAnchor="end" fontSize="9" fontWeight="700" fill="#4338ca">
+          {renderSvgNotation('ICQ', 9)}
+        </text>
+        <circle cx="594" cy="134" r="3" fill="#4338ca" />
+        <text x="606" y="137" fontSize="9.5" fontWeight="700" fill="#4338ca">
+          {renderSvgNotation('VC', 9.5)}
+        </text>
+
+        {/* BJT Q1 in Panel 2 */}
+        {npnBjt(586, 166, 'p2')}
+
+        {/* Emitter & RE */}
+        <line x1="594" y1="188" x2="594" y2="198" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="594" cy="198" r="3" fill="#4338ca" />
+        <text x="606" y="201" fontSize="9.5" fontWeight="700" fill="#4338ca">
+          {renderSvgNotation('VE', 9.5)}
+        </text>
+        {vResistor(594, 198, 268)}
+        <text x="606" y="230" fontSize="10" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('RE', 10)} = 1.0 kΩ
+        </text>
+        <text x="606" y="244" fontSize="9" fontWeight="600" fill="#4338ca">
+          {renderSvgNotation('IEQ', 9)} = (β+1){renderSvgNotation('IBQ', 9)}
+        </text>
+
+        {/* Ground Rail Panel 2 */}
+        <line x1="478" y1="268" x2="594" y2="268" stroke="#0f172a" strokeWidth="2" />
+        {gnd(536, 268)}
+
+        {/* Base-Emitter KVL Loop Indicator */}
+        <path
+          d="M 516 232 A 22 22 0 1 1 552 240"
+          fill="none"
+          stroke="#6366f1"
+          strokeWidth="1.4"
+          strokeDasharray="3 2.5"
+          markerEnd="url(#dc-curr-arrow)"
+        />
+        <text x="536" y="227" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#4338ca">
+          BE KVL
+        </text>
+        <text x="536" y="238" textAnchor="middle" fontSize="8" fontWeight="600" fill="#4f46e5">
+          Loop
+        </text>
+
+        {/* Bottom Caption Panel 2 */}
+        <text x="572" y="298" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#312e81">
+          Step 2 KVL: {renderSvgNotation('Vth − IBQ·Rth − VBE − IEQ·RE = 0', 8.5)}
+        </text>
+      </svg>
+    </div>
+  );
+};
+
+const BjtQPointLoadLineSvg: React.FC = () => {
+  // Coordinate system: VCE from 0..16 V -> x = 78..558 (30 px/V)
+  // IC from 0..5.2 mA -> y = 220..48 (33.08 px/mA)
+  const xForV = (v: number) => 78 + v * 30;
+  const yForI = (i: number) => 220 - i * 33.08;
+
+  const x0 = xForV(0);
+  const y0 = yForI(0);
+  const xCutoff = xForV(15.0); // 528
+  const ySat = yForI(4.69); // 64.9
+  const xQ = xForV(8.23); // 324.9
+  const yQ = yForI(2.11); // 150.2
+  const xMid = xForV(7.5); // 303.0
+  const yMid = yForI(2.345); // 142.4
+
+  return (
+    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-3">
+      <svg
+        viewBox="0 0 650 282"
+        className="w-full h-auto"
+        role="img"
+        aria-label="DC Load Line and Q-Point plot showing Saturation, Active, and Cutoff regions with Q-point at VCEQ = 8.23 V and ICQ = 2.11 mA"
+      >
+        <defs>
+          <marker
+            id="qpt-arrow-end"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto-start-reverse"
+          >
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#4f46e5" />
+          </marker>
+          <marker
+            id="qpt-axis-arrow"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#475569" />
+          </marker>
+        </defs>
+
+        {/* Title */}
+        <text
+          x="325"
+          y="20"
+          textAnchor="middle"
+          fontSize="11.5"
+          fontWeight="700"
+          fill="#1e293b"
+          fontFamily="ui-monospace, SFMono-Regular, monospace"
+        >
+          DC LOAD LINE &amp; Q-POINT VERIFICATION ({renderSvgNotation('VCC = 15 V', 11.5)}, {renderSvgNotation('RC + RE = 3.2 kΩ', 11.5)})
+        </text>
+
+        {/* Operating Region Shading */}
+        {/* Saturation Zone (VCE <= ~0.2 V, visually widened slightly for readability) */}
+        <rect x={x0} y={44} width={22} height={y0 - 44} fill="#fff1f2" />
+        <line
+          x1={x0 + 22}
+          y1={44}
+          x2={x0 + 22}
+          y2={y0}
+          stroke="#fda4af"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+        />
+        <text
+          x={x0 + 11}
+          y={128}
+          textAnchor="middle"
+          fontSize="8.5"
+          fontWeight="700"
+          fill="#be123c"
+          transform={`rotate(-90 ${x0 + 11} 128)`}
+        >
+          SATURATION (≤0.2 V)
+        </text>
+
+        {/* Cutoff Zone */}
+        <rect x={x0 + 22} y={y0 - 14} width={546 - (x0 + 22)} height={14} fill="#fffbeb" />
+        <text x={205} y={y0 - 4} textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#b45309">
+          CUTOFF REGION ({renderSvgNotation('IC ≈ 0', 8.5)})
+        </text>
+
+        {/* Active Region subtle label */}
+        <rect
+          x="388"
+          y="48"
+          width="178"
+          height="24"
+          rx="6"
+          fill="#ecfdf5"
+          stroke="#a7f3d0"
+          strokeWidth="1"
+        />
+        <text x="477" y="64" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">
+          ACTIVE REGION (Linear Amp)
+        </text>
+
+        {/* Subtle BJT IB Family Curves */}
+        {/* IB = 35 uA */}
+        <path
+          d={`M ${x0} ${y0} Q ${x0 + 12} ${yForI(3.5)}, ${x0 + 26} ${yForI(3.5)} L 548 ${yForI(3.5)}`}
+          fill="none"
+          stroke="#cbd5e1"
+          strokeWidth="1.2"
+        />
+        <text x="554" y={yForI(3.5) + 3} fontSize="9.5" fill="#64748b" fontFamily="ui-monospace, monospace">
+          {renderSvgNotation('IB', 9.5)} = 35 µA
+        </text>
+
+        {/* IBQ = 21.1 uA (Active curve through Q) */}
+        <path
+          d={`M ${x0} ${y0} Q ${x0 + 12} ${yQ}, ${x0 + 26} ${yQ} L 548 ${yQ}`}
+          fill="none"
+          stroke="#a5b4fc"
+          strokeWidth="1.6"
+        />
+        <text x="554" y={yQ + 3} fontSize="9.5" fontWeight="700" fill="#4338ca" fontFamily="ui-monospace, monospace">
+          {renderSvgNotation('IBQ', 9.5)} = 21.1 µA
+        </text>
+
+        {/* IB = 10 uA */}
+        <path
+          d={`M ${x0} ${y0} Q ${x0 + 12} ${yForI(1.0)}, ${x0 + 26} ${yForI(1.0)} L 548 ${yForI(1.0)}`}
+          fill="none"
+          stroke="#cbd5e1"
+          strokeWidth="1.2"
+        />
+        <text x="554" y={yForI(1.0) + 3} fontSize="9.5" fill="#64748b" fontFamily="ui-monospace, monospace">
+          {renderSvgNotation('IB', 9.5)} = 10 µA
+        </text>
+
+        {/* Axes */}
+        <line
+          x1={x0}
+          y1={y0}
+          x2={x0}
+          y2={36}
+          stroke="#475569"
+          strokeWidth="1.6"
+          markerEnd="url(#qpt-axis-arrow)"
+        />
+        <line
+          x1={x0}
+          y1={y0}
+          x2={564}
+          y2={y0}
+          stroke="#475569"
+          strokeWidth="1.6"
+          markerEnd="url(#qpt-axis-arrow)"
+        />
+
+        {/* Axis Titles */}
+        <text x="36" y="42" fontSize="11" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('IC', 11)} (mA)
+        </text>
+        <text x="572" y={y0 + 4} fontSize="11" fontWeight="700" fill="#1e293b">
+          {renderSvgNotation('VCE', 11)} (V)
+        </text>
+
+        {/* DC Load Line */}
+        <line
+          x1={x0}
+          y1={ySat}
+          x2={xCutoff}
+          y2={y0}
+          stroke="#0f172a"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+        />
+
+        {/* Symmetrical AC Swing Double-Arrow parallel to DC load line around Q */}
+        <line
+          x1={xQ - 72}
+          y1={yQ - 25 + 14}
+          x2={xQ + 72}
+          y2={yQ + 25 + 14}
+          stroke="#4f46e5"
+          strokeWidth="1.6"
+          markerStart="url(#qpt-arrow-end)"
+          markerEnd="url(#qpt-arrow-end)"
+        />
+        <text
+          x={xQ - 16}
+          y={yQ + 31}
+          textAnchor="middle"
+          fontSize="9.5"
+          fontWeight="600"
+          fill="#4338ca"
+          transform={`rotate(19.1 ${xQ - 16} ${yQ + 31})`}
+        >
+          Balanced AC swing room (up &amp; down)
+        </text>
+
+        {/* Ideal Center Reference (VCC / 2 = 7.5 V) */}
+        <circle cx={xMid} cy={yMid} r="3.5" fill="#10b981" stroke="#ffffff" strokeWidth="1.2" />
+        <line
+          x1={xMid}
+          y1={yMid - 4}
+          x2={xMid - 34}
+          y2={106}
+          stroke="#10b981"
+          strokeWidth="1"
+          strokeDasharray="2.5 2.5"
+        />
+        <rect
+          x="166"
+          y="87"
+          width="146"
+          height="20"
+          rx="5"
+          fill="#f0fdf4"
+          stroke="#86efac"
+          strokeWidth="1"
+        />
+        <text x="239" y="100" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#047857">
+          Ideal center: {renderSvgNotation('VCC', 9.5)}/2 = 7.5 V
+        </text>
+
+        {/* Q-Point Projections */}
+        <line
+          x1={x0}
+          y1={yQ}
+          x2={xQ}
+          y2={yQ}
+          stroke="#4f46e5"
+          strokeWidth="1.3"
+          strokeDasharray="4 3"
+        />
+        <line
+          x1={xQ}
+          y1={yQ}
+          x2={xQ}
+          y2={y0}
+          stroke="#4f46e5"
+          strokeWidth="1.3"
+          strokeDasharray="4 3"
+        />
+
+        {/* Endpoints */}
+        <circle cx={x0} cy={ySat} r="4.5" fill="#e11d48" stroke="#ffffff" strokeWidth="1.5" />
+        <line x1={x0 + 6} y1={ySat} x2={116} y2={58} stroke="#e11d48" strokeWidth="1" />
+        <text x="120" y="61" fontSize="10" fontWeight="700" fill="#be123c">
+          {renderSvgNotation('IC(sat)', 10)} = 4.69 mA
+        </text>
+        <text x={x0 - 8} y={ySat + 4} textAnchor="end" fontSize="9.5" fontWeight="700" fill="#be123c">
+          4.69
+        </text>
+
+        <circle cx={xCutoff} cy={y0} r="4.5" fill="#d97706" stroke="#ffffff" strokeWidth="1.5" />
+        <text x={xCutoff} y={y0 + 16} textAnchor="middle" fontSize="10" fontWeight="700" fill="#b45309">
+          15.0 V
+        </text>
+        <text x={xCutoff} y={y0 + 30} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#92400e">
+          {renderSvgNotation('VCE(cutoff) = VCC', 9.5)}
+        </text>
+
+        {/* Y-axis Q-point tick label */}
+        <text x={x0 - 8} y={yQ + 4} textAnchor="end" fontSize="10" fontWeight="700" fill="#4338ca">
+          2.11
+        </text>
+        <text x={x0 - 8} y={yQ + 15} textAnchor="end" fontSize="8.5" fontWeight="600" fill="#4f46e5">
+          (45%)
+        </text>
+
+        {/* X-axis Q-point tick label */}
+        <text x={xQ} y={y0 + 16} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#4338ca">
+          {renderSvgNotation('VCEQ = 8.23 V', 10.5)}
+        </text>
+        <text x={x0} y={y0 + 16} textAnchor="middle" fontSize="9.5" fill="#64748b">
+          0 V
+        </text>
+
+        {/* Q-Point Marker & Callout Box */}
+        <circle cx={xQ} cy={yQ} r="9" fill="#4f46e5" fillOpacity="0.18" />
+        <circle cx={xQ} cy={yQ} r="5" fill="#4f46e5" stroke="#ffffff" strokeWidth="2" />
+        <line x1={xQ + 6} y1={yQ - 5} x2={364} y2={114} stroke="#4f46e5" strokeWidth="1.2" />
+        <rect
+          x="364"
+          y="85"
+          width="174"
+          height="42"
+          rx="7"
+          fill="#eef2ff"
+          stroke="#818cf8"
+          strokeWidth="1.3"
+        />
+        <text x="374" y="101" fontSize="10.5" fontWeight="700" fill="#312e81">
+          Q-Point ({renderSvgNotation('8.23 V, 2.11 mA', 10.5)})
+        </text>
+        <text x="374" y="117" fontSize="9.5" fontWeight="600" fill="#4338ca">
+          Active Region · Safe from both limits
+        </text>
+
+        {/* Footer takeaway caption */}
+        <text x="325" y="272" textAnchor="middle" fontSize="9.5" fill="#475569">
+          Too close to left = clips in Saturation (0.2 V)  |  Too close to right = clips in Cutoff (15 V)  |  Center = Max AC Swing
+        </text>
+      </svg>
+    </div>
+  );
 };
 
 interface TopicDesignProblemsPanelProps {
@@ -894,18 +1755,19 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
   const [revealedSteps, setRevealedSteps] = useState<Record<string, number>>({});
   const [showHints, setShowHints] = useState<Record<string, boolean>>({});
 
+  if (topicId === '1.5') {
+    return <Topic15NumericalProblems onAskTutor={onAskTutor} />;
+  }
+
   if (!isTopicImplemented || problems.length === 0) {
     return (
-      <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-4">
+      <section className="bg-white rounded border border-slate-200 p-6 sm:p-8 space-y-4">
         <div className="space-y-1">
-          <div className="text-xs font-mono font-semibold text-indigo-600">
-            TOPIC {topicId} · DESIGN PROBLEMS
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-            {topicId} {topicTitle} — Design Problems Queued
+          <h2 className="text-xl sm:text-2xl font-bold text-[#102a4c]">
+            {topicId} {topicTitle} — Numerical Problems
           </h2>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Step-by-step circuit design problems for Topic {topicId} will be unlocked when we build this topic. You can ask the AI Tutor for a worked design problem right away.
+            Worked numerical problems for Topic {topicId} are not yet loaded. You can request a practice problem with step-by-step calculations using ECA Help.
           </p>
         </div>
         <button
@@ -915,10 +1777,9 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
               `Give me a realistic undergraduate engineering design problem with step-by-step calculations for Unit 1 Topic ${topicId}: ${topicTitle}.`
             )
           }
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#102a4c] hover:bg-[#1b3f73] rounded transition-colors whitespace-nowrap"
         >
-          <MessageSquare className="w-3.5 h-3.5" />
-          Generate Design Problem With AI Tutor
+          Request Practice Problem (ECA Help)
         </button>
       </section>
     );
@@ -927,15 +1788,11 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
   return (
     <div className="space-y-5">
       {/* Header Banner */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded border border-slate-200 p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs font-mono font-semibold text-indigo-600 inline-flex items-center gap-1.5">
-              <Wrench className="w-3.5 h-3.5" />
-              TOPIC {topicId} · ENGINEERING DESIGN PROBLEMS
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-              {topicId} {topicTitle} — Design Workshop
+            <h2 className="text-xl sm:text-2xl font-bold text-[#102a4c]">
+              {topicId} {topicTitle} — Numerical Problems
             </h2>
             <p className="text-sm text-slate-600 max-w-3xl">
               Reveal one calculation step at a time during lecture or lab so students can attempt each equation before seeing the verified component values.
@@ -949,15 +1806,14 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                 `Create a brand-new numerical circuit design problem (with different supply voltage and target specs) for Unit 1 Topic ${topicId}: ${topicTitle}.`
               )
             }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            New Problem Variation
+            New Problem Variation (ECA Help)
           </button>
         </div>
       </section>
 
-      {/* Design Problem Cards */}
+      {/* Numerical & Design Problem Cards */}
       {problems.map((prob, idx) => {
         const shownCount = revealedSteps[prob.id] ?? 0;
         const allShown = shownCount >= prob.steps.length;
@@ -966,15 +1822,15 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
         return (
           <section
             key={prob.id}
-            className="bg-white rounded-xl border border-slate-200 overflow-hidden"
+            className="bg-white rounded border border-slate-200 overflow-hidden"
           >
             {/* Problem Title Bar */}
-            <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-mono font-semibold text-indigo-600">
-                  DESIGN PROBLEM {idx + 1} · {prob.level.toUpperCase()}
+                <div className="text-xs font-mono font-semibold text-[#1b3f73]">
+                  PROBLEM {idx + 1} · {prob.level.toUpperCase()}
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                <h3 className="text-lg font-bold text-[#102a4c] mt-0.5">
                   {prob.title}
                 </h3>
               </div>
@@ -985,7 +1841,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                   onClick={() =>
                     setShowHints((prev) => ({ ...prev, [prob.id]: !prev[prob.id] }))
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 hover:bg-amber-100 transition-colors whitespace-nowrap"
                 >
                   <Lightbulb className="w-3.5 h-3.5" />
                   {hintVisible ? 'Hide Hint' : 'Show Hint'}
@@ -999,7 +1855,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                       [prob.id]: allShown ? 0 : prob.steps.length,
                     }))
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 transition-colors whitespace-nowrap"
                 >
                   {allShown ? (
                     <>
@@ -1045,8 +1901,8 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 rounded-xl border border-indigo-200/80 bg-indigo-50/30 p-4 space-y-2">
-                  <div className="text-[11px] font-mono font-bold text-indigo-800 uppercase">
+                <div className="lg:col-span-5 rounded border border-[#c5d4e8] bg-[#eef3f9]/50 p-4 space-y-2">
+                  <div className="text-[11px] font-mono font-bold text-[#102a4c] uppercase">
                     Determine / Design
                   </div>
                   <ul className="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-800 leading-snug">
@@ -1061,51 +1917,20 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
 
               {/* Optional Hint Box */}
               {hintVisible && (
-                <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
+                <div className="rounded bg-amber-50 border border-amber-200 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Design Hint: </strong>
+                    <strong>Hint: </strong>
                     <RichMathText text={prob.hint} inline />
                   </div>
                 </div>
               )}
 
-              {/* Step-by-Step Interactive Solution Controls */}
+              {/* Step-by-Step Solution Controls */}
               <div className="pt-2 border-t border-slate-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-mono font-bold text-slate-700">
-                    STEP-BY-STEP WORKED DESIGN ({shownCount} / {prob.steps.length} STEPS REVEALED)
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {!allShown && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRevealedSteps((prev) => ({
-                            ...prev,
-                            [prob.id]: Math.min(prob.steps.length, (prev[prob.id] ?? 0) + 1),
-                          }))
-                        }
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
-                      >
-                        Reveal Step {shownCount + 1}
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-
-                    {shownCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setRevealedSteps((prev) => ({ ...prev, [prob.id]: 0 }))
-                        }
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors whitespace-nowrap"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        Reset
-                      </button>
-                    )}
+                    WORKED EXAMPLE STEPS ({shownCount} / {prob.steps.length} REVEALED)
                   </div>
                 </div>
 
@@ -1115,30 +1940,83 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                     {prob.steps.slice(0, shownCount).map((st) => (
                       <div
                         key={st.heading}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5"
+                        className="rounded border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5"
                       >
-                        <div className="text-xs sm:text-sm font-bold text-slate-900">
+                        <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
                           {st.heading}
                         </div>
                         <MathFormula formula={st.formula} display />
                         <p className="text-xs sm:text-sm text-slate-700 leading-snug">
                           <RichMathText text={st.note} inline />
                         </p>
+                        {st.bullets && st.bullets.length > 0 && (
+                          <ul className="list-disc pl-5 space-y-1.5 pt-1 text-xs sm:text-sm text-slate-700 leading-snug">
+                            {st.bullets.map((b) => (
+                              <li key={b}>
+                                <RichMathText text={b} inline />
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {st.visual === 'bjt-dc-thevenin' && <BjtDcTheveninCircuitSvg />}
+                        {st.visual === 'bjt-qpoint-loadline' && <BjtQPointLoadLineSvg />}
                       </div>
                     ))}
                   </div>
                 )}
 
-                {/* Final Verified Design Summary (shown once all steps are revealed) */}
+                {/* Final Verified Summary (shown once all steps are revealed) */}
                 {allShown && (
-                  <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-950 flex items-start gap-2.5">
+                  <div className="rounded bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-950 flex items-start gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
-                      <strong>Final Verified Design: </strong>
+                      <strong>Summary: </strong>
                       <RichMathText text={prob.finalDesign} inline />
                     </div>
                   </div>
                 )}
+
+                {/* Bottom Action Controls */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className="text-[11px] font-mono text-slate-500">
+                    {allShown
+                      ? `All ${prob.steps.length} steps revealed`
+                      : shownCount === 0
+                        ? 'Click below to walk through the solution step by step'
+                        : `Showing ${shownCount} of ${prob.steps.length} steps`}
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    {shownCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedSteps((prev) => ({ ...prev, [prob.id]: 0 }))
+                        }
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium text-slate-700 bg-slate-100 border border-slate-300 hover:bg-slate-200 transition-colors whitespace-nowrap"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Reset
+                      </button>
+                    )}
+
+                    {!allShown && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedSteps((prev) => ({
+                            ...prev,
+                            [prob.id]: Math.min(prob.steps.length, (prev[prob.id] ?? 0) + 1),
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#102a4c] text-white hover:bg-[#1b3f73] transition-colors whitespace-nowrap"
+                      >
+                        Reveal Step {shownCount + 1}
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           </section>

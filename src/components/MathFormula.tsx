@@ -153,6 +153,8 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'VBE1', base: 'V', sub: 'BE1', italicBase: true },
   { pattern: 'VBE2', base: 'V', sub: 'BE2', italicBase: true },
   { pattern: 'VBEQ', base: 'V', sub: 'BEQ', italicBase: true },
+  { pattern: 'VCEQ1', base: 'V', sub: 'CEQ1', italicBase: true },
+  { pattern: 'VCEQ2', base: 'V', sub: 'CEQ2', italicBase: true },
   { pattern: 'VCEQ', base: 'V', sub: 'CEQ', italicBase: true },
   { pattern: 'VCE1', base: 'V', sub: 'CE1', italicBase: true },
   { pattern: 'VCE2', base: 'V', sub: 'CE2', italicBase: true },
@@ -216,6 +218,8 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'I3', base: 'I', sub: '3', italicBase: true },
   { pattern: 'I4', base: 'I', sub: '4', italicBase: true },
   { pattern: 'I5', base: 'I', sub: '5', italicBase: true },
+  { pattern: 'ICQ1', base: 'I', sub: 'CQ1', italicBase: true },
+  { pattern: 'ICQ2', base: 'I', sub: 'CQ2', italicBase: true },
   { pattern: 'ICQ', base: 'I', sub: 'CQ', italicBase: true },
   { pattern: 'IBQ', base: 'I', sub: 'BQ', italicBase: true },
   { pattern: 'IEQ', base: 'I', sub: 'EQ', italicBase: true },
@@ -234,6 +238,12 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'ID1', base: 'I', sub: 'D1', italicBase: true },
   { pattern: 'ID2', base: 'I', sub: 'D2', italicBase: true },
   { pattern: 'ID', base: 'I', sub: 'D', italicBase: true },
+  { pattern: 'IES', base: 'I', sub: 'ES', italicBase: true },
+  { pattern: 'ICS', base: 'I', sub: 'CS', italicBase: true },
+  { pattern: 'Iin', base: 'I', sub: 'in', italicBase: true },
+  { pattern: 'Iout', base: 'I', sub: 'out', italicBase: true },
+  { pattern: 'IF', base: 'I', sub: 'F', italicBase: true },
+  { pattern: 'IR', base: 'I', sub: 'R', italicBase: true },
   { pattern: 'IS', base: 'I', sub: 'S', italicBase: true },
   { pattern: 'Ic', base: 'I', sub: 'c', italicBase: true },
   { pattern: 'Ib', base: 'I', sub: 'b', italicBase: true },
@@ -448,6 +458,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'α1', base: 'α', sub: '1', italicBase: true },
   { pattern: 'α2', base: 'α', sub: '2', italicBase: true },
   { pattern: 'αF', base: 'α', sub: 'F', italicBase: true },
+  { pattern: 'αR', base: 'α', sub: 'R', italicBase: true },
   { pattern: 'ηmax\\(A, Series\\)', base: 'η', sub: 'max(A, Series)', italicBase: true },
   { pattern: 'ηmax\\(A, Transformer\\)', base: 'η', sub: 'max(A, Transformer)', italicBase: true },
   { pattern: 'ηmax\\(B\\)', base: 'η', sub: 'max(B)', italicBase: true },
@@ -651,7 +662,7 @@ function renderHtmlNodes(nodes: NotationNode[], keyPrefix: string): React.ReactN
         )}
         {node.prime && <span className="not-italic">′</span>}
         {node.sub && (
-          <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px]">
+          <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">
             {node.sub}
           </sub>
         )}

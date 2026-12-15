@@ -7,7 +7,6 @@ import {
   Cpu,
   Flame,
   Layers,
-  MessageSquare,
   SlidersHorizontal,
   Zap,
 } from 'lucide-react';
@@ -855,7 +854,7 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             1.4 Coupling Schemes
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
@@ -870,10 +869,9 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
               'Compare RC coupling, Transformer coupling, and Direct coupling in multistage amplifiers—covering DC isolation, frequency response, impedance matching, and IC fabricability.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
         >
-          <MessageSquare className="w-4 h-4" />
-          Ask AI Tutor about Topic 1.4
+          ECA Help
         </button>
       </div>
 
@@ -883,12 +881,9 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
       <section id="t14-step1" className="space-y-5 scroll-mt-20">
         {/* Why Coupling Is Needed Card */}
         <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200">
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 01 · THE INTER-STAGE COUPLING PROBLEM
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Why Can’t We Simply Short Two Transistor Stages Together?
+          <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              1. Theory: Inter-Stage Coupling and DC Bias Isolation
             </h3>
           </div>
 
@@ -1063,15 +1058,12 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
        * STEP 02: INTERACTIVE CIRCUIT SCHEMATIC & FREQUENCY RESPONSE LAB
        * ==================================================================*/}
       <section id="t14-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 02 · INTERACTIVE CIRCUIT &amp; FREQUENCY RESPONSE LAB
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Inspect Each Coupling Topology &amp; Compare Bode Curves Live
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            2. Circuit Diagram and Frequency Response Lab
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Use the scheme selector and live slider right below the diagrams to observe how each coupling topology and component value shifts the frequency response immediately.
+            Select a coupling scheme and adjust component values below the diagrams to observe how each topology affects the frequency response.
           </p>
         </div>
 
@@ -1564,12 +1556,9 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
        * STEP 03: IMPEDANCE MATCHING WORKED EXAMPLE & FULL COMPARISON MATRIX
        * ==================================================================*/}
       <section id="t14-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 03 · DESIGN SELECTION &amp; ENGINEERING COMPARISON MATRIX
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Side-by-Side Comparison of RC, Transformer &amp; Direct Coupling
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Summary: Comparison of RC, Transformer, and Direct Coupling
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Use this classroom summary matrix to select the right coupling network based on lowest signal frequency, load impedance, thermal budget, and whether the circuit is discrete or an integrated circuit.

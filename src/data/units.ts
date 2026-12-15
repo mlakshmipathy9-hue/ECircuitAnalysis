@@ -1,5 +1,13 @@
 export type UnitId = 'unit-1' | 'unit-2' | 'unit-3' | 'unit-4' | 'unit-5';
-export type SidebarSectionId = 'syllabus' | 'prerequisites' | UnitId;
+export type InfoPageId =
+  | 'about-eca'
+  | 'about-author'
+  | 'contact-feedback'
+  | 'privacy-policy'
+  | 'terms-of-use'
+  | 'educational-disclaimer'
+  | 'copyright-info';
+export type SidebarSectionId = 'syllabus' | 'prerequisites' | UnitId | InfoPageId;
 
 export interface CourseUnit {
   id: UnitId;

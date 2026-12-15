@@ -4,19 +4,26 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
+  Info,
+  Mail,
   PanelLeftClose,
   PanelLeftOpen,
+  Shield,
+  User,
   X,
 } from 'lucide-react';
-import { COURSE_UNITS, CourseUnit, SidebarSectionId } from '../data/units';
+import { COURSE_UNITS, CourseUnit, InfoPageId, SidebarSectionId } from '../data/units';
 import { UNIT_1_TOPICS } from './Unit1TopicStudio';
+import { PREREQ_MODULES, PrereqModuleId } from './PrerequisitesView';
 import { MathFormula } from './MathFormula';
 
 interface UnitSidebarProps {
   activeSection: SidebarSectionId;
   activeUnit1Topic: string | null;
+  activePrereqModule: PrereqModuleId;
   onSelectSection: (section: SidebarSectionId) => void;
   onSelectUnit1Topic: (topicId: string) => void;
+  onSelectPrereqModule: (moduleId: PrereqModuleId) => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
   mobileOpen: boolean;
@@ -27,21 +34,31 @@ interface UnitSidebarProps {
 export const UnitSidebar: React.FC<UnitSidebarProps> = ({
   activeSection,
   activeUnit1Topic,
+  activePrereqModule,
   onSelectSection,
   onSelectUnit1Topic,
+  onSelectPrereqModule,
   collapsed,
   onToggleCollapsed,
   mobileOpen,
   onCloseMobile,
   projectorMode = false,
 }) => {
+  const [prereqTopicsOpen, setPrereqTopicsOpen] = useState(true);
   const [unit1TopicsOpen, setUnit1TopicsOpen] = useState(true);
 
   const handlePickSection = (section: SidebarSectionId) => {
     onSelectSection(section);
     if (section === 'unit-1') {
       setUnit1TopicsOpen(true);
+    } else if (section === 'prerequisites') {
+      setPrereqTopicsOpen(true);
     }
+    onCloseMobile();
+  };
+
+  const handlePickPrereqModule = (moduleId: PrereqModuleId) => {
+    onSelectPrereqModule(moduleId);
     onCloseMobile();
   };
 
@@ -54,8 +71,8 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
   const isPrerequisitesActive = activeSection === 'prerequisites';
 
   const renderNavList = (compact: boolean) => (
-    <ul className="space-y-1.5" role="list">
-      {/* Syllabus Tab placed right before Unit 1 */}
+    <ul className="space-y-1" role="list">
+      {/* Syllabus */}
       <li>
         {compact ? (
           <button
@@ -63,9 +80,9 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
             onClick={() => handlePickSection('syllabus')}
             title="Course Syllabus (Units 1–5)"
             aria-current={isSyllabusActive ? 'page' : undefined}
-            className={`w-full h-11 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+            className={`w-full h-10 rounded flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
               isSyllabusActive
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-[#102a4c] text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
@@ -76,70 +93,114 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
             type="button"
             onClick={() => handlePickSection('syllabus')}
             aria-current={isSyllabusActive ? 'page' : undefined}
-            className={`w-full text-left rounded-lg px-3.5 py-3 transition-colors border focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+            className={`w-full text-left rounded px-3.5 py-2.5 transition-colors border focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
               isSyllabusActive
-                ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
-                : 'bg-slate-50/70 border-slate-200/70 text-slate-800 hover:bg-slate-100/80'
+                ? 'bg-[#eef3f9] border-[#1b3f73] text-[#102a4c]'
+                : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
             }`}
           >
-            <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span
-                className={`text-sm font-bold ${
-                  isSyllabusActive ? 'text-emerald-900' : 'text-slate-900'
-                }`}
-              >
-                Syllabus
-              </span>
-            </div>
+            <span className="text-sm font-semibold">Syllabus</span>
           </button>
         )}
       </li>
 
-      {/* Prerequisites Tab placed directly below Syllabus */}
-      <li>
+      {/* Prerequisites */}
+      <li className="space-y-1">
         {compact ? (
           <button
             type="button"
             onClick={() => handlePickSection('prerequisites')}
-            title="Course Prerequisites & Signal Models"
+            title="Course Prerequisites"
             aria-current={isPrerequisitesActive ? 'page' : undefined}
-            className={`w-full h-11 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+            className={`w-full h-10 rounded flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
               isPrerequisitesActive
-                ? 'bg-sky-600 text-white'
+                ? 'bg-[#102a4c] text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <ClipboardCheck className="w-4 h-4" />
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={() => handlePickSection('prerequisites')}
-            aria-current={isPrerequisitesActive ? 'page' : undefined}
-            className={`w-full text-left rounded-lg px-3.5 py-3 transition-colors border focus-visible:outline-2 focus-visible:outline-indigo-600 ${
-              isPrerequisitesActive
-                ? 'bg-sky-50/90 border-sky-200 text-sky-950'
-                : 'bg-slate-50/70 border-slate-200/70 text-slate-800 hover:bg-slate-100/80'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardCheck className="w-4 h-4 text-sky-600 shrink-0" />
-              <span
-                className={`text-sm font-bold ${
-                  isPrerequisitesActive ? 'text-sky-900' : 'text-slate-900'
-                }`}
+          <>
+            <div
+              className={`rounded transition-colors border flex items-center ${
+                isPrerequisitesActive
+                  ? 'bg-[#eef3f9] border-[#1b3f73] text-[#102a4c]'
+                  : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => handlePickSection('prerequisites')}
+                aria-current={isPrerequisitesActive ? 'page' : undefined}
+                className="flex-1 text-left px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-[#102a4c]"
               >
-                Prerequisites
-              </span>
+                <span className="text-sm font-semibold">Prerequisites</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrereqTopicsOpen((prev) => !prev)}
+                aria-expanded={prereqTopicsOpen}
+                aria-label={
+                  prereqTopicsOpen
+                    ? 'Collapse Prerequisites contents'
+                    : 'Expand Prerequisites contents'
+                }
+                className="mr-2 p-1.5 rounded text-slate-500 hover:text-[#102a4c] hover:bg-slate-200/70 transition-colors shrink-0"
+              >
+                {prereqTopicsOpen ? (
+                  <ChevronDown className="w-4 h-4" />
+                ) : (
+                  <ChevronRight className="w-4 h-4" />
+                )}
+              </button>
             </div>
-          </button>
+
+            {prereqTopicsOpen && (
+              <ul
+                aria-label="Prerequisites Contents"
+                className="pl-2 pr-0.5 py-1 space-y-0.5"
+              >
+                {PREREQ_MODULES.map((mod) => {
+                  const isModActive =
+                    isPrerequisitesActive && activePrereqModule === mod.id;
+                  return (
+                    <li key={mod.id}>
+                      <button
+                        type="button"
+                        onClick={() => handlePickPrereqModule(mod.id)}
+                        aria-current={isModActive ? 'page' : undefined}
+                        className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors flex items-start gap-2 focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
+                          isModActive
+                            ? 'bg-[#102a4c] text-white font-semibold'
+                            : 'text-slate-800 hover:bg-slate-100 hover:text-[#102a4c] font-medium'
+                        }`}
+                      >
+                        <span
+                          className={`font-mono tabular-nums shrink-0 w-7 ${
+                            isModActive
+                              ? 'text-blue-200'
+                              : 'text-[#1b3f73] font-semibold'
+                          }`}
+                        >
+                          {mod.shortCode}
+                        </span>
+                        <span className="leading-snug flex-1 line-clamp-2">
+                          {mod.title}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </>
         )}
       </li>
 
-      {/* Subtle separator between Syllabus/Prerequisites and Units */}
-      <li aria-hidden="true" className="py-1">
-        <div className="border-t border-slate-200/80" />
+      {/* Separator */}
+      <li aria-hidden="true" className="py-1.5">
+        <div className="border-t border-slate-200" />
       </li>
 
       {/* Units 1 to 5 */}
@@ -155,9 +216,9 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                 onClick={() => handlePickSection(unit.id)}
                 title={`${unit.code}: ${unit.title}`}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full h-11 rounded-lg font-mono text-xs font-semibold flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+                className={`w-full h-10 rounded font-mono text-xs font-semibold flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
                   isActive
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[#102a4c] text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -170,10 +231,10 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
         return (
           <li key={unit.id} className="space-y-1">
             <div
-              className={`rounded-lg transition-colors border ${
+              className={`rounded transition-colors border ${
                 isActive
-                  ? 'bg-indigo-50/90 border-indigo-200 text-indigo-950'
-                  : 'bg-transparent border-transparent text-slate-700 hover:bg-slate-50 hover:border-slate-200/80'
+                  ? 'bg-[#eef3f9] border-[#1b3f73] text-[#102a4c]'
+                  : 'bg-transparent border-transparent text-slate-700 hover:bg-slate-50 hover:border-slate-200'
               }`}
             >
               <div className="flex items-start">
@@ -181,11 +242,11 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                   type="button"
                   onClick={() => handlePickSection(unit.id)}
                   aria-current={isActive && !activeUnit1Topic ? 'page' : undefined}
-                  className="flex-1 text-left px-3.5 py-3 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                  className="flex-1 text-left px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-[#102a4c]"
                 >
                   <div
                     className={`text-xs font-mono font-semibold ${
-                      isActive ? 'text-indigo-700' : 'text-slate-500'
+                      isActive ? 'text-[#1b3f73]' : 'text-slate-500'
                     }`}
                   >
                     {unit.code}
@@ -193,7 +254,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                   <div
                     className={`mt-0.5 text-sm leading-snug ${
                       isActive
-                        ? 'font-bold text-slate-900'
+                        ? 'font-bold text-[#102a4c]'
                         : 'font-semibold text-slate-800'
                     }`}
                   >
@@ -211,7 +272,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                         ? 'Collapse Unit 1 topics'
                         : 'Expand Unit 1 topics'
                     }
-                    className="mt-2.5 mr-2 p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-indigo-100/70 transition-colors shrink-0"
+                    className="mt-2 mr-2 p-1.5 rounded text-slate-500 hover:text-[#102a4c] hover:bg-slate-200/70 transition-colors shrink-0"
                   >
                     {unit1TopicsOpen ? (
                       <ChevronDown className="w-4 h-4" />
@@ -227,7 +288,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
             {isUnit1 && unit1TopicsOpen && (
               <ul
                 aria-label="Unit 1 Topics"
-                className="pl-2.5 pr-1 py-1 space-y-0.5"
+                className="pl-2 pr-0.5 py-1 space-y-0.5"
               >
                 {UNIT_1_TOPICS.map((topic) => {
                   const isTopicActive =
@@ -239,20 +300,20 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                         type="button"
                         onClick={() => handlePickTopic(topic.id)}
                         aria-current={isTopicActive ? 'page' : undefined}
-                        className={`w-full text-left px-2.5 py-2 rounded-md text-xs transition-colors flex items-start gap-2 focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+                        className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors flex items-start gap-2 focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
                           isTopicActive
-                            ? 'bg-indigo-600 text-white font-semibold'
+                            ? 'bg-[#102a4c] text-white font-semibold'
                             : topic.implemented
-                            ? 'text-slate-800 hover:bg-indigo-50 hover:text-indigo-900 font-medium'
+                            ? 'text-slate-800 hover:bg-slate-100 hover:text-[#102a4c] font-medium'
                             : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
                         }`}
                       >
                         <span
                           className={`font-mono tabular-nums shrink-0 w-7 ${
                             isTopicActive
-                              ? 'text-indigo-100'
+                              ? 'text-blue-200'
                               : topic.implemented
-                              ? 'text-indigo-600 font-semibold'
+                              ? 'text-[#1b3f73] font-semibold'
                               : 'text-slate-400'
                           }`}
                         >
@@ -270,12 +331,80 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
           </li>
         );
       })}
+
+      {/* Separator */}
+      <li aria-hidden="true" className="py-1.5">
+        <div className="border-t border-slate-200" />
+      </li>
+
+      {/* Academic Information & Policies */}
+      {!compact && (
+        <li className="px-3.5 pt-1 pb-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+          Information &amp; Policies
+        </li>
+      )}
+
+      {(
+        [
+          { id: 'about-eca' as InfoPageId, label: 'About ECA', icon: Info },
+          { id: 'about-author' as InfoPageId, label: 'About the Author', icon: User },
+          { id: 'contact-feedback' as InfoPageId, label: 'Contact & Feedback', icon: Mail },
+          { id: 'privacy-policy' as InfoPageId, label: 'Website Policies', icon: Shield },
+        ]
+      ).map((item) => {
+        const Icon = item.icon;
+        const isPolicyGroup =
+          item.id === 'privacy-policy' &&
+          (activeSection === 'privacy-policy' ||
+            activeSection === 'terms-of-use' ||
+            activeSection === 'educational-disclaimer' ||
+            activeSection === 'copyright-info');
+        const isActive = activeSection === item.id || isPolicyGroup;
+
+        if (compact) {
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => handlePickSection(item.id)}
+                title={item.label}
+                aria-current={isActive ? 'page' : undefined}
+                className={`w-full h-10 rounded flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
+                  isActive
+                    ? 'bg-[#102a4c] text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+              </button>
+            </li>
+          );
+        }
+
+        return (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => handlePickSection(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`w-full text-left rounded px-3.5 py-2 text-xs font-semibold flex items-center gap-2.5 transition-colors border focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
+                isActive
+                  ? 'bg-[#eef3f9] border-[#1b3f73] text-[#102a4c]'
+                  : 'bg-transparent border-transparent text-slate-700 hover:bg-slate-50 hover:border-slate-200'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0 text-[#1b3f73]" />
+              <span>{item.label}</span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 
   return (
     <>
-      {/* Desktop Left Units Panel (hidden in Projector Mode for full-width classroom display) */}
+      {/* Desktop Left Units Panel */}
       {!projectorMode && (
         <aside
           aria-label="Course Syllabus and Units Navigation"
@@ -290,11 +419,11 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
         >
           {!collapsed && (
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900 truncate">
-                Course Units
+              <div className="text-xs font-bold text-[#102a4c] truncate">
+                Course Contents
               </div>
               <div className="text-[11px] text-slate-500 truncate">
-                ECA Syllabus · Units 1–5
+                Units 1–5
               </div>
             </div>
           )}
@@ -303,7 +432,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
             onClick={onToggleCollapsed}
             aria-label={collapsed ? 'Expand units panel' : 'Collapse units panel'}
             title={collapsed ? 'Expand units panel' : 'Collapse units panel'}
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0"
+            className="p-2 rounded text-slate-500 hover:text-[#102a4c] hover:bg-slate-100 transition-colors shrink-0"
           >
             {collapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -316,10 +445,10 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
         <div className="flex-1 overflow-y-auto p-3">{renderNavList(collapsed)}</div>
 
         {!collapsed && (
-          <div className="border-t border-slate-200 px-4 py-3.5 text-[11px] text-slate-500 bg-slate-50/70">
-            <div className="font-semibold text-slate-700">Academic Reference</div>
+          <div className="border-t border-slate-200 px-4 py-3 text-[11px] text-slate-600 bg-slate-50">
+            <div className="font-semibold text-[#102a4c]">Standard Constants</div>
             <div className="mt-0.5 font-mono">
-              <MathFormula formula="VT = 26 mV" className="text-slate-600" /> · 300 K · Si BJT
+              <MathFormula formula="VT = 26 mV" className="text-slate-700" /> · 300 K · Si BJT
             </div>
           </div>
         )}
@@ -335,15 +464,15 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
           aria-label="Select Syllabus or Course Unit"
         >
           <div
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-950/45"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[296px] max-w-[85vw] bg-white h-full shadow-xl flex flex-col border-r border-slate-200">
+          <aside className="relative z-10 w-[296px] max-w-[85vw] bg-white h-full flex flex-col border-r border-slate-300">
             <div className="flex items-center justify-between px-4 h-14 border-b border-slate-200">
               <div>
-                <div className="text-sm font-bold text-slate-900">
-                  Syllabus &amp; Units
+                <div className="text-sm font-bold text-[#102a4c]">
+                  Course Contents
                 </div>
                 <div className="text-xs text-slate-500">
                   Electronic Circuit Analysis
@@ -353,7 +482,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close units panel"
-                className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                className="p-2 rounded text-slate-500 hover:text-[#102a4c] hover:bg-slate-100"
               >
                 <X className="w-5 h-5" />
               </button>

@@ -89,7 +89,7 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
       'Step 2 — Compute small-signal base-emitter input resistance `rπ`:\n`rπ = β / gm = 100 / 0.1 A/V = 1000 Ω = 1 kΩ`',
       'Check via `rπ = (β × VT) / ICQ = (100 × 26 mV) / 2.6 mA = 1 kΩ`. Both methods confirm `gm = 100 mA/V` and `rπ = 1 kΩ`.',
     ],
-    relatedModuleLabel: 'Golden Rules: DC Bias First',
+    relatedModuleLabel: 'Summary: DC Bias First',
   },
   {
     id: 'q3-ce-cc-cb',
@@ -246,7 +246,7 @@ export const PrerequisitesQuiz: React.FC<PrerequisitesQuizProps> = ({
       label: 'Foundation Review Recommended',
       tone: 'rose' as const,
       message:
-        'Spend a few minutes studying the explanations below and consult the Socratic AI Tutor to strengthen BJT hybrid-π fundamentals before solving cascaded stages.',
+        'Spend a few minutes studying the explanations below and consult ECA Help to strengthen BJT hybrid-π fundamentals before solving cascaded stages.',
     };
   };
 
@@ -265,11 +265,8 @@ export const PrerequisitesQuiz: React.FC<PrerequisitesQuizProps> = ({
       {/* Page Intro + Readiness Score Banner */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Unit 1 Diagnostic · Single-Stage BJT Foundations
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Prerequisites Self-Assessment
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
+            Prerequisites Quiz
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
             Verify the five small-signal essentials needed before cascading amplifier stages: AC grounding, hybrid-π parameters, topology impedances, dB conversion, and the Miller effect.
@@ -289,7 +286,7 @@ export const PrerequisitesQuiz: React.FC<PrerequisitesQuizProps> = ({
           <button
             type="button"
             onClick={() => (onOpenUnit1 ? onOpenUnit1() : onNavigateTab('tutor'))}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#102a4c] rounded hover:bg-[#1b3f73] transition-colors whitespace-nowrap shrink-0"
           >
             Continue to Unit 1
             <ArrowRight className="w-4 h-4" />
@@ -334,12 +331,12 @@ export const PrerequisitesQuiz: React.FC<PrerequisitesQuizProps> = ({
           <div
             className={`h-full rounded-full transition-all duration-300 ${
               readiness.tone === 'emerald'
-                ? 'bg-emerald-600'
+                ? 'bg-emerald-700'
                 : readiness.tone === 'rose'
-                ? 'bg-rose-600'
+                ? 'bg-rose-700'
                 : readiness.tone === 'amber'
-                ? 'bg-amber-500'
-                : 'bg-indigo-600'
+                ? 'bg-amber-700'
+                : 'bg-[#1e3a5f]'
             }`}
             style={{ width: `${(answeredCount / QUIZ_QUESTIONS.length) * 100}%` }}
           />
@@ -432,9 +429,9 @@ export const PrerequisitesQuiz: React.FC<PrerequisitesQuizProps> = ({
                       <span
                         className={`mt-0.5 w-6 h-6 rounded-md text-xs font-mono font-semibold flex items-center justify-center shrink-0 border ${
                           isAnswered && isRightOption
-                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            ? 'bg-emerald-700 text-white border-emerald-700'
                             : isAnswered && isSelected && !isRightOption
-                            ? 'bg-rose-600 text-white border-rose-600'
+                            ? 'bg-rose-700 text-white border-rose-700'
                             : 'bg-slate-100 text-slate-700 border-slate-200'
                         }`}
                       >
@@ -481,9 +478,9 @@ export const PrerequisitesQuiz: React.FC<PrerequisitesQuizProps> = ({
                         <button
                           type="button"
                           onClick={() => onNavigateTab('tutor')}
-                          className="font-medium text-indigo-600 hover:underline whitespace-nowrap"
+                          className="font-medium text-[#1b3f73] hover:underline whitespace-nowrap"
                         >
-                          Ask AI Tutor
+                          ECA Help
                         </button>
                       </div>
                     </div>

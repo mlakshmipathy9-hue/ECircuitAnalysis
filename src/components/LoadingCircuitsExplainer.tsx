@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, Lightbulb, Zap } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
 
 interface LoadingCircuitsExplainerProps {
@@ -82,14 +82,10 @@ export const LoadingCircuitsExplainer: React.FC<LoadingCircuitsExplainerProps> =
   return (
     <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-6">
       {/* Header + Quick Compare Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-indigo-600">
-            <Zap className="w-3.5 h-3.5 shrink-0" />
-            <span>Voltage-Divider Circuit Proof · Live Synced with Lab</span>
-          </div>
-          <h3 className="text-base sm:text-lg font-bold text-slate-900">
-            03. Why a Single Stage Loses Signal: Input &amp; Output Loading Circuits
+          <h3 className="text-base sm:text-lg font-bold text-[#102a4c]">
+            3. Circuit Diagram: Input and Output Loading
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 max-w-3xl">
             Every connection between two electronic blocks forms a simple <strong>2-resistor series voltage divider</strong>. In any series divider, <strong>the larger resistor always hogs the larger share of voltage</strong>. Toggle between the failing single stage and the buffered 3-stage cascade to watch both circuits react.
@@ -415,12 +411,12 @@ export const LoadingCircuitsExplainer: React.FC<LoadingCircuitsExplainerProps> =
               </div>
               <div className="h-3 w-full rounded-full bg-slate-200 overflow-hidden flex">
                 <div
-                  className="bg-rose-500 transition-all duration-300"
+                  className="bg-rose-700/85 transition-all duration-300"
                   style={{ width: `${Math.max(0, Math.min(100, inputLostPct))}%` }}
                   title={`Lost across Rs: ${inputLostPct.toFixed(1)}%`}
                 />
                 <div
-                  className="bg-emerald-500 transition-all duration-300"
+                  className="bg-emerald-700/85 transition-all duration-300"
                   style={{ width: `${Math.max(0, Math.min(100, inputKeptPct))}%` }}
                   title={`Delivered to Ri1: ${inputKeptPct.toFixed(1)}%`}
                 />
@@ -740,12 +736,12 @@ export const LoadingCircuitsExplainer: React.FC<LoadingCircuitsExplainerProps> =
               </div>
               <div className="h-3 w-full rounded-full bg-slate-200 overflow-hidden flex">
                 <div
-                  className="bg-rose-500 transition-all duration-300"
+                  className="bg-rose-700/85 transition-all duration-300"
                   style={{ width: `${Math.max(0, Math.min(100, outputLostPct))}%` }}
                   title={`Wasted across ${roSym}: ${outputLostPct.toFixed(2)}%`}
                 />
                 <div
-                  className="bg-emerald-500 transition-all duration-300"
+                  className="bg-emerald-700/85 transition-all duration-300"
                   style={{ width: `${Math.max(0, Math.min(100, outputKeptPct))}%` }}
                   title={`Delivered to RL: ${outputKeptPct.toFixed(2)}%`}
                 />
@@ -778,12 +774,11 @@ export const LoadingCircuitsExplainer: React.FC<LoadingCircuitsExplainerProps> =
         </article>
       </div>
 
-      {/* Unified Takeaway Banner */}
-      <div className="rounded-xl bg-slate-900 text-slate-100 border border-slate-800 p-4 sm:p-5 flex items-start gap-3.5">
-        <Lightbulb className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+      {/* Unified Summary Banner */}
+      <div className="rounded bg-[#102a4c] text-slate-100 border border-[#102a4c] p-4 sm:p-5">
         <div className="text-xs sm:text-sm leading-relaxed space-y-1">
-          <div className="font-bold text-white">
-            The Golden Takeaway — Why Multistage Cascading Is Mandatory
+          <div className="font-semibold text-white">
+            Summary — Impedance Loading in Multistage Amplifiers
           </div>
           <p className="text-slate-200">
             In a series voltage divider, <strong className="text-white">the larger resistor always gets the voltage</strong>. At the <strong className="text-white">input</strong>, we need the amplifier to be the larger resistor (<MathFormula formula="Ri1 ≫ Rs" className="text-emerald-300" />). At the <strong className="text-white">output</strong>, we need the load to be the larger resistor (<MathFormula formula="RL ≫ Ron" className="text-emerald-300" />). Because a single Common-Emitter transistor cannot simultaneously provide huge <MathFormula formula="Ri" className="text-white" />, high voltage gain <MathFormula formula="Av" className="text-white" />, and ultra-low <MathFormula formula="Ro" className="text-white" />, we cascade specialized stages.

@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  MessageSquare,
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
@@ -283,7 +282,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             1.3 Distortion in Amplifiers
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
@@ -298,44 +297,31 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
               'Explain the difference between linear distortion (amplitude/phase) and nonlinear distortion (Total Harmonic Distortion THD, Intermodulation Distortion IMD, crossover), and derive the 3-point oscilloscope formula for 2nd-harmonic distortion D2.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
         >
-          <MessageSquare className="w-4 h-4" />
-          Ask AI Tutor about Topic 1.3
+          ECA Help
         </button>
       </div>
 
       {/* ====================================================================
        * STEP 01: WHAT IS DISTORTION? (LINEAR VS. NONLINEAR ROADMAP)
        * ==================================================================*/}
-      <section id="t13-step1" className="space-y-5 scroll-mt-20">
-        <div>
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 01 · FIRST PRINCIPLE &amp; CLASSIFICATION
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Ideal Amplification vs. Distortion — Why “Linear” vs. “Nonlinear”?
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Begin with the exact goal of amplification, define distortion, and split all amplifier distortion cleanly into two families before exploring each one in turn.
-          </p>
+      <section id="t13-step1" className="bg-white rounded border border-slate-200 overflow-hidden scroll-mt-20">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              1. Ideal Amplification and Classification of Distortion
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Definition of ideal amplification and separation of distortion into linear and nonlinear families.
+            </p>
+          </div>
+          <div className="px-3.5 py-1.5 rounded bg-[#102a4c] text-sm sm:text-base font-mono font-bold text-white">
+            <MathFormula formula="vo(t) = Av · vi(t)" className="text-white" />
+          </div>
         </div>
 
-        {/* Ideal Amplification Definition + Visual Contrast + Linear vs Nonlinear Roadmap */}
-        <div className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
-          <div className="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="text-[11px] font-mono font-semibold text-emerald-400">
-                FIRST PRINCIPLE · DEFINITION OF IDEAL AMPLIFICATION &amp; DISTORTION
-              </div>
-              <h4 className="text-base font-bold text-white mt-0.5">
-                What Makes Amplification Ideal — and What Is Distortion?
-              </h4>
-            </div>
-            <div className="px-3.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-sm sm:text-base font-mono font-bold text-emerald-300">
-              <MathFormula formula="vo(t) = Av · vi(t)" className="text-emerald-300" />
-            </div>
-          </div>
+        <div>
 
           <div className="p-5 space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -454,12 +440,9 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
        * STEP 02: LINEAR DISTORTION (AMPLITUDE & PHASE — SINGLE-TONE WAVEFORMS)
        * ==================================================================*/}
       <section id="t13-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-sky-50/50 space-y-2">
-          <p className="text-xs font-mono font-semibold text-sky-700">
-            STEP 02 · FAMILY 1 — LINEAR DISTORTION (ZERO NEW FREQUENCIES)
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Amplitude (Frequency) Distortion vs. Phase (Delay) Distortion
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 space-y-2">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            2. Linear Distortion: Amplitude and Phase Distortion
           </h3>
           <p className="text-sm text-slate-600">
             Using a clean <strong>single-tone pure sine wave</strong> (<MathFormula formula="f1" />), compare how linear reactive elements (coupling/bypass and internal transistor capacitors) alter either the <strong>height</strong> (Amplitude Distortion) or the <strong>time alignment</strong> (Phase Distortion) of the sine wave—without inventing a single new frequency.
@@ -655,13 +638,10 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
        * STEP 03: NONLINEAR PART A — HARMONIC DISTORTION (THD) & CLIPPING LAB
        * ==================================================================*/}
       <section id="t13-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-rose-50/40 space-y-4">
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 space-y-4">
           <div>
-            <p className="text-xs font-mono font-semibold text-rose-700 mb-1">
-              STEP 03 · FAMILY 2 (PART A) — SINGLE-TONE NONLINEAR DISTORTION
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Total Harmonic Distortion (THD), Clipping &amp; Class B Crossover Lab
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              3. Nonlinear Distortion: Total Harmonic Distortion (THD), Clipping, and Crossover
             </h3>
             <p className="mt-1 text-sm text-slate-600">
               Feed <strong>one pure sine wave</strong> (<MathFormula formula="f1" />, e.g., <MathFormula formula="1 kHz" />) into a nonlinear stage. Transistor curvature, supply-rail clipping, or a Class B <MathFormula formula="0.7 V" /> dead-zone bends the sine wave and splits energy into unwanted integer multiples (<MathFormula formula="2f1, 3f1, 4f1, ..." />).
@@ -1025,7 +1005,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                     const next = LAB_PRESETS[(idx + 1) % LAB_PRESETS.length];
                     applyPreset(next);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#1e3a5f] hover:bg-[#142944] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Next →
                 </button>
@@ -1136,12 +1116,9 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
        * STEP 04: NONLINEAR PART B — TWO-TONE INTERMODULATION DISTORTION (IMD)
        * ==================================================================*/}
       <section id="t13-step4" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-amber-50/40 space-y-2">
-          <p className="text-xs font-mono font-semibold text-amber-800">
-            STEP 04 · FAMILY 2 (PART B) — TWO-TONE NONLINEAR DISTORTION
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Intermodulation Distortion (IMD) &amp; Why Filters Cannot Remove It
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 space-y-2">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            4. Two-Tone Intermodulation Distortion (IMD)
           </h3>
           <p className="text-sm text-slate-600">
             Step 03 tested <strong>one</strong> sine wave (<MathFormula formula="f1" />). Now feed <strong>two close frequencies</strong> (<MathFormula formula="f1" /> and <MathFormula formula="f2" />) simultaneously into a nonlinear amplifier: the curved characteristic cross-multiplies them into sum/difference beats (<MathFormula formula="f1 ± f2" />) and dangerous <strong>3rd-order sidebands</strong> (<MathFormula formula="2f1 − f2" /> and <MathFormula formula="2f2 − f1" />).
@@ -1313,7 +1290,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                     onClick={() => setImdFilterMode('normal')}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                       imdFilterMode === 'normal'
-                        ? 'bg-emerald-600 text-white shadow-xs'
+                        ? 'bg-[#1e3a5f] text-white shadow-xs'
                         : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >
@@ -1324,7 +1301,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                     onClick={() => setImdFilterMode('tight')}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                       imdFilterMode === 'tight'
-                        ? 'bg-amber-600 text-white shadow-xs'
+                        ? 'bg-[#1e3a5f] text-white shadow-xs'
                         : 'text-slate-700 hover:text-slate-900'
                     }`}
                   >

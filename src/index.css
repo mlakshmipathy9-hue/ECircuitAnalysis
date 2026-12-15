@@ -14,13 +14,14 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f7f9fb;
+    color: #1e293b;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    color: #102a4c;
     text-wrap: balance;
     text-align: left;
   }
@@ -63,6 +64,14 @@ main table td:first-child {
   -webkit-hyphens: none;
 }
 
+/* Enforce consistent university navy headings across all topic sections */
+main h1,
+main h2,
+main h3,
+main h4 {
+  color: #102a4c;
+}
+
 main table td {
   vertical-align: top;
 }
@@ -77,25 +86,21 @@ main .font-mono {
   -webkit-hyphens: none;
 }
 
-/* Subtle engineering circuit-blueprint grid background */
+/* Clean academic surface background (plain light neutral, no decorative grid pattern) */
 .bg-blueprint-grid {
-  background-color: #f8fafc;
-  background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-color: #f7f9fb;
+  background-image: none;
 }
 
 /* Classroom Projector Mode: clean glare-free canvas & crisp contrast for back-row legibility */
 .projector-canvas {
-  background-color: #f1f5f9;
+  background-color: #f3f5f8;
   background-image: none;
 }
 
 .projector-canvas section,
 .projector-canvas article {
   border-color: #cbd5e1;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .projector-canvas p,
@@ -108,60 +113,63 @@ main .font-mono {
   max-width: 100%;
 }
 
+/* University navy top bar */
 .bg-blueprint-dark {
-  background-color: #0f172a;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-color: #102a4c;
+  background-image: none;
+}
+
+/* Restrained rectangular academic surfaces inside main content */
+main section,
+main article {
+  border-radius: 0.375rem;
 }
 
 /* Precision engineering range slider styling */
 input[type="range"].eca-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: #e2e8f0;
+  height: 5px;
+  border-radius: 2px;
+  background: #cbd5e1;
   outline: none;
 }
 
 input[type="range"].eca-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: #4f46e5;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: #1b3f73;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 input[type="range"].eca-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
-  background: #4338ca;
+  background: #102a4c;
 }
 
 input[type="range"].eca-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: #4f46e5;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: #1b3f73;
   border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
   cursor: pointer;
 }
 
 input[type="range"].eca-slider-emerald::-webkit-slider-thumb {
-  background: #059669;
+  background: #0f766e;
 }
 
 input[type="range"].eca-slider-emerald::-webkit-slider-thumb:hover {
-  background: #047857;
+  background: #115e59;
 }
 
 input[type="range"].eca-slider-emerald::-moz-range-thumb {
-  background: #059669;
+  background: #0f766e;
 }

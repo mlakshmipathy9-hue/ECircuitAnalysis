@@ -148,11 +148,8 @@ export const CouplingGuide: React.FC<CouplingGuideProps> = ({ onNavigateTab }) =
       {/* Page Intro */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Inter-Stage Topology Selection Matrix
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Coupling Comparison &amp; Design Selector
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
+            Coupling Comparison and Selection Guide
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
             Select an engineering application scenario to identify the optimal coupling method and inspect trade-offs across DC isolation, bandwidth, impedance matching, and IC integration.
@@ -162,16 +159,16 @@ export const CouplingGuide: React.FC<CouplingGuideProps> = ({ onNavigateTab }) =
         <button
           type="button"
           onClick={() => onNavigateTab('tutor')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors self-start lg:self-auto whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#102a4c] rounded hover:bg-[#1b3f73] transition-colors self-start lg:self-auto whitespace-nowrap shrink-0"
         >
-          Discuss Design Trade-Offs with Tutor
+          ECA Help
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Interactive Application Filter Bar */}
+      {/* Application Filter Bar */}
       <section aria-label="Application scenario selector" className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white border border-slate-200 rounded-xl w-fit">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white border border-slate-300 rounded w-fit">
           {FILTER_OPTIONS.map((opt) => {
             const isActive = selectedFilter === opt.id;
             return (
@@ -179,9 +176,9 @@ export const CouplingGuide: React.FC<CouplingGuideProps> = ({ onNavigateTab }) =
                 key={opt.id}
                 type="button"
                 onClick={() => setSelectedFilter(opt.id)}
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+                className={`px-3.5 py-2 text-sm font-medium rounded transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1b3f73] ${
                   isActive
-                    ? 'bg-slate-900 text-white shadow-xs'
+                    ? 'bg-[#102a4c] text-white'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >

@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Cpu,
   Layers,
-  MessageSquare,
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
@@ -930,7 +929,7 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             1.6 Cascaded RC Coupled BJT Amplifiers
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
@@ -945,21 +944,17 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
               'Explain inter-stage loading (R\'L1 = RC1 ∥ Ri2) in a 2-stage cascaded RC-coupled BJT amplifier and derive the n-stage bandwidth shrinkage formulas for fL(n) and fH(n).'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
         >
-          <MessageSquare className="w-4 h-4" />
-          Ask AI Tutor about Topic 1.6
+          ECA Help
         </button>
       </div>
 
       {/* ==================== WHAT IS CASCADING? (BRIDGE FROM TOPIC 1.5) ==================== */}
-      <section className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 bg-indigo-50/60 border-b border-indigo-200">
-          <p className="text-xs font-mono font-semibold text-indigo-700 mb-0.5">
-            FOUNDATION · CONNECTING TOPIC 1.5 TO TOPIC 1.6
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            What Is Cascading?
+      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            Overview: Cascaded Amplifier Stages
           </h3>
         </div>
 
@@ -1029,13 +1024,13 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
        * STEP 01: 2-STAGE CASCADED SCHEMATIC & 3 CORE CASCADE LAWS
        * ==================================================================*/}
       <section id="t16-step1" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-            STEP 01 · 2-STAGE RC-COUPLED CASCADE ARCHITECTURE
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Why Stage 2 Loads Stage 1—and the 3 Golden Laws of Cascading
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            1. Circuit Diagram: Two-Stage RC-Coupled Cascade
           </h3>
+          <p className="mt-1 text-sm text-slate-600">
+            Inter-stage loading, cascaded gain, and bandwidth principles.
+          </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
@@ -1105,15 +1100,12 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
        * STEP 02: 2-STAGE MIDBAND HYBRID-π EQUIVALENT & LIVE WORKED DERIVATION
        * ==================================================================*/}
       <section id="t16-step2" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 02 · 2-STAGE AC EQUIVALENT CIRCUIT &amp; GAIN CALCULATION
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            How to Calculate 2-Stage Midband Gain (Step-by-Step)
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            2. Worked Example: Two-Stage AC Equivalent and Gain Calculation
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Replace each transistor with its small-signal AC model (Hybrid-π) and find Stage 1’s load <MathFormula formula="R'L1" /> first. All numbers stay live-synced with the sliders in Step 03.
+            Replace each transistor with its small-signal AC model (Hybrid-π) and find Stage 1’s load <MathFormula formula="R'L1" /> first. Calculated values reflect the circuit parameters set in the laboratory exercise below.
           </p>
         </div>
 
@@ -1130,7 +1122,7 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                 onClick={() =>
                   setAcDerivStep((prev) => (prev === 4 ? 1 : ((prev + 1) as AcDerivStep)))
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
               >
                 {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1161,8 +1153,8 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                     onClick={() => setAcDerivStep(item.step)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
                       isActive
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {item.shortTitle}
@@ -1249,15 +1241,12 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
        * STEP 03: INTERACTIVE LOADING & n-STAGE BANDWIDTH SHRINKAGE LAB
        * ==================================================================*/}
       <section id="t16-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 03 · INTERACTIVE LOADING &amp; BANDWIDTH SHRINKAGE LAB
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Experiment With Inter-Stage Loading (<MathFormula formula="Ri2" />) &amp; Stage Count (<MathFormula formula="n" />)
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Laboratory Exercise: Inter-Stage Loading and Bandwidth Shrinkage
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Use the stage buttons and sliders right below the frequency response plot to watch Stage 1 loading loss and the Bode passband squeeze inward in real time.
+            Use the stage buttons and parameter controls below the frequency response plot to observe Stage 1 loading loss and passband narrowing.
           </p>
         </div>
 
@@ -1437,7 +1426,7 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                     onClick={() => setStageCount(n)}
                     className={`px-2.5 py-1 rounded-md text-xs font-mono font-semibold transition-colors whitespace-nowrap ${
                       stageCount === n
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-[#1e3a5f] text-white'
                         : 'text-slate-700 hover:bg-slate-100'
                     }`}
                   >
@@ -1554,8 +1543,8 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                     onClick={() => setStageCount(item.n)}
                     className={`rounded border px-1.5 py-1 transition-colors ${
                       stageCount === item.n
-                        ? 'bg-indigo-600 text-white border-indigo-600 font-bold'
-                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-indigo-300'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] font-bold'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#1e3a5f]/40'
                     }`}
                   >
                     <div>n={item.n}</div>

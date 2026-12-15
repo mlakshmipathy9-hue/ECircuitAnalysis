@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpenText, Layers, Lightbulb } from 'lucide-react';
+import { Lightbulb } from 'lucide-react';
 import { CONCEPT_GUIDES, ConceptGuideDiagramId } from '../data/conceptGuides';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 
@@ -1307,10 +1307,10 @@ export const TopicConceptGuide: React.FC<TopicConceptGuideProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Clean Topic Header (no unit-name eyebrow per instructor preference) */}
+      {/* Clean Topic Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             {topicId} {topicTitle}
           </h2>
           {guide?.tagline && (
@@ -1323,10 +1323,9 @@ export const TopicConceptGuide: React.FC<TopicConceptGuideProps> = ({
         <button
           type="button"
           onClick={onSwitchToStudio}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
-          <Layers className="w-4 h-4" />
-          Open Interactive Studio
+          Open Circuit &amp; Lab
         </button>
       </div>
 
@@ -1335,13 +1334,13 @@ export const TopicConceptGuide: React.FC<TopicConceptGuideProps> = ({
           {sections.map((section, idx) => (
             <article
               key={section.id}
-              className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-4"
+              className="bg-white rounded border border-slate-200 p-5 sm:p-6 space-y-4"
             >
-              <div className="flex items-baseline gap-3 border-b border-slate-100 pb-3">
-                <span className="font-mono text-xs font-bold text-indigo-600 shrink-0">
+              <div className="flex items-baseline gap-3 border-b border-slate-200 pb-3">
+                <span className="font-mono text-xs font-bold text-[#1b3f73] shrink-0">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
                   {section.heading}
                 </h3>
               </div>
@@ -1396,23 +1395,18 @@ export const TopicConceptGuide: React.FC<TopicConceptGuideProps> = ({
           ))}
         </div>
       ) : (
-        <section className="bg-white rounded-xl border border-dashed border-slate-300 p-6 sm:p-8 space-y-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0">
-              <BookOpenText className="w-5 h-5 text-indigo-600" />
-            </div>
-            <div className="space-y-1.5">
-              <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                Concept Guide Ready for {topicId} {topicTitle}
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                This dedicated Concept Guide space is ready for your basic explanation, definitions, key points, and classroom analogies for{' '}
-                <strong className="text-slate-900">
-                  {topicId} {topicTitle}
-                </strong>
-                . Share the exact content you would like to include here and it will be formatted cleanly for classroom projection.
-              </p>
-            </div>
+        <section className="bg-white rounded border border-slate-300 p-6 sm:p-8 space-y-4">
+          <div className="space-y-1.5">
+            <h3 className="text-base sm:text-lg font-bold text-[#102a4c]">
+              Theory Notes
+            </h3>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Theory notes and definitions for{' '}
+              <strong className="text-slate-900">
+                {topicId} {topicTitle}
+              </strong>{' '}
+              will appear here. Use Circuit &amp; Lab to inspect schematics and derivations for this topic.
+            </p>
           </div>
 
           {isTopicImplemented && (
@@ -1420,10 +1414,9 @@ export const TopicConceptGuide: React.FC<TopicConceptGuideProps> = ({
               <button
                 type="button"
                 onClick={onSwitchToStudio}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#102a4c] hover:bg-[#1b3f73] rounded transition-colors whitespace-nowrap"
               >
-                <Layers className="w-3.5 h-3.5" />
-                Return to Interactive Studio
+                Open Circuit &amp; Lab
               </button>
             </div>
           )}

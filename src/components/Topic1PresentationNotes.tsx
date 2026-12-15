@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Presentation,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -214,17 +213,14 @@ export const Topic1PresentationNotes: React.FC = () => {
       className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5 scroll-mt-24"
     >
       {/* Section Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-        <div className="flex items-start gap-2.5">
-          <Presentation className="w-5 h-5 text-indigo-600 mt-0.5 shrink-0" />
-          <div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900">
-              05. Classroom Presentation Notes &amp; Slide Deck (7 Slides)
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Ready-to-present lecture slides with governing equations, speaker script, and live board/demo cues for Unit 1, Topic 1.1.
-            </p>
-          </div>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h3 className="text-base sm:text-lg font-bold text-[#102a4c]">
+            5. Summary Notes and Lecture Slides (7 Slides)
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Lecture slides with governing equations, speaker notes, and classroom demonstration cues for Topic 1.1.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -300,8 +296,8 @@ export const Topic1PresentationNotes: React.FC = () => {
                     onClick={() => setCurrentSlideIdx(idx)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border transition-colors ${
                       isActive
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#1e3a5f]/40 hover:text-[#1e3a5f]'
                     }`}
                   >
                     0{s.slideNo}
@@ -360,7 +356,7 @@ export const Topic1PresentationNotes: React.FC = () => {
               <ul className="space-y-3.5 text-sm sm:text-[15px] text-slate-800">
                 {slide.bullets.map((bullet, idx) => (
                   <li key={idx} className="flex items-start gap-3">
-                    <span className="mt-1.5 w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
+                    <span className="mt-1.5 w-2 h-2 rounded-full bg-[#1e3a5f] shrink-0" />
                     <div className="flex-1 leading-relaxed">
                       <RichMathText text={bullet} className="space-y-1" />
                     </div>
@@ -423,7 +419,7 @@ export const Topic1PresentationNotes: React.FC = () => {
                 <ul className="space-y-2 text-sm text-slate-700">
                   {s.bullets.map((b, bIdx) => (
                     <li key={bIdx} className="flex items-start gap-2.5">
-                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0" />
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#1e3a5f] shrink-0" />
                       <div className="flex-1">
                         <RichMathText text={b} className="space-y-1" />
                       </div>

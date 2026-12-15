@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Cpu,
   Layers,
-  MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -901,44 +900,35 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* ==================== HERO HEADER ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs font-mono font-semibold text-indigo-600">
-              UNIT 1 · TOPIC 1.11 · BIPOLAR DIFFERENTIAL AMPLIFIER
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance">
-              The BJT Differential Pair
-            </h2>
-            <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Analyze the matched NPN BJT differential pair (<MathFormula formula="Q1, Q2" /> + tail current source <MathFormula formula="IEE" />): derive its exponential <MathFormula formula="tanh(vid / 2VT)" /> current steering, finite differential input resistance <MathFormula formula="Rid = 2·rπ" />, high transconductance gain <MathFormula formula="Ad = gm(RC ∥ ro)" />, and how emitter degeneration <MathFormula formula="Re" /> expands its linear range.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              onAskTutor(
-                'Compare the BJT Differential Pair vs the MOS Differential Pair: why does the BJT pair switch 98% of IEE within ±4·VT (~100 mV) and have finite Rid = 2·rπ?'
-              )
-            }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            Ask AI Tutor About BJT Diff Pair
-          </button>
-        </div>
-      </section>
-
-      {/* ==================== BJT vs MOS QUICK COMPARISON BRIDGE ==================== */}
-      <section className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 bg-indigo-50/60 border-b border-indigo-200">
-          <p className="text-xs font-mono font-semibold text-indigo-700 mb-0.5">
-            BRIDGE FROM TOPICS 1.9–1.10 · BJT vs. MOS DIFFERENTIAL PAIRS
+      {/* ==================== PAGE HEADER ==================== */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#102a4c] tracking-tight">
+            1.11 The BJT Differential Pair
+          </h2>
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
+            Analyze the matched NPN BJT differential pair (<MathFormula formula="Q1, Q2" /> + tail current source <MathFormula formula="IEE" />): derive its exponential <MathFormula formula="tanh(vid / 2VT)" /> current steering, finite differential input resistance <MathFormula formula="Rid = 2·rπ" />, high transconductance gain <MathFormula formula="Ad = gm(RC ∥ ro)" />, and how emitter degeneration <MathFormula formula="Re" /> expands its linear range.
           </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Same Half-Circuit Symmetry — Three Crucial Physical Differences
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            onAskTutor(
+              'Compare the BJT Differential Pair vs the MOS Differential Pair: why does the BJT pair switch 98% of IEE within ±4·VT (~100 mV) and have finite Rid = 2·rπ?'
+            )
+          }
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+        >
+          ECA Help
+        </button>
+      </div>
+
+      {/* ==================== OVERVIEW ==================== */}
+      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            Overview: BJT vs. MOS Differential Pairs
           </h3>
         </div>
 
@@ -991,12 +981,9 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
         id="t111-step1"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-            STEP 01 · BJT DIFFERENTIAL PAIR ARCHITECTURE
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Matched NPN Pair Q1 &amp; Q2, Collector Loads RC &amp; Tail Source IEE
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            1. Circuit Diagram: BJT Differential Pair Architecture
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Click any block below the schematic to highlight it on the circuit and inspect both its DC biasing and AC small-signal behavior.
@@ -1029,8 +1016,8 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                     onClick={() => setActiveBlock(block.id)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap truncate ${
                       active
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {block.tabLabel}
@@ -1146,12 +1133,9 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
         id="t111-step2"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 02 · LARGE-SIGNAL &amp; SMALL-SIGNAL DERIVATION
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            4-Step Derivation: From Exponential tanh Steering to Half-Circuit Gain &amp; Degeneration
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            2. Large-Signal and Small-Signal Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Step through the complete analytical flow from large-signal current steering to differential/common-mode half-circuits and emitter degeneration.
@@ -1172,7 +1156,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                     prev === 4 ? 1 : ((prev + 1) as BjtDiffStep)
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
               >
                 {derivStep === 4 ? 'Replay 1 → 4' : `Next Step (${derivStep + 1}/4)`}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1203,8 +1187,8 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                     onClick={() => setDerivStep(item.step)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
                       isActive
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {item.shortTitle}
@@ -1310,15 +1294,12 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
         id="t111-step3"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-            STEP 03 · INTERACTIVE EXPONENTIAL STEERING &amp; DEGENERATION WORKBENCH
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Explore Sharp tanh Switching &amp; Linearization via Emitter Degeneration Re
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Laboratory Exercise: Exponential Steering and Emitter Degeneration
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Sweep differential input <MathFormula formula="vid" /> across <MathFormula formula="±200 mV" /> and add emitter degeneration <MathFormula formula="Re" /> to watch the narrow BJT <MathFormula formula="tanh" /> S-curve stretch into a wide linear amplifier with higher <MathFormula formula="Rid" />.
+            Sweep differential input <MathFormula formula="vid" /> across <MathFormula formula="±200 mV" /> and add emitter degeneration <MathFormula formula="Re" /> to observe the BJT <MathFormula formula="tanh" /> transfer curve broaden with higher <MathFormula formula="Rid" />.
           </p>
         </div>
 

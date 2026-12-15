@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, ArrowRight, Compass } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { MathFormula, RichMathText } from './MathFormula';
 import { CascodeDiagram } from './CircuitSchematics';
 import { TabId } from '../types/eca';
@@ -201,11 +201,8 @@ export const LectureNotes: React.FC<LectureNotesProps> = ({ onNavigateTab }) => 
       {/* Header Row */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Unit 1 Curriculum · 6 Core Lecture Modules
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Multistage Amplifiers — Structured Lecture Notes
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
+            Multistage Amplifiers — Lecture Notes
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
             Expand each module for derivations, physical intuition, small-signal equations, and design trade-offs.
@@ -230,7 +227,7 @@ export const LectureNotes: React.FC<LectureNotesProps> = ({ onNavigateTab }) => 
           <button
             type="button"
             onClick={() => onNavigateTab('lab')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#102a4c] rounded hover:bg-[#1b3f73] transition-colors whitespace-nowrap"
           >
             Simulate in Lab
             <ArrowRight className="w-3.5 h-3.5" />
@@ -238,14 +235,13 @@ export const LectureNotes: React.FC<LectureNotesProps> = ({ onNavigateTab }) => 
         </div>
       </div>
 
-      {/* Golden Rules for Solving Numericals Callout Box (Clean hairline border, NO thick border-l-4) */}
-      <section className="rounded-xl bg-slate-900 text-slate-100 border border-slate-800 p-6 sm:p-7">
-        <div className="flex items-center gap-2.5 text-emerald-400 text-xs font-semibold tracking-wide mb-2">
-          <Compass className="w-4 h-4 shrink-0" />
-          <span>Exam &amp; Problem-Solving Playbook</span>
+      {/* Summary Callout Box */}
+      <section className="rounded bg-[#102a4c] text-slate-100 border border-[#102a4c] p-6 sm:p-7">
+        <div className="text-slate-300 text-xs font-semibold uppercase tracking-wide mb-1.5">
+          Summary
         </div>
         <h3 className="text-lg sm:text-xl font-bold text-white mb-4">
-          Golden Rules for Solving Multistage Amplifier Numericals
+          Procedure for Solving Multistage Amplifier Numericals
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import {
   CheckCircle2,
-  ClipboardCheck,
   Eye,
   EyeOff,
-  MessageSquare,
   RotateCcw,
   XCircle,
 } from 'lucide-react';
@@ -879,6 +877,89 @@ const TOPIC_QUIZZES: Record<string, QuizQuestion[]> = {
         'Each common-mode half-circuit has input resistance `Ricm(half) = (β + 1)(re + 2·REE) ≈ 2(β + 1)·REE`. Looking into both bases tied together puts the two halves in parallel, yielding `Ricm = ½ · Ricm(half) ≈ (β + 1)·REE` (still multi-MΩ!).',
     },
   ],
+  '1.12': [
+    {
+      id: 't112-q1',
+      tag: 'Conceptual',
+      prompt:
+        'Why do matched **BJT** differential pairs generally achieve a much lower input offset voltage (`VOS ≈ 0.5–3 mV`) than matched **MOS** differential pairs (`VOS ≈ 2–15 mV`) for the same `%` component tolerances?',
+      options: [
+        { id: 'a', label: 'Because BJT collectors never have resistor tolerances.' },
+        {
+          id: 'b',
+          label: 'Because BJT mismatch terms scale with tiny `VT = 25 mV` (no `ΔVt`), whereas MOS mismatch scales with `VOV / 2` (`100–250 mV`) plus direct threshold mismatch `ΔVt`.',
+        },
+        { id: 'c', label: 'Because MOSFETs draw huge DC base current `IB`.' },
+        { id: 'd', label: 'Because BJT differential pairs have zero voltage gain `Ad`.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'In a BJT pair, `VOS = VT·(ΔRC/RC + ΔIS/IS)` (`VT = 25 mV`). In a MOS pair, `VOS = (VOV/2)·(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt`, where `VOV/2` is `4–10×` larger than `VT` and `ΔVt` adds directly `1 : 1`!',
+    },
+    {
+      id: 't112-q2',
+      tag: 'Analytical',
+      prompt:
+        'A MOS differential pair operates at `VOV = 0.20 V` with drain resistor mismatch `ΔRD / RD = 2%`, aspect-ratio mismatch `Δ(W/L)/(W/L) = 2%`, and threshold mismatch `ΔVt = 3.0 mV`. What are the **worst-case** and **RMS** input offset voltages `VOS`?',
+      options: [
+        { id: 'a', label: '`VOS(worst) = 7.0 mV`, `VOS(rms) = 4.12 mV`' },
+        { id: 'b', label: '`VOS(worst) = 3.0 mV`, `VOS(rms) = 3.0 mV`' },
+        { id: 'c', label: '`VOS(worst) = 11.0 mV`, `VOS(rms) = 6.40 mV`' },
+        { id: 'd', label: '`VOS(worst) = 1.0 mV`, `VOS(rms) = 0.71 mV`' },
+      ],
+      correctId: 'a',
+      explanation:
+        'With `VOV / 2 = 100 mV`, `VOS1 = 100 mV × 0.02 = 2.0 mV`, `VOS2 = 100 mV × 0.02 = 2.0 mV`, and `VOS3 = ΔVt = 3.0 mV`. Worst-case sum is `2 + 2 + 3 = 7.0 mV`, while RMS sum is `√(2² + 2² + 3²) = √17 = 4.12 mV`.',
+    },
+    {
+      id: 't112-q3',
+      tag: 'Analytical',
+      prompt:
+        'In a BJT differential pair biased with `IEE = 1.0 mA`, `Q1` has `β1 = 90` and `Q2` has `β2 = 110`. What are the **Input Bias Current `IB`** and **Input Offset Current `IOS`** (approximating `IC ≈ IEE / 2 = 0.5 mA`)?',
+      options: [
+        { id: 'a', label: '`IB = 5.05 µA` and `IOS = 1.01 µA`' },
+        { id: 'b', label: '`IB = 0 µA` and `IOS = 0 µA`' },
+        { id: 'c', label: '`IB = 10.1 µA` and `IOS = 5.05 µA`' },
+        { id: 'd', label: '`IB = 0.50 mA` and `IOS = 0.10 mA`' },
+      ],
+      correctId: 'a',
+      explanation:
+        '`IB1 ≈ 500 µA / 90 = 5.56 µA` and `IB2 ≈ 500 µA / 110 = 4.55 µA`. Therefore `IB = ½(5.56 + 4.55) = 5.05 µA` and `IOS = |5.56 − 4.55| = 1.01 µA` (`20%` of `IB`).',
+    },
+    {
+      id: 't112-q4',
+      tag: 'Exam Favorite',
+      prompt:
+        'How does matching the DC source resistances at both bases (`RS1 = RS2 = RS`) reduce the DC offset caused by BJT input bias currents?',
+      options: [
+        { id: 'a', label: 'It forces both base currents `IB1` and `IB2` to drop to zero.' },
+        {
+          id: 'b',
+          label: 'The common DC voltage drops `IB·RS` appear equally at both inputs and cancel differentially, reducing the error from `IB·RS` down to `IOS·RS`.',
+        },
+        { id: 'c', label: 'It doubles the differential voltage gain `Ad`.' },
+        { id: 'd', label: 'It eliminates threshold-voltage mismatch `ΔVt`.' },
+      ],
+      correctId: 'b',
+      explanation:
+        'The bias-induced differential error is `ΔV(bias) = IB1·RS1 − IB2·RS2`. When `RS1 = RS2 = RS`, this simplifies to `(IB1 − IB2)·RS = IOS·RS`, typically `5–10×` smaller than `IB·RS`!',
+    },
+    {
+      id: 't112-q5',
+      tag: 'Exam Favorite',
+      prompt:
+        'A BJT differential pair has an uncompensated input offset voltage of `VOS = 1.5 mV` at room temperature (`T = 300 K`). Using the standard BJT thermal drift relation, what is its expected offset temperature drift `dVOS / dT`?',
+      options: [
+        { id: 'a', label: '`0 µV/°C` (completely temperature independent)' },
+        { id: 'b', label: '`VOS / T = 1500 µV / 300 K = 5.0 µV/°C`' },
+        { id: 'c', label: '`2.0 mV/°C`' },
+        { id: 'd', label: '`25 mV/°C`' },
+      ],
+      correctId: 'b',
+      explanation:
+        'Because `VOS(BJT) = VT·(ΔRC/RC + ΔIS/IS)` and `VT = kT/q` is strictly proportional to absolute temperature `T`, differentiating gives `dVOS / dT = VOS / T = 1.5 mV / 300 K = 5.0 µV/°C`!',
+    },
+  ],
 };
 
 interface TopicQuizPanelProps {
@@ -903,16 +984,13 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
 
   if (!isTopicImplemented || questions.length === 0) {
     return (
-      <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-4">
+      <section className="bg-white rounded border border-slate-200 p-6 sm:p-8 space-y-4">
         <div className="space-y-1">
-          <div className="text-xs font-mono font-semibold text-indigo-600">
-            TOPIC {topicId} · QUIZ
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-            {topicId} {topicTitle} — Quiz Queued
+          <h2 className="text-xl sm:text-2xl font-bold text-[#102a4c]">
+            {topicId} {topicTitle} — Quiz
           </h2>
           <p className="text-sm text-slate-600 max-w-2xl">
-            This topic’s interactive quiz will be added when we build Topic {topicId}. Say &ldquo;next topic&rdquo; when you are ready, or ask the AI Tutor for practice questions now.
+            Quiz questions for Topic {topicId} are not yet loaded. You can request practice questions using ECA Help.
           </p>
         </div>
         <button
@@ -920,10 +998,9 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
           onClick={() =>
             onAskTutor(`Give me 5 exam-style multiple-choice quiz questions with solutions for Unit 1 Topic ${topicId}: ${topicTitle}.`)
           }
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#102a4c] hover:bg-[#1b3f73] rounded transition-colors whitespace-nowrap"
         >
-          <MessageSquare className="w-3.5 h-3.5" />
-          Generate Quiz With AI Tutor
+          Request Practice Questions (ECA Help)
         </button>
       </section>
     );
@@ -932,20 +1009,16 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
   return (
     <div className="space-y-5">
       {/* Quiz Header & Controls */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded border border-slate-200 p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs font-mono font-semibold text-indigo-600 inline-flex items-center gap-1.5">
-              <ClipboardCheck className="w-3.5 h-3.5" />
-              TOPIC {topicId} · CLASSROOM &amp; EXAM QUIZ
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
-              {topicId} {topicTitle} — Knowledge Check
+            <h2 className="text-xl sm:text-2xl font-bold text-[#102a4c]">
+              {topicId} {topicTitle} — Quiz
             </h2>
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono">
               <span className="tabular-nums">{questions.length} Questions</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums font-semibold text-indigo-700">
+              <span className="tabular-nums font-semibold text-[#102a4c]">
                 Score: {correctCount} / {questions.length}
               </span>
               <span aria-hidden="true">·</span>
@@ -957,7 +1030,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
             <button
               type="button"
               onClick={() => setRevealAll((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-300 hover:bg-slate-200 rounded transition-colors whitespace-nowrap"
             >
               {revealAll ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               {revealAll ? 'Hide Answer Key' : 'Reveal Answer Key'}
@@ -970,7 +1043,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                   setAnswers({});
                   setRevealAll(false);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded transition-colors whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Quiz
@@ -984,10 +1057,9 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                   `Create 3 more challenging exam questions with step-by-step explanations for Unit 1 Topic ${topicId}: ${topicTitle}.`
                 )
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
-              More Questions
+              More Questions (ECA Help)
             </button>
           </div>
         </div>
@@ -1003,10 +1075,10 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
           return (
             <section
               key={q.id}
-              className="bg-white rounded-xl border border-slate-200 p-5 space-y-3.5"
+              className="bg-white rounded border border-slate-200 p-5 space-y-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500">
-                <span className="font-bold text-indigo-600">Question {idx + 1} of {questions.length}</span>
+                <span className="font-bold text-[#1b3f73]">Question {idx + 1} of {questions.length}</span>
                 <span>{q.tag}</span>
               </div>
 
@@ -1021,7 +1093,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                   const showWrong = selected && opt.id !== q.correctId;
 
                   let btnStyle =
-                    'border-slate-200 bg-slate-50/50 text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40';
+                    'border-slate-300 bg-slate-50/50 text-slate-800 hover:border-[#1b3f73] hover:bg-[#eef3f9]/60';
                   if (showRight) {
                     btnStyle =
                       'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
@@ -1036,7 +1108,7 @@ export const TopicQuizPanel: React.FC<TopicQuizPanelProps> = ({
                       onClick={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
                       }
-                      className={`text-left px-3.5 py-2.5 rounded-lg border text-xs sm:text-sm transition-colors flex items-start gap-2 ${btnStyle}`}
+                      className={`text-left px-3.5 py-2.5 rounded border text-xs sm:text-sm transition-colors flex items-start gap-2 ${btnStyle}`}
                     >
                       <span className="font-mono font-bold uppercase text-[11px] mt-0.5 shrink-0">
                         {opt.id})

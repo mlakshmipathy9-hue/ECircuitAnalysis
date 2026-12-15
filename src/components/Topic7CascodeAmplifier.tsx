@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Cpu,
   Layers,
-  MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
   Zap,
@@ -1188,44 +1187,35 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* ==================== HERO HEADER ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs font-mono font-semibold text-indigo-600">
-              UNIT 1 · TOPIC 1.7 · WIDEBAND COMPOSITE AMPLIFIER
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance">
-              Cascode Amplifier (CE–CB Composite Stage)
-            </h2>
-            <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Combine a Common-Emitter (<MathFormula formula="Q1" />) stage with a stacked Common-Base (<MathFormula formula="Q2" />) stage to eliminate the Miller Effect, extend high-frequency bandwidth <MathFormula formula="fH" />, and boost output resistance <MathFormula formula="Ro" />—without losing voltage gain.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              onAskTutor(
-                'Walk me step-by-step through how a BJT Cascode amplifier (CE Q1 + CB Q2) eliminates the Miller Effect while keeping full CE voltage gain Av = −gm·(RC∥RL).'
-              )
-            }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            Ask AI Tutor About Cascode
-          </button>
-        </div>
-      </section>
-
-      {/* ==================== WHAT IS A CASCODE? (BRIDGE FROM TOPIC 1.6) ==================== */}
-      <section className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 bg-indigo-50/60 border-b border-indigo-200">
-          <p className="text-xs font-mono font-semibold text-indigo-700 mb-0.5">
-            FOUNDATION · CONNECTING TOPIC 1.6 TO TOPIC 1.7
+      {/* ==================== PAGE HEADER ==================== */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#102a4c] tracking-tight">
+            1.7 Cascode Amplifier (CE–CB Composite Stage)
+          </h2>
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
+            Combine a Common-Emitter (<MathFormula formula="Q1" />) stage with a stacked Common-Base (<MathFormula formula="Q2" />) stage to eliminate the Miller Effect, extend high-frequency bandwidth <MathFormula formula="fH" />, and boost output resistance <MathFormula formula="Ro" />—without losing voltage gain.
           </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            What Is a Cascode Amplifier—and Why Do We Need It?
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            onAskTutor(
+              'Walk me step-by-step through how a BJT Cascode amplifier (CE Q1 + CB Q2) eliminates the Miller Effect while keeping full CE voltage gain Av = −gm·(RC∥RL).'
+            )
+          }
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+        >
+          ECA Help
+        </button>
+      </div>
+
+      {/* ==================== OVERVIEW ==================== */}
+      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            Overview: Cascode Topology and Motivation
           </h3>
         </div>
 
@@ -1298,12 +1288,9 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
         id="t17-step1"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-            STEP 01 · BJT CASCODE ARCHITECTURE &amp; COMPONENT ROLES
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            How Q1 (CE) and Q2 (CB) Work Together
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            1. Circuit Diagram: BJT Cascode Architecture and Component Roles
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Click any functional block right below the schematic to highlight it on the circuit and inspect its DC and AC roles.
@@ -1336,8 +1323,8 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                     onClick={() => setActiveBlock(block.id)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {block.tabLabel}
@@ -1454,12 +1441,9 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
         id="t17-step2"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 02 · SMALL-SIGNAL AC EQUIVALENT CIRCUIT &amp; DERIVATION
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            How to Derive the Cascode AC Equivalent &amp; Gain Equations (Step-by-Step)
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            2. Small-Signal AC Equivalent Circuit and Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Step through the transformation from the full stacked circuit to the Hybrid-π + Common-Base T-model to derive every symbolic Cascode equation.
@@ -1480,7 +1464,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                     prev === 4 ? 1 : ((prev + 1) as CascodeDerivStep)
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
               >
                 {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1511,8 +1495,8 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                     onClick={() => setAcDerivStep(item.step)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
                       isActive
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {item.shortTitle}
@@ -1591,15 +1575,12 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
         id="t17-step3"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 03 · INTERACTIVE MILLER EFFECT &amp; BANDWIDTH LAB
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Compare Single CE vs. Cascode Bandwidth (<MathFormula formula="fH" />) &amp; Miller Capacitance (<MathFormula formula="CM,in" />)
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Laboratory Exercise: CE vs. Cascode Bandwidth (<MathFormula formula="fH" />) and Miller Capacitance
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Adjust <MathFormula formula="R'L" />, <MathFormula formula="gm" />, <MathFormula formula="Rsig" />, and <MathFormula formula="Cµ" /> directly below the Bode plot to watch both stages keep identical midband gain while Cascode pushes <MathFormula formula="fH" /> far to the right.
+            Adjust <MathFormula formula="R'L" />, <MathFormula formula="gm" />, <MathFormula formula="Rsig" />, and <MathFormula formula="Cµ" /> directly below the Bode plot to compare midband gain and upper cutoff frequency <MathFormula formula="fH" />.
           </p>
         </div>
 

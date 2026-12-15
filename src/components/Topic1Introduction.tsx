@@ -2,8 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
-  MessageSquare,
-  SlidersHorizontal,
   ArrowRight,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
@@ -378,7 +376,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
       {/* Topic Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             1.1 Introduction to Multistage Amplifiers
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-3xl">
@@ -394,10 +392,9 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                 'I am studying Unit 1, Topic 1.1 (Introduction to Multistage Amplifiers). Can you guide me step-by-step on why a single BJT CE stage cannot drive an 8 ohm speaker directly from a 10 kOhm microphone?'
               )
             }
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#102a4c] rounded hover:bg-[#1b3f73] transition-colors whitespace-nowrap shrink-0"
           >
-            <MessageSquare className="w-4 h-4" />
-            Discuss Topic 1.1 with AI Tutor
+            ECA Help
           </button>
         </div>
       </div>
@@ -405,8 +402,8 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
       {/* SECTION A: Structured Concept Notes */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900">
-            01. Core Engineering Concepts &amp; Governing Laws
+          <h3 className="text-base font-bold text-[#102a4c]">
+            1. Theory and Governing Equations
           </h3>
           <span className="text-xs font-mono text-slate-500">
             Sedra &amp; Smith · Millman &amp; Halkias
@@ -414,14 +411,11 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
         </div>
 
         {/* Foundation Card: What Is Ideal Amplification? */}
-        <article className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
-          <div className="px-5 py-3.5 bg-indigo-50/70 border-b border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+        <article className="bg-white rounded border border-slate-300 overflow-hidden">
+          <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] font-mono font-semibold text-indigo-700">
-                FIRST PRINCIPLE · FAITHFUL AMPLIFICATION
-              </div>
-              <h4 className="text-base font-bold text-slate-900">
-                What Is Ideal Amplification?
+              <h4 className="text-base font-bold text-[#102a4c]">
+                Ideal Amplification
               </h4>
             </div>
             <div className="px-3 py-1 rounded-lg bg-slate-900 text-white text-sm font-mono font-bold">
@@ -605,15 +599,15 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
-              02. Real-World Signal Sources (Inputs) &amp; Output Loads
+            <h3 className="text-base font-bold text-[#102a4c]">
+              2. Signal Sources (Inputs) and Output Loads
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
               Click any real-world sensor or output load below to plug its typical <MathFormula formula="vs" />, <MathFormula formula="Rs" />, or <MathFormula formula="RL" /> directly into the live cascade lab.
             </p>
           </div>
-          <span className="text-xs font-mono text-indigo-600 shrink-0">
-            Click to Connect to Lab
+          <span className="text-xs font-mono text-slate-500 shrink-0">
+            Select a source or load to test below
           </span>
         </div>
 
@@ -656,7 +650,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                         className="w-full h-full object-cover"
                       />
                       {isSelected && (
-                        <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-semibold">
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1e3a5f] text-white text-[10px] font-semibold">
                           <CheckCircle2 className="w-3 h-3" />
                           Active
                         </span>
@@ -719,7 +713,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                         className="w-full h-full object-cover"
                       />
                       {isSelected && (
-                        <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold">
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1e3a5f] text-white text-[10px] font-semibold">
                           <CheckCircle2 className="w-3 h-3" />
                           Active
                         </span>
@@ -771,18 +765,13 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
 
       {/* SECTION B: Interactive Multistage Signal-Chain Block Lab */}
       <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="border-b border-slate-100 pb-3.5">
-          <div className="flex items-start gap-2.5">
-            <SlidersHorizontal className="w-5 h-5 text-indigo-600 mt-0.5 shrink-0" />
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                04. Interactive Signal-Chain Block Lab
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                Compare a single mismatched stage against a properly buffered 3-stage cascade. Watch live node voltages, source/load attenuation, and decibel gain accumulation update directly above the controls.
-              </p>
-            </div>
-          </div>
+        <div className="border-b border-slate-200 pb-3.5">
+          <h3 className="text-base sm:text-lg font-bold text-[#102a4c]">
+            4. Laboratory Exercise: Multistage Signal-Chain Analysis
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Compare a single mismatched stage against a properly buffered 3-stage cascade. Watch live node voltages, source/load attenuation, and decibel gain accumulation update directly above the controls.
+          </p>
         </div>
 
         {/* Live Telemetry Strip (Compact 4-Column Tabular Readouts Directly Paired With Signal Chain) */}
@@ -1209,12 +1198,11 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
           </svg>
         </div>
 
-        {/* Interactive Presets + Source, Stage Count & Load Controls — Directly Below Signal Chain */}
-        <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/25 p-3.5 sm:p-4 space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
-            <span className="text-xs font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
-              INTERACTIVE SIGNAL-CHAIN CONTROLS
+        {/* Presets + Source, Stage Count & Load Controls — Directly Below Signal Chain */}
+        <div className="rounded border border-slate-200 bg-slate-50 p-3.5 sm:p-4 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+            <span className="text-xs font-mono font-bold text-[#102a4c]">
+              SIGNAL-CHAIN PARAMETERS
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               {CHAIN_PRESETS.map((preset) => (
@@ -1222,10 +1210,10 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                   key={preset.id}
                   type="button"
                   onClick={() => applyPreset(preset)}
-                  className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                  className={`px-2.5 py-1 text-xs font-medium rounded border transition-colors whitespace-nowrap ${
                     activePresetId === preset.id
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+                      ? 'bg-[#102a4c] text-white border-[#102a4c]'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-[#1b3f73] hover:text-[#102a4c]'
                   }`}
                 >
                   {preset.label}
@@ -1255,7 +1243,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                     }}
                     className={`py-1 text-xs font-mono font-semibold rounded-md transition-colors ${
                       stageCount === n
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-[#1e3a5f] text-white'
                         : 'text-slate-600 hover:bg-slate-200/70'
                     }`}
                   >

@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   Layers,
-  MessageSquare,
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
@@ -570,7 +569,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             1.5 RC Coupled Amplifier using BJT
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
@@ -585,28 +584,27 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
               'Walk me step-by-step through the DC Analysis (biasing & Q-point) and AC Analysis (midband small-signal hybrid-π model and low/high frequency response) of a single-stage RC-coupled Common-Emitter BJT amplifier.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg hover:bg-indigo-100 transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
         >
-          <MessageSquare className="w-4 h-4" />
-          Ask AI Tutor about Topic 1.5
+          ECA Help
         </button>
       </div>
 
       {/* ====================================================================
-       * STEP 01: COMPLETE CIRCUIT & INTERACTIVE COMPONENT ROLE INSPECTOR
+       * STEP 01: COMPLETE CIRCUIT & COMPONENT ROLE INSPECTOR
        * ==================================================================*/}
-      <section id="t15-step1" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+      <section id="t15-step1" className="bg-white rounded border border-slate-200 overflow-hidden scroll-mt-20">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-              STEP 01 · ANATOMY OF THE RC-COUPLED BJT AMPLIFIER
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Click Any Component to Inspect Its DC Role, AC Role &amp; Failure Impact
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              1. Circuit Diagram and Component Roles
             </h3>
+            <p className="mt-0.5 text-sm text-slate-600">
+              DC role, AC role, and circuit behavior for each element of the RC-coupled BJT amplifier.
+            </p>
           </div>
           <span className="text-xs font-mono text-slate-500">
-            Interactive Schematic Inspector
+            Select a component below
           </span>
         </div>
 
@@ -618,10 +616,10 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
                 key={comp.id}
                 type="button"
                 onClick={() => setSelectedPart(comp.id)}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-mono font-semibold transition-colors ${
+                className={`px-3 py-1.5 rounded border text-xs font-mono font-semibold transition-colors ${
                   selectedPart === comp.id
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/50'
+                    ? 'bg-[#102a4c] text-white border-[#102a4c]'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-[#1b3f73] hover:bg-[#eef3f9]'
                 }`}
               >
                 {comp.shortLabel}
@@ -765,17 +763,14 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       {/* ====================================================================
        * STEP 03: INTERACTIVE DESIGN & 3-REGION FREQUENCY RESPONSE BENCH
        * ==================================================================*/}
-      <section id="t15-step3" className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <section id="t15-step3" className="bg-white rounded border border-slate-200 overflow-hidden scroll-mt-20">
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-              STEP 03 · INTERACTIVE DESIGN &amp; 3-REGION FREQUENCY RESPONSE BENCH
-            </p>
-            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-              Tune Bias Current, Load, Coupling Capacitor &amp; Bypass Switch Live
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              3. Laboratory Exercise: Frequency Response and Bias Parameters
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              Use the <MathFormula formula="CE" /> toggle and sliders directly below the frequency response plot to watch midband gain, input resistance, lower cutoff <MathFormula formula="fL" />, and Miller-limited upper cutoff <MathFormula formula="fH" /> shift in real time.
+              Use the <MathFormula formula="CE" /> toggle and sliders directly below the frequency response plot to observe midband gain, input resistance, lower cutoff <MathFormula formula="fL" />, and Miller-limited upper cutoff <MathFormula formula="fH" />.
             </p>
           </div>
         </div>

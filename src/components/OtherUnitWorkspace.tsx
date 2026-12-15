@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, MessageSquare, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CourseUnit, UnitId } from '../data/units';
 import { MathFormula, RichMathText } from './MathFormula';
 
@@ -1022,10 +1022,10 @@ const TunedMultivibratorLab: React.FC = () => {
 };
 
 const CALCULATOR_TITLE: Record<Exclude<UnitId, 'unit-1'>, string> = {
-  'unit-2': 'High-Frequency Hybrid-π, Miller & fT / fβ Lab',
-  'unit-3': 'Feedback Topologies & Oscillators Lab',
-  'unit-4': 'Power Amplifier Efficiency & Dissipation Lab',
-  'unit-5': 'Tuned Radio Frequency (RF) & Multivibrator Timing Lab',
+  'unit-2': 'Laboratory Exercise: High-Frequency Hybrid-π, Miller & fT / fβ',
+  'unit-3': 'Laboratory Exercise: Feedback Topologies & Oscillators',
+  'unit-4': 'Laboratory Exercise: Power Amplifier Efficiency & Dissipation',
+  'unit-5': 'Laboratory Exercise: Tuned RF Amplifiers & Multivibrator Timing',
 };
 
 export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
@@ -1038,32 +1038,31 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             {unit.code}: {unit.title}
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-2xl">{unit.subtitle}</p>
+          <p className="mt-1 text-sm text-slate-600 max-w-2xl">{unit.subtitle}</p>
         </div>
 
         <button
           type="button"
           onClick={onOpenUnit1}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors self-start lg:self-auto whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#102a4c] bg-white border border-slate-300 rounded hover:bg-slate-50 transition-colors self-start lg:self-auto whitespace-nowrap shrink-0"
         >
           Open Unit 1
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      {/* Interactive Real-Time Calculator Card */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
-          <SlidersHorizontal className="w-4 h-4 text-indigo-600 shrink-0" />
-          <h3 className="text-base font-bold text-slate-900">
+      {/* Laboratory Exercise */}
+      <section className="bg-white rounded border border-slate-300 p-5 sm:p-6 space-y-5">
+        <div className="border-b border-slate-200 pb-3">
+          <h3 className="text-base font-bold text-[#102a4c]">
             {unit.id === 'unit-2' ? (
               <>
-                High-Frequency Hybrid-π, Miller &amp; <MathFormula formula="fT" /> / <MathFormula formula="fβ" /> Lab
+                Laboratory Exercise: High-Frequency Hybrid-π, Miller &amp; <MathFormula formula="fT" /> / <MathFormula formula="fβ" />
               </>
             ) : (
               CALCULATOR_TITLE[unit.id]
@@ -1077,10 +1076,10 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
         {unit.id === 'unit-5' && <TunedMultivibratorLab />}
       </section>
 
-      {/* Governing Equations */}
-      <section className="rounded-xl bg-indigo-50/50 border border-indigo-100 p-5 sm:p-6">
-        <h3 className="text-sm font-bold text-indigo-950 mb-3">
-          Key Governing Equations
+      {/* Summary Equations */}
+      <section className="rounded bg-slate-50 border border-slate-300 p-5 sm:p-6">
+        <h3 className="text-sm font-bold text-[#102a4c] mb-3">
+          Summary of Governing Equations
         </h3>
         <div className="space-y-2">
           {unit.keyFormulas.map((eq, idx) => (
@@ -1089,19 +1088,19 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
         </div>
       </section>
 
-      {/* Core Concepts & Socratic AI Tutor Prompts */}
+      {/* Theory Notes & Practice Questions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-4">
           {unit.notes.map((note, idx) => (
             <article
               key={idx}
-              className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 space-y-2"
+              className="bg-white rounded border border-slate-300 p-5 sm:p-6 space-y-2"
             >
               <div className="flex items-baseline gap-2.5">
-                <span className="text-xs font-mono font-semibold text-indigo-600 shrink-0">
+                <span className="text-xs font-mono font-semibold text-[#1b3f73] shrink-0">
                   0{idx + 1}
                 </span>
-                <h3 className="text-base font-bold text-slate-900">{note.heading}</h3>
+                <h3 className="text-base font-bold text-[#102a4c]">{note.heading}</h3>
               </div>
               <div className="text-sm text-slate-700 leading-relaxed">
                 <RichMathText text={note.body} />
@@ -1110,13 +1109,12 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
           ))}
         </div>
 
-        <aside className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <MessageSquare className="w-4 h-4 text-indigo-600 shrink-0" />
-            <h3>Practice {unit.code} with AI Tutor</h3>
-          </div>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Launch a Socratic step-by-step tutoring session for {unit.title}.
+        <aside className="lg:col-span-4 bg-white rounded border border-slate-300 p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[#102a4c]">
+            ECA Help — {unit.code}
+          </h3>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Select a question below to work through {unit.title} derivations step by step.
           </p>
           <div className="space-y-2 pt-1">
             {unit.tutorPrompts.map((prompt) => (
@@ -1124,7 +1122,7 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
                 key={prompt}
                 type="button"
                 onClick={() => onAskTutorPrompt(prompt)}
-                className="w-full text-left px-3.5 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-indigo-50 hover:text-indigo-800 border border-slate-200 hover:border-indigo-200 rounded-lg transition-colors"
+                className="w-full text-left px-3.5 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-[#eef3f9] hover:text-[#102a4c] border border-slate-200 hover:border-[#1b3f73] rounded transition-colors"
               >
                 {prompt}
               </button>

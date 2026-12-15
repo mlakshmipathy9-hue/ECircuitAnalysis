@@ -327,12 +327,9 @@ export const TransistorConfigurationsExplorer: React.FC = () => {
       className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
     >
       {/* Header */}
-      <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-        <p className="text-xs font-mono font-semibold text-emerald-700 mb-1">
-          01. BJT TRANSISTOR CONFIGURATIONS (CB, CE, CC)
-        </p>
-        <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-          Three Basic Transistor Configurations — Common-Base, Common-Emitter &amp; Common-Collector
+      <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+        <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+          1. BJT Transistor Configurations (Common-Base, Common-Emitter, and Common-Collector)
         </h3>
         <p className="mt-1 text-sm text-slate-600 max-w-3xl">
           Because a BJT has three terminals (Emitter, Base, Collector) while a two-port circuit needs two input and two output terminals, one terminal is always made{' '}

@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Cpu,
   Layers,
-  MessageSquare,
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -618,44 +617,35 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* ==================== HERO HEADER ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 p-5 sm:p-6">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="text-xs font-mono font-semibold text-indigo-600">
-              UNIT 1 · TOPIC 1.9 · INTEGRATED CIRCUIT DIFFERENTIAL AMPLIFIER
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance">
-              The MOS Differential Pair
-            </h2>
-            <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Explore the symmetric MOSFET differential pair (<MathFormula formula="M1, M2" /> + tail current source <MathFormula formula="ISS" />): how it rejects common-mode noise, steers current smoothly across <MathFormula formula="−√2·VOV ≤ vid ≤ +√2·VOV" />, and forms the heart of every analog IC.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              onAskTutor(
-                'Explain step-by-step how a MOS differential pair rejects common-mode voltages VCM and why full current steering happens at |vid| = √2·VOV.'
-              )
-            }
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            Ask AI Tutor About MOS Diff Pair
-          </button>
-        </div>
-      </section>
-
-      {/* ==================== WHY DIFFERENTIAL AMPLIFIERS? (BRIDGE FROM 1.8) ==================== */}
-      <section className="bg-white rounded-xl border border-indigo-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 bg-indigo-50/60 border-b border-indigo-200">
-          <p className="text-xs font-mono font-semibold text-indigo-700 mb-0.5">
-            FOUNDATION · ENTERING DIFFERENTIAL AMPLIFIERS
+      {/* ==================== PAGE HEADER ==================== */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-[#102a4c] tracking-tight">
+            1.9 The MOS Differential Pair
+          </h2>
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
+            Explore the symmetric MOSFET differential pair (<MathFormula formula="M1, M2" /> + tail current source <MathFormula formula="ISS" />): how it rejects common-mode noise, steers current smoothly across <MathFormula formula="−√2·VOV ≤ vid ≤ +√2·VOV" />, and forms the heart of every analog IC.
           </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Why Do Modern Analog ICs Use a Differential Pair?
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            onAskTutor(
+              'Explain step-by-step how a MOS differential pair rejects common-mode voltages VCM and why full current steering happens at |vid| = √2·VOV.'
+            )
+          }
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+        >
+          ECA Help
+        </button>
+      </div>
+
+      {/* ==================== OVERVIEW ==================== */}
+      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            Overview: Role of the Differential Pair in Analog ICs
           </h3>
         </div>
 
@@ -711,12 +701,9 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
         id="t19-step1"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-0.5">
-            STEP 01 · MOS DIFFERENTIAL PAIR ARCHITECTURE
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Matched Symmetry: M1, M2, Drain Loads &amp; Tail Source ISS
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            1. Circuit Diagram: MOS Differential Pair Architecture
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Click any block below the schematic to highlight it on the circuit and inspect its DC and signal roles.
@@ -749,8 +736,8 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                     onClick={() => setActiveBlock(block.id)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {block.tabLabel}
@@ -866,12 +853,9 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
         id="t19-step2"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 02 · OPERATING MODES &amp; LARGE-SIGNAL DERIVATION
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            How the MOS Differential Pair Responds to DC, Common-Mode &amp; Differential Inputs
+        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            2. Operating Modes and Large-Signal Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Step through all four operating modes to see how current splits between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> and derive the exact large-signal equations.
@@ -892,7 +876,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                     prev === 4 ? 1 : ((prev + 1) as MosDiffStep)
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
               >
                 {modeStep === 4 ? 'Replay 1 → 4' : `Next Mode (${modeStep + 1}/4)`}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -923,8 +907,8 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                     onClick={() => setModeStep(item.step)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
                       isActive
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60'
+                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
                     {item.shortTitle}
@@ -1021,15 +1005,12 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
         id="t19-step3"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50/70">
-          <p className="text-xs font-mono font-semibold text-indigo-600 mb-1">
-            STEP 03 · INTERACTIVE CURRENT STEERING &amp; COMMON-MODE LAB
-          </p>
-          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-            Steer Tail Current (<MathFormula formula="iD1, iD2" />) &amp; Test Common-Mode Limits (<MathFormula formula="VCM" />)
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Laboratory Exercise: Current Steering (<MathFormula formula="iD1, iD2" />) and Common-Mode Range (<MathFormula formula="VCM" />)
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Sweep <MathFormula formula="vid" /> to watch <MathFormula formula="ISS" /> steer smoothly between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> up to <MathFormula formula="±√2·VOV" />, then sweep <MathFormula formula="VCM" /> to verify common-mode rejection and ICMR limits (<MathFormula formula="VDD = +2.5 V, VSS = −2.5 V, RD = 2 kΩ" />).
+            Sweep <MathFormula formula="vid" /> to observe <MathFormula formula="ISS" /> steering between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> up to <MathFormula formula="±√2·VOV" />, then sweep <MathFormula formula="VCM" /> to verify common-mode rejection and ICMR limits (<MathFormula formula="VDD = +2.5 V, VSS = −2.5 V, RD = 2 kΩ" />).
           </p>
         </div>
 

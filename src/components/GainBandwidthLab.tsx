@@ -11,7 +11,7 @@ import {
   Filler,
   Plugin,
 } from 'chart.js';
-import { RotateCcw, MessageSquare } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { LabMetrics, LabParameters } from '../types/eca';
 import { MathFormula } from './MathFormula';
 import { LiveTwoStageSchematic } from './CircuitSchematics';
@@ -470,11 +470,8 @@ export const GainBandwidthLab: React.FC<GainBandwidthLabProps> = ({
       {/* Header + Presets */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-indigo-600 mb-1">
-            Real-Time Component &amp; Frequency Response Bench
-          </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Interactive Gain &amp; Bandwidth Shrinkage Lab
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
+            Laboratory Exercise: Gain and Bandwidth Shrinkage
           </h2>
           <p className="mt-1.5 text-slate-600 max-w-2xl">
             Tune Stage 1 and Stage 2 parameters to measure inter-stage loading (<MathFormula formula="R'L1 = RC1 ∥ Ri2" />) and observe cascaded <MathFormula formula="n" />-stage bandwidth shrinkage on a live Bode magnitude plot.
@@ -487,7 +484,7 @@ export const GainBandwidthLab: React.FC<GainBandwidthLabProps> = ({
               key={preset.id}
               type="button"
               onClick={() => onChangeParams({ ...preset.params })}
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-700 transition-colors whitespace-nowrap"
+              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded hover:border-[#1b3f73] hover:text-[#102a4c] transition-colors whitespace-nowrap"
             >
               {preset.label}
             </button>
@@ -495,7 +492,7 @@ export const GainBandwidthLab: React.FC<GainBandwidthLabProps> = ({
           <button
             type="button"
             onClick={() => onChangeParams({ ...DEFAULT_LAB_PARAMS })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded hover:bg-slate-200 transition-colors whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -650,10 +647,9 @@ export const GainBandwidthLab: React.FC<GainBandwidthLabProps> = ({
               <button
                 type="button"
                 onClick={onAskTutorWithLab}
-                className="inline-flex items-center gap-1.5 font-medium text-indigo-600 hover:text-indigo-800 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 font-medium text-[#1b3f73] hover:text-[#102a4c] hover:underline whitespace-nowrap"
               >
-                <MessageSquare className="w-3.5 h-3.5" />
-                Ask AI Tutor about this circuit
+                ECA Help
               </button>
             </div>
           </section>

@@ -613,7 +613,7 @@ export const ProjectorAnnotationLayer: React.FC<ProjectorAnnotationLayerProps> =
             ref={contextMenuRef}
             role="menu"
             aria-label="Pointer color and tool menu"
-            className="fixed top-0 left-0 z-[49] w-80 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white shadow-2xl p-3 space-y-3"
+            className="fixed top-0 left-0 z-[49] w-80 rounded bg-slate-900 border border-slate-700 text-white shadow-sm p-3 space-y-3"
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-2">
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300">
@@ -703,7 +703,7 @@ export const ProjectorAnnotationLayer: React.FC<ProjectorAnnotationLayerProps> =
                 }}
                 className={`flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
                   tool === 'pen'
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -720,7 +720,7 @@ export const ProjectorAnnotationLayer: React.FC<ProjectorAnnotationLayerProps> =
                 }}
                 className={`flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
                   tool === 'laser'
-                    ? 'bg-rose-600 text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -754,7 +754,7 @@ export const ProjectorAnnotationLayer: React.FC<ProjectorAnnotationLayerProps> =
                 }}
                 className={`flex flex-col items-center gap-1 py-1.5 rounded-lg text-[10px] font-semibold transition-colors ${
                   tool === 'cursor'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                 }`}
               >
@@ -776,7 +776,7 @@ export const ProjectorAnnotationLayer: React.FC<ProjectorAnnotationLayerProps> =
                     }}
                     className={`w-7 h-7 rounded-lg text-[11px] font-mono font-bold transition-colors ${
                       sizeIdx === idx
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-[#1e3a5f] text-white'
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     }`}
                   >
