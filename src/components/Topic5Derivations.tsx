@@ -22,13 +22,13 @@ interface DerivationTabMeta {
 
 const DERIVATION_FLOW: DerivationTabMeta[] = [
   { id: 'dc', label: '1. DC Analysis (Bias & Q-Point)', shortLabel: 'DC Analysis' },
-  { id: 'midband', label: '2.1 Midband AC (Ri, Ro, Avmid)', shortLabel: 'AC · Midband' },
+  { id: 'midband', label: '2.1 Midband AC (Av, Ri, Ro)', shortLabel: 'AC · Midband' },
   { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: 'AC · Low Freq (fL)' },
   { id: 'high', label: '2.3 High-Frequency AC (fH)', shortLabel: 'AC · High Freq (fH)' },
 ];
 
 const AC_SUB_TABS: { id: AcSubTabId; label: string; shortLabel: string }[] = [
-  { id: 'midband', label: '2.1 Midband AC (Ri, Ro, Avmid)', shortLabel: '2.1 Midband' },
+  { id: 'midband', label: '2.1 Midband AC (Av, Ri, Ro)', shortLabel: '2.1 Midband' },
   { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: '2.2 Low Freq (fL)' },
   { id: 'high', label: '2.3 High-Frequency AC (fH & Miller)', shortLabel: '2.3 High Freq (fH)' },
 ];
@@ -451,55 +451,58 @@ const TheveninDcEquivalentSvg: React.FC = () => (
 );
 
 /* ============================================================================
- * SVG 2A: 3-STEP SUPERPOSITION TRANSFORMATION TO MIDBAND AC EQUIVALENT
+ * SVG 2A-0: HOW THE MIDBAND AC EQUIVALENT CIRCUIT IS DERIVED (3 STAGES)
  * ==========================================================================*/
-const MidbandSuperpositionStepsSvg: React.FC = () => (
+const MidbandCircuitDerivationSvg: React.FC = () => (
   <svg
     viewBox="0 0 760 242"
     className="w-full max-w-4xl mx-auto h-auto block"
     role="img"
-    aria-label="Three-step Superposition transformation from the complete Common-Emitter amplifier circuit to the Midband AC Hybrid-pi equivalent circuit"
+    aria-label="Three-stage visual derivation from the original RC-coupled BJT amplifier to grounding VCC and shorting capacitors, and finally replacing the BJT with the Hybrid-pi model"
   >
     <rect x="0" y="0" width="760" height="242" rx="8" fill="#ffffff" />
 
-    {/* ==================== PANEL 1: ORIGINAL CE CIRCUIT ==================== */}
+    {/* ==================== STAGE 1: ORIGINAL CIRCUIT ==================== */}
     <rect x="8" y="8" width="224" height="226" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.6" />
-    <text x="120" y="27" textAnchor="middle" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      1. ORIGINAL CE AMPLIFIER
+    <text x="120" y="26" textAnchor="middle" fill="#0f172a" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      STAGE 1: ORIGINAL CIRCUIT
     </text>
 
-    {/* +VCC Top Rail (crossed/annotated as 0V AC) */}
+    {/* +VCC Top Rail */}
     <line x1="68" y1="52" x2="176" y2="52" stroke="#e11d48" strokeWidth="2.2" strokeDasharray="4 3" />
-    <text x="122" y="45" textAnchor="middle" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('+VCC', 9.5)} → AC GND
+    <text x="122" y="44" textAnchor="middle" fill="#be123c" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('+VCC', 9.3)} → AC GND
     </text>
 
-    {/* Ground rail panel 1 */}
-    <line x1="20" y1="194" x2="220" y2="194" stroke="#1e293b" strokeWidth="2.2" />
+    {/* Ground rail */}
+    <line x1="20" y1="196" x2="220" y2="196" stroke="#1e293b" strokeWidth="2.2" />
 
-    {/* vs + CC1 */}
-    <circle cx="28" cy="112" r="9.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
-    <path d="M 23 112 Q 25.5 107 28 112 T 33 112" fill="none" stroke="#4f46e5" strokeWidth="1.5" />
-    <line x1="28" y1="121.5" x2="28" y2="194" stroke="#475569" strokeWidth="1.5" />
-    <line x1="37.5" y1="112" x2="50" y2="112" stroke="#4f46e5" strokeWidth="1.8" />
+    {/* vi + CC1 */}
+    <circle cx="29" cy="112" r="9" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
+    <path d="M 24 112 Q 26.5 107 29 112 T 34 112" fill="none" stroke="#4f46e5" strokeWidth="1.5" />
+    <text x="29" y="96" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vi', 9.5)}
+    </text>
+    <line x1="29" y1="121" x2="29" y2="196" stroke="#475569" strokeWidth="1.5" />
+    <line x1="38" y1="112" x2="50" y2="112" stroke="#4f46e5" strokeWidth="1.8" />
     <line x1="50" y1="101" x2="50" y2="123" stroke="#0284c7" strokeWidth="2.8" />
     <line x1="57" y1="101" x2="57" y2="123" stroke="#0284c7" strokeWidth="2.8" />
-    <text x="53" y="95" textAnchor="middle" fill="#0369a1" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('CC1', 9)}
+    <text x="53" y="94" textAnchor="middle" fill="#0369a1" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('CC1', 8.8)}
     </text>
     <line x1="57" y1="112" x2="116" y2="112" stroke="#1e293b" strokeWidth="1.8" />
 
     {/* R1 & R2 */}
-    <line x1="82" y1="52" x2="82" y2="62" stroke="#1e293b" strokeWidth="1.8" />
-    <rect x="74" y="62" width="16" height="30" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
-    <line x1="82" y1="92" x2="82" y2="132" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="69" y="81" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R1', 9.5)}
+    <line x1="83" y1="52" x2="83" y2="62" stroke="#1e293b" strokeWidth="1.8" />
+    <rect x="76" y="62" width="14" height="30" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
+    <line x1="83" y1="92" x2="83" y2="132" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="71" y="81" textAnchor="end" fill="#be123c" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R1', 9.3)}
     </text>
-    <rect x="74" y="132" width="16" height="32" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
-    <line x1="82" y1="164" x2="82" y2="194" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="69" y="152" textAnchor="end" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R2', 9.5)}
+    <rect x="76" y="132" width="14" height="30" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
+    <line x1="83" y1="162" x2="83" y2="196" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="71" y="151" textAnchor="end" fill="#0f172a" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R2', 9.3)}
     </text>
 
     {/* BJT Q1 */}
@@ -508,90 +511,91 @@ const MidbandSuperpositionStepsSvg: React.FC = () => (
     <line x1="116" y1="112" x2="122" y2="112" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="122" y1="107" x2="144" y2="96" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="122" y1="117" x2="144" y2="128" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="115" y="137" textAnchor="middle" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="114" y="137" textAnchor="middle" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('Q1', 9)}
     </text>
 
     {/* RC */}
     <line x1="144" y1="52" x2="144" y2="62" stroke="#1e293b" strokeWidth="1.8" />
-    <rect x="136" y="62" width="16" height="28" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
+    <rect x="137" y="62" width="14" height="28" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
     <line x1="144" y1="90" x2="144" y2="96" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="157" y="80" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RC', 9.5)}
+    <text x="156" y="80" fill="#be123c" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RC', 9.3)}
     </text>
 
     {/* CC2 & RL */}
     <line x1="144" y1="96" x2="173" y2="96" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="173" y1="86" x2="173" y2="106" stroke="#0284c7" strokeWidth="2.8" />
-    <line x1="180" y1="86" x2="180" y2="106" stroke="#0284c7" strokeWidth="2.8" />
-    <text x="176" y="80" textAnchor="middle" fill="#0369a1" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('CC2', 9)}
+    <line x1="179" y1="86" x2="179" y2="106" stroke="#0284c7" strokeWidth="2.8" />
+    <text x="176" y="80" textAnchor="middle" fill="#0369a1" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('CC2', 8.8)}
     </text>
-    <line x1="180" y1="96" x2="206" y2="96" stroke="#1e293b" strokeWidth="1.8" />
-    <line x1="206" y1="96" x2="206" y2="128" stroke="#1e293b" strokeWidth="1.8" />
-    <rect x="198" y="128" width="16" height="34" rx="3" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-    <line x1="206" y1="162" x2="206" y2="194" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="193" y="149" textAnchor="end" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RL', 9.5)}
+    <line x1="179" y1="96" x2="205" y2="96" stroke="#1e293b" strokeWidth="1.8" />
+    <line x1="205" y1="96" x2="205" y2="128" stroke="#1e293b" strokeWidth="1.8" />
+    <rect x="198" y="128" width="14" height="34" rx="3" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+    <line x1="205" y1="162" x2="205" y2="196" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="193" y="149" textAnchor="end" fill="#047857" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RL', 9.3)}
     </text>
 
     {/* RE || CE */}
     <line x1="144" y1="128" x2="144" y2="136" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="130" y1="136" x2="162" y2="136" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="130" y1="136" x2="130" y2="146" stroke="#1e293b" strokeWidth="1.6" />
-    <rect x="123" y="146" width="14" height="28" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
-    <line x1="130" y1="174" x2="130" y2="194" stroke="#1e293b" strokeWidth="1.6" />
-    <text x="119" y="164" textAnchor="end" fill="#0f172a" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RE', 9)}
+    <rect x="123" y="146" width="14" height="26" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
+    <line x1="130" y1="172" x2="130" y2="196" stroke="#1e293b" strokeWidth="1.6" />
+    <text x="118" y="163" textAnchor="end" fill="#0f172a" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RE', 8.8)}
     </text>
     <line x1="162" y1="136" x2="162" y2="156" stroke="#d97706" strokeWidth="1.8" />
     <line x1="154" y1="156" x2="170" y2="156" stroke="#d97706" strokeWidth="2.6" />
     <line x1="154" y1="163" x2="170" y2="163" stroke="#d97706" strokeWidth="2.6" />
-    <line x1="162" y1="163" x2="162" y2="194" stroke="#d97706" strokeWidth="1.8" />
-    <text x="174" y="164" fill="#b45309" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('CE', 9)}
+    <line x1="162" y1="163" x2="162" y2="196" stroke="#d97706" strokeWidth="1.8" />
+    <text x="174" y="163" fill="#b45309" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('CE', 8.8)}
     </text>
 
-    <text x="120" y="218" textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      DC &amp; AC active together
+    <text x="120" y="220" textAnchor="middle" fill="#475569" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Complete RC-coupled stage
     </text>
 
     {/* ARROW 1 -> 2 */}
     <line x1="236" y1="120" x2="253" y2="120" stroke="#4f46e5" strokeWidth="2.6" />
     <polygon points="250,114 261,120 250,126" fill="#4f46e5" />
 
-    {/* ==================== PANEL 2: GROUND +VCC & SHORT CAPS ==================== */}
-    <rect x="264" y="8" width="234" height="226" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#818cf8" strokeWidth="1.6" />
-    <text x="381" y="27" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      2. GROUND +VCC &amp; SHORT CAPS
+    {/* ==================== STAGE 2: GROUND +VCC & SHORT CAPS ==================== */}
+    <rect x="264" y="8" width="232" height="226" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#818cf8" strokeWidth="1.6" />
+    <text x="380" y="26" textAnchor="middle" fill="#312e81" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      STAGE 2: GROUND +VCC &amp; SHORT CAPS
     </text>
 
-    {/* Ground rail panel 2 */}
-    <line x1="274" y1="194" x2="488" y2="194" stroke="#1e293b" strokeWidth="2.4" />
+    {/* Ground rail */}
+    <line x1="274" y1="196" x2="486" y2="196" stroke="#1e293b" strokeWidth="2.4" />
 
     {/* Input straight wire (CC1 shorted) */}
-    <line x1="276" y1="96" x2="366" y2="96" stroke="#0284c7" strokeWidth="2.2" />
-    <text x="292" y="87" textAnchor="middle" fill="#0369a1" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('CC1', 8.8)}=wire
+    <circle cx="279" cy="96" r="3.5" fill="#4f46e5" />
+    <text x="279" y="86" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vi', 9.5)}
     </text>
+    <line x1="279" y1="96" x2="366" y2="96" stroke="#0284c7" strokeWidth="2.2" />
 
     {/* R1 folded down beside R2 -> R1 || R2 */}
-    <rect x="298" y="45" width="60" height="18" rx="4" fill="#ffe4e6" stroke="#fda4af" strokeWidth="1.2" />
-    <text x="328" y="57" textAnchor="middle" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R1 ∥ R2', 9.5)}
+    <rect x="298" y="44" width="60" height="18" rx="4" fill="#ffe4e6" stroke="#fda4af" strokeWidth="1.2" />
+    <text x="328" y="56" textAnchor="middle" fill="#be123c" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R1 ∥ R2', 9.3)}
     </text>
-    <line x1="312" y1="96" x2="312" y2="118" stroke="#e11d48" strokeWidth="1.8" />
-    <rect x="304" y="118" width="16" height="40" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
-    <line x1="312" y1="158" x2="312" y2="194" stroke="#e11d48" strokeWidth="1.8" />
-    <text x="299" y="142" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R1', 9.5)}
+    <line x1="311" y1="96" x2="311" y2="118" stroke="#e11d48" strokeWidth="1.8" />
+    <rect x="304" y="118" width="14" height="38" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
+    <line x1="311" y1="156" x2="311" y2="196" stroke="#e11d48" strokeWidth="1.8" />
+    <text x="299" y="141" textAnchor="end" fill="#be123c" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R1', 9.3)}
     </text>
 
-    <line x1="344" y1="96" x2="344" y2="118" stroke="#1e293b" strokeWidth="1.8" />
-    <rect x="336" y="118" width="16" height="40" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
-    <line x1="344" y1="158" x2="344" y2="194" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="357" y="142" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R2', 9.5)}
+    <line x1="343" y1="96" x2="343" y2="118" stroke="#1e293b" strokeWidth="1.8" />
+    <rect x="336" y="118" width="14" height="38" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
+    <line x1="343" y1="156" x2="343" y2="196" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="355" y="141" fill="#0f172a" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R2', 9.3)}
     </text>
 
     {/* BJT Q1 with Emitter shorted straight to GND */}
@@ -600,663 +604,670 @@ const MidbandSuperpositionStepsSvg: React.FC = () => (
     <line x1="366" y1="96" x2="378" y2="96" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="378" y1="91" x2="400" y2="82" stroke="#1e293b" strokeWidth="1.8" />
     <line x1="378" y1="101" x2="394" y2="114" stroke="#1e293b" strokeWidth="1.8" />
-    {/* Emitter straight wire to GND */}
-    <line x1="394" y1="114" x2="394" y2="194" stroke="#d97706" strokeWidth="2.4" />
-    <rect x="365" y="166" width="58" height="16" rx="4" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1.2" />
-    <text x="394" y="177" textAnchor="middle" fill="#b45309" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('CE', 8.5)}→GND
+    <line x1="394" y1="114" x2="394" y2="196" stroke="#d97706" strokeWidth="2.4" />
+    <rect x="366" y="165" width="56" height="16" rx="4" fill="#fffbeb" stroke="#f59e0b" strokeWidth="1.2" />
+    <text x="394" y="176" textAnchor="middle" fill="#b45309" fontSize="8.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('CE', 8.3)}→GND
     </text>
 
-    {/* Collector bus (CC2 shorted) -> RC folded down beside RL */}
-    <line x1="400" y1="82" x2="472" y2="82" stroke="#059669" strokeWidth="2.2" />
-    <rect x="422" y="45" width="60" height="18" rx="4" fill="#d1fae5" stroke="#6ee7b7" strokeWidth="1.2" />
-    <text x="452" y="57" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RC ∥ RL', 9.5)}
+    {/* Collector bus -> RC folded down beside RL */}
+    <line x1="400" y1="82" x2="470" y2="82" stroke="#059669" strokeWidth="2.2" />
+    <rect x="422" y="44" width="60" height="18" rx="4" fill="#d1fae5" stroke="#6ee7b7" strokeWidth="1.2" />
+    <text x="452" y="56" textAnchor="middle" fill="#047857" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RC ∥ RL', 9.3)}
     </text>
 
     <line x1="432" y1="82" x2="432" y2="118" stroke="#e11d48" strokeWidth="1.8" />
-    <rect x="424" y="118" width="16" height="40" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
-    <line x1="432" y1="158" x2="432" y2="194" stroke="#e11d48" strokeWidth="1.8" />
-    <text x="420" y="142" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RC', 9.5)}
+    <rect x="425" y="118" width="14" height="38" rx="3" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
+    <line x1="432" y1="156" x2="432" y2="196" stroke="#e11d48" strokeWidth="1.8" />
+    <text x="420" y="141" textAnchor="end" fill="#be123c" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RC', 9.3)}
     </text>
 
     <line x1="468" y1="82" x2="468" y2="118" stroke="#059669" strokeWidth="1.8" />
-    <rect x="460" y="118" width="16" height="40" rx="3" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-    <line x1="468" y1="158" x2="468" y2="194" stroke="#059669" strokeWidth="1.8" />
-    <text x="480" y="142" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RL', 9.5)}
+    <rect x="461" y="118" width="14" height="38" rx="3" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+    <line x1="468" y1="156" x2="468" y2="196" stroke="#059669" strokeWidth="1.8" />
+    <text x="480" y="141" fill="#047857" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RL', 9.3)}
     </text>
 
-    <text x="381" y="218" textAnchor="middle" fill="#3730a3" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Top ends of {renderSvgNotation('R1, RC', 9.5)} fold to GND
+    <text x="380" y="220" textAnchor="middle" fill="#3730a3" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Top ends of {renderSvgNotation('R1, RC', 9.2)} fold to GND
     </text>
 
     {/* ARROW 2 -> 3 */}
-    <line x1="502" y1="120" x2="519" y2="120" stroke="#059669" strokeWidth="2.6" />
-    <polygon points="516,114 527,120 516,126" fill="#059669" />
+    <line x1="500" y1="120" x2="517" y2="120" stroke="#059669" strokeWidth="2.6" />
+    <polygon points="514,114 525,120 514,126" fill="#059669" />
 
-    {/* ==================== PANEL 3: REPLACE Q1 WITH HYBRID-π ==================== */}
-    <rect x="530" y="8" width="222" height="226" rx="10" fill="#ecfdf5" fillOpacity="0.55" stroke="#34d399" strokeWidth="1.6" />
-    <text x="641" y="27" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      3. DROP IN HYBRID-π MODEL
+    {/* ==================== STAGE 3: REPLACE Q1 WITH HYBRID-π ==================== */}
+    <rect x="528" y="8" width="224" height="226" rx="10" fill="#ecfdf5" fillOpacity="0.55" stroke="#34d399" strokeWidth="1.6" />
+    <text x="640" y="26" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      STAGE 3: REPLACE Q1 WITH HYBRID-π
     </text>
 
-    {/* Ground rail panel 3 */}
-    <line x1="540" y1="194" x2="742" y2="194" stroke="#1e293b" strokeWidth="2.4" />
+    {/* Ground rail */}
+    <line x1="538" y1="196" x2="742" y2="196" stroke="#1e293b" strokeWidth="2.4" />
 
     {/* Base bus */}
-    <line x1="544" y1="92" x2="606" y2="92" stroke="#4f46e5" strokeWidth="2.2" />
-    {/* R1||R2 */}
-    <line x1="564" y1="92" x2="564" y2="118" stroke="#1e293b" strokeWidth="1.8" />
-    <rect x="556" y="118" width="16" height="40" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
-    <line x1="564" y1="158" x2="564" y2="194" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="564" y="78" textAnchor="middle" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R1∥R2', 9.5)}
+    <circle cx="542" cy="96" r="3.5" fill="#4f46e5" />
+    <text x="542" y="84" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vi', 9.5)}
+    </text>
+    <line x1="542" y1="96" x2="613" y2="96" stroke="#4f46e5" strokeWidth="2.2" />
+
+    {/* R1 || R2 */}
+    <line x1="571" y1="96" x2="571" y2="118" stroke="#1e293b" strokeWidth="1.8" />
+    <rect x="564" y="118" width="14" height="38" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="1.8" />
+    <line x1="571" y1="156" x2="571" y2="196" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="571" y="76" textAnchor="middle" fill="#0f172a" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R1∥R2', 9.3)}
     </text>
 
     {/* rπ */}
-    <line x1="606" y1="92" x2="606" y2="118" stroke="#4f46e5" strokeWidth="2" />
-    <rect x="598" y="118" width="16" height="40" rx="3" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
-    <line x1="606" y1="158" x2="606" y2="194" stroke="#4f46e5" strokeWidth="2" />
-    <text x="606" y="78" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('rπ', 10.5)}
+    <line x1="613" y1="96" x2="613" y2="118" stroke="#4f46e5" strokeWidth="2" />
+    <rect x="606" y="118" width="14" height="38" rx="3" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
+    <line x1="613" y1="156" x2="613" y2="196" stroke="#4f46e5" strokeWidth="2" />
+    <text x="613" y="76" textAnchor="middle" fill="#312e81" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('rπ', 10.2)}
     </text>
 
     {/* gm·vπ */}
-    <line x1="658" y1="92" x2="658" y2="112" stroke="#059669" strokeWidth="2" />
-    <polygon points="658,112 674,132 658,152 642,132" fill="#ffffff" stroke="#059669" strokeWidth="2" />
-    <line x1="658" y1="121" x2="658" y2="142" stroke="#059669" strokeWidth="1.8" />
-    <polygon points="654,138 662,138 658,146" fill="#059669" />
-    <line x1="658" y1="152" x2="658" y2="194" stroke="#059669" strokeWidth="2" />
-    <text x="658" y="78" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('gm·vπ', 10)}
+    <line x1="662" y1="96" x2="662" y2="114" stroke="#059669" strokeWidth="2" />
+    <polygon points="662,114 677,133 662,152 647,133" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+    <line x1="662" y1="122" x2="662" y2="143" stroke="#059669" strokeWidth="1.8" />
+    <polygon points="658,139 666,139 662,147" fill="#059669" />
+    <line x1="662" y1="152" x2="662" y2="196" stroke="#059669" strokeWidth="2" />
+    <text x="662" y="76" textAnchor="middle" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('gm·vπ', 9.8)}
     </text>
 
     {/* Collector bus -> RC||RL -> vo */}
-    <line x1="658" y1="92" x2="736" y2="92" stroke="#059669" strokeWidth="2.2" />
-    <line x1="708" y1="92" x2="708" y2="118" stroke="#059669" strokeWidth="1.8" />
-    <rect x="700" y="118" width="16" height="40" rx="3" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
-    <line x1="708" y1="158" x2="708" y2="194" stroke="#059669" strokeWidth="1.8" />
-    <text x="708" y="78" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RC∥RL', 9.5)}
+    <line x1="662" y1="96" x2="738" y2="96" stroke="#059669" strokeWidth="2.2" />
+    <line x1="710" y1="96" x2="710" y2="118" stroke="#059669" strokeWidth="1.8" />
+    <rect x="703" y="118" width="14" height="38" rx="3" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+    <line x1="710" y1="156" x2="710" y2="196" stroke="#059669" strokeWidth="1.8" />
+    <text x="710" y="76" textAnchor="middle" fill="#047857" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RC∥RL', 9.3)}
     </text>
-    <circle cx="736" cy="92" r="3.8" fill="#059669" />
-    <text x="736" y="112" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vo', 10.5)}
+    <circle cx="738" cy="96" r="3.8" fill="#059669" />
+    <text x="738" y="115" textAnchor="middle" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo', 10.2)}
     </text>
 
-    <text x="641" y="218" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Ready to solve {renderSvgNotation('Ri, Ro, Avmid', 9.5)}!
+    <text x="640" y="220" textAnchor="middle" fill="#065f46" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Midband AC Equivalent Circuit
     </text>
   </svg>
 );
 
 /* ============================================================================
- * SVG 2B: MIDBAND AC HYBRID-π EQUIVALENT (BYPASSED vs UNBYPASSED TOGGLE)
+ * SVG 2A: CLEARLY LABELLED MIDBAND AC EQUIVALENT CIRCUIT (BJT HYBRID-π)
  * ==========================================================================*/
-const MidbandHybridPiSvg: React.FC<{ unbypassed: boolean }> = ({ unbypassed }) => (
+const MidbandAcEquivalentSvg: React.FC = () => (
   <svg
-    viewBox="0 0 740 286"
+    viewBox="0 0 760 282"
     className="w-full max-w-4xl mx-auto h-auto block"
     role="img"
-    aria-label={
-      unbypassed
-        ? 'Midband AC hybrid-pi equivalent circuit with unbypassed emitter resistor RE between emitter and AC ground'
-        : 'Midband AC hybrid-pi equivalent circuit with emitter grounded via CE showing Ri, r-pi, gm v-pi, ro, RC, Ro, and RL'
-    }
+    aria-label="Midband AC equivalent circuit of the RC-coupled BJT amplifier showing input voltage vi continuously connected through parallel bias resistors R1 and R2 into Base B of the BJT Hybrid-pi model (r-pi and gm v-pi), Emitter E connected to AC ground, and Collector C connected through parallel RC and RL to output terminals vo"
   >
-    {/* Crisp White Background */}
-    <rect x="0" y="0" width="740" height="286" rx="8" fill="#ffffff" />
+    <rect x="0" y="0" width="760" height="282" rx="8" fill="#ffffff" />
 
-    {/* AC Ground Rail */}
-    <line x1="24" y1="242" x2="716" y2="242" stroke="#1e293b" strokeWidth="2.8" />
-    <text x="370" y="268" textAnchor="middle" fill="#334155" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {unbypassed
-        ? 'COMMON AC GROUND (+VCC Grounded; RE Remains in AC Path)'
-        : 'COMMON AC GROUND (+VCC Grounded; Emitter Grounded via CE)'}
+    {/* BJT Small-Signal Hybrid-π Background Box (drawn FIRST so all wires stay continuous on top) */}
+    <rect x="274" y="20" width="234" height="204" rx="10" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />
+    <text x="391" y="39" textAnchor="middle" fill="#1e3a5f" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      BJT HYBRID-π MODEL
     </text>
 
-    {/* Input Source vs + Rs */}
-    <circle cx="52" cy="158" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-    <path d="M 42 158 Q 47 149 52 158 T 62 158" fill="none" stroke="#4f46e5" strokeWidth="2.2" />
-    <text x="52" y="130" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vs', 13)}
-    </text>
-    <line x1="52" y1="176" x2="52" y2="242" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="52" y1="140" x2="52" y2="74" stroke="#4f46e5" strokeWidth="2.4" />
-    <line x1="52" y1="74" x2="86" y2="74" stroke="#4f46e5" strokeWidth="2.4" />
-
-    {/* Rs */}
-    <rect x="86" y="62" width="48" height="24" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
-    <text x="110" y="51" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('Rs', 12.5)}
-    </text>
-    <line x1="134" y1="74" x2="306" y2="74" stroke="#4f46e5" strokeWidth="2.6" />
-
-    {/* Base Node vi & Ri Look-in Arrow */}
-    <circle cx="166" cy="74" r="4.8" fill="#4f46e5" />
-    <text x="166" y="51" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vi', 13)}
-    </text>
-    <line x1="148" y1="100" x2="176" y2="100" stroke="#4f46e5" strokeWidth="2" />
-    <polygon points="173,95 184,100 173,105" fill="#4f46e5" />
-    <text x="166" y="120" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('Ri', 11.5)} →
+    {/* Common AC Ground Rail + Standard Ground Symbol */}
+    <line x1="56" y1="224" x2="706" y2="224" stroke="#1e293b" strokeWidth="2.6" />
+    <line x1="391" y1="224" x2="391" y2="236" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="377" y1="236" x2="405" y2="236" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="382" y1="241" x2="400" y2="241" stroke="#1e293b" strokeWidth="2" />
+    <line x1="387" y1="246" x2="395" y2="246" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="391" y="268" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      COMMON AC GROUND ({renderSvgNotation('+VCC → 0 V', 11)}, {renderSvgNotation('CC1 & CC2', 11)} shorted, {renderSvgNotation('RE', 11)} bypassed by {renderSvgNotation('CE', 11)})
     </text>
 
-    {/* R1 || R2 */}
-    <line x1="228" y1="74" x2="228" y2="124" stroke="#1e293b" strokeWidth="2.2" />
-    <rect x="216" y="124" width="24" height="54" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="228" y1="178" x2="228" y2="242" stroke="#1e293b" strokeWidth="2.2" />
-    <text x="228" y="51" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R1 ∥ R2', 12)}
+    {/* Continuous Input Bus: vi -> R1 -> R2 -> Base (B) */}
+    <line x1="56" y1="82" x2="326" y2="82" stroke="#4f46e5" strokeWidth="2.6" />
+
+    {/* AC Input Voltage Source vi */}
+    <line x1="56" y1="82" x2="56" y2="134" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="56" cy="152" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
+    <path d="M 46 152 Q 51 143 56 152 T 66 152" fill="none" stroke="#4f46e5" strokeWidth="2.2" />
+    <line x1="56" y1="170" x2="56" y2="224" stroke="#1e293b" strokeWidth="2.2" />
+    <text x="41" y="125" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+    <text x="29" y="157" textAnchor="end" fill="#4338ca" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vi', 13.5)}
+    </text>
+    <text x="41" y="187" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −
     </text>
 
-    {/* rπ */}
-    <line x1="306" y1="74" x2="306" y2="104" stroke="#4f46e5" strokeWidth="2.4" />
-    <rect x="294" y="104" width="24" height="50" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-    <text x="328" y="124" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Bias Resistor R1 (standard zig-zag) */}
+    <circle cx="136" cy="82" r="3.6" fill="#4f46e5" />
+    <line x1="136" y1="82" x2="136" y2="128" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 136 128 L 128 132 L 144 140 L 128 148 L 144 156 L 128 164 L 144 172 L 136 176"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="136" y1="176" x2="136" y2="224" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="136" cy="224" r="3.4" fill="#1e293b" />
+    <text x="119" y="156" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R1', 12.5)}
+    </text>
+
+    {/* Bias Resistor R2 (standard zig-zag) */}
+    <circle cx="206" cy="82" r="3.6" fill="#4f46e5" />
+    <line x1="206" y1="82" x2="206" y2="128" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 206 128 L 198 132 L 214 140 L 198 148 L 214 156 L 198 164 L 214 172 L 206 176"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="206" y1="176" x2="206" y2="224" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="206" cy="224" r="3.4" fill="#1e293b" />
+    <text x="223" y="156" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R2', 12.5)}
+    </text>
+
+    {/* Base Current Arrow ib -> entering Base (B) */}
+    <line x1="234" y1="70" x2="262" y2="70" stroke="#4f46e5" strokeWidth="2" />
+    <polygon points="258,65 268,70 258,75" fill="#4f46e5" />
+    <text x="249" y="61" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ib', 11)}
+    </text>
+
+    {/* Base Node B & rπ (standard zig-zag) */}
+    <circle cx="326" cy="82" r="4.5" fill="#4f46e5" />
+    <text x="326" y="66" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Base (B)
+    </text>
+    <line x1="326" y1="82" x2="326" y2="128" stroke="#4f46e5" strokeWidth="2.4" />
+    <path
+      d="M 326 128 L 318 132 L 334 140 L 318 148 L 334 156 L 318 164 L 334 172 L 326 176"
+      fill="none"
+      stroke="#4f46e5"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <line x1="326" y1="176" x2="326" y2="224" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="326" cy="224" r="3.6" fill="#1e293b" />
+    <text x="309" y="156" textAnchor="end" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('rπ', 13)}
     </text>
-    <text x="328" y="144" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      +{renderSvgNotation('vπ', 12)}−
+    {/* Vertical + vπ - polarity across rπ */}
+    <text x="348" y="124" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+    <text x="348" y="156" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vπ', 12)}
+    </text>
+    <text x="348" y="188" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −
     </text>
 
-    {/* Dependent Current Source gm·vπ */}
-    <line x1="436" y1="74" x2="436" y2="96" stroke="#059669" strokeWidth="2.4" />
-    <polygon points="436,96 462,126 436,156 410,126" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-    <line x1="436" y1="109" x2="436" y2="140" stroke="#059669" strokeWidth="2.4" />
-    <polygon points="430,135 442,135 436,146" fill="#059669" />
-    <text x="436" y="51" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('gm·vπ', 13)}
+    {/* Collector Node C & Dependent Current Source gm·vπ */}
+    <circle cx="454" cy="82" r="4.5" fill="#059669" />
+    <text x="454" y="66" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
+    <line x1="454" y1="82" x2="454" y2="122" stroke="#059669" strokeWidth="2.4" />
+    <polygon points="454,122 480,152 454,182 428,152" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
+    <line x1="454" y1="134" x2="454" y2="165" stroke="#059669" strokeWidth="2.4" />
+    <polygon points="448,160 460,160 454,171" fill="#059669" />
+    <line x1="454" y1="182" x2="454" y2="224" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="454" cy="224" r="3.6" fill="#1e293b" />
+    <text x="421" y="156" textAnchor="end" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('gm·vπ', 12)}
     </text>
 
-    {/* Emitter branch: either direct to GND or via shared RE */}
-    {unbypassed ? (
-      <>
-        <line x1="306" y1="154" x2="306" y2="174" stroke="#4f46e5" strokeWidth="2.4" />
-        <line x1="436" y1="156" x2="436" y2="174" stroke="#059669" strokeWidth="2.4" />
-        <line x1="306" y1="174" x2="436" y2="174" stroke="#d97706" strokeWidth="2.8" />
-        <circle cx="371" cy="174" r="4.8" fill="#d97706" />
-        <text x="371" y="164" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Emitter (E)
-        </text>
-        <line x1="371" y1="174" x2="371" y2="188" stroke="#d97706" strokeWidth="2.4" />
-        <rect x="359" y="188" width="24" height="38" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="2.4" />
-        <text x="392" y="212" fill="#92400e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RE', 12)} (Unbypassed)
-        </text>
-        <line x1="371" y1="226" x2="371" y2="242" stroke="#d97706" strokeWidth="2.4" />
-      </>
-    ) : (
-      <>
-        <line x1="306" y1="154" x2="306" y2="242" stroke="#4f46e5" strokeWidth="2.4" />
-        <line x1="436" y1="156" x2="436" y2="242" stroke="#059669" strokeWidth="2.4" />
-      </>
-    )}
+    {/* Emitter (E) Node Label cleanly centered in open space */}
+    <circle cx="391" cy="224" r="3.6" fill="#1e293b" />
+    <text x="391" y="212" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Emitter (E)
+    </text>
 
-    {/* Collector Bus to ro, RC, RL */}
-    <line x1="436" y1="74" x2="690" y2="74" stroke="#059669" strokeWidth="2.6" />
+    {/* Continuous Output Bus: Collector (C) -> RC -> RL -> vo */}
+    <line x1="454" y1="82" x2="706" y2="82" stroke="#059669" strokeWidth="2.6" />
 
-    {/* Optional ro (dashed/subtle) */}
-    {!unbypassed && (
-      <>
-        <line x1="502" y1="74" x2="502" y2="124" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
-        <rect x="492" y="124" width="20" height="54" rx="4" fill="#f8fafc" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
-        <line x1="502" y1="178" x2="502" y2="242" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
-        <text x="502" y="51" textAnchor="middle" fill="#475569" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ro', 12)}
-        </text>
-      </>
-    )}
-
-    {/* RC */}
-    <line x1="562" y1="74" x2="562" y2="124" stroke="#1e293b" strokeWidth="2.2" />
-    <rect x="550" y="124" width="24" height="54" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="562" y1="178" x2="562" y2="242" stroke="#1e293b" strokeWidth="2.2" />
-    <text x="562" y="51" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Collector Resistor RC (standard zig-zag) */}
+    <circle cx="562" cy="82" r="3.6" fill="#059669" />
+    <line x1="562" y1="82" x2="562" y2="128" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 562 128 L 554 132 L 570 140 L 554 148 L 570 156 L 554 164 L 570 172 L 562 176"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="562" y1="176" x2="562" y2="224" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="562" cy="224" r="3.4" fill="#1e293b" />
+    <text x="545" y="156" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RC', 12.5)}
     </text>
 
-    {/* Ro Look-back marker */}
-    <line x1="594" y1="100" x2="620" y2="100" stroke="#0f766e" strokeWidth="2" />
-    <polygon points="597,95 586,100 597,105" fill="#0f766e" />
-    <text x="606" y="120" textAnchor="middle" fill="#0f766e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ← {renderSvgNotation('Ro', 11.5)}
-    </text>
-
-    {/* RL */}
-    <line x1="650" y1="74" x2="650" y2="124" stroke="#059669" strokeWidth="2.4" />
-    <rect x="638" y="124" width="24" height="54" rx="4" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-    <line x1="650" y1="178" x2="650" y2="242" stroke="#059669" strokeWidth="2.4" />
-    <text x="650" y="51" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Load Resistor RL (standard zig-zag) */}
+    <circle cx="640" cy="82" r="3.6" fill="#059669" />
+    <line x1="640" y1="82" x2="640" y2="128" stroke="#059669" strokeWidth="2.4" />
+    <path
+      d="M 640 128 L 632 132 L 648 140 L 632 148 L 648 156 L 632 164 L 648 172 L 640 176"
+      fill="none"
+      stroke="#059669"
+      strokeWidth="2.4"
+      strokeLinejoin="round"
+    />
+    <line x1="640" y1="176" x2="640" y2="224" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="640" cy="224" r="3.4" fill="#1e293b" />
+    <text x="623" y="156" textAnchor="end" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RL', 12.5)}
     </text>
 
-    {/* Output node vo */}
-    <circle cx="690" cy="74" r="5" fill="#059669" />
-    <text x="702" y="79" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vo', 14)}
+    {/* Output Terminals + vo - */}
+    <circle cx="706" cy="82" r="4.8" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="706" cy="224" r="4.8" fill="#ffffff" stroke="#1e293b" strokeWidth="2.4" />
+    <text x="706" y="114" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+    <text x="706" y="157" textAnchor="middle" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo', 14.5)}
+    </text>
+    <text x="706" y="200" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −
     </text>
   </svg>
 );
 
 /* ============================================================================
- * SVG 2C: SIDE-BY-SIDE DERIVATION OF INPUT RESISTANCE (Ri) & OUTPUT RESISTANCE (Ro)
+ * SVG 2B: MIDBAND VOLTAGE GAIN OUTPUT LOOP & 180° PHASE REVERSAL
  * ==========================================================================*/
-const RiRoDerivationSvg: React.FC = () => (
+const MidbandGainCircuitSvg: React.FC = () => (
   <svg
-    viewBox="0 0 760 258"
+    viewBox="0 0 720 228"
     className="w-full max-w-4xl mx-auto h-auto block"
     role="img"
-    aria-label="Side-by-side circuit diagrams showing how input current ii divides through R1, R2, and r-pi in parallel to give Ri, and how setting vs to zero opens gm v-pi so test voltage vt sees only RC in parallel with ro for Ro"
+    aria-label="Output circuit showing dependent current source gm v-pi driving parallel combination RC and RL to produce inverted output voltage vo, alongside input and output waveforms illustrating 180-degree phase reversal"
   >
-    <rect x="0" y="0" width="760" height="258" rx="8" fill="#ffffff" />
+    <rect x="0" y="0" width="720" height="228" rx="8" fill="#ffffff" />
 
-    {/* ==================== LEFT PANEL: INPUT RESISTANCE Ri ==================== */}
-    <rect x="8" y="8" width="364" height="242" rx="10" fill="#eef2ff" fillOpacity="0.4" stroke="#818cf8" strokeWidth="1.6" />
-    <text x="190" y="29" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      PART A · INPUT RESISTANCE ({renderSvgNotation('Ri', 11.5)})
+    {/* LEFT PANEL: OUTPUT CIRCUIT */}
+    <rect x="8" y="8" width="386" height="212" rx="10" fill="#ecfdf5" fillOpacity="0.45" stroke="#34d399" strokeWidth="1.6" />
+    <text x="201" y="28" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      1. COLLECTOR OUTPUT CIRCUIT
     </text>
 
-    {/* AC Ground Rail Left */}
-    <line x1="22" y1="206" x2="358" y2="206" stroke="#1e293b" strokeWidth="2.4" />
-
-    {/* Base Input Bus */}
-    <line x1="46" y1="86" x2="314" y2="86" stroke="#4f46e5" strokeWidth="2.4" />
-    <circle cx="46" cy="86" r="4.5" fill="#4f46e5" />
-    <text x="36" y="90" textAnchor="end" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vi', 12)}
+    {/* Collector Top Bus */}
+    <line x1="106" y1="68" x2="318" y2="68" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="318" cy="68" r="4.5" fill="#e11d48" />
+    <text x="328" y="73" fill="#be123c" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo', 12.5)}
     </text>
 
-    {/* Input current arrow ii -> */}
-    <line x1="58" y1="72" x2="94" y2="72" stroke="#4f46e5" strokeWidth="2" />
-    <polygon points="90,67 100,72 90,77" fill="#4f46e5" />
-    <text x="78" y="63" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('ii', 11)}
+    {/* Current arrow pointing left on top wire */}
+    <line x1="178" y1="56" x2="216" y2="56" stroke="#e11d48" strokeWidth="2" />
+    <polygon points="182,51 172,56 182,61" fill="#e11d48" />
+    <text x="197" y="48" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ic = gm·vπ', 10)}
+    </text>
+
+    {/* Ground Rail */}
+    <line x1="34" y1="184" x2="370" y2="184" stroke="#1e293b" strokeWidth="2.6" />
+    <text x="201" y="206" textAnchor="middle" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V)
+    </text>
+
+    {/* Dependent Current Source gm·vπ */}
+    <line x1="106" y1="68" x2="106" y2="96" stroke="#059669" strokeWidth="2.2" />
+    <polygon points="106,96 128,122 106,148 84,122" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+    <line x1="106" y1="107" x2="106" y2="135" stroke="#e11d48" strokeWidth="2.4" />
+    <polygon points="100,130 112,130 106,141" fill="#e11d48" />
+    <line x1="106" y1="148" x2="106" y2="184" stroke="#059669" strokeWidth="2.2" />
+    <text x="76" y="120" textAnchor="end" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('gm·vπ', 11)}
+    </text>
+    <text x="76" y="136" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      (pulls ↓)
+    </text>
+
+    {/* Effective Load RC || RL */}
+    <line x1="274" y1="68" x2="274" y2="96" stroke="#1e293b" strokeWidth="2.2" />
+    <rect x="262" y="96" width="24" height="54" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="274" y1="150" x2="274" y2="184" stroke="#1e293b" strokeWidth="2.2" />
+
+    {/* Upward current arrow beside RC || RL */}
+    <line x1="242" y1="148" x2="242" y2="102" stroke="#e11d48" strokeWidth="2.4" />
+    <polygon points="236,107 248,107 242,96" fill="#e11d48" />
+    <text x="233" y="122" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      flows ↑
+    </text>
+    <text x="233" y="136" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      from 0 V
+    </text>
+
+    {/* Polarity signs */}
+    <text x="296" y="103" fill="#be123c" fontSize="14" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+      −
+    </text>
+    <text x="296" y="128" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RC ∥ RL', 11)}
+    </text>
+    <text x="296" y="156" fill="#047857" fontSize="14" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+
+    {/* RIGHT PANEL: 180° PHASE REVERSAL WAVEFORMS */}
+    <rect x="406" y="8" width="306" height="212" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#818cf8" strokeWidth="1.6" />
+    <text x="559" y="28" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      2. 180° PHASE REVERSAL
+    </text>
+
+    {/* Input sine wave vi */}
+    <text x="424" y="54" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Input {renderSvgNotation('vi', 10.5)} (small)
+    </text>
+    <line x1="424" y1="84" x2="692" y2="84" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 3" />
+    <path
+      d="M 434 84 Q 466 56 498 84 T 562 84 T 626 84 T 690 84"
+      fill="none"
+      stroke="#4f46e5"
+      strokeWidth="2.4"
+    />
+    <text x="466" y="64" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+    <text x="530" y="102" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −
+    </text>
+
+    {/* Output inverted sine wave vo */}
+    <text x="424" y="128" fill="#be123c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Output {renderSvgNotation('vo', 10.5)} (amplified &amp; inverted)
+    </text>
+    <line x1="424" y1="164" x2="692" y2="164" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 3" />
+    <path
+      d="M 434 164 Q 466 202 498 164 T 562 164 T 626 164 T 690 164"
+      fill="none"
+      stroke="#e11d48"
+      strokeWidth="2.6"
+    />
+    <text x="466" y="196" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −
+    </text>
+    <text x="530" y="142" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+
+    <text x="559" y="211" textAnchor="middle" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vi', 9.8)} positive (+) ⇒ {renderSvgNotation('vo', 9.8)} negative (−)
+    </text>
+  </svg>
+);
+
+/* ============================================================================
+ * SVG 2C: INPUT RESISTANCE CIRCUIT (Ri = R1 || R2 || rπ)
+ * ==========================================================================*/
+const InputResistanceSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 420 246"
+    className="w-full max-w-lg mx-auto h-auto block"
+    role="img"
+    aria-label="Simple AC input circuit showing input voltage vi, input current ii, look-in resistance Ri, and parallel branches R1, R2, and r-pi connected to AC ground"
+  >
+    <rect x="0" y="0" width="420" height="246" rx="8" fill="#ffffff" />
+
+    <rect x="8" y="8" width="404" height="230" rx="10" fill="#eef2ff" fillOpacity="0.4" stroke="#818cf8" strokeWidth="1.6" />
+    <text x="210" y="29" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      INPUT RESISTANCE CIRCUIT ({renderSvgNotation('Ri', 11.5)})
+    </text>
+
+    {/* AC Ground Rail */}
+    <line x1="24" y1="198" x2="396" y2="198" stroke="#1e293b" strokeWidth="2.4" />
+
+    {/* Input Bus */}
+    <line x1="56" y1="84" x2="342" y2="84" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="56" cy="84" r="4.5" fill="#4f46e5" />
+    <text x="45" y="88" textAnchor="end" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vi', 12.5)}
+    </text>
+
+    {/* Total input current ii -> */}
+    <line x1="70" y1="70" x2="112" y2="70" stroke="#4f46e5" strokeWidth="2" />
+    <polygon points="108,65 118,70 108,75" fill="#4f46e5" />
+    <text x="93" y="61" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ii', 11.5)}
     </text>
 
     {/* Look-in indicator Ri -> */}
-    <line x1="46" y1="116" x2="86" y2="116" stroke="#4338ca" strokeWidth="2" />
-    <polygon points="82,111 93,116 82,121" fill="#4338ca" />
-    <text x="68" y="136" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="58" y1="118" x2="100" y2="118" stroke="#4338ca" strokeWidth="2.2" />
+    <polygon points="96,113 107,118 96,123" fill="#4338ca" />
+    <text x="82" y="138" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('Ri = vi / ii', 11)}
     </text>
 
     {/* Branch 1: R1 */}
-    <line x1="150" y1="86" x2="150" y2="122" stroke="#1e293b" strokeWidth="2" />
-    <rect x="140" y="122" width="20" height="46" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
-    <line x1="150" y1="168" x2="150" y2="206" stroke="#1e293b" strokeWidth="2" />
-    <text x="134" y="109" textAnchor="end" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ↓{renderSvgNotation('i1', 10)}
+    <line x1="172" y1="84" x2="172" y2="118" stroke="#1e293b" strokeWidth="2" />
+    <rect x="162" y="118" width="20" height="46" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+    <line x1="172" y1="164" x2="172" y2="198" stroke="#1e293b" strokeWidth="2" />
+    <text x="156" y="106" textAnchor="end" fill="#4f46e5" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ↓{renderSvgNotation('i1', 10.5)}
     </text>
-    <text x="134" y="150" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R1', 11.5)}
+    <text x="156" y="146" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R1', 12)}
     </text>
 
     {/* Branch 2: R2 */}
-    <line x1="230" y1="86" x2="230" y2="122" stroke="#1e293b" strokeWidth="2" />
-    <rect x="220" y="122" width="20" height="46" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
-    <line x1="230" y1="168" x2="230" y2="206" stroke="#1e293b" strokeWidth="2" />
-    <text x="214" y="109" textAnchor="end" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ↓{renderSvgNotation('i2', 10)}
+    <line x1="256" y1="84" x2="256" y2="118" stroke="#1e293b" strokeWidth="2" />
+    <rect x="246" y="118" width="20" height="46" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+    <line x1="256" y1="164" x2="256" y2="198" stroke="#1e293b" strokeWidth="2" />
+    <text x="240" y="106" textAnchor="end" fill="#4f46e5" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ↓{renderSvgNotation('i2', 10.5)}
     </text>
-    <text x="214" y="150" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('R2', 11.5)}
+    <text x="240" y="146" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('R2', 12)}
     </text>
 
     {/* Branch 3: rπ */}
-    <line x1="314" y1="86" x2="314" y2="122" stroke="#4f46e5" strokeWidth="2.2" />
-    <rect x="304" y="122" width="20" height="46" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
-    <line x1="314" y1="168" x2="314" y2="206" stroke="#4f46e5" strokeWidth="2.2" />
-    <text x="298" y="109" textAnchor="end" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ↓{renderSvgNotation('ib', 10)}
+    <line x1="342" y1="84" x2="342" y2="118" stroke="#4f46e5" strokeWidth="2.2" />
+    <rect x="332" y="118" width="20" height="46" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
+    <line x1="342" y1="164" x2="342" y2="198" stroke="#4f46e5" strokeWidth="2.2" />
+    <text x="326" y="106" textAnchor="end" fill="#4f46e5" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ↓{renderSvgNotation('ib', 10.5)}
     </text>
-    <text x="331" y="142" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('rπ', 12)}
-    </text>
-    <text x="331" y="158" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      +{renderSvgNotation('vπ', 10)}−
+    <text x="360" y="145" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('rπ', 12.5)}
     </text>
 
-    <text x="190" y="233" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      3 parallel paths to GND ⇒ {renderSvgNotation('Ri = R1 ∥ R2 ∥ rπ', 11)}
+    <text x="210" y="224" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('Ri = R1 ∥ R2 ∥ rπ', 11.5)}
+    </text>
+  </svg>
+);
+
+/* ============================================================================
+ * SVG 2D: OUTPUT RESISTANCE CIRCUIT (Ro = RC || ro ≈ RC)
+ * ==========================================================================*/
+const OutputResistanceSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 432 248"
+    className="w-full max-w-lg mx-auto h-auto block"
+    role="img"
+    aria-label="Output resistance test circuit showing AC input vi set to zero, dependent source gm v-pi open-circuited, load RL disconnected, and test source vx driving RC in parallel with ro"
+  >
+    <rect x="0" y="0" width="432" height="248" rx="8" fill="#ffffff" />
+
+    <rect x="8" y="8" width="416" height="232" rx="10" fill="#ecfdf5" fillOpacity="0.45" stroke="#34d399" strokeWidth="1.6" />
+    <text x="216" y="29" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      OUTPUT RESISTANCE CIRCUIT ({renderSvgNotation('Ro', 11.5)})
     </text>
 
-    {/* ==================== RIGHT PANEL: OUTPUT RESISTANCE Ro ==================== */}
-    <rect x="384" y="8" width="368" height="242" rx="10" fill="#ecfdf5" fillOpacity="0.45" stroke="#34d399" strokeWidth="1.6" />
-    <text x="568" y="29" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      PART B · OUTPUT RESISTANCE ({renderSvgNotation('Ro', 11.5)})
-    </text>
+    {/* AC Ground Rail */}
+    <line x1="22" y1="198" x2="408" y2="198" stroke="#1e293b" strokeWidth="2.4" />
 
-    {/* AC Ground Rail Right */}
-    <line x1="398" y1="206" x2="738" y2="206" stroke="#1e293b" strokeWidth="2.4" />
-
-    {/* Left sub-box inside Panel B: Why gm·vπ becomes OPEN */}
-    <rect x="398" y="46" width="114" height="148" rx="8" fill="#fff1f2" fillOpacity="0.7" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
-    <text x="455" y="64" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Set {renderSvgNotation('vs = 0 V', 10)}
+    {/* Left sub-box: gm·vπ is OPEN */}
+    <rect x="22" y="46" width="124" height="140" rx="8" fill="#fff1f2" fillOpacity="0.7" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
+    <text x="84" y="64" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Set {renderSvgNotation('vi = 0 V', 10)}
     </text>
-    <text x="455" y="80" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="84" y="79" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       ⇒ {renderSvgNotation('vπ = 0 V', 10)}
     </text>
-
-    {/* Disabled/Open dependent source diamond */}
-    <polygon points="455,96 476,120 455,144 434,120" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
-    <line x1="436" y1="100" x2="474" y2="140" stroke="#e11d48" strokeWidth="2" />
-    <text x="455" y="164" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <polygon points="84,94 104,116 84,138 64,116" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
+    <line x1="66" y1="98" x2="102" y2="134" stroke="#e11d48" strokeWidth="2" />
+    <text x="84" y="158" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('gm·vπ = 0 A', 9.8)}
     </text>
-    <text x="455" y="180" textAnchor="middle" fill="#9f1239" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="84" y="173" textAnchor="middle" fill="#9f1239" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       (OPEN CIRCUIT)
     </text>
 
     {/* Collector Test Bus */}
-    <line x1="536" y1="86" x2="720" y2="86" stroke="#059669" strokeWidth="2.4" />
+    <line x1="176" y1="84" x2="386" y2="84" stroke="#059669" strokeWidth="2.4" />
 
-    {/* ro (dashed) */}
-    <line x1="556" y1="86" x2="556" y2="122" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
-    <rect x="547" y="122" width="18" height="46" rx="4" fill="#f8fafc" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
-    <line x1="556" y1="168" x2="556" y2="206" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
-    <text x="556" y="72" textAnchor="middle" fill="#475569" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* ro (dashed, neglected) */}
+    <line x1="198" y1="84" x2="198" y2="118" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
+    <rect x="188" y="118" width="20" height="46" rx="4" fill="#f8fafc" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
+    <line x1="198" y1="164" x2="198" y2="198" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
+    <text x="198" y="64" textAnchor="middle" fill="#475569" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('ro', 11.5)}
+    </text>
+    <text x="198" y="76" textAnchor="middle" fill="#64748b" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      (very large)
     </text>
 
     {/* RC */}
-    <line x1="620" y1="86" x2="620" y2="122" stroke="#1e293b" strokeWidth="2.2" />
-    <rect x="610" y="122" width="20" height="46" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="620" y1="168" x2="620" y2="206" stroke="#1e293b" strokeWidth="2.2" />
-    <text x="620" y="72" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RC', 12)}
+    <line x1="270" y1="84" x2="270" y2="118" stroke="#1e293b" strokeWidth="2.2" />
+    <rect x="260" y="118" width="20" height="46" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="270" y1="164" x2="270" y2="198" stroke="#1e293b" strokeWidth="2.2" />
+    <text x="270" y="70" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RC', 12.5)}
     </text>
 
     {/* Look-back indicator <- Ro */}
-    <line x1="650" y1="112" x2="682" y2="112" stroke="#0f766e" strokeWidth="2" />
-    <polygon points="654,107 643,112 654,117" fill="#0f766e" />
-    <text x="664" y="131" textAnchor="middle" fill="#0f766e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ← {renderSvgNotation('Ro', 11)}
+    <line x1="304" y1="112" x2="340" y2="112" stroke="#0f766e" strokeWidth="2.2" />
+    <polygon points="308,107 297,112 308,117" fill="#0f766e" />
+    <text x="320" y="131" textAnchor="middle" fill="#0f766e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ← {renderSvgNotation('Ro', 11.5)}
     </text>
 
     {/* Test current <- ix */}
-    <line x1="666" y1="72" x2="702" y2="72" stroke="#059669" strokeWidth="2" />
-    <polygon points="670,67 660,72 670,77" fill="#059669" />
-    <text x="684" y="63" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="322" y1="70" x2="362" y2="70" stroke="#059669" strokeWidth="2" />
+    <polygon points="326,65 316,70 326,75" fill="#059669" />
+    <text x="342" y="61" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('ix', 11)}
     </text>
-
-    {/* RL removed tag */}
-    <text x="716" y="54" textAnchor="middle" fill="#64748b" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ({renderSvgNotation('RL', 9)} off)
+    <text x="382" y="54" textAnchor="middle" fill="#64748b" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ({renderSvgNotation('RL', 9)} removed)
     </text>
 
     {/* Test Voltage Source vx */}
-    <line x1="720" y1="86" x2="720" y2="132" stroke="#059669" strokeWidth="2.2" />
-    <circle cx="720" cy="148" r="16" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
-    <text x="720" y="145" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="386" y1="84" x2="386" y2="126" stroke="#059669" strokeWidth="2.2" />
+    <circle cx="386" cy="142" r="16" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+    <text x="386" y="139" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       +
     </text>
-    <text x="720" y="159" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="386" y="153" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       −
     </text>
-    <line x1="720" y1="164" x2="720" y2="206" stroke="#059669" strokeWidth="2.2" />
-    <text x="698" y="153" textAnchor="end" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="386" y1="158" x2="386" y2="198" stroke="#059669" strokeWidth="2.2" />
+    <text x="364" y="147" textAnchor="end" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('vx', 12)}
     </text>
 
-    <text x="568" y="233" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('Ro = vx / ix = RC ∥ ro ≈ RC', 11)}
+    <text x="216" y="226" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('Ro = RC ∥ ro ≈ RC', 11)}   (neglecting {renderSvgNotation('ro', 11)})
     </text>
   </svg>
 );
 
 /* ============================================================================
- * SVG 2D: WHY vo IS NEGATIVE (CLOSED CURRENT LOOP + REAL-CIRCUIT CHECK)
+ * SVG 2E: CONCEPTUAL DIAGRAM — EMITTER BYPASS CAPACITOR (CE) REMOVED
  * ==========================================================================*/
-const CollectorSignInversionSvg: React.FC = () => (
+const UnbypassedConceptSvg: React.FC = () => (
   <svg
-    viewBox="0 0 740 236"
-    className="w-full max-w-4xl mx-auto h-auto block"
+    viewBox="0 0 560 184"
+    className="w-full max-w-2xl mx-auto h-auto block"
     role="img"
-    aria-label="Two-panel explanation showing why the output voltage vo is negative: first via the closed current loop where gm v-pi forces current upward through R'L from 0 V ground to vo, and second via the real circuit equation vC = VCC - iC RC"
+    aria-label="Conceptual diagram showing the emitter resistor RE remaining in the AC path to ground when emitter bypass capacitor CE is removed, causing emitter degeneration that reduces voltage gain and increases input resistance"
   >
-    <rect x="0" y="0" width="740" height="236" rx="8" fill="#ffffff" />
+    <rect x="0" y="0" width="560" height="184" rx="8" fill="#ffffff" />
 
-    {/* ==================== LEFT PANEL: CLOSED CURRENT LOOP ==================== */}
-    <rect x="8" y="8" width="376" height="220" rx="10" fill="#ecfdf5" fillOpacity="0.45" stroke="#34d399" strokeWidth="1.6" />
-    <text x="196" y="28" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      1. FOLLOW THE CLOSED CURRENT LOOP
-    </text>
-
-    {/* Top Collector Bus */}
-    <line x1="98" y1="68" x2="294" y2="68" stroke="#059669" strokeWidth="2.4" />
-    {/* Top return current arrow (pointing LEFT back into gm*vpi) */}
-    <line x1="168" y1="56" x2="206" y2="56" stroke="#e11d48" strokeWidth="2" />
-    <polygon points="172,51 162,56 172,61" fill="#e11d48" />
-    <text x="187" y="48" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('gm·vπ', 9.8)}
+    {/* Left: Emitter Path without CE */}
+    <rect x="8" y="8" width="262" height="168" rx="10" fill="#fffbeb" fillOpacity="0.55" stroke="#fbbf24" strokeWidth="1.6" />
+    <text x="139" y="28" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      WHEN {renderSvgNotation('CE', 10.5)} IS REMOVED
     </text>
 
-    {/* Output node dot vo */}
-    <circle cx="294" cy="68" r="4.5" fill="#e11d48" />
-    <text x="304" y="72" fill="#be123c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vo', 12)}
+    {/* Emitter Node */}
+    <circle cx="96" cy="54" r="4.5" fill="#d97706" />
+    <text x="108" y="58" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Emitter (E)
     </text>
 
-    {/* Ground Bus (0 V) */}
-    <line x1="36" y1="186" x2="358" y2="186" stroke="#1e293b" strokeWidth="2.6" />
-    {/* Bottom current arrow (pointing RIGHT along ground) */}
-    <line x1="164" y1="198" x2="204" y2="198" stroke="#e11d48" strokeWidth="2" />
-    <polygon points="200,193 210,198 200,203" fill="#e11d48" />
-    <text x="196" y="218" textAnchor="middle" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      COMMON AC GROUND (0 V)
+    {/* RE in AC Path */}
+    <line x1="96" y1="54" x2="96" y2="76" stroke="#d97706" strokeWidth="2.4" />
+    <rect x="85" y="76" width="22" height="52" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="2.4" />
+    <line x1="96" y1="128" x2="96" y2="152" stroke="#d97706" strokeWidth="2.4" />
+    <text x="74" y="106" textAnchor="end" fill="#92400e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RE', 12)}
+    </text>
+    <text x="116" y="96" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ↓ AC emitter
+    </text>
+    <text x="116" y="110" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      current ({renderSvgNotation('ie', 10)})
+    </text>
+    <text x="116" y="125" fill="#b45309" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      opposes {renderSvgNotation('vi', 9.5)}
     </text>
 
-    {/* Dependent Current Source gm·vπ (pulls DOWN) */}
-    <line x1="98" y1="68" x2="98" y2="98" stroke="#059669" strokeWidth="2.2" />
-    <polygon points="98,98 120,124 98,150 76,124" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
-    <line x1="98" y1="109" x2="98" y2="137" stroke="#e11d48" strokeWidth="2.4" />
-    <polygon points="92,132 104,132 98,143" fill="#e11d48" />
-    <line x1="98" y1="150" x2="98" y2="186" stroke="#059669" strokeWidth="2.2" />
-    <text x="68" y="120" textAnchor="end" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('gm·vπ', 10.5)}
+    {/* Open/Removed CE branch */}
+    <line x1="96" y1="62" x2="218" y2="62" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
+    <line x1="218" y1="62" x2="218" y2="90" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
+    <line x1="218" y1="124" x2="218" y2="152" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
+    <text x="218" y="106" textAnchor="middle" fill="#e11d48" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('CE', 10)} removed
     </text>
-    <text x="68" y="136" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      (pulls ↓)
-    </text>
-
-    {/* Load R'L = RC || RL with UPWARD current and + / - polarity */}
-    <line x1="264" y1="68" x2="264" y2="98" stroke="#1e293b" strokeWidth="2.2" />
-    <rect x="252" y="98" width="24" height="54" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="264" y1="152" x2="264" y2="186" stroke="#1e293b" strokeWidth="2.2" />
-
-    {/* Upward current arrow beside R'L */}
-    <line x1="234" y1="150" x2="234" y2="104" stroke="#e11d48" strokeWidth="2.4" />
-    <polygon points="228,109 240,109 234,98" fill="#e11d48" />
-    <text x="225" y="124" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      flows ↑
-    </text>
-    <text x="225" y="138" textAnchor="end" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      through {renderSvgNotation("R'L", 9.5)}
-    </text>
-
-    {/* Polarity signs beside R'L: - at top (vo), + at bottom (0 V) */}
-    <text x="288" y="104" fill="#be123c" fontSize="14" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
-      −
-    </text>
-    <text x="303" y="102" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ({renderSvgNotation('vo', 9.8)} &lt; 0 V)
-    </text>
-    <text x="288" y="130" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation("R'L", 11.5)}
-    </text>
-    <text x="288" y="159" fill="#047857" fontSize="14" fontWeight="800" fontFamily="IBM Plex Mono, monospace">
-      +
-    </text>
-    <text x="303" y="157" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      (0 V end)
-    </text>
-
-    {/* ==================== RIGHT PANEL: REAL-CIRCUIT INTUITION ==================== */}
-    <rect x="396" y="8" width="336" height="220" rx="10" fill="#fffbeb" fillOpacity="0.5" stroke="#fbbf24" strokeWidth="1.6" />
-    <text x="564" y="28" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      2. REAL-CIRCUIT INTUITION (WHY IT DROPS)
-    </text>
-
-    {/* Mini real collector leg on the left of Panel 2 */}
-    <circle cx="446" cy="54" r="3.5" fill="#b45309" />
-    <text x="446" y="45" textAnchor="middle" fill="#92400e" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('+VCC', 9.8)}
-    </text>
-    <line x1="446" y1="54" x2="446" y2="66" stroke="#1e293b" strokeWidth="2" />
-    <rect x="437" y="66" width="18" height="38" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
-    <text x="431" y="89" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RC', 10)}
-    </text>
-    <line x1="446" y1="104" x2="446" y2="146" stroke="#1e293b" strokeWidth="2" />
-    <text x="454" y="122" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ↓{renderSvgNotation('iC', 9.5)}
-    </text>
-    <circle cx="446" cy="130" r="4" fill="#e11d48" />
-    <text x="436" y="134" textAnchor="end" fill="#be123c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vC', 10.5)}
-    </text>
-    <circle cx="446" cy="162" r="15" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
-    <text x="446" y="166" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('Q1', 10)}
-    </text>
-    <line x1="446" y1="177" x2="446" y2="202" stroke="#1e293b" strokeWidth="2" />
-    <line x1="432" y1="202" x2="460" y2="202" stroke="#1e293b" strokeWidth="2.4" />
-
-    {/* 4-Step Cause-and-Effect Chain */}
-    <rect x="494" y="44" width="224" height="30" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.2" />
-    <text x="606" y="63" textAnchor="middle" fill="#312e81" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      1. Input {renderSvgNotation('vi', 10)} goes UP (+)
-    </text>
-
-    <text x="606" y="84" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="700">↓</text>
-
-    <rect x="494" y="88" width="224" height="30" rx="6" fill="#fef3c7" stroke="#fcd34d" strokeWidth="1.2" />
-    <text x="606" y="107" textAnchor="middle" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      2. {renderSvgNotation('Q1', 10)} pulls MORE {renderSvgNotation('iC', 10)} downward
-    </text>
-
-    <text x="606" y="128" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="700">↓</text>
-
-    <rect x="494" y="132" width="224" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1.2" />
-    <text x="606" y="151" textAnchor="middle" fill="#1e293b" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      3. Bigger voltage drop {renderSvgNotation('iC·RC', 10)}
-    </text>
-
-    <text x="606" y="172" textAnchor="middle" fill="#64748b" fontSize="11" fontWeight="700">↓</text>
-
-    <rect x="494" y="176" width="224" height="34" rx="6" fill="#ffe4e6" stroke="#fda4af" strokeWidth="1.4" />
-    <text x="606" y="197" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      4. {renderSvgNotation('vC = VCC − iC·RC', 10)} drops (−)!
-    </text>
-  </svg>
-);
-
-/* ============================================================================
- * SVG 2E: TWO-STAGE GAIN CHAIN — INPUT DIVIDER (vs -> vi) THEN AMPLIFIER (vi -> vo)
- * ==========================================================================*/
-const InputDividerAvsSvg: React.FC = () => (
-  <svg
-    viewBox="0 0 680 176"
-    className="w-full max-w-3xl mx-auto h-auto block"
-    role="img"
-    aria-label="Two-stage signal path showing how source voltage vs divides across Rs and Ri to produce base voltage vi, which the amplifier then multiplies by Avmid to produce output voltage vo"
-  >
-    <rect x="0" y="0" width="680" height="176" rx="8" fill="#ffffff" />
-
-    {/* ==================== LEFT PANEL: INPUT VOLTAGE DIVIDER ==================== */}
-    <rect x="8" y="8" width="336" height="160" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#818cf8" strokeWidth="1.5" />
-    <text x="176" y="27" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      1. INPUT VOLTAGE DIVIDER ({renderSvgNotation('vs → vi', 10.5)})
+    <text x="218" y="119" textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      (no bypass)
     </text>
 
     {/* Ground rail */}
-    <line x1="24" y1="136" x2="210" y2="136" stroke="#1e293b" strokeWidth="2.2" />
-
-    {/* Source vs */}
-    <circle cx="52" cy="96" r="14" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
-    <path d="M 44 96 Q 48 89 52 96 T 60 96" fill="none" stroke="#4f46e5" strokeWidth="1.8" />
-    <text x="32" y="100" textAnchor="end" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vs', 11.5)}
-    </text>
-    <line x1="52" y1="110" x2="52" y2="136" stroke="#1e293b" strokeWidth="2" />
-    <line x1="52" y1="82" x2="52" y2="58" stroke="#4f46e5" strokeWidth="2" />
-    <line x1="52" y1="58" x2="84" y2="58" stroke="#4f46e5" strokeWidth="2" />
-
-    {/* Rs */}
-    <rect x="84" y="48" width="44" height="20" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
-    <text x="106" y="42" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('Rs', 11)}
-    </text>
-    <line x1="128" y1="58" x2="196" y2="58" stroke="#4f46e5" strokeWidth="2.2" />
-
-    {/* Ri */}
-    <line x1="176" y1="58" x2="176" y2="76" stroke="#4f46e5" strokeWidth="2" />
-    <rect x="166" y="76" width="20" height="40" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
-    <line x1="176" y1="116" x2="176" y2="136" stroke="#4f46e5" strokeWidth="2" />
-    <text x="158" y="100" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('Ri', 11.5)}
+    <line x1="42" y1="152" x2="246" y2="152" stroke="#1e293b" strokeWidth="2.4" />
+    <text x="144" y="168" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND
     </text>
 
-    {/* vi Node */}
-    <circle cx="196" cy="58" r="4" fill="#4f46e5" />
-    <text x="206" y="62" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vi', 11.5)} (Base)
+    {/* Arrow */}
+    <line x1="276" y1="92" x2="298" y2="92" stroke="#d97706" strokeWidth="2.6" />
+    <polygon points="295,86 306,92 295,98" fill="#d97706" />
+
+    {/* Right: Effects Card */}
+    <rect x="312" y="8" width="240" height="168" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.6" />
+    <text x="432" y="30" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      EMITTER DEGENERATION
     </text>
 
-    {/* Clean divider ratio badge */}
-    <rect x="206" y="82" width="128" height="44" rx="7" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.4" />
-    <text x="270" y="99" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Divider fraction:
+    <rect x="328" y="46" width="208" height="48" rx="7" fill="#fff1f2" stroke="#fda4af" strokeWidth="1.3" />
+    <text x="432" y="66" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Voltage Gain ({renderSvgNotation('Av', 11)}) ↓
     </text>
-    <text x="270" y="116" textAnchor="middle" fill="#1e1b4b" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vi / vs = Ri / (Rs+Ri)', 10.2)}
-    </text>
-
-    <text x="176" y="156" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Part of {renderSvgNotation('vs', 9.5)} drops across {renderSvgNotation('Rs', 9.5)}; {renderSvgNotation('vi', 9.5)} reaches the Base
+    <text x="432" y="83" textAnchor="middle" fill="#881337" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      Decreases (more stable)
     </text>
 
-    {/* CENTER ARROW */}
-    <line x1="348" y1="88" x2="367" y2="88" stroke="#059669" strokeWidth="2.8" />
-    <polygon points="364,82 376,88 364,94" fill="#059669" />
-
-    {/* ==================== RIGHT PANEL: AMPLIFIER STAGE ==================== */}
-    <rect x="380" y="8" width="292" height="160" rx="10" fill="#ecfdf5" fillOpacity="0.5" stroke="#34d399" strokeWidth="1.5" />
-    <text x="526" y="27" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      2. AMPLIFIER MULTIPLIES {renderSvgNotation('vi → vo', 10.5)}
+    <rect x="328" y="108" width="208" height="48" rx="7" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.3" />
+    <text x="432" y="128" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Input Resistance ({renderSvgNotation('Ri', 11)}) ↑
     </text>
-
-    {/* Input arrow vi */}
-    <line x1="392" y1="88" x2="438" y2="88" stroke="#4f46e5" strokeWidth="2.4" />
-    <polygon points="434,83 444,88 434,93" fill="#4f46e5" />
-    <text x="415" y="77" textAnchor="middle" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vi', 11.5)}
-    </text>
-
-    {/* Amplifier Gain Block */}
-    <rect x="444" y="58" width="152" height="60" rx="9" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
-    <text x="520" y="82" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      × {renderSvgNotation('Avmid', 12.5)}
-    </text>
-    <text x="520" y="103" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      = {renderSvgNotation('−gm · (RC ∥ RL)', 10.5)}
-    </text>
-
-    {/* Output arrow vo */}
-    <line x1="596" y1="88" x2="640" y2="88" stroke="#059669" strokeWidth="2.4" />
-    <polygon points="636,83 646,88 636,93" fill="#059669" />
-    <text x="655" y="92" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vo', 12)}
-    </text>
-
-    <text x="526" y="148" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Multiply both: {renderSvgNotation('Avs = (vi / vs) · (vo / vi)', 10)}
+    <text x="432" y="145" textAnchor="middle" fill="#064e3b" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      Increases (less loading)
     </text>
   </svg>
 );
@@ -1552,7 +1563,6 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
 }) => {
   const [primaryMode, setPrimaryMode] = useState<PrimaryAnalysisId>('dc');
   const [acSubTab, setAcSubTab] = useState<AcSubTabId>('midband');
-  const [showUnbypassedDiagram, setShowUnbypassedDiagram] = useState<boolean>(false);
   const [revealedDcStages, setRevealedDcStages] = useState<number>(1);
 
   React.useEffect(() => {
@@ -1667,7 +1677,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 primaryMode === 'ac' ? 'text-slate-200' : 'text-slate-500'
               }`}
             >
-              Midband Hybrid-π (<MathFormula formula="Ri, Ro, Avmid, Avs" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) + Low (<MathFormula formula="fL" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) &amp; High (<MathFormula formula="fH" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) Frequency
+              Midband AC (<MathFormula formula="Av, Ri, Ro" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) + Low (<MathFormula formula="fL" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) &amp; High (<MathFormula formula="fH" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) Frequency
             </p>
           </button>
         </div>
@@ -2064,273 +2074,268 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
           </div>
         )}
 
-        {/* ==================== TAB 2: MIDBAND AC HYBRID-π ==================== */}
+        {/* ==================== TAB 2: MIDBAND AC ANALYSIS ==================== */}
         {activeTab === 'midband' && (
-          <div className="space-y-6">
-            {/* Full-Width Midband Hybrid-π Circuit Showcase */}
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 sm:p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-4">
+            {/* Step 1: AC Equivalent Circuit */}
+            <StepBlock number="Step 1" title="AC Equivalent Circuit (Midband Region)" accent="indigo">
+              <p>
+                In AC analysis, we study how the amplifier enlarges a small AC input signal (<MathFormula formula="vi" />) to produce a larger AC output signal (<MathFormula formula="vo" />). The midband AC equivalent circuit is derived from the original amplifier step by step below.
+              </p>
+
+              <div className="rounded-lg bg-white border border-slate-200 p-3.5 sm:p-4 shadow-xs space-y-3">
+                <div className="text-xs font-mono font-bold text-[#102a4c] uppercase">
+                  How the Midband AC Equivalent Circuit Is Derived (Step by Step)
+                </div>
+                <MidbandCircuitDerivationSvg />
+                <ol className="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Start with the original RC-coupled amplifier (Stage 1):</strong> It contains the DC supply <MathFormula formula="+VCC" />, bias resistors <MathFormula formula="R1, R2, RC, RE" />, capacitors <MathFormula formula="CC1, CC2, CE" />, transistor <MathFormula formula="Q1" />, and load <MathFormula formula="RL" />.
+                  </li>
+                  <li>
+                    <strong>Connect <MathFormula formula="+VCC" /> to AC ground (Stage 2):</strong> Because the top ends of <MathFormula formula="R1" /> and <MathFormula formula="RC" /> now go to AC ground, <MathFormula formula="R1" /> folds down in parallel with <MathFormula formula="R2" /> (<MathFormula formula="R1 ∥ R2" />) at the Base, and <MathFormula formula="RC" /> folds down in parallel with <MathFormula formula="RL" /> (<MathFormula formula="RC ∥ RL" />) at the Collector.
+                  </li>
+                  <li>
+                    <strong>Short-circuit <MathFormula formula="CC1, CC2," /> and <MathFormula formula="CE" /> (Stage 2):</strong> Replacing <MathFormula formula="CC1" /> and <MathFormula formula="CC2" /> with wires connects <MathFormula formula="vi" /> straight to the Base and <MathFormula formula="RL" /> straight to the Collector. Shorting <MathFormula formula="CE" /> bypasses <MathFormula formula="RE" /> and ties the Emitter directly to AC ground.
+                  </li>
+                  <li>
+                    <strong>Replace the BJT <MathFormula formula="Q1" /> with its Hybrid-π model (Stage 3):</strong> Place <MathFormula formula="rπ" /> between Base and Emitter (AC ground) and dependent current source <MathFormula formula="gm·vπ" /> between Collector and Emitter (AC ground) to get the complete circuit shown below.
+                  </li>
+                </ol>
+              </div>
+
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+                <strong>Symbols in the AC Equivalent Circuit:</strong>{' '}
+                <MathFormula formula="vi" /> = AC input voltage at Base;{' '}
+                <MathFormula formula="vo" /> = AC output voltage at Collector;{' '}
+                <MathFormula formula="R1, R2" /> = base voltage-divider resistors;{' '}
+                <MathFormula formula="RC" /> = collector resistor;{' '}
+                <MathFormula formula="RL" /> = external load resistor;{' '}
+                <MathFormula formula="rπ" /> = small-signal base–emitter resistance of the BJT;{' '}
+                <MathFormula formula="vπ" /> = AC voltage across <MathFormula formula="rπ" />;{' '}
+                <MathFormula formula="gm" /> = transconductance of the BJT (<MathFormula formula="gm·vπ" /> is the AC collector current).
+              </div>
+
+              <div className="rounded-lg bg-white border border-indigo-200/80 p-3 sm:p-4 shadow-xs space-y-2">
                 <div className="text-xs font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
                   <Cpu className="w-4 h-4 text-indigo-600" />
-                  MIDBAND AC HYBRID-π EQUIVALENT CIRCUIT
+                  MIDBAND AC EQUIVALENT CIRCUIT (HYBRID-π MODEL)
                 </div>
-                <div className="inline-flex items-center rounded-md bg-white border border-indigo-200 p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setShowUnbypassedDiagram(false)}
-                    className={`px-2.5 py-1 rounded font-semibold transition-colors ${
-                      !showUnbypassedDiagram
-                        ? 'bg-[#1e3a5f] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    CE In (Bypassed)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowUnbypassedDiagram(true)}
-                    className={`px-2.5 py-1 rounded font-semibold transition-colors ${
-                      showUnbypassedDiagram
-                        ? 'bg-[#1e3a5f] text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    CE Out (Unbypassed)
-                  </button>
-                </div>
+                <MidbandAcEquivalentSvg />
+              </div>
+            </StepBlock>
+
+            {/* Step 2: Midband Voltage Gain */}
+            <StepBlock number="Step 2" title="Midband Voltage Gain (Av)" accent="emerald">
+              <p>
+                <strong>Meaning of Voltage Gain:</strong> Voltage gain (<MathFormula formula="Av" />) tells us how many times larger the AC output voltage (<MathFormula formula="vo" />) is compared to the AC input voltage (<MathFormula formula="vi" />). It is defined as:
+              </p>
+              <MathFormula display formula="Av = vo / vi" />
+
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+                <strong>Symbols Used:</strong>{' '}
+                <MathFormula formula="Av" /> = midband voltage gain;{' '}
+                <MathFormula formula="vi" /> = AC input voltage;{' '}
+                <MathFormula formula="vo" /> = AC output voltage;{' '}
+                <MathFormula formula="vπ" /> = AC voltage across <MathFormula formula="rπ" />;{' '}
+                <MathFormula formula="ic" /> = AC collector current;{' '}
+                <MathFormula formula="gm = ICQ / VT" /> = transconductance (where <MathFormula formula="ICQ" /> is the DC collector current and <MathFormula formula="VT ≈ 25 mV" /> is the thermal voltage at room temperature);{' '}
+                <MathFormula formula="RC ∥ RL" /> = parallel combination of collector resistor <MathFormula formula="RC" /> and load resistor <MathFormula formula="RL" />.
               </div>
 
-              <div className="rounded-lg bg-white border border-indigo-200/80 p-3 sm:p-4 shadow-xs">
-                <MidbandHybridPiSvg unbypassed={showUnbypassedDiagram} />
+              <div className="rounded-lg bg-white border border-emerald-200/80 p-3 shadow-xs">
+                <MidbandGainCircuitSvg />
               </div>
-            </div>
 
-            {/* Step-by-Step Midband Derivations */}
-            <div className="space-y-3.5">
-                <StepBlock number="Step 1" title="Construct the Midband AC Equivalent Circuit (Superposition)" accent="slate">
-                  <p>
-                    An amplifier has two sources running at once: the <strong>DC power supply</strong> (<MathFormula formula="+VCC" />) and the <strong>AC input signal</strong> (<MathFormula formula="vs" />). Using the <strong>Superposition Theorem</strong>, we analyze one source at a time: Tab 1 found the DC bias with AC off; now we find the AC amplification in the midband region (<MathFormula formula="fL ≪ f ≪ fH" />) by turning the DC supply off and applying four simple rules:
-                  </p>
+              <div className="rounded-lg bg-white border border-emerald-200 p-4 space-y-2.5">
+                <div className="text-xs font-mono font-bold text-emerald-900 uppercase">
+                  Step-by-Step Derivation of <MathFormula formula="Av" className="text-emerald-900" />
+                </div>
+                <ol className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Input side:</strong> Because <MathFormula formula="CE" /> connects the Emitter straight to AC ground, the full AC input voltage appears across <MathFormula formula="rπ" />:
+                  </li>
+                </ol>
+                <MathFormula display formula="vπ = vi" />
+                <ol start={2} className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Collector current:</strong> The transistor produces an AC collector current proportional to <MathFormula formula="vπ" />:
+                  </li>
+                </ol>
+                <MathFormula display formula="ic = gm · vπ = gm · vi" />
+                <ol start={3} className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Output voltage:</strong> At the collector, <MathFormula formula="RC" /> and <MathFormula formula="RL" /> are connected in parallel to AC ground, forming an effective AC load of <MathFormula formula="RC ∥ RL = (RC · RL) / (RC + RL)" />. The dependent current source pulls <MathFormula formula="ic" /> downward into ground, so current flows upward from ground (<MathFormula formula="0 V" />) through <MathFormula formula="RC ∥ RL" /> to the output node. By Ohm&apos;s law, this makes <MathFormula formula="vo" /> negative:
+                  </li>
+                </ol>
+                <MathFormula display formula="vo = −ic · (RC ∥ RL) = −gm · vi · (RC ∥ RL)" />
+                <ol start={4} className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Divide by <MathFormula formula="vi" /> to get the midband voltage gain:</strong>
+                  </li>
+                </ol>
+                <MathFormula display formula="Av = vo / vi = −gm · (RC ∥ RL)" />
 
-                  {/* 3-Step Visual Transformation Diagram */}
-                  <div className="rounded-lg bg-white border border-slate-200 p-3 shadow-xs">
-                    <MidbandSuperpositionStepsSvg />
+                <p className="text-xs sm:text-sm text-slate-700 bg-amber-50/70 border border-amber-200 rounded-md px-3.5 py-2.5 leading-relaxed">
+                  <strong>Meaning of the Negative Sign (180° Phase Reversal):</strong> The minus sign means the output waveform is inverted compared to the input waveform. When the input voltage <MathFormula formula="vi" /> increases (positive half-cycle), collector current <MathFormula formula="iC" /> increases, causing a larger voltage drop <MathFormula formula="iC · RC" /> across <MathFormula formula="RC" />. Since <MathFormula formula="vC = VCC − iC · RC" />, the output voltage <MathFormula formula="vo" /> drops (negative half-cycle). This is called a <strong>180° phase reversal</strong>.
+                </p>
+              </div>
+            </StepBlock>
+
+            {/* Step 3: Input Resistance */}
+            <StepBlock number="Step 3" title="Input Resistance (Ri)" accent="indigo">
+              <p>
+                <strong>Meaning of Input Resistance:</strong> Input resistance (<MathFormula formula="Ri" />) is the total opposition the amplifier offers to the AC input signal. A higher input resistance draws less current from the signal source, which helps transfer more of the input signal into the amplifier.
+              </p>
+
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+                <strong>Symbols Used:</strong>{' '}
+                <MathFormula formula="Ri" /> = total AC input resistance;{' '}
+                <MathFormula formula="ii" /> = total AC input current entering the amplifier;{' '}
+                <MathFormula formula="R1, R2" /> = voltage-divider bias resistors;{' '}
+                <MathFormula formula="rπ = β / gm" /> = small-signal base–emitter resistance (where <MathFormula formula="β" /> is the AC current gain of the BJT);{' '}
+                <MathFormula formula="i1, i2, ib" /> = AC currents flowing through <MathFormula formula="R1" />, <MathFormula formula="R2" />, and <MathFormula formula="rπ" />.
+              </div>
+
+              <div className="rounded-lg bg-white border border-indigo-200/80 p-3 shadow-xs">
+                <InputResistanceSvg />
+              </div>
+
+              <div className="rounded-lg bg-white border border-indigo-200 p-4 space-y-2.5">
+                <div className="text-xs font-mono font-bold text-indigo-900 uppercase">
+                  Step-by-Step Derivation of <MathFormula formula="Ri" className="text-indigo-900" />
+                </div>
+                <ol className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    From the input circuit, <MathFormula formula="R1" />, <MathFormula formula="R2" />, and <MathFormula formula="rπ" /> are all connected between the input node (<MathFormula formula="vi" />) and AC ground. Therefore, these three resistances are in <strong>parallel</strong>.
+                  </li>
+                  <li>
+                    Applying Kirchhoff&apos;s Current Law (KCL) at the input node, the total input current <MathFormula formula="ii" /> splits into three branch currents:
+                  </li>
+                </ol>
+                <MathFormula display formula="ii = i1 + i2 + ib = (vi / R1) + (vi / R2) + (vi / rπ)" />
+                <ol start={3} className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    Taking <MathFormula formula="vi" /> common and rearranging for <MathFormula formula="Ri = vi / ii" /> gives:
+                  </li>
+                </ol>
+                <MathFormula display formula="1 / Ri = ii / vi = (1 / R1) + (1 / R2) + (1 / rπ)" />
+                <MathFormula display formula="Ri = R1 ∥ R2 ∥ rπ" />
+              </div>
+            </StepBlock>
+
+            {/* Step 4: Output Resistance */}
+            <StepBlock number="Step 4" title="Output Resistance (Ro)" accent="emerald">
+              <p>
+                <strong>Meaning of Output Resistance:</strong> Output resistance (<MathFormula formula="Ro" />) is the effective internal resistance seen looking back into the amplifier&apos;s output terminals when the external load (<MathFormula formula="RL" />) is disconnected. A lower output resistance allows the amplifier to drive a load with less voltage drop.
+              </p>
+
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+                <strong>Symbols Used:</strong>{' '}
+                <MathFormula formula="Ro" /> = AC output resistance of the amplifier;{' '}
+                <MathFormula formula="vx" /> = AC test voltage applied at the output terminal;{' '}
+                <MathFormula formula="ix" /> = AC test current flowing into the output terminal;{' '}
+                <MathFormula formula="RC" /> = collector resistor;{' '}
+                <MathFormula formula="ro" /> = internal output resistance of the BJT (between Collector and Emitter).
+              </div>
+
+              <div className="rounded-lg bg-white border border-emerald-200/80 p-3 shadow-xs">
+                <OutputResistanceSvg />
+              </div>
+
+              <div className="rounded-lg bg-white border border-emerald-200 p-4 space-y-2.5">
+                <div className="text-xs font-mono font-bold text-emerald-900 uppercase">
+                  Step-by-Step Derivation of <MathFormula formula="Ro" className="text-emerald-900" />
+                </div>
+                <ol className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Remove load and zero the input:</strong> Disconnect the external load <MathFormula formula="RL" /> and set the AC input voltage to zero (<MathFormula formula="vi = 0 V" />).
+                  </li>
+                  <li>
+                    <strong>Turn off the dependent source:</strong> Since <MathFormula formula="vi = 0 V" />, we get <MathFormula formula="vπ = 0 V" />, which makes the dependent current source <MathFormula formula="gm · vπ = 0 A" /> (an <strong>open circuit</strong>).
+                  </li>
+                  <li>
+                    <strong>Apply a test voltage <MathFormula formula="vx" /> at the output:</strong> The test current <MathFormula formula="ix" /> now flows only through <MathFormula formula="RC" /> and <MathFormula formula="ro" /> in parallel to AC ground:
+                  </li>
+                </ol>
+                <MathFormula display formula="Ro = vx / ix = RC ∥ ro" />
+                <ol start={4} className="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>Assumption — Neglecting <MathFormula formula="ro" />:</strong> The BJT&apos;s internal output resistance <MathFormula formula="ro" /> is typically very large (<MathFormula formula="50 kΩ" /> to <MathFormula formula="100 kΩ" />) compared to <MathFormula formula="RC" /> (a few <MathFormula formula="kΩ" />). Because <MathFormula formula="ro ≫ RC" />, <MathFormula formula="ro" /> draws negligible current and can be neglected, simplifying <MathFormula formula="Ro" /> to:
+                  </li>
+                </ol>
+                <MathFormula display formula="Ro ≈ RC" />
+              </div>
+            </StepBlock>
+
+            {/* Step 5: Emitter Bypass Capacitor Removed (Conceptual Only) */}
+            <StepBlock number="Step 5" title="Effect of Removing the Emitter Bypass Capacitor (CE)" accent="amber">
+              <p>
+                If the emitter bypass capacitor (<MathFormula formula="CE" />) is removed from the circuit, the emitter resistor (<MathFormula formula="RE" />) is no longer shorted to AC ground. As a result, the AC emitter current must flow through <MathFormula formula="RE" />.
+              </p>
+
+              <div className="rounded-lg bg-white border border-amber-200/80 p-3 shadow-xs">
+                <UnbypassedConceptSvg />
+              </div>
+
+              <div className="rounded-lg bg-white border border-amber-200 p-4 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <p>
+                  The AC current through <MathFormula formula="RE" /> creates a small AC voltage across the emitter that opposes the applied input signal. This effect is called <strong>emitter degeneration</strong> (a form of negative feedback), and it produces two main changes:
+                </p>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li>
+                    <strong>Voltage gain (<MathFormula formula="Av" />) decreases:</strong> Because part of the input signal is used up across <MathFormula formula="RE" />, less voltage appears across the base–emitter junction, reducing the overall amplification (though the gain becomes more stable).
+                  </li>
+                  <li>
+                    <strong>Input resistance (<MathFormula formula="Ri" />) increases:</strong> The opposing voltage across <MathFormula formula="RE" /> reduces the AC base current drawn from the input, making the amplifier look like a much higher resistance to the signal source.
+                  </li>
+                </ul>
+              </div>
+            </StepBlock>
+
+            {/* Solved Numerical Example */}
+            <StepBlock number="Example" title="Simple Solved Numerical Example (Av, Ri, and Ro)" accent="slate">
+              <div className="rounded-lg bg-white border border-slate-200 p-4 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <div className="rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5">
+                  <strong>Problem:</strong> An RC-coupled BJT amplifier (with emitter bypass capacitor <MathFormula formula="CE" /> connected) has a DC collector current <MathFormula formula="ICQ = 1 mA" />, AC current gain <MathFormula formula="β = 100" />, thermal voltage <MathFormula formula="VT = 25 mV" />, bias resistors <MathFormula formula="R1 = 30 kΩ" /> and <MathFormula formula="R2 = 15 kΩ" />, collector resistor <MathFormula formula="RC = 4 kΩ" />, and load resistor <MathFormula formula="RL = 4 kΩ" />. Neglecting transistor output resistance <MathFormula formula="ro" />, find the midband voltage gain (<MathFormula formula="Av" />), input resistance (<MathFormula formula="Ri" />), and output resistance (<MathFormula formula="Ro" />).
+                </div>
+
+                <div className="space-y-2.5">
+                  <div>
+                    <p className="font-semibold text-slate-900">1. Find BJT small-signal parameters (<MathFormula formula="gm" /> and <MathFormula formula="rπ" />):</p>
+                    <MathFormula display formula="gm = ICQ / VT = (1 mA) / (25 mV) = 0.04 A/V = 40 mS" />
+                    <MathFormula display formula="rπ = β / gm = 100 / (0.04 A/V) = 2500 Ω = 2.5 kΩ" />
                   </div>
 
-                  {/* Clear 4-Rule Breakdown */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                    <div className="rounded-lg bg-white border border-rose-200/80 p-3.5 space-y-1">
-                      <div className="text-xs font-bold text-rose-800">
-                        Rule 1 · Turn Off DC Supply (<MathFormula formula="+VCC → 0 V" className="text-rose-800" /> AC Ground)
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        A constant DC battery has <strong>zero AC voltage change</strong> (<MathFormula formula="ΔV = 0" />), so for AC signals the <MathFormula formula="+VCC" /> rail acts just like Ground. Any resistor connected to <MathFormula formula="+VCC" /> (<MathFormula formula="R1" /> and <MathFormula formula="RC" />) simply folds down to AC Ground—putting <MathFormula formula="R1 ∥ R2" /> at the Base and <MathFormula formula="RC ∥ RL" /> at the Collector.
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-white border border-sky-200/80 p-3.5 space-y-1">
-                      <div className="text-xs font-bold text-sky-900">
-                        Rule 2 · Short Large External Capacitors (<MathFormula formula="CC1, CC2, CE" className="text-sky-900" />)
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        In the midband, microfarad (<MathFormula formula="µF" />) capacitors have near-zero reactance (<MathFormula formula="XC = 1 / (2πfC) ≈ 0 Ω" />), so they behave like <strong>plain wires (AC shorts)</strong>: <MathFormula formula="CC1" /> feeds <MathFormula formula="vs" /> into the Base, <MathFormula formula="CC2" /> links the Collector to <MathFormula formula="RL" />, and <MathFormula formula="CE" /> shorts the Emitter directly to AC Ground (bypassing <MathFormula formula="RE" />).
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-white border border-slate-200 p-3.5 space-y-1">
-                      <div className="text-xs font-bold text-slate-800">
-                        Rule 3 · Open Tiny Internal Capacitances (<MathFormula formula="Cπ, Cµ" />)
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        The transistor&apos;s internal junction capacitances are only a few picofarads (<MathFormula formula="pF" />). At midband frequencies their reactance is huge (hundreds of <MathFormula formula="kΩ" /> to <MathFormula formula="MΩ" />), so virtually zero AC current leaks through them—treat them as <strong>open circuits</strong>.
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-white border border-emerald-200/80 p-3.5 space-y-1">
-                      <div className="text-xs font-bold text-emerald-900">
-                        Rule 4 · Replace BJT (<MathFormula formula="Q1" className="text-emerald-900" />) with Hybrid-π Model
-                      </div>
-                      <p className="text-xs text-slate-700 leading-relaxed">
-                        Swap the transistor symbol for its linear AC model using the DC values from Tab 1: place input resistance <MathFormula formula="rπ" /> from <strong>Base to Emitter</strong>, and dependent current source <MathFormula formula="gm·vπ" /> (in parallel with <MathFormula formula="ro" />) from <strong>Collector to Emitter</strong>.
-                      </p>
-                    </div>
-                  </div>
-                </StepBlock>
-
-                <StepBlock number="Step 2" title="Derive Input Resistance (Ri) and Output Resistance (Ro)" accent="indigo">
-                  <p>
-                    Input resistance (<MathFormula formula="Ri" />) tells us how much load the amplifier puts on the signal source, while output resistance (<MathFormula formula="Ro" />) tells us how strongly the amplifier can drive an external load (<MathFormula formula="RL" />). Let&apos;s derive both step by step using the Midband Hybrid-π circuit:
-                  </p>
-
-                  {/* Visual Side-by-Side Ri & Ro Derivation Diagram */}
-                  <div className="rounded-lg bg-white border border-indigo-200/80 p-3 shadow-xs">
-                    <RiRoDerivationSvg />
-                  </div>
-
-                  {/* Part A: Input Resistance Ri */}
-                  <div className="rounded-lg bg-white border border-indigo-200 p-4 space-y-2.5">
-                    <div className="text-xs font-mono font-bold text-indigo-900 uppercase">
-                      Part A · Input Resistance (<MathFormula formula="Ri" className="text-indigo-900" />) — Looking into the Base
-                    </div>
-                    <ol className="list-decimal pl-4 space-y-1.5 text-xs text-slate-700 leading-relaxed">
-                      <li>
-                        <strong>Locate the input port:</strong> Stand right at the Base terminal (after <MathFormula formula="Rs" />) where input voltage <MathFormula formula="vi" /> and input current <MathFormula formula="ii" /> enter the amplifier. Because bypass capacitor <MathFormula formula="CE" /> shorts the Emitter directly to AC ground, the full input voltage appears across <MathFormula formula="rπ" /> (<MathFormula formula="vπ = vi" />).
-                      </li>
-                      <li>
-                        <strong>Write Kirchhoff&apos;s Current Law (KCL) at the Base node:</strong> The incoming current <MathFormula formula="ii" /> splits into <strong>three parallel branches</strong>—<MathFormula formula="R1" />, <MathFormula formula="R2" />, and <MathFormula formula="rπ" />—all connected between the Base node and Common AC Ground:
-                      </li>
-                    </ol>
-                    <MathFormula
-                      display
-                      formula="ii = i1 + i2 + ib = (vi / R1) + (vi / R2) + (vi / rπ)"
-                    />
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      <strong>3. Solve for <MathFormula formula="Ri = vi / ii" />:</strong> Factor out <MathFormula formula="vi" /> and divide both sides by <MathFormula formula="vi" /> to get the parallel combination:
-                    </p>
-                    <MathFormula
-                      display
-                      formula="1 / Ri = ii / vi = (1 / R1) + (1 / R2) + (1 / rπ)   ⇒   Ri = R1 ∥ R2 ∥ rπ"
-                    />
-                    <p className="text-xs text-slate-600 bg-indigo-50/50 border border-indigo-100 rounded-md px-3 py-2">
-                      <strong>Why it matters:</strong> Parallel resistors always give a result smaller than the smallest branch, so <MathFormula formula="Ri" /> is usually limited by <MathFormula formula="rπ" /> (typically <MathFormula formula="1 kΩ–3 kΩ" />). A higher <MathFormula formula="Ri" /> prevents source resistance <MathFormula formula="Rs" /> from wasting input signal in the <MathFormula formula="Ri / (Rs + Ri)" /> divider.
-                    </p>
-                  </div>
-
-                  {/* Part B: Output Resistance Ro */}
-                  <div className="rounded-lg bg-white border border-emerald-200 p-4 space-y-2.5">
-                    <div className="text-xs font-mono font-bold text-emerald-900 uppercase">
-                      Part B · Output Resistance (<MathFormula formula="Ro" className="text-emerald-900" />) — Looking back into the Collector
-                    </div>
-                    <ol className="list-decimal pl-4 space-y-1.5 text-xs text-slate-700 leading-relaxed">
-                      <li>
-                        <strong>Set up the Thévenin output test:</strong> First <strong>disconnect external load <MathFormula formula="RL" /></strong> (we want the amplifier&apos;s own internal output resistance, not the load). Next, <strong>turn off the independent input source</strong> (<MathFormula formula="vs = 0 V" />, a short to ground), and connect an imaginary test voltage <MathFormula formula="vx" /> at the collector terminal to measure test current <MathFormula formula="ix" /> (<MathFormula formula="Ro = vx / ix" />).
-                      </li>
-                      <li>
-                        <strong>Check what happens to <MathFormula formula="gm·vπ" />:</strong> With <MathFormula formula="vs = 0 V" />, no voltage drives the Base side, so the voltage across <MathFormula formula="rπ" /> drops to zero (<MathFormula formula="vπ = 0 V" />). That forces the dependent current source to zero (<MathFormula formula="gm·vπ = gm · 0 = 0 A" />). Zero current means an <strong>open circuit</strong>—the controlled source completely vanishes!
-                      </li>
-                      <li>
-                        <strong>Write KCL for test current <MathFormula formula="ix" /> at the Collector node:</strong> With <MathFormula formula="gm·vπ" /> open and <MathFormula formula="RL" /> removed, test current <MathFormula formula="ix" /> only flows down through <MathFormula formula="ro" /> and <MathFormula formula="RC" /> in parallel to AC Ground:
-                      </li>
-                    </ol>
-                    <MathFormula
-                      display
-                      formula="ix = (vx / ro) + (vx / RC)   ⇒   Ro = vx / ix = RC ∥ ro"
-                    />
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      <strong>4. Practical simplification:</strong> Because the transistor&apos;s internal output resistance <MathFormula formula="ro" /> is very large (<MathFormula formula="50 kΩ–100 kΩ" />) compared to <MathFormula formula="RC" /> (<MathFormula formula="2 kΩ–5 kΩ" />), <MathFormula formula="ro" /> draws almost no current and can usually be ignored:
-                    </p>
-                    <MathFormula display formula="Ro = RC ∥ ro ≈ RC     (when ro ≫ RC)" />
-                    <p className="text-xs text-slate-600 bg-emerald-50/50 border border-emerald-100 rounded-md px-3 py-2">
-                      <strong>Why it matters:</strong> Lower <MathFormula formula="Ro" /> is better for a voltage amplifier. When <MathFormula formula="Ro ≪ RL" />, almost all of the amplified collector voltage reaches the load <MathFormula formula="RL" /> instead of being lost internally across <MathFormula formula="RC" />.
-                    </p>
-                  </div>
-                </StepBlock>
-
-                <StepBlock number="Step 3" title="Derive Midband Voltage Gain (Avmid) — Case A: Bypassed RE (CE Connected)" accent="emerald">
-                  <p>
-                    At the collector output node, <MathFormula formula="RC" />, <MathFormula formula="ro" />, and external load <MathFormula formula="RL" /> all connect from the collector down to AC ground in parallel. Combine them into one effective AC load resistor <MathFormula formula="R'L = RC ∥ ro ∥ RL ≈ RC ∥ RL" />.
-                  </p>
-
-                  {/* Visual Two-Panel Explanation of the Minus Sign */}
-                  <div className="rounded-lg bg-white border border-emerald-200/80 p-3 shadow-xs">
-                    <CollectorSignInversionSvg />
-                  </div>
-
-                  {/* Step-by-Step Why vo is Negative */}
-                  <div className="rounded-lg bg-white border border-emerald-200 p-4 space-y-2.5">
-                    <div className="text-xs font-mono font-bold text-emerald-900 uppercase">
-                      Why Does <MathFormula formula="vo" className="text-emerald-900" /> Have a Minus Sign? (Two Easy Ways to See It)
-                    </div>
-                    <ol className="list-decimal pl-4 space-y-2 text-xs text-slate-700 leading-relaxed">
-                      <li>
-                        <strong>Way 1 — Follow the current loop (Ohm&apos;s Law):</strong> Current must flow in a closed circle. Because the source <MathFormula formula="gm·vπ" /> pushes current <strong>downward</strong> into Ground (<MathFormula formula="0 V" />), that exact same current must travel along Ground and flow <strong>upward</strong> through <MathFormula formula="R'L" /> back to the collector. In any resistor, current always flows from the <strong>higher-voltage (<MathFormula formula="+" />) end to the lower-voltage (<MathFormula formula="−" />) end</strong>. Since current enters the bottom of <MathFormula formula="R'L" /> (<MathFormula formula="0 V" />) and exits the top (<MathFormula formula="vo" />), the top terminal <MathFormula formula="vo" /> must be <strong>below <MathFormula formula="0 V" /> (negative)</strong>!
-                      </li>
-                      <li>
-                        <strong>Way 2 — Quick 1-line KCL proof at the collector node:</strong> Sum the two currents <em>leaving</em> the collector node downward (one through <MathFormula formula="gm·vπ" />, one downward through <MathFormula formula="R'L" /> equal to <MathFormula formula="vo / R'L" />) and set them to zero:
-                      </li>
-                    </ol>
-                    <MathFormula
-                      display
-                      formula="gm · vπ + (vo / R'L) = 0   ⇒   vo / R'L = −(gm · vπ)   ⇒   vo = −(gm · vπ) · R'L"
-                    />
-                    <p className="text-xs text-slate-600 bg-amber-50/60 border border-amber-200/70 rounded-md px-3 py-2 leading-relaxed">
-                      <strong>Real-Circuit Sanity Check:</strong> In the actual amplifier, <MathFormula formula="vC = VCC − iC · RC" />. When input <MathFormula formula="vi" /> rises, the transistor turns on harder and pulls <strong>more</strong> collector current <MathFormula formula="iC" />, creating a bigger voltage drop across <MathFormula formula="RC" /> and pulling collector voltage <MathFormula formula="vC" /> <strong>downward</strong>—an exact <strong>180° phase inversion</strong>.
-                    </p>
-                  </div>
-
-                  {/* Part 1: Amplifier Gain Avmid = vo / vi */}
-                  <div className="rounded-lg bg-white border border-emerald-200 p-4 space-y-2">
-                    <div className="text-xs font-mono font-bold text-emerald-900 uppercase">
-                      Part 1 · Amplifier Midband Gain (<MathFormula formula="Avmid = vo / vi" className="text-emerald-900" />) — From Base to Output
-                    </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      Because bypass capacitor <MathFormula formula="CE" /> shorts the Emitter directly to AC ground, the voltage across <MathFormula formula="rπ" /> equals the Base input voltage (<MathFormula formula="vπ = vi" />). Substitute <MathFormula formula="vπ = vi" /> and <MathFormula formula="R'L ≈ RC ∥ RL" /> into <MathFormula formula="vo = −(gm · vπ) · R'L" />, then divide both sides by <MathFormula formula="vi" />:
-                    </p>
-                    <MathFormula
-                      display
-                      formula="vo = −gm · vi · (RC ∥ RL)   ⇒   Avmid = vo / vi = −gm · (RC ∥ RL)"
-                    />
-                  </div>
-
-                  {/* Part 2: Overall Gain Avs = vo / vs */}
-                  <div className="rounded-lg bg-white border border-indigo-200 p-4 space-y-2.5">
-                    <div className="text-xs font-mono font-bold text-indigo-900 uppercase">
-                      Part 2 · Overall Voltage Gain (<MathFormula formula="Avs = vo / vs" className="text-indigo-900" />) — Including Source Resistance <MathFormula formula="Rs" className="text-indigo-900" />
-                    </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">
-                      A real signal generator (<MathFormula formula="vs" />) has internal resistance <MathFormula formula="Rs" />, so not all of <MathFormula formula="vs" /> reaches the Base (<MathFormula formula="vi" />). Look at the two-step signal path below:
-                    </p>
-                    <div className="rounded-lg bg-slate-50/70 border border-indigo-100 p-2.5">
-                      <InputDividerAvsSvg />
-                    </div>
-                    <ol className="list-decimal pl-4 space-y-1.5 text-xs text-slate-700 leading-relaxed">
-                      <li>
-                        <strong>Step A (Input Voltage Divider):</strong> <MathFormula formula="Rs" /> and amplifier input resistance <MathFormula formula="Ri" /> form a simple two-resistor voltage divider, so the fraction of <MathFormula formula="vs" /> that actually arrives at the Base is <MathFormula formula="vi / vs = Ri / (Rs + Ri)" />.
-                      </li>
-                      <li>
-                        <strong>Step B (Multiply the two stages together):</strong> The amplifier then multiplies that surviving Base voltage <MathFormula formula="vi" /> by <MathFormula formula="Avmid" /> to produce <MathFormula formula="vo" />:
-                      </li>
-                    </ol>
-                    <MathFormula
-                      display
-                      formula="Avs = vo / vs = (vi / vs) · (vo / vi) = [ Ri / (Rs + Ri) ] · Avmid"
-                    />
-                    <p className="text-xs text-slate-600 bg-indigo-50/50 border border-indigo-100 rounded-md px-3 py-2 leading-relaxed">
-                      <strong>Simple Numbers Example:</strong> If <MathFormula formula="Rs = 1 kΩ" />, <MathFormula formula="Ri = 3 kΩ" />, and <MathFormula formula="Avmid = −100" />, then <MathFormula formula="Ri / (Rs + Ri) = 3 / (1 + 3) = 0.75" /> (75% of <MathFormula formula="vs" /> reaches the Base). Multiplying by <MathFormula formula="Avmid" /> gives overall gain <MathFormula formula="Avs = 0.75 × (−100) = −75" />.
+                  <div>
+                    <p className="font-semibold text-slate-900">2. Midband Voltage Gain (<MathFormula formula="Av" />):</p>
+                    <MathFormula display formula="RC ∥ RL = (RC · RL) / (RC + RL) = (4 kΩ × 4 kΩ) / (4 kΩ + 4 kΩ) = 2 kΩ" />
+                    <MathFormula display formula="Av = −gm · (RC ∥ RL) = −(40 mS) × (2 kΩ) = −80" />
+                    <p className="text-xs text-slate-600">
+                      The amplifier magnifies the AC input voltage by 80 times with a 180° phase reversal.
                     </p>
                   </div>
-                </StepBlock>
 
-                <StepBlock number="Step 4" title="Derive Gain & Input Resistance — Case B: Unbypassed RE (CE Removed)" accent="amber">
-                  <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3.5 py-2 text-xs text-slate-800 leading-relaxed">
-                    <strong>Without <MathFormula formula="CE" />:</strong> AC emitter current flows through <MathFormula formula="RE" />, developing an AC voltage across <MathFormula formula="RE" />. This introduces AC negative feedback, which lowers voltage gain while increasing input resistance <MathFormula formula="Ri" />.
+                  <div>
+                    <p className="font-semibold text-slate-900">3. Input Resistance (<MathFormula formula="Ri" />):</p>
+                    <MathFormula display formula="R1 ∥ R2 = (30 kΩ × 15 kΩ) / (30 kΩ + 15 kΩ) = 10 kΩ" />
+                    <MathFormula display formula="Ri = (R1 ∥ R2) ∥ rπ = (10 kΩ × 2.5 kΩ) / (10 kΩ + 2.5 kΩ) = 2 kΩ" />
                   </div>
-                  <p>
-                    Writing KVL around the base-emitter input loop with <MathFormula formula="vπ = ib · rπ" /> and <MathFormula formula="ie = (β + 1) · ib" />:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="vi = vπ + ie · RE = ib · rπ + (β + 1)·ib · RE = ib · [ rπ + (β + 1)·RE ]"
-                  />
-                  <p>
-                    Therefore, looking into the base terminal, emitter resistance is multiplied by <MathFormula formula="(β + 1)" /> (the <strong>resistance reflection rule</strong>), boosting input resistance dramatically:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="Rib = vi / ib = rπ + (β + 1)·RE   ⇒   Ri = R1 ∥ R2 ∥ [ rπ + (β + 1)·RE ]"
-                  />
-                  <p>
-                    Rewriting the same KVL using <MathFormula formula="ie ≈ ic = gm · vπ" /> gives <MathFormula formula="vi = vπ · (1 + gm · RE)" />, so <MathFormula formula="vπ = vi / (1 + gm · RE)" />. Substituting this into <MathFormula formula="vo = −gm · vπ · R'L" /> yields:
-                  </p>
-                  <MathFormula
-                    display
-                    formula="Avmid = vo / vi = −[ gm · (RC ∥ RL) ] / (1 + gm · RE) ≈ −(RC ∥ RL) / RE   (for gm·RE ≫ 1)"
-                  />
-                  <p className="text-xs text-slate-600">
-                    <strong>Engineering Trade-Off:</strong> Leaving <MathFormula formula="RE" /> unbypassed cuts gain sharply, but boosts <MathFormula formula="Ri" />, improves linearity (less distortion), and locks gain to a stable resistor ratio <MathFormula formula="−R'L / RE" /> independent of <MathFormula formula="β" />!
-                  </p>
-                </StepBlock>
-            </div>
+
+                  <div>
+                    <p className="font-semibold text-slate-900">4. Output Resistance (<MathFormula formula="Ro" />):</p>
+                    <MathFormula display formula="Ro ≈ RC = 4 kΩ     (neglecting ro)" />
+                  </div>
+                </div>
+
+                <div className="rounded-md bg-emerald-50/70 border border-emerald-200 px-3.5 py-2 text-xs font-semibold text-emerald-950">
+                  Final Answers:{' '}
+                  <MathFormula formula="Av = −80" className="text-emerald-950" />,{' '}
+                  <MathFormula formula="Ri = 2 kΩ" className="text-emerald-950" />, and{' '}
+                  <MathFormula formula="Ro ≈ 4 kΩ" className="text-emerald-950" />.
+                </div>
+              </div>
+            </StepBlock>
           </div>
         )}
 
