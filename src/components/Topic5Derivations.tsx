@@ -1187,92 +1187,6 @@ const OutputResistanceSvg: React.FC = () => (
 );
 
 /* ============================================================================
- * SVG 2E: CONCEPTUAL DIAGRAM — EMITTER BYPASS CAPACITOR (CE) REMOVED
- * ==========================================================================*/
-const UnbypassedConceptSvg: React.FC = () => (
-  <svg
-    viewBox="0 0 560 184"
-    className="w-full max-w-2xl mx-auto h-auto block"
-    role="img"
-    aria-label="Conceptual diagram showing the emitter resistor RE remaining in the AC path to ground when emitter bypass capacitor CE is removed, causing emitter degeneration that reduces voltage gain and increases input resistance"
-  >
-    <rect x="0" y="0" width="560" height="184" rx="8" fill="#ffffff" />
-
-    {/* Left: Emitter Path without CE */}
-    <rect x="8" y="8" width="262" height="168" rx="10" fill="#fffbeb" fillOpacity="0.55" stroke="#fbbf24" strokeWidth="1.6" />
-    <text x="139" y="28" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      WHEN {renderSvgNotation('CE', 10.5)} IS REMOVED
-    </text>
-
-    {/* Emitter Node */}
-    <circle cx="96" cy="54" r="4.5" fill="#d97706" />
-    <text x="108" y="58" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Emitter (E)
-    </text>
-
-    {/* RE in AC Path */}
-    <line x1="96" y1="54" x2="96" y2="76" stroke="#d97706" strokeWidth="2.4" />
-    <rect x="85" y="76" width="22" height="52" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="2.4" />
-    <line x1="96" y1="128" x2="96" y2="152" stroke="#d97706" strokeWidth="2.4" />
-    <text x="74" y="106" textAnchor="end" fill="#92400e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('RE', 12)}
-    </text>
-    <text x="116" y="96" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ↓ AC emitter
-    </text>
-    <text x="116" y="110" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      current ({renderSvgNotation('ie', 10)})
-    </text>
-    <text x="116" y="125" fill="#b45309" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-      opposes {renderSvgNotation('vi', 9.5)}
-    </text>
-
-    {/* Open/Removed CE branch */}
-    <line x1="96" y1="62" x2="218" y2="62" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
-    <line x1="218" y1="62" x2="218" y2="90" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
-    <line x1="218" y1="124" x2="218" y2="152" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
-    <text x="218" y="106" textAnchor="middle" fill="#e11d48" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('CE', 10)} removed
-    </text>
-    <text x="218" y="119" textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-      (no bypass)
-    </text>
-
-    {/* Ground rail */}
-    <line x1="42" y1="152" x2="246" y2="152" stroke="#1e293b" strokeWidth="2.4" />
-    <text x="144" y="168" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      AC GROUND
-    </text>
-
-    {/* Arrow */}
-    <line x1="276" y1="92" x2="298" y2="92" stroke="#d97706" strokeWidth="2.6" />
-    <polygon points="295,86 306,92 295,98" fill="#d97706" />
-
-    {/* Right: Effects Card */}
-    <rect x="312" y="8" width="240" height="168" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.6" />
-    <text x="432" y="30" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      EMITTER DEGENERATION
-    </text>
-
-    <rect x="328" y="46" width="208" height="48" rx="7" fill="#fff1f2" stroke="#fda4af" strokeWidth="1.3" />
-    <text x="432" y="66" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Voltage Gain ({renderSvgNotation('Av', 11)}) ↓
-    </text>
-    <text x="432" y="83" textAnchor="middle" fill="#881337" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-      Decreases (more stable)
-    </text>
-
-    <rect x="328" y="108" width="208" height="48" rx="7" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.3" />
-    <text x="432" y="128" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Input Resistance ({renderSvgNotation('Ri', 11)}) ↑
-    </text>
-    <text x="432" y="145" textAnchor="middle" fill="#064e3b" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-      Increases (less loading)
-    </text>
-  </svg>
-);
-
-/* ============================================================================
  * SVG 3: LOW-FREQUENCY EQUIVALENT CIRCUIT (3 EXTERNAL HIGH-PASS POLES)
  * ==========================================================================*/
 const LowFreqEquivalentSvg: React.FC = () => (
@@ -2265,31 +2179,6 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   </li>
                 </ol>
                 <MathFormula display formula="Ro ≈ RC" />
-              </div>
-            </StepBlock>
-
-            {/* Step 5: Emitter Bypass Capacitor Removed (Conceptual Only) */}
-            <StepBlock number="Step 5" title="Effect of Removing the Emitter Bypass Capacitor (CE)" accent="amber">
-              <p>
-                If the emitter bypass capacitor (<MathFormula formula="CE" />) is removed from the circuit, the emitter resistor (<MathFormula formula="RE" />) is no longer shorted to AC ground. As a result, the AC emitter current must flow through <MathFormula formula="RE" />.
-              </p>
-
-              <div className="rounded-lg bg-white border border-amber-200/80 p-3 shadow-xs">
-                <UnbypassedConceptSvg />
-              </div>
-
-              <div className="rounded-lg bg-white border border-amber-200 p-4 space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <p>
-                  The AC current through <MathFormula formula="RE" /> creates a small AC voltage across the emitter that opposes the applied input signal. This effect is called <strong>emitter degeneration</strong> (a form of negative feedback), and it produces two main changes:
-                </p>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>
-                    <strong>Voltage gain (<MathFormula formula="Av" />) decreases:</strong> Because part of the input signal is used up across <MathFormula formula="RE" />, less voltage appears across the base–emitter junction, reducing the overall amplification (though the gain becomes more stable).
-                  </li>
-                  <li>
-                    <strong>Input resistance (<MathFormula formula="Ri" />) increases:</strong> The opposing voltage across <MathFormula formula="RE" /> reduces the AC base current drawn from the input, making the amplifier look like a much higher resistance to the signal source.
-                  </li>
-                </ul>
               </div>
             </StepBlock>
 
