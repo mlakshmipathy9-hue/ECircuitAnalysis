@@ -13,7 +13,6 @@ import { Topic9MosDiffPair } from './Topic9MosDiffPair';
 import { Topic10MosDiffSmallSignal } from './Topic10MosDiffSmallSignal';
 import { Topic11BjtDiffPair } from './Topic11BjtDiffPair';
 import { Topic12DiffNonideal } from './Topic12DiffNonideal';
-import { TopicConceptGuide } from './TopicConceptGuide';
 import { TopicQuizPanel } from './TopicQuizPanel';
 import { TopicDesignProblemsPanel } from './TopicDesignProblemsPanel';
 
@@ -23,7 +22,7 @@ export interface Unit1TopicItem {
   implemented: boolean;
 }
 
-type TopicViewMode = 'guide' | 'studio' | 'quiz' | 'design';
+type TopicViewMode = 'studio' | 'quiz' | 'design';
 
 const unit1Data = COURSE_UNITS[0];
 const rawTopics = unit1Data.syllabusTopicGroups[0]?.items ?? [];
@@ -89,25 +88,12 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
           </span>
         </div>
 
-        {/* Section Tabs: Theory, Circuit & Lab, Quiz, Numerical Problems */}
+        {/* Section Tabs: Course Content, Quiz, Numerical Problems */}
         <div
           className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 border border-slate-200 rounded self-start lg:self-auto shrink-0"
           role="tablist"
           aria-label="Topic section"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'guide'}
-            onClick={() => setViewMode('guide')}
-            className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors whitespace-nowrap ${
-              viewMode === 'guide'
-                ? 'bg-[#102a4c] text-white'
-                : 'text-slate-700 hover:text-[#102a4c] hover:bg-white'
-            }`}
-          >
-            Concept Guide
-          </button>
           <button
             type="button"
             role="tab"
@@ -151,14 +137,7 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
       </div>
 
       {/* Topic Content */}
-      {viewMode === 'guide' ? (
-        <TopicConceptGuide
-          topicId={currentTopic.id}
-          topicTitle={currentTopic.title}
-          isTopicImplemented={currentTopic.implemented}
-          onSwitchToStudio={() => setViewMode('studio')}
-        />
-      ) : viewMode === 'quiz' ? (
+      {viewMode === 'quiz' ? (
         <TopicQuizPanel
           key={`quiz-${currentTopic.id}`}
           topicId={currentTopic.id}

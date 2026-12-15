@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  Copy,
-  Check,
   LayoutList,
   Monitor,
   BookOpen,
@@ -151,53 +149,11 @@ const TOPIC_1_SLIDES: PresentationSlide[] = [
   },
 ];
 
-function buildPlainTextDeck(): string {
-  const header = [
-    'UNIT 1 — TOPIC 1.1: INTRODUCTION TO MULTISTAGE AMPLIFIERS',
-    'Presentation Notes & Speaker Script (ECA — Sedra & Smith / Millman & Halkias)',
-    '========================================================================',
-    '',
-  ];
-
-  const body = TOPIC_1_SLIDES.flatMap((s) => [
-    `SLIDE ${s.slideNo}: ${s.title}`,
-    `Subtitle: ${s.subtitle}`,
-    ...s.bullets.map((b) => `  • ${b.replace(/\*\*/g, '').replace(/`/g, '')}`),
-    `  Key Equation: ${s.keyEquation}`,
-    `  Speaker Notes: ${s.speakerNotes}`,
-    `  Board / Demo Tip: ${s.boardTip}`,
-    '',
-  ]);
-
-  return [...header, ...body].join('\n');
-}
-
 export const Topic1PresentationNotes: React.FC = () => {
   const [currentSlideIdx, setCurrentSlideIdx] = useState<number>(0);
   const [viewMode, setViewMode] = useState<'deck' | 'handout'>('deck');
-  const [copied, setCopied] = useState<boolean>(false);
 
   const slide = TOPIC_1_SLIDES[currentSlideIdx];
-
-  const handleCopyAll = async () => {
-    try {
-      await navigator.clipboard.writeText(buildPlainTextDeck());
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Fallback for restricted clipboard environments
-      const textarea = document.createElement('textarea');
-      textarea.value = buildPlainTextDeck();
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    }
-  };
 
   const goPrev = () => {
     setCurrentSlideIdx((prev) => Math.max(0, prev - 1));
@@ -255,24 +211,6 @@ export const Topic1PresentationNotes: React.FC = () => {
               All Slides Handout
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => void handleCopyAll()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-indigo-300 transition-colors whitespace-nowrap"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-700">Copied 7 Slides</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                Copy Presentation Notes
-              </>
-            )}
-          </button>
         </div>
       </div>
 
