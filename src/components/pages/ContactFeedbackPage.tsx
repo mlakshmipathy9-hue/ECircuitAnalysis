@@ -207,16 +207,6 @@ export const ContactFeedbackPage: React.FC = () => {
                       >
                         {SITE_CONTACT_CONFIG.email}
                       </a>
-                      {SITE_CONTACT_CONFIG.secondaryEmail &&
-                        SITE_CONTACT_CONFIG.secondaryEmail !==
-                          SITE_CONTACT_CONFIG.email && (
-                          <a
-                            href={`mailto:${SITE_CONTACT_CONFIG.secondaryEmail}`}
-                            className="text-xs font-mono text-slate-600 hover:text-[#1b3f73] hover:underline break-all"
-                          >
-                            {SITE_CONTACT_CONFIG.secondaryEmail}
-                          </a>
-                        )}
                     </div>
                   ) : (
                     <div className="text-xs text-slate-500">

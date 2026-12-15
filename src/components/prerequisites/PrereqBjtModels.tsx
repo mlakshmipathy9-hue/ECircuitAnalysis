@@ -298,7 +298,7 @@ export const PrereqBjtModels: React.FC = () => {
       <SubtopicCard
         code="5.3"
         title="Small-Signal Linear Models: Hybrid-π, T-Equivalent & h-Parameter Models"
-        summary="Around a fixed DC Q-point (ICQ, VCEQ), small AC variations (vbe ≪ 26 mV) see a linear network. Hybrid-π is preferred for CE/multistage/high-frequency analysis, the T-model simplifies CB and unbypassed-RE circuits, and h-parameters match manufacturer datasheets."
+        summary="Around a fixed DC Q-point (VCEQ, ICQ), small AC variations (vbe ≪ 26 mV) see a linear network. Hybrid-π is preferred for CE/multistage/high-frequency analysis, the T-model simplifies CB and unbypassed-RE circuits, and h-parameters match manufacturer datasheets."
       >
         <EquationGrid
           equations={[

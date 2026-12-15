@@ -64,11 +64,11 @@ main table td:first-child {
   -webkit-hyphens: none;
 }
 
-/* Enforce consistent university navy headings across all topic sections */
-main h1,
-main h2,
-main h3,
-main h4 {
+/* Enforce consistent university navy headings across light topic sections without hiding white headings on dark banners */
+main h1:not(.text-white):not(.text-blue-50):not(.text-blue-100),
+main h2:not(.text-white):not(.text-blue-50):not(.text-blue-100),
+main h3:not(.text-white):not(.text-blue-50):not(.text-blue-100),
+main h4:not(.text-white):not(.text-blue-50):not(.text-blue-100) {
   color: #102a4c;
 }
 

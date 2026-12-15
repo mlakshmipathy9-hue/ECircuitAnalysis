@@ -1892,7 +1892,7 @@ function assembleLevel4Problem(inp: DesignBuildInput): Topic15Problem {
       heading: 'Verification of Q-Point (Using Chosen Standard Resistors)',
       formula: `VTh = ${fmtV(dcVer.vTh)}, RTh = ${fmtOhm(dcVer.rTh)} ⇒ IBQ = ${fmtUa(dcVer.ib)}, ICQ = ${fmtMa(dcVer.ic)}`,
       calculation: `VCEQ = ${inp.vcc} − (${fmtMa(dcVer.ic)})(${fmtOhm(inp.rcStd)}) − (${fmtMa(dcVer.ie)})(${fmtOhm(inp.reStd)}) = ${fmtV(dcVer.vce)}  [${dcVer.region}]`,
-      explanation: `Recalculating the exact DC bias with the chosen E24 resistors confirms \`Q = (ICQ, VCEQ) = (${fmtMa(dcVer.ic)}, ${fmtV(dcVer.vce)})\`—where \`ICQ\` is the quiescent collector current and \`VCEQ\` is the quiescent collector–emitter voltage—in the **${dcVer.region} region** (\`${icErrPct.toFixed(1)}%\` from target \`ICQ\`). On the DC load-line graph (\`VCE\` horizontal, \`IC\` vertical), this plots at \`(X, Y) = (VCEQ, ICQ) = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})\`.${inp.extraVerificationNote ? ' ' + inp.extraVerificationNote : ''}`,
+      explanation: `Recalculating the exact DC bias with the chosen E24 resistors confirms \`Q = (VCEQ, ICQ) = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})\`—where \`VCEQ\` is the quiescent collector–emitter voltage (horizontal X-axis) and \`ICQ\` is the quiescent collector current (vertical Y-axis)—in the **${dcVer.region} region** (\`${icErrPct.toFixed(1)}%\` from target \`ICQ\`).${inp.extraVerificationNote ? ' ' + inp.extraVerificationNote : ''}`,
       loadLine: loadLineData,
     },
     {
@@ -1970,10 +1970,10 @@ function assembleLevel4Problem(inp: DesignBuildInput): Topic15Problem {
             ? `${fmtOhm(inp.rcStd)} / ${fmtOhm(inp.re1Std)} + ${fmtOhm(inp.re2Std)}`
             : `${fmtOhm(inp.rcStd)} / ${fmtOhm(inp.reStd)}`,
       },
-      { label: 'Verified Q = (ICQ, VCEQ)', value: `Q = (${fmtMa(dcVer.ic)}, ${fmtV(dcVer.vce)})` },
+      { label: 'Verified Q = (VCEQ, ICQ)', value: `Q = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})` },
       { label: 'Verified Av', value: `${acVer.avMid.toFixed(1)} V/V` },
     ],
-    interpretation: `Using standard E24 resistors (\`R1 = ${fmtOhm(inp.r1Std)}\`, \`R2 = ${fmtOhm(inp.r2Std)}\`, \`RC = ${fmtOhm(inp.rcStd)}\`, \`RE = ${fmtOhm(inp.reStd)}\`), the verified DC operating point is \`Q = (ICQ, VCEQ) = (${fmtMa(dcVer.ic)}, ${fmtV(dcVer.vce)})\` in the active region with midband gain \`Av = ${acVer.avMid.toFixed(1)} V/V\` and input resistance \`Ri = ${fmtOhm(acVer.rIn)}\`.`,
+    interpretation: `Using standard E24 resistors (\`R1 = ${fmtOhm(inp.r1Std)}\`, \`R2 = ${fmtOhm(inp.r2Std)}\`, \`RC = ${fmtOhm(inp.rcStd)}\`, \`RE = ${fmtOhm(inp.reStd)}\`), the verified DC operating point is \`Q = (VCEQ, ICQ) = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})\` in the active region with midband gain \`Av = ${acVer.avMid.toFixed(1)} V/V\` and input resistance \`Ri = ${fmtOhm(acVer.rIn)}\`.`,
     answerChecks: inp.answerChecks,
     variantSeed: inp.seed,
   };
@@ -2024,7 +2024,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Standard E24 resistors `RC`, `RE`, `R1`, `R2`',
-          'Verified DC operating point `Q = (ICQ, VCEQ)` recalculated from E24 values',
+          'Verified DC operating point `Q = (VCEQ, ICQ)` recalculated from E24 values',
           'Verified DC load-line graph and unloaded midband gain `Av`',
         ],
         assumptions: [
@@ -2107,7 +2107,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Voltage drops `VE`, `VRC`, `VB` and ideal `RE`, `RC`, `R1`, `R2`',
-          'Standard E24 resistor set and recalculated `Q = (ICQ, VCEQ)`',
+          'Standard E24 resistor set and recalculated `Q = (VCEQ, ICQ)`',
           'Verified DC load line and unloaded midband gain `Av`',
         ],
         assumptions: [
@@ -2188,7 +2188,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Standard E24 values for `RC`, `RE`, `R1`, `R2`',
-          'Verified Q-point `Q = (ICQ, VCEQ)` and DC supply power `PDC`',
+          'Verified Q-point `Q = (VCEQ, ICQ)` and DC supply power `PDC`',
           'Verified `Ri` and unloaded midband gain `Av`',
         ],
         assumptions: [
@@ -2757,12 +2757,12 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         r1Std,
         r2Std,
         hasCeBypass: true,
-        extraVerificationNote: `At \`βmax = ${v.betaMax}\`, \`Q = (ICQ, VCEQ) = (${fmtMa(dcMax.ic)}, ${fmtV(dcMax.vce)})\`, giving a shift of only \`+${pctShift.toFixed(1)}%\` (well below the 10% limit).`,
+        extraVerificationNote: `At \`βmax = ${v.betaMax}\`, \`Q = (VCEQ, ICQ) = (${fmtV(dcMax.vce)}, ${fmtMa(dcMax.ic)})\`, giving a shift of only \`+${pctShift.toFixed(1)}%\` (well below the 10% limit).`,
         extraSummaryRows: [
           {
-            parameter: `Q-Point at βmax = ${v.betaMax} (ICQ, VCEQ)`,
+            parameter: `Q-Point at βmax = ${v.betaMax} (VCEQ, ICQ)`,
             target: 'Active region',
-            verified: `Q = (${fmtMa(dcMax.ic)}, ${fmtV(dcMax.vce)})`,
+            verified: `Q = (${fmtV(dcMax.vce)}, ${fmtMa(dcMax.ic)})`,
             status: 'Pass',
           },
           {

@@ -1374,7 +1374,7 @@ export const DynamicDcLoadLineSvg: React.FC<{ data: LoadLinePlotData }> = ({ dat
       viewBox="0 0 600 322"
       className="w-full max-w-2xl mx-auto h-auto block"
       role="img"
-      aria-label={`DC load line graph with VCE on the horizontal axis and IC on the vertical axis, from saturation (0 V, ${data.icSatMa.toFixed(2)} mA) to cutoff (${data.vcc.toFixed(1)} V, 0 mA), with Q = (ICQ, VCEQ) = (${data.qPoint.icMa.toFixed(2)} mA, ${data.qPoint.vce.toFixed(2)} V) plotted at (X, Y) = (${data.qPoint.vce.toFixed(2)} V, ${data.qPoint.icMa.toFixed(2)} mA)`}
+      aria-label={`DC load line graph with VCE on the horizontal axis and IC on the vertical axis, from saturation (0 V, ${data.icSatMa.toFixed(2)} mA) to cutoff (${data.vcc.toFixed(1)} V, 0 mA), with Q = (VCEQ, ICQ) = (${data.qPoint.vce.toFixed(2)} V, ${data.qPoint.icMa.toFixed(2)} mA)`}
     >
       <text
         x={300}
@@ -1584,7 +1584,7 @@ export const DynamicDcLoadLineSvg: React.FC<{ data: LoadLinePlotData }> = ({ dat
         {data.qPoint.label}: ({data.qPoint.vce.toFixed(2)} V, {data.qPoint.icMa.toFixed(2)} mA)
       </text>
 
-      {/* Footer: Standard Q = (ICQ, VCEQ) notation + Operating Region */}
+      {/* Footer: Standard Q = (VCEQ, ICQ) notation + Operating Region */}
       <text
         x={x0}
         y={312}
@@ -1594,7 +1594,7 @@ export const DynamicDcLoadLineSvg: React.FC<{ data: LoadLinePlotData }> = ({ dat
         fontWeight={700}
         fontFamily="IBM Plex Mono, monospace"
       >
-        {renderSvgNotation('Q = (ICQ, VCEQ)', 9.5)} = ({data.qPoint.icMa.toFixed(2)} mA, {data.qPoint.vce.toFixed(2)} V)
+        {renderSvgNotation('Q = (VCEQ, ICQ)', 9.5)} = ({data.qPoint.vce.toFixed(2)} V, {data.qPoint.icMa.toFixed(2)} mA)
       </text>
       <text
         x={x0 + plotW}
@@ -1604,7 +1604,7 @@ export const DynamicDcLoadLineSvg: React.FC<{ data: LoadLinePlotData }> = ({ dat
         fontSize={9.2}
         fontFamily="IBM Plex Mono, monospace"
       >
-        Plot (X, Y) = ({renderSvgNotation('VCEQ, ICQ', 9.2)}) · {data.regionText}
+        Region: {data.regionText}
       </text>
     </svg>
   );

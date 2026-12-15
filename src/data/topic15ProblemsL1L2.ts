@@ -890,7 +890,7 @@ function buildStandardLevel2(spec: Level2Spec, seed: number): Topic15Problem {
     'Thévenin equivalent `VTh` and `RTh`',
     'Exact base current `IBQ` (with base-current loading)',
     'Quiescent collector current `ICQ` and emitter current `IEQ`',
-    'Quiescent collector–emitter voltage `VCEQ` and DC operating point `Q = (ICQ, VCEQ)`',
+    'Quiescent collector–emitter voltage `VCEQ` and DC operating point `Q = (VCEQ, ICQ)`',
     'DC load-line intercepts `(VCC, 0)` and `(0, IC(sat))` on the `IC` vs. `VCE` graph and operating region',
   ];
   if (spec.beta2) {
@@ -917,7 +917,7 @@ function buildStandardLevel2(spec: Level2Spec, seed: number): Topic15Problem {
     {
       stepNumber: 2,
       heading: '2. Required Quantities',
-      explanation: `Compute \`VTh\`, \`RTh\`, \`IBQ\`, quiescent collector current \`ICQ\`, \`IEQ\`, quiescent collector–emitter voltage \`VCEQ\`, the DC operating point \`Q = (ICQ, VCEQ)\`, DC load-line endpoints, and confirm the operating region.${spec.beta2 ? ` Then recompute at \`β2 = ${spec.beta2}\` to quantify Q-point drift.` : ''}${spec.vbe2 ? ` Then recompute at \`VBE2 = ${spec.vbe2.toFixed(2)} V\` to quantify thermal drift.` : ''}`,
+      explanation: `Compute \`VTh\`, \`RTh\`, \`IBQ\`, quiescent collector current \`ICQ\`, \`IEQ\`, quiescent collector–emitter voltage \`VCEQ\`, the DC operating point \`Q = (VCEQ, ICQ)\`, DC load-line endpoints, and confirm the operating region.${spec.beta2 ? ` Then recompute at \`β2 = ${spec.beta2}\` to quantify Q-point drift.` : ''}${spec.vbe2 ? ` Then recompute at \`VBE2 = ${spec.vbe2.toFixed(2)} V\` to quantify thermal drift.` : ''}`,
     },
     {
       stepNumber: 3,
@@ -975,17 +975,17 @@ function buildStandardLevel2(spec: Level2Spec, seed: number): Topic15Problem {
       stepNumber: 8,
       heading: '8. Q-Point Identification',
       formula: dc2
-        ? `Q1 = (ICQ1, VCEQ1) = (${icMa.toFixed(2)} mA, ${dc.vce.toFixed(2)} V)   →   Q2 = (ICQ2, VCEQ2) = (${(dc2.ic * 1e3).toFixed(2)} mA, ${dc2.vce.toFixed(2)} V)   |   ΔICQ = ${pctShift! >= 0 ? '+' : ''}${pctShift!.toFixed(1)}%`
-        : `Q = (ICQ, VCEQ) = (${icMa.toFixed(2)} mA, ${dc.vce.toFixed(2)} V)   |   Operating Region: ${dc.region}`,
+        ? `Q1 = (VCEQ1, ICQ1) = (${dc.vce.toFixed(2)} V, ${icMa.toFixed(2)} mA)   →   Q2 = (VCEQ2, ICQ2) = (${dc2.vce.toFixed(2)} V, ${(dc2.ic * 1e3).toFixed(2)} mA)   |   ΔICQ = ${pctShift! >= 0 ? '+' : ''}${pctShift!.toFixed(1)}%`
+        : `Q = (VCEQ, ICQ) = (${dc.vce.toFixed(2)} V, ${icMa.toFixed(2)} mA)   |   Operating Region: ${dc.region}`,
       explanation: dc2
-        ? `Here \`ICQ\` is the quiescent collector current and \`VCEQ\` is the quiescent collector–emitter voltage. At the second operating condition, \`IB2 = ${(dc2.ib * 1e6).toFixed(2)} µA\`, \`ICQ2 = ${(dc2.ic * 1e3).toFixed(2)} mA\`, and \`VCEQ2 = ${dc2.vce.toFixed(2)} V\`, giving \`Q2 = (${(dc2.ic * 1e3).toFixed(2)} mA, ${dc2.vce.toFixed(2)} V)\`—a collector-current shift of \`${pctShift! >= 0 ? '+' : ''}${pctShift!.toFixed(1)}%\`.`
-        : `The DC operating point is \`Q = (ICQ, VCEQ) = (${icMa.toFixed(2)} mA, ${dc.vce.toFixed(2)} V)\` in the **${dc.region}** region, where \`ICQ = ${icMa.toFixed(2)} mA\` is the quiescent collector current and \`VCEQ = ${dc.vce.toFixed(2)} V\` is the quiescent collector–emitter voltage.`,
+        ? `Here \`VCEQ\` is the quiescent collector–emitter voltage and \`ICQ\` is the quiescent collector current. At the second operating condition, \`IB2 = ${(dc2.ib * 1e6).toFixed(2)} µA\`, \`VCEQ2 = ${dc2.vce.toFixed(2)} V\`, and \`ICQ2 = ${(dc2.ic * 1e3).toFixed(2)} mA\`, giving \`Q2 = (${dc2.vce.toFixed(2)} V, ${(dc2.ic * 1e3).toFixed(2)} mA)\`—a collector-current shift of \`${pctShift! >= 0 ? '+' : ''}${pctShift!.toFixed(1)}%\`.`
+        : `The DC operating point is \`Q = (VCEQ, ICQ) = (${dc.vce.toFixed(2)} V, ${icMa.toFixed(2)} mA)\` in the **${dc.region}** region, where \`VCEQ = ${dc.vce.toFixed(2)} V\` is the quiescent collector–emitter voltage and \`ICQ = ${icMa.toFixed(2)} mA\` is the quiescent collector current.`,
     },
     {
       stepNumber: 9,
       heading: '9. DC Load-Line Construction & Graph',
       formula: `Cutoff: (VCE = VCC = ${spec.vcc.toFixed(1)} V, IC = 0 mA)   |   Saturation Intercept: IC(sat) = VCC / (RC + RE/α) = ${spec.vcc} / ${fmtOhm(rDcExactOhm)} = ${icSatMa.toFixed(2)} mA`,
-      explanation: `On the DC load-line graph (\`VCE\` on the horizontal X-axis and \`IC\` on the vertical Y-axis), the exact collector-emitter loop equation \`VCE = VCC − IC·(RC + RE/α)\` (with \`α = ${spec.beta}/${spec.beta + 1} = ${(spec.beta / (spec.beta + 1)).toFixed(4)}\`) connects \`(0 V, ${icSatMa.toFixed(2)} mA)\` and \`(${spec.vcc.toFixed(1)} V, 0 mA)\`. Following \`(X, Y)\` graph coordinate order, the Q-point is plotted at \`(VCEQ, ICQ) = (${dc.vce.toFixed(2)} V, ${icMa.toFixed(2)} mA)\`.`,
+      explanation: `On the DC load-line graph (\`VCE\` on the horizontal X-axis and \`IC\` on the vertical Y-axis), the exact collector-emitter loop equation \`VCE = VCC − IC·(RC + RE/α)\` (with \`α = ${spec.beta}/${spec.beta + 1} = ${(spec.beta / (spec.beta + 1)).toFixed(4)}\`) connects \`(0 V, ${icSatMa.toFixed(2)} mA)\` and \`(${spec.vcc.toFixed(1)} V, 0 mA)\`. The operating point \`Q = (VCEQ, ICQ) = (${dc.vce.toFixed(2)} V, ${icMa.toFixed(2)} mA)\` plots directly in \`(X, Y)\` order on this line.`,
       loadLine: loadLineData,
     },
     {
@@ -1004,7 +1004,7 @@ function buildStandardLevel2(spec: Level2Spec, seed: number): Topic15Problem {
     { label: 'Quiescent Base Current IBQ', value: fmtUa(dc.ib, 2) },
     { label: 'Quiescent Collector Current ICQ', value: fmtMa(dc.ic, 2) },
     { label: 'Quiescent Collector–Emitter VCEQ', value: fmtV(dc.vce, 2) },
-    { label: 'DC Operating Point Q = (ICQ, VCEQ)', value: `Q = (${fmtMa(dc.ic, 2)}, ${fmtV(dc.vce, 2)})` },
+    { label: 'DC Operating Point Q = (VCEQ, ICQ)', value: `Q = (${fmtV(dc.vce, 2)}, ${fmtMa(dc.ic, 2)})` },
     { label: 'Operating Region', value: dc.region },
   ];
   if (dc2 && pctShift !== undefined) {
@@ -1061,7 +1061,7 @@ function buildStandardLevel2(spec: Level2Spec, seed: number): Topic15Problem {
     numberInLevel: spec.num,
     conceptTag: spec.conceptTag,
     title: spec.title,
-    statement: `A voltage-divider biased single-stage RC-coupled CE BJT amplifier has \`VCC = ${spec.vcc} V\`, \`R1 = ${fmtOhm(spec.r1)}\`, \`R2 = ${fmtOhm(spec.r2)}\`, \`RC = ${fmtOhm(spec.rc)}\`, \`RE = ${fmtOhm(spec.re)}\`, and a silicon NPN transistor with \`β = ${spec.beta}\` (\`VBE = ${vbe.toFixed(2)} V\`). ${spec.extraQuestion ?? 'Perform a complete Thévenin DC bias analysis to determine the exact DC operating point `Q = (ICQ, VCEQ)`, construct the DC load line, and identify the transistor operating region.'}`,
+    statement: `A voltage-divider biased single-stage RC-coupled CE BJT amplifier has \`VCC = ${spec.vcc} V\`, \`R1 = ${fmtOhm(spec.r1)}\`, \`R2 = ${fmtOhm(spec.r2)}\`, \`RC = ${fmtOhm(spec.rc)}\`, \`RE = ${fmtOhm(spec.re)}\`, and a silicon NPN transistor with \`β = ${spec.beta}\` (\`VBE = ${vbe.toFixed(2)} V\`). ${spec.extraQuestion ?? 'Perform a complete Thévenin DC bias analysis to determine the exact DC operating point `Q = (VCEQ, ICQ)`, construct the DC load line, and identify the transistor operating region.'}`,
     givenData,
     requiredQuantities,
     assumptions: [

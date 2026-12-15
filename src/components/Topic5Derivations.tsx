@@ -1633,7 +1633,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 primaryMode === 'dc' ? 'text-slate-200' : 'text-slate-500'
               }`}
             >
-              DC equivalent circuit, Thévenin bias (<MathFormula formula="VTh, RTh" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />), and Q-point (<MathFormula formula="ICQ, VCEQ" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />)
+              DC equivalent circuit, Thévenin bias (<MathFormula formula="VTh, RTh" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />), and Q-point (<MathFormula formula="VCEQ, ICQ" className={primaryMode === 'dc' ? 'text-white' : 'text-slate-600'} />)
             </p>
           </button>
 
@@ -1725,16 +1725,16 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   </h4>
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-lg bg-white border border-indigo-200 px-3 py-1.5 text-sm font-semibold text-indigo-950 self-start sm:self-auto">
-                  <MathFormula formula="Q = (ICQ, VCEQ)" />
+                  <MathFormula formula="Q = (VCEQ, ICQ)" />
                 </div>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                The <strong>Quiescent Point (Q-point)</strong>—also called the <em>quiet</em> or <em>no-signal</em> operating point—is the steady Direct Current (DC) operating point of a transistor when <strong>no Alternating Current (AC) input signal</strong> is applied (<MathFormula formula="vi = 0" />). It is written in standard notation as{' '}
-                <MathFormula formula="Q = (ICQ, VCEQ)" />, where{' '}
-                <MathFormula formula="ICQ" /> is the <strong>quiescent collector current</strong> and{' '}
-                <MathFormula formula="VCEQ" /> is the <strong>quiescent collector–emitter voltage</strong> (written simply as{' '}
-                <MathFormula formula="IC" /> and <MathFormula formula="VCE" /> in the bias steps below). On the DC load-line graph, <MathFormula formula="VCE" /> is plotted along the horizontal (X) axis and <MathFormula formula="IC" /> along the vertical (Y) axis, so the plotted Q-point coordinates correspond to <MathFormula formula="(VCEQ, ICQ)" /> in <MathFormula formula="(X, Y)" /> order.
+                The <strong>Quiescent Point (Q-point)</strong>—also called the <em>quiet</em> or <em>no-signal</em> operating point—is the steady Direct Current (DC) operating point of a transistor when <strong>no Alternating Current (AC) input signal</strong> is applied (<MathFormula formula="vi = 0" />). It is written in standard <MathFormula formula="(X, Y)" /> coordinate notation as{' '}
+                <MathFormula formula="Q = (VCEQ, ICQ)" />, where{' '}
+                <MathFormula formula="VCEQ" /> is the <strong>quiescent collector–emitter voltage</strong> (horizontal X-axis on the DC load-line graph) and{' '}
+                <MathFormula formula="ICQ" /> is the <strong>quiescent collector current</strong> (vertical Y-axis on the DC load-line graph), written simply as{' '}
+                <MathFormula formula="VCE" /> and <MathFormula formula="IC" /> in the bias steps below.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
@@ -2053,11 +2053,11 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     Result · DC Operating Point (Q-Point)
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed">
-                    Combining the quiescent collector current <MathFormula formula="ICQ" /> (Step 3) and the quiescent collector–emitter voltage <MathFormula formula="VCEQ" /> (Step 4) defines the DC operating point <MathFormula formula="Q = (ICQ, VCEQ)" />—for example, <MathFormula formula="Q = (1.3 mA, 4.6 V)" /> for the lab defaults (plotted at <MathFormula formula="(4.6 V, 1.3 mA)" /> on the <MathFormula formula="IC" /> vs. <MathFormula formula="VCE" /> DC load line).
+                    Combining the quiescent collector–emitter voltage <MathFormula formula="VCEQ" /> (Step 4) and the quiescent collector current <MathFormula formula="ICQ" /> (Step 3) defines the DC operating point <MathFormula formula="Q = (VCEQ, ICQ)" />—for example, <MathFormula formula="Q = (4.6 V, 1.3 mA)" /> for the lab defaults on the <MathFormula formula="IC" /> vs. <MathFormula formula="VCE" /> DC load line.
                   </p>
                 </div>
                 <div className="rounded-lg bg-white border border-emerald-300 px-3.5 py-2 text-sm sm:text-base font-bold text-emerald-950 shrink-0 self-start sm:self-center">
-                  <MathFormula formula="Q = (ICQ, VCEQ)" />
+                  <MathFormula formula="Q = (VCEQ, ICQ)" />
                 </div>
               </div>
             </div>

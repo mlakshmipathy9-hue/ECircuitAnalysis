@@ -106,7 +106,7 @@ export const PrereqBjtBiasing: React.FC = () => {
       <SubtopicCard
         code="3.1"
         title="Fixed-Bias Circuit vs. Voltage-Divider Bias Circuit"
-        summary="DC biasing establishes a steady Quiescent Point Q = (ICQ, VCEQ) inside the Forward-Active region. Fixed bias is simple but highly sensitive to β variations, whereas voltage-divider bias stabilizes ICQ against transistor spread and temperature drift."
+        summary="DC biasing establishes a steady Quiescent Point Q = (VCEQ, ICQ) inside the Forward-Active region. Fixed bias is simple but highly sensitive to β variations, whereas voltage-divider bias stabilizes ICQ against transistor spread and temperature drift."
       >
         <EquationGrid
           equations={[
@@ -354,13 +354,13 @@ export const PrereqBjtBiasing: React.FC = () => {
       <SubtopicCard
         code="3.3"
         title="DC Load-Line Graph, Q-Point Identification & Movement with Component Variations"
-        summary="The DC load line plots all allowed combinations of IC and VCE imposed by the external resistors RC and RE. Its intersection with the transistor's active curve locates the DC operating point Q = (ICQ, VCEQ)."
+        summary="The DC load line plots all allowed combinations of VCE and IC imposed by the external resistors RC and RE. Its intersection with the transistor's active curve locates the DC operating point Q = (VCEQ, ICQ)."
       >
         <EquationGrid
           equations={[
             { label: 'DC Load-Line Equation', formula: 'IC = (VCC − VCE) / (RC + RE)' },
             { label: 'Cutoff & Saturation Points', formula: 'Cutoff: (VCC, 0)     Saturation: (0, VCC / (RC + RE))' },
-            { label: 'Standard Q-Point Notation', formula: 'Q = (ICQ, VCEQ)   [plotted at (VCEQ, ICQ)]' },
+            { label: 'Standard Q-Point Notation', formula: 'Q = (VCEQ, ICQ)   [Horizontal X = VCEQ, Vertical Y = ICQ]' },
           ]}
         />
 
@@ -415,7 +415,7 @@ export const PrereqBjtBiasing: React.FC = () => {
             <div className="rounded bg-white border border-slate-200 px-3 py-2 text-xs">
               <div className="text-slate-500">Quiescent Point</div>
               <div className="font-mono font-bold text-[#102a4c]">
-                Q = ({qMain.icMa.toFixed(2)} mA, {qMain.vce.toFixed(2)} V)
+                Q = ({qMain.vce.toFixed(2)} V, {qMain.icMa.toFixed(2)} mA)
               </div>
             </div>
             <div className="rounded bg-white border border-slate-200 px-3 py-2 text-xs">
@@ -455,8 +455,8 @@ export const PrereqBjtBiasing: React.FC = () => {
         <FigureBox
           figureNumber="Fig. 3.3"
           title="Interactive DC Load Line & Q-Point Trajectory"
-          badge={`Q = (${qMain.icMa.toFixed(2)} mA, ${qMain.vce.toFixed(2)} V)`}
-          caption={`Horizontal axis is VCE (V) and vertical axis is IC (mA), so Q = (${qMain.icMa.toFixed(2)} mA, ${qMain.vce.toFixed(2)} V) is plotted at (X, Y) = (${qMain.vce.toFixed(2)} V, ${qMain.icMa.toFixed(2)} mA). Doubling β from ${beta} to ${beta * 2} shifts ICQ by only ${vdShiftPct.toFixed(1)}% in this voltage-divider circuit (compared to up to 100% / ${fixedIcAt2Beta.toFixed(2)} mA in fixed bias).`}
+          badge={`Q = (${qMain.vce.toFixed(2)} V, ${qMain.icMa.toFixed(2)} mA)`}
+          caption={`Horizontal axis is VCE (V) and vertical axis is IC (mA), so the operating point Q = (VCEQ, ICQ) = (${qMain.vce.toFixed(2)} V, ${qMain.icMa.toFixed(2)} mA) plots directly in (X, Y) order. Doubling β from ${beta} to ${beta * 2} shifts ICQ by only ${vdShiftPct.toFixed(1)}% in this voltage-divider circuit (compared to up to 100% / ${fixedIcAt2Beta.toFixed(2)} mA in fixed bias).`}
         >
           <svg viewBox="0 0 460 245" className="w-full max-w-2xl h-auto" role="img" aria-label="DC Load Line with Q-point, cutoff, and saturation points">
             {/* Grid lines */}
@@ -545,7 +545,7 @@ export const PrereqBjtBiasing: React.FC = () => {
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
-              Q = ({qMain.icMa.toFixed(2)} mA, {qMain.vce.toFixed(2)} V)
+              Q = ({qMain.vce.toFixed(2)} V, {qMain.icMa.toFixed(2)} mA)
             </text>
           </svg>
         </FigureBox>
@@ -560,7 +560,7 @@ export const PrereqBjtBiasing: React.FC = () => {
             { label: 'Collector–Emitter Voltage', expr: 'VCEQ = 12 − (1.92 × 3.3) − (1.94 × 1.0) = 3.72 V' },
             { label: 'Load-Line Intercepts', expr: 'IC(sat) = 12 / (3.3 + 1.0) = 2.79 mA,   VCE(cutoff) = 12 V' },
           ]}
-          result="Q = (1.92 mA, 3.72 V)  [Active Region; plotted at (3.72 V, 1.92 mA)]"
+          result="Q = (VCEQ, ICQ) = (3.72 V, 1.92 mA)   [Active Region]"
         />
 
         <ObservationsBox

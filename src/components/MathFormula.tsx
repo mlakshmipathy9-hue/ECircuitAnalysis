@@ -812,8 +812,11 @@ export const MathFormula: React.FC<MathFormulaProps> = ({
  */
 function sanitizePlainText(input: string): string {
   return input
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_m, inner: string) => `\n\`${inner.trim()}\`\n`)
+    .replace(/\\\(([^)\n]*?(?:\([^)]*\)[^)\n]*?)*)\\\)/g, (_m, inner: string) => `\`${inner.trim()}\``)
     .replace(/\$\$([\s\S]*?)\$\$/g, (_m, inner: string) => `\n\`${inner.trim()}\`\n`)
     .replace(/\$([^$\n]+?)\$/g, (_m, inner: string) => `\`${inner.trim()}\``)
+    .replace(/([A-Za-z])_\{([A-Za-z0-9,]+)\}/g, '$1$2')
     .replace(/\\parallel/g, '∥')
     .replace(/\\times/g, '×')
     .replace(/\\cdot/g, '·')

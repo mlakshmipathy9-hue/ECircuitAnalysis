@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Award,
   BookOpen,
   GraduationCap,
   Layers,
@@ -31,29 +30,28 @@ export const AboutAuthorPage: React.FC<AboutAuthorPageProps> = ({
 
       {/* Primary Profile Card */}
       <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="bg-[#102a4c] text-white px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-blue-200/70 bg-[#1e3a5f] shrink-0">
-              <img
-                src={AUTHOR_PROFILE.photoUrl}
-                alt={AUTHOR_PROFILE.name}
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-
-            <div className="space-y-0.5">
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                {AUTHOR_PROFILE.name}
-              </h3>
-              <p className="text-sm font-medium text-blue-100">
-                {AUTHOR_PROFILE.designation} · {AUTHOR_PROFILE.department}
-              </p>
-              <p className="text-xs sm:text-sm text-slate-300">
-                {AUTHOR_PROFILE.institution}, {AUTHOR_PROFILE.location}
-              </p>
-            </div>
+        <div className="bg-[#102a4c] text-white px-5 sm:px-6 py-5 sm:py-6 flex items-center gap-4 sm:gap-5">
+          <div
+            aria-label="Author initials ML"
+            className="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-lg bg-[#eef4fb] border border-blue-200/80 shadow-xs flex items-center justify-center text-xl sm:text-2xl md:text-[26px] font-bold tracking-wider text-[#102a4c] select-none shrink-0"
+          >
+            ML
           </div>
 
+          <div className="min-w-0 space-y-0.5">
+            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span>{AUTHOR_PROFILE.name}</span>
+              <span className="text-xs sm:text-sm font-medium text-blue-200 tracking-normal">
+                ({AUTHOR_PROFILE.memberships.map((m) => m.acronym).join(', ')})
+              </span>
+            </h3>
+            <p className="text-sm font-medium text-blue-100">
+              {AUTHOR_PROFILE.designation} · {AUTHOR_PROFILE.department}
+            </p>
+            <p className="text-xs sm:text-sm text-slate-300">
+              {AUTHOR_PROFILE.institution}, {AUTHOR_PROFILE.location}
+            </p>
+          </div>
         </div>
       </section>
 
@@ -89,12 +87,12 @@ export const AboutAuthorPage: React.FC<AboutAuthorPageProps> = ({
           </ul>
         </section>
 
-        {/* 2. Research Interests & Memberships */}
+        {/* 2. Research Interests */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-3.5">
           <div className="flex items-center gap-2 border-b border-slate-200 pb-2.5">
             <Layers className="w-4 h-4 text-[#1b3f73]" />
             <h3 className="text-sm sm:text-base font-bold text-[#102a4c]">
-              Research Interests &amp; Memberships
+              Research Interests
             </h3>
           </div>
 
@@ -103,14 +101,6 @@ export const AboutAuthorPage: React.FC<AboutAuthorPageProps> = ({
             <li>Electronic circuit design, analog amplifiers, and small-signal modeling.</li>
             <li>Embedded systems, IoT, and machine learning applications.</li>
           </ul>
-
-          <div className="pt-2.5 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-            <Award className="w-4 h-4 text-[#1b3f73] mt-0.5 shrink-0" />
-            <span>
-              <strong className="text-slate-800">Memberships:</strong>{' '}
-              {AUTHOR_PROFILE.memberships.map((m) => m.acronym).join(', ')}
-            </span>
-          </div>
         </section>
 
         {/* 3. Teaching & Educational Contributions */}
@@ -123,8 +113,23 @@ export const AboutAuthorPage: React.FC<AboutAuthorPageProps> = ({
           </div>
 
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-            With over 17 years of undergraduate engineering teaching experience since 2007—including serving as Assistant Professor (2011–2018) and Associate Professor (2018–Present) in the Department of ECE at Kuppam Engineering College—{AUTHOR_PROFILE.name} has developed this Electronic Circuit Analysis (ECA) learning platform for B.Tech ECE students, bringing together visual prerequisites, step-by-step circuit derivations, structured four-level numerical problems, and topic-wise quizzes.
+            With over 17 years of undergraduate engineering teaching experience since 2007—including serving as Assistant Professor (2011–2018) and Associate Professor (2018–Present) in the Department of ECE at Kuppam Engineering College—{AUTHOR_PROFILE.name} has developed this Electronic Circuit Analysis (ECA) learning platform for B.Tech ECE students, bringing together visual prerequisites, step-by-step circuit derivations, structured four-level numerical problems, and topic-wise quizzes. He has also developed digital learning resources for Microprocessors and Microcontrollers.
           </p>
+
+          <div className="pt-3 border-t border-slate-100">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-500">
+              Authored Book
+            </div>
+            <div className="mt-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-xs sm:text-sm">
+              <span className="font-semibold text-[#102a4c]">
+                Hands-On with 8086 &amp; 8051: A Lab Manual for Microprocessors and Microcontrollers{' '}
+                <span className="font-normal text-slate-600">(2025)</span>
+              </span>
+              <span className="font-mono text-xs text-[#1b3f73] shrink-0">
+                ISBN: 978-93-344-2115-6
+              </span>
+            </div>
+          </div>
         </section>
       </div>
 
