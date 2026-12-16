@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
 
 interface Topic12DiffNonidealProps {
   onAskTutor: (prompt: string) => void;
@@ -914,7 +915,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  {selectedBlockSpec.title}
+                  {formatProseNotation(selectedBlockSpec.title, 't12-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
@@ -1089,7 +1090,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                 className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
               >
                 <div className="text-sm sm:text-base font-bold text-slate-900">
-                  Step {item.step} — {item.heading}
+                  Step {item.step} — {formatProseNotation(item.heading, `t12-h-${item.step}`)}
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
                   {item.bullets.map((pt) => (
@@ -1164,6 +1165,92 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                         />
                       </div>
                     </div>
+
+                    <DerivationBoard
+                      heading="Continuous Derivation — Input-Referred Offset Voltage (VOS) from Load Mismatch"
+                      subtitle="Referring the grounded-input DC output error VOD back to the differential input"
+                      steps={[
+                        {
+                          label: 'Definition of input-referred offset voltage',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="VOS = " />
+                              <Frac num={<Eq expr="VOD" />} den={<Eq expr="Ad" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Grounded-input test',
+                          supportNote: 'DC input required to zero the differential output error.',
+                        },
+                        {
+                          label: 'Substitute load-mismatch DC output error (MOS pair)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="VOS(RD) = " />
+                              <Frac num={<Eq expr="(ISS/2)·ΔRD" />} den={<Eq expr="gm·RD" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Drain-resistor mismatch',
+                          supportEquations: [
+                            <Eq key="a" expr="VOD = (ISS/2)·(RD + ΔRD) − (ISS/2)·RD" />,
+                            <Eq key="b" expr="Ad = gm·RD" />,
+                          ],
+                        },
+                        {
+                          label: 'Substitute MOS transconductance gm = ISS / VOV',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="VOS(RD) = " />
+                              <Frac num={<Eq expr="(ISS/2)·ΔRD" />} den={<Eq expr="(ISS/VOV)·RD" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
+                              <Eq expr=" · " />
+                              <Frac num={<Eq expr="ΔRD" />} den={<Eq expr="RD" />} />
+                            </span>
+                          ),
+                          supportTitle: 'MOS overdrive identity',
+                          supportEquations: [
+                            <span key="a" className="inline-flex items-center">
+                              <Eq expr="gm = " />
+                              <Frac compact num={<Eq expr="ISS" />} den={<Eq expr="VOV" />} />
+                            </span>,
+                          ],
+                        },
+                        {
+                          label: 'Compare with BJT load-mismatch offset (gm = IC / VT)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="VOS(RC) = " />
+                              <Frac num={<Eq expr="IC·ΔRC" />} den={<Eq expr="(IC/VT)·RC" />} />
+                              <Eq expr=" = VT · " />
+                              <Frac num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Why BJT offset is much smaller',
+                          supportNote: 'Smaller thermal voltage VT gives BJTs lower offset than MOSFETs.',
+                        },
+                      ]}
+                      finalLabel="Final Derived Expressions"
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="VOS(MOS, RD) = (" />
+                              <Frac compact num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
+                              <Eq expr=")·(" />
+                              <Frac compact num={<Eq expr="ΔRD" />} den={<Eq expr="RD" />} />
+                              <Eq expr=")" />
+                            </span>
+                          </EqBox>
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="VOS(BJT, RC) = VT·(" />
+                              <Frac compact num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
+                              <Eq expr=")" />
+                            </span>
+                          </EqBox>
+                        </>
+                      }
+                    />
                   </div>
                 )}
               </div>

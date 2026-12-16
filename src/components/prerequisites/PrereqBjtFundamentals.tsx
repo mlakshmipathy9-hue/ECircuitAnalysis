@@ -117,10 +117,10 @@ export const PrereqBjtFundamentals: React.FC = () => {
               {/* VCE bracket */}
               <path d="M 326 78 L 336 78 L 336 132 L 326 132" fill="none" stroke="#0369a1" strokeWidth="1.5" />
               <text x="342" y="84" fill="#0369a1" fontSize="10.5" fontWeight="700">+</text>
-              <text x="342" y="109" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VCE</text>
+              <text x="342" y="109" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VCE', 10.5)}</text>
               <text x="342" y="135" fill="#0369a1" fontSize="10.5" fontWeight="700">−</text>
               {/* VBE label */}
-              <text x="234" y="120" fill="#b91c1c" fontSize="10" fontWeight="700">+ VBE</text>
+              <text x="234" y="120" fill="#b91c1c" fontSize="10" fontWeight="700">+ {renderSvgNotation('VBE', 10)}</text>
               <text x="268" y="144" fill="#b91c1c" fontSize="10" fontWeight="700">−</text>
               <text x="292" y="188" textAnchor="middle" fill="#475569" fontSize="10" fontFamily="IBM Plex Mono, monospace">
                 Arrow OUT = NPN
@@ -167,9 +167,9 @@ export const PrereqBjtFundamentals: React.FC = () => {
               {/* VEC bracket */}
               <path d="M 326 78 L 336 78 L 336 132 L 326 132" fill="none" stroke="#0369a1" strokeWidth="1.5" />
               <text x="342" y="84" fill="#0369a1" fontSize="10.5" fontWeight="700">+</text>
-              <text x="342" y="109" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VEC</text>
+              <text x="342" y="109" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VEC', 10.5)}</text>
               <text x="342" y="135" fill="#0369a1" fontSize="10.5" fontWeight="700">−</text>
-              <text x="230" y="76" fill="#b91c1c" fontSize="10" fontWeight="700">+ VEB</text>
+              <text x="230" y="76" fill="#b91c1c" fontSize="10" fontWeight="700">+ {renderSvgNotation('VEB', 10)}</text>
               <text x="236" y="122" fill="#b91c1c" fontSize="10" fontWeight="700">−</text>
               <text x="292" y="188" textAnchor="middle" fill="#475569" fontSize="10" fontFamily="IBM Plex Mono, monospace">
                 Arrow IN = PNP
@@ -235,19 +235,19 @@ export const PrereqBjtFundamentals: React.FC = () => {
             <line x1="94" y1="98" x2="140" y2="98" stroke="#0369a1" strokeWidth="2.2" />
             <polygon points="122,93 134,98 122,103" fill="#0369a1" />
             <text x="90" y="92" textAnchor="end" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              IB = {ibUa} µA
+              {renderSvgNotation('IB', 10.5)} = {ibUa} µA
             </text>
             {/* IC arrow into collector */}
             <line x1="180" y1="40" x2="180" y2="74" stroke="#b91c1c" strokeWidth="2.2" />
             <polygon points="175,58 185,58 180,68" fill="#b91c1c" />
             <text x="192" y="58" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              IC = {icMa.toFixed(2)} mA
+              {renderSvgNotation('IC', 10.5)} = {icMa.toFixed(2)} mA
             </text>
             {/* IE arrow out of emitter */}
             <line x1="180" y1="122" x2="180" y2="164" stroke="#047857" strokeWidth="2.2" />
             <polygon points="175,146 185,146 180,156" fill="#047857" />
             <text x="192" y="152" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              IE = {ieMa.toFixed(2)} mA
+              {renderSvgNotation('IE', 10.5)} = {ieMa.toFixed(2)} mA
             </text>
 
             {/* PNP side */}
@@ -260,19 +260,19 @@ export const PrereqBjtFundamentals: React.FC = () => {
             <line x1="438" y1="98" x2="484" y2="98" stroke="#0369a1" strokeWidth="2.2" />
             <polygon points="462,93 450,98 462,103" fill="#0369a1" />
             <text x="434" y="92" textAnchor="end" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              IB = {ibUa} µA
+              {renderSvgNotation('IB', 10.5)} = {ibUa} µA
             </text>
             {/* IE arrow INTO emitter (top) */}
             <line x1="524" y1="40" x2="524" y2="74" stroke="#047857" strokeWidth="2.2" />
             <polygon points="519,58 529,58 524,68" fill="#047857" />
             <text x="536" y="58" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              IE = {ieMa.toFixed(2)} mA
+              {renderSvgNotation('IE', 10.5)} = {ieMa.toFixed(2)} mA
             </text>
             {/* IC arrow OUT of collector (bottom) */}
             <line x1="524" y1="122" x2="524" y2="164" stroke="#b91c1c" strokeWidth="2.2" />
             <polygon points="519,146 529,146 524,156" fill="#b91c1c" />
             <text x="536" y="152" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              IC = {icMa.toFixed(2)} mA
+              {renderSvgNotation('IC', 10.5)} = {icMa.toFixed(2)} mA
             </text>
           </svg>
         </FigureBox>
@@ -318,7 +318,7 @@ export const PrereqBjtFundamentals: React.FC = () => {
                 <td className="px-3.5 py-2.5 text-rose-700 font-semibold">Reverse Biased</td>
                 <td className="px-3.5 py-2.5 text-rose-700 font-semibold">Reverse Biased</td>
                 <td className="px-3.5 py-2.5"><MathFormula formula="VBE < 0.5 V,  IB = 0,  IC ≈ 0,  VCE ≈ VCC" /></td>
-                <td className="px-3.5 py-2.5 text-slate-600">Open switch; clipping boundary on positive VCE swing</td>
+                <td className="px-3.5 py-2.5 text-slate-600">Open switch; clipping boundary on positive <MathFormula formula="VCE" /> swing</td>
               </tr>
               <tr className={activeRegionView === 'active' ? 'bg-emerald-50/70' : ''}>
                 <td className="px-3.5 py-2.5 font-bold text-emerald-900">Forward-Active</td>
@@ -332,7 +332,7 @@ export const PrereqBjtFundamentals: React.FC = () => {
                 <td className="px-3.5 py-2.5 text-emerald-700 font-semibold">Forward Biased</td>
                 <td className="px-3.5 py-2.5 text-emerald-700 font-semibold">Forward Biased</td>
                 <td className="px-3.5 py-2.5"><MathFormula formula="VBE ≈ 0.7 V,  VCE(sat) ≈ 0.2 V,  IC < β·IB" /></td>
-                <td className="px-3.5 py-2.5 text-slate-600">Closed switch; clipping boundary on negative VCE swing</td>
+                <td className="px-3.5 py-2.5 text-slate-600">Closed switch; clipping boundary on negative <MathFormula formula="VCE" /> swing</td>
               </tr>
             </tbody>
           </table>

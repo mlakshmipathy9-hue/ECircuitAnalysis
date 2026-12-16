@@ -7,7 +7,7 @@ export interface AuthorQualification {
   degree: string;
   specialization?: string;
   institution: string;
-  year: string;
+  year?: string;
 }
 
 export interface AuthorExperience {
@@ -111,20 +111,17 @@ export const AUTHOR_PROFILE: AuthorProfile = {
     {
       degree: 'Doctor of Philosophy (Ph.D.)',
       institution: 'Visvesvaraya Technological University, Belagavi, Karnataka',
-      year: '2025',
     },
     {
       degree: 'Master of Technology (M.Tech)',
       specialization: 'Electronic Design and Technology',
       institution: 'National Institute of Technology Calicut (NIT Calicut), Kerala',
-      year: '2011',
     },
     {
       degree: 'Bachelor of Technology (B.Tech)',
       specialization: 'Electronics and Communication Engineering (ECE)',
       institution:
-        'Sree Vidhyaniketan Engineering College, Tirupati, Andhra Pradesh',
-      year: '2007',
+        'Sree Vidyaniketan Engineering College, Tirupati, Andhra Pradesh',
     },
   ],
   experience: [

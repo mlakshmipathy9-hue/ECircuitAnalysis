@@ -5,6 +5,7 @@ import { PrereqBjtFundamentals } from './prerequisites/PrereqBjtFundamentals';
 import { PrereqBjtBiasing } from './prerequisites/PrereqBjtBiasing';
 import { PrereqAmplifierAnalysis } from './prerequisites/PrereqAmplifierAnalysis';
 import { PrereqBjtModels } from './prerequisites/PrereqBjtModels';
+import { RichMathText } from './MathFormula';
 
 export type PrereqModuleId =
   | 'network'
@@ -54,7 +55,7 @@ export const PREREQ_MODULES: PrereqModuleMeta[] = [
       { code: '2.1', title: 'NPN and PNP Transistor Structures, Symbols & Terminals' },
       { code: '2.2', title: 'BJT Current Relationships & Current-Flow Diagrams' },
       { code: '2.3', title: 'Operating Regions: Cutoff, Forward-Active & Saturation' },
-      { code: '2.4', title: 'Input (IB–VBE) and Output (IC–VCE) Characteristic Curves' },
+      { code: '2.4', title: 'Input (IB–VBE) and Output (`IC`–VCE) Characteristic Curves' },
     ],
   },
   {
@@ -256,7 +257,7 @@ export const PrerequisitesView: React.FC<PrerequisitesViewProps> = ({
                           <span className="font-mono font-semibold text-[#1b3f73] shrink-0">
                             {sub.code}
                           </span>
-                          <span className="leading-snug">{sub.title}</span>
+                          <span className="leading-snug"><RichMathText text={sub.title} inline /></span>
                         </button>
                       </li>
                     ))}

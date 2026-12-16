@@ -4,8 +4,9 @@ import {
   Layers,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
-import { Topic5Derivations } from './Topic5Derivations';
+import { MathFormula, RichMathText, formatEngineeringNotation, renderSvgNotation } from './MathFormula';
+import { Topic5Derivations, PrimaryAnalysisId } from './Topic5Derivations';
+import { GuidedLabHost } from './guided-lab/GuidedLabHost';
 
 interface Topic5RcCoupledBjtProps {
   onAskTutor: (prompt: string) => void;
@@ -33,7 +34,7 @@ const COMPONENT_SPECS: ComponentSpec[] = [
     ],
     acRole: [
       'Appear in parallel with the base (`R1 ∥ R2 ∥ rπ`).',
-      'Help determine the stage’s AC input resistance `Ri`.',
+      'Help determine the stage’s AC input resistance `Rin`.',
     ],
     ifRemoved: [
       'Remove `R1` → base current stops (`Q1` cuts off).',
@@ -50,7 +51,7 @@ const COMPONENT_SPECS: ComponentSpec[] = [
     ],
     acRole: [
       'Converts AC collector current (`gm · vπ`) into output voltage `vo`.',
-      'Sets the stage’s AC output resistance (`Ro ≈ RC`).',
+      'Sets the stage’s AC output resistance (`Rout ≈ RC`).',
     ],
     ifRemoved: [
       'Shorted `RC` → collector stays at `+VCC` (`vo = 0`, zero gain).',
@@ -67,7 +68,7 @@ const COMPONENT_SPECS: ComponentSpec[] = [
     ],
     acRole: [
       'Shorted out for midband AC when `CE` is connected.',
-      'If unbypassed, lowers voltage gain but raises `Ri` and linearity.',
+      'If unbypassed, lowers voltage gain but raises `Rin` and linearity.',
     ],
     ifRemoved: [
       'Thermal bias stabilization is lost.',
@@ -178,24 +179,31 @@ const FullRcBjtSchematicSvg: React.FC<{
       <line x1="322" y1="299" x2="338" y2="299" stroke="#334155" strokeWidth="1.8" />
       <line x1="327" y1="304" x2="333" y2="304" stroke="#334155" strokeWidth="1.6" />
 
-      {/* Input Signal vi */}
-      <circle cx="56" cy="156" r="16" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
-      <path d="M 47 156 Q 51.5 148 56 156 T 65 156" fill="none" stroke="#4f46e5" strokeWidth="1.8" />
-      <line x1="56" y1="172" x2="56" y2="282" stroke="#334155" strokeWidth="1.6" />
-      <text x="56" y="132" textAnchor="middle" fill="#4f46e5" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vi', 11.5)}
+      {/* Input Signal vs & Source Resistor RS */}
+      <circle cx="52" cy="156" r="16" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
+      <path d="M 43 156 Q 47.5 148 52 156 T 61 156" fill="none" stroke="#4f46e5" strokeWidth="1.8" />
+      <line x1="52" y1="172" x2="52" y2="282" stroke="#334155" strokeWidth="1.6" />
+      <text x="52" y="132" textAnchor="middle" fill="#4f46e5" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vs', 11.5)}
+      </text>
+
+      {/* Source Resistor RS */}
+      <line x1="68" y1="156" x2="82" y2="156" stroke="#334155" strokeWidth="1.8" />
+      <rect x="82" y="147" width="32" height="18" rx="3" fill="#ffffff" stroke="#334155" strokeWidth="1.8" />
+      <text x="98" y="139" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RS', 11)}
       </text>
 
       {/* Input Coupling Capacitor CC1 (Clickable) */}
       <g className="cursor-pointer" onClick={() => onSelectPart('cc')}>
         {isHi('cc') && (
-          <rect x="92" y="130" width="56" height="52" rx="8" fill="#eef2ff" stroke="#6366f1" strokeWidth="1.4" strokeDasharray="4 3" />
+          <rect x="122" y="130" width="52" height="52" rx="8" fill="#eef2ff" stroke="#6366f1" strokeWidth="1.4" strokeDasharray="4 3" />
         )}
-        <line x1="72" y1="156" x2="112" y2="156" stroke={strokeFor('cc')} strokeWidth={weightFor('cc')} />
-        <line x1="112" y1="140" x2="112" y2="172" stroke={strokeFor('cc', '#0284c7')} strokeWidth="3.2" />
-        <line x1="124" y1="140" x2="124" y2="172" stroke={strokeFor('cc', '#0284c7')} strokeWidth="3.2" />
-        <line x1="124" y1="156" x2="196" y2="156" stroke={strokeFor('cc')} strokeWidth={weightFor('cc')} />
-        <text x="118" y="126" textAnchor="middle" fill={strokeFor('cc', '#0369a1')} fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <line x1="114" y1="156" x2="140" y2="156" stroke={strokeFor('cc')} strokeWidth={weightFor('cc')} />
+        <line x1="140" y1="140" x2="140" y2="172" stroke={strokeFor('cc', '#0284c7')} strokeWidth="3.2" />
+        <line x1="152" y1="140" x2="152" y2="172" stroke={strokeFor('cc', '#0284c7')} strokeWidth="3.2" />
+        <line x1="152" y1="156" x2="196" y2="156" stroke={strokeFor('cc')} strokeWidth={weightFor('cc')} />
+        <text x="146" y="126" textAnchor="middle" fill={strokeFor('cc', '#0369a1')} fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('CC1', 11)}
         </text>
       </g>
@@ -457,6 +465,9 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
   // Step 01: Selected component inspector
   const [selectedPart, setSelectedPart] = useState<ComponentPartId>('bias');
 
+  // Active primary tab in Step 02 (1. DC Analysis | 2. AC Analysis | 3. Laboratory Exercise)
+  const [analysisMode, setAnalysisMode] = useState<PrimaryAnalysisId>('dc');
+
   // Step 03: Interactive RC-Coupled BJT Design & Frequency Response Lab
   const [icqMa, setIcqMa] = useState<number>(1.3); // mA -> gm = 50 mA/V at VT = 26 mV
   const [rcKohm, setRcKohm] = useState<number>(4.7); // kΩ
@@ -622,7 +633,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
                     : 'bg-white text-slate-700 border-slate-300 hover:border-[#1b3f73] hover:bg-[#eef3f9]'
                 }`}
               >
-                {comp.shortLabel}
+                {formatEngineeringNotation(comp.shortLabel, `comp-btn-${comp.id}`)}
               </button>
             ))}
           </div>
@@ -758,11 +769,53 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       {/* ====================================================================
        * STEP 02: DC ANALYSIS & AC ANALYSIS (STEP-BY-STEP DERIVATIONS)
        * ==================================================================*/}
-      <Topic5Derivations requestedMode={null} />
+      <Topic5Derivations
+        requestedMode={null}
+        onPrimaryModeChange={setAnalysisMode}
+      />
 
       {/* ====================================================================
        * STEP 03: INTERACTIVE DESIGN & 3-REGION FREQUENCY RESPONSE BENCH
+       * Appears only when primary tab "3. Laboratory Exercise" is active.
+       * Kept mounted with hidden toggle so student readings & progress persist
+       * when switching back to DC/AC Analysis to review equations.
        * ==================================================================*/}
+      <div className={analysisMode === 'lab' ? 'block' : 'hidden'}>
+      <GuidedLabHost
+        topicId="1.5"
+        liveReadings={{
+          avMag: lab.avMag,
+          avDb: lab.avDb,
+          gmMaPerV: lab.gmMaPerV,
+          rpiKohm: lab.rpiKohm,
+          riKohm: lab.riKohm,
+          roKohm: lab.roKohm,
+          fLHz: lab.fLHz,
+          fHHz: lab.fHHz,
+          bwHz: Math.max(0, lab.fHHz - lab.fLHz),
+          cMillerPf: lab.cMillerPf,
+        }}
+        liveParams={{
+          icqMa,
+          rcKohm,
+          rlKohm,
+          cc1Uf,
+          ceBypassed,
+        }}
+        circuitDiagramNode={
+          <FullRcBjtSchematicSvg
+            selectedPart={selectedPart}
+            onSelectPart={setSelectedPart}
+          />
+        }
+        onResetToInitial={() => {
+          setIcqMa(1.3);
+          setRcKohm(4.7);
+          setRlKohm(4.7);
+          setCc1Uf(4.7);
+          setCeBypassed(true);
+        }}
+      >
       <section id="t15-step3" className="bg-white rounded border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
@@ -777,7 +830,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
 
         <div className="p-5 sm:p-6 space-y-4">
           {/* Compact Live Readout KPI Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-5 gap-2.5">
             <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-indigo-700 uppercase">
                 Midband Gain <MathFormula formula="|Avmid|" className="normal-case text-indigo-700" />
@@ -804,13 +857,13 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
 
             <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">
-                Impedances (<MathFormula formula="Ri, Ro" className="normal-case text-slate-600" />)
+                Impedances (<MathFormula formula="Rin, Rout" className="normal-case text-slate-600" />)
               </div>
               <div className="mt-0.5 text-base font-bold font-mono text-slate-900 tabular-nums">
                 {lab.riKohm.toFixed(2)} kΩ
               </div>
               <div className="text-[11px] font-mono text-slate-600">
-                <MathFormula formula="Ro" /> ≈ {lab.roKohm.toFixed(1)} kΩ
+                <MathFormula formula="Rout" /> ≈ {lab.roKohm.toFixed(1)} kΩ
               </div>
             </div>
 
@@ -969,7 +1022,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
                   <label htmlFor="t15-icq">DC Bias Current <MathFormula formula="IC" /></label>
@@ -1067,6 +1120,8 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
           </div>
         </div>
       </section>
+      </GuidedLabHost>
+      </div>
     </div>
   );
 };

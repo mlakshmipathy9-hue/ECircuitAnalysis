@@ -113,6 +113,10 @@ main .font-mono {
   max-width: 100%;
 }
 
+.projector-canvas .katex svg {
+  max-width: none;
+}
+
 /* University navy top bar */
 .bg-blueprint-dark {
   background-color: #102a4c;
@@ -173,3 +177,24 @@ input[type="range"].eca-slider-emerald::-webkit-slider-thumb:hover {
 input[type="range"].eca-slider-emerald::-moz-range-thumb {
   background: #0f766e;
 }
+
+/* Clean print / Save-to-PDF layout for Guided Laboratory Experiment Records */
+@media print {
+  body.guided-lab-print-active header,
+  body.guided-lab-print-active nav,
+  body.guided-lab-print-active footer,
+  body.guided-lab-print-active .no-print {
+    display: none !important;
+  }
+
+  body.guided-lab-print-active {
+    background: #ffffff !important;
+  }
+
+  body.guided-lab-print-active .guided-lab-printable-record {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
+

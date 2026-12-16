@@ -247,7 +247,7 @@ export const PrereqBjtBiasing: React.FC = () => {
           {equivView === 'dc' ? (
             <svg viewBox="0 0 540 220" className="w-full max-w-2xl h-auto" role="img" aria-label="DC equivalent circuit with open capacitors">
               {/* Open CC1 indicator */}
-              <text x="64" y="100" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CC1 Open</text>
+              <text x="64" y="100" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CC1', 10)} Open</text>
               <line x1="36" y1="112" x2="80" y2="112" stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray="4 3" />
               <line x1="94" y1="112" x2="156" y2="112" stroke="#1e293b" strokeWidth="2" />
               <text x="87" y="116" textAnchor="middle" fill="#b91c1c" fontSize="13" fontWeight="700">×</text>
@@ -255,7 +255,7 @@ export const PrereqBjtBiasing: React.FC = () => {
               {/* +VCC rail */}
               <line x1="140" y1="24" x2="360" y2="24" stroke="#102a4c" strokeWidth="2.4" />
               <text x="250" y="15" textAnchor="middle" fill="#102a4c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                +VCC = {vcc} V
+                +{renderSvgNotation('VCC', 11.5)} = {vcc} V
               </text>
 
               {/* R1, R2 */}
@@ -290,16 +290,16 @@ export const PrereqBjtBiasing: React.FC = () => {
               <line x1="322" y1="88" x2="418" y2="88" stroke="#1e293b" strokeWidth="1.8" />
               <text x="428" y="92" textAnchor="middle" fill="#b91c1c" fontSize="13" fontWeight="700">×</text>
               <line x1="438" y1="88" x2="486" y2="88" stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray="4 3" />
-              <text x="454" y="76" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CC2 Open (RL off)</text>
+              <text x="454" y="76" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CC2', 10)} Open ({renderSvgNotation('RL', 10)} off)</text>
 
-              <text x="430" y="168" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CE Open (RE active)</text>
+              <text x="430" y="168" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CE', 10)} Open ({renderSvgNotation('RE', 10)} active)</text>
             </svg>
           ) : (
             <svg viewBox="0 0 540 225" className="w-full max-w-2xl h-auto" role="img" aria-label="Thevenin DC equivalent circuit with KVL loops">
               {/* +VCC top */}
               <line x1="316" y1="24" x2="372" y2="24" stroke="#102a4c" strokeWidth="2.4" />
               <text x="344" y="15" textAnchor="middle" fill="#102a4c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                +VCC = {vcc} V
+                +{renderSvgNotation('VCC', 11.5)} = {vcc} V
               </text>
 
               {/* VTh & RTh input loop */}

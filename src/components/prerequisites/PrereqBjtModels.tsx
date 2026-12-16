@@ -105,7 +105,7 @@ export const PrereqBjtModels: React.FC = () => {
               {/* Battery VBE(on) */}
               <line x1="116" y1="104" x2="140" y2="104" stroke="#102a4c" strokeWidth="2.6" />
               <line x1="122" y1="111" x2="134" y2="111" stroke="#102a4c" strokeWidth="2.2" />
-              <text x="145" y="111" fill="#102a4c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VBE(on)</text>
+              <text x="145" y="111" fill="#102a4c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VBE(on)', 9.5)}</text>
               <line x1="128" y1="111" x2="128" y2="158" stroke="#1e293b" strokeWidth="2" />
               <line x1="128" y1="158" x2="188" y2="158" stroke="#1e293b" strokeWidth="2" />
               <text x="158" y="176" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700">E</text>
@@ -116,15 +116,15 @@ export const PrereqBjtModels: React.FC = () => {
               {/* Right: PWL graph */}
               <line x1="232" y1="164" x2="364" y2="164" stroke="#334155" strokeWidth="1.8" />
               <line x1="232" y1="164" x2="232" y2="28" stroke="#334155" strokeWidth="1.8" />
-              <text x="364" y="180" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VBE</text>
-              <text x="238" y="34" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">IB</text>
+              <text x="364" y="180" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VBE', 10)}</text>
+              <text x="238" y="34" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IB', 10)}</text>
               {/* True exponential dashed */}
               <path d="M 232 163 C 278 163, 294 158, 308 130 C 320 105, 330 68, 338 34" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
               {/* Piecewise linear bold */}
               <polyline points="232,164 298,164 344,36" fill="none" stroke="#0369a1" strokeWidth="2.6" />
               <circle cx="298" cy="164" r="3.5" fill="#b91c1c" />
               <text x="298" y="178" textAnchor="middle" fill="#b91c1c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">0.7V</text>
-              <text x="348" y="88" textAnchor="end" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Slope=1/rD</text>
+              <text x="348" y="88" textAnchor="end" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Slope=1/{renderSvgNotation('rD', 9.5)}</text>
             </svg>
           </FigureBox>
         </div>
@@ -604,11 +604,11 @@ export const PrereqBjtModels: React.FC = () => {
                 <line x1="46" y1="122" x2="232" y2="122" stroke="#94a3b8" strokeWidth="1.3" strokeDasharray="3 3" />
                 <circle cx="232" cy="122" r="5" fill="#4338ca" stroke="#ffffff" strokeWidth="1.8" />
 
-                <text x="232" y="216" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VBEQ</text>
-                <text x="40" y="126" textAnchor="end" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">ICQ</text>
+                <text x="232" y="216" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VBEQ', 10)}</text>
+                <text x="40" y="126" textAnchor="end" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('ICQ', 10)}</text>
                 <text x="120" y="72" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Large-Signal Curve</text>
                 <text x="272" y="124" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q-Point</text>
-                <text x="272" y="138" fill="#4338ca" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">Tangent = gm</text>
+                <text x="272" y="138" fill="#4338ca" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">Tangent = {renderSvgNotation('gm', 9.5)}</text>
               </svg>
             </FigureBox>
           </div>

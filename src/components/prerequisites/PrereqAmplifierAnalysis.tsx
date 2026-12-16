@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MathFormula, renderSvgNotation } from '../MathFormula';
+import { MathFormula, formatProseNotation, renderSvgNotation } from '../MathFormula';
 import {
   EquationGrid,
   FigureBox,
@@ -161,7 +161,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
             caption="Input at Base, output at Collector, Emitter common. Provides high voltage gain, high current gain, and 180° phase inversion."
           >
             <svg viewBox="0 0 240 195" className="w-full h-auto" role="img" aria-label="Common-Emitter AC circuit">
-              <text x="142" y="18" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+              <text x="142" y="18" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('VCC', 10.5)}</text>
               <line x1="142" y1="24" x2="142" y2="38" stroke="#1e293b" strokeWidth="2" />
               <SvgResistorV x={142} cy={62} label="RC" labelSide="left" />
               <line x1="142" y1="86" x2="142" y2="92" stroke="#1e293b" strokeWidth="2" />
@@ -172,13 +172,13 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               {/* Input at Base */}
               <line x1="46" y1="116" x2="106" y2="116" stroke="#0369a1" strokeWidth="2" />
               <circle cx="44" cy="116" r="3.5" fill="#ffffff" stroke="#0369a1" strokeWidth="2" />
-              <text x="36" y="120" textAnchor="end" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vi</text>
+              <text x="36" y="120" textAnchor="end" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vi', 11)}</text>
 
               {/* Output at Collector */}
               <line x1="142" y1="90" x2="202" y2="90" stroke="#b91c1c" strokeWidth="2" />
               <SvgNodeDot x={142} y={90} color="#b91c1c" />
               <circle cx="204" cy="90" r="3.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2" />
-              <text x="212" y="94" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vo</text>
+              <text x="212" y="94" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vo', 11)}</text>
             </svg>
           </FigureBox>
 
@@ -189,7 +189,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
             caption="Input at Emitter, output at Collector, Base at AC ground. Offers low input resistance, high voltage gain, non-inverting output, and wide high-frequency bandwidth."
           >
             <svg viewBox="0 0 240 195" className="w-full h-auto" role="img" aria-label="Common-Base AC circuit">
-              <text x="142" y="18" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+              <text x="142" y="18" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('VCC', 10.5)}</text>
               <line x1="142" y1="24" x2="142" y2="38" stroke="#1e293b" strokeWidth="2" />
               <SvgResistorV x={142} cy={62} label="RC" labelSide="left" />
               <line x1="142" y1="86" x2="142" y2="92" stroke="#1e293b" strokeWidth="2" />
@@ -204,13 +204,13 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               <line x1="142" y1="140" x2="142" y2="164" stroke="#0369a1" strokeWidth="2" />
               <line x1="142" y1="154" x2="196" y2="154" stroke="#0369a1" strokeWidth="2" />
               <circle cx="198" cy="154" r="3.5" fill="#ffffff" stroke="#0369a1" strokeWidth="2" />
-              <text x="206" y="158" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vi</text>
+              <text x="206" y="158" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vi', 11)}</text>
 
               {/* Output at Collector */}
               <line x1="142" y1="90" x2="202" y2="90" stroke="#b91c1c" strokeWidth="2" />
               <SvgNodeDot x={142} y={90} color="#b91c1c" />
               <circle cx="204" cy="90" r="3.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2" />
-              <text x="212" y="94" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vo</text>
+              <text x="212" y="94" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vo', 11)}</text>
             </svg>
           </FigureBox>
 
@@ -221,7 +221,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
             caption="Input at Base, output at Emitter, Collector tied to VCC (AC ground). Provides high input resistance, low output resistance, unity voltage gain, and 0° phase shift—ideal as a buffer."
           >
             <svg viewBox="0 0 240 195" className="w-full h-auto" role="img" aria-label="Common-Collector emitter follower circuit">
-              <text x="142" y="22" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC (AC GND)</text>
+              <text x="142" y="22" textAnchor="middle" fill="#102a4c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('VCC', 10.5)} (AC GND)</text>
               <line x1="142" y1="30" x2="142" y2="62" stroke="#1e293b" strokeWidth="2" />
               <SvgBjtNpn cx={130} cy={86} />
               <line x1="142" y1="110" x2="142" y2="122" stroke="#1e293b" strokeWidth="2" />
@@ -232,13 +232,13 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               {/* Input at Base */}
               <line x1="46" y1="86" x2="106" y2="86" stroke="#0369a1" strokeWidth="2" />
               <circle cx="44" cy="86" r="3.5" fill="#ffffff" stroke="#0369a1" strokeWidth="2" />
-              <text x="36" y="90" textAnchor="end" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vi</text>
+              <text x="36" y="90" textAnchor="end" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vi', 11)}</text>
 
               {/* Output at Emitter */}
               <line x1="142" y1="116" x2="202" y2="116" stroke="#b91c1c" strokeWidth="2" />
               <SvgNodeDot x={142} y={116} color="#b91c1c" />
               <circle cx="204" cy="116" r="3.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2" />
-              <text x="212" y="120" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vo</text>
+              <text x="212" y="120" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vo', 11)}</text>
             </svg>
           </FigureBox>
         </div>
@@ -259,23 +259,23 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               <tr>
                 <td className="px-3.5 py-2 font-bold text-[#102a4c]">Common-Emitter (CE)</td>
                 <td className="px-3.5 py-2">High (inverting)</td>
-                <td className="px-3.5 py-2">High (~β)</td>
+                <td className="px-3.5 py-2">High (~<MathFormula formula="β" />)</td>
                 <td className="px-3.5 py-2">Moderate (~1–5 kΩ)</td>
-                <td className="px-3.5 py-2">Moderate (~RC)</td>
+                <td className="px-3.5 py-2">Moderate (~<MathFormula formula="RC" />)</td>
                 <td className="px-3.5 py-2 font-mono font-bold text-rose-700">180°</td>
               </tr>
               <tr>
                 <td className="px-3.5 py-2 font-bold text-[#102a4c]">Common-Base (CB)</td>
                 <td className="px-3.5 py-2">High (non-inverting)</td>
-                <td className="px-3.5 py-2">≈ 1 (α)</td>
-                <td className="px-3.5 py-2">Very Low (~re)</td>
-                <td className="px-3.5 py-2">High (~RC)</td>
+                <td className="px-3.5 py-2">≈ 1 (<MathFormula formula="α" />)</td>
+                <td className="px-3.5 py-2">Very Low (~<MathFormula formula="re" />)</td>
+                <td className="px-3.5 py-2">High (~<MathFormula formula="RC" />)</td>
                 <td className="px-3.5 py-2 font-mono font-bold text-emerald-700">0°</td>
               </tr>
               <tr>
                 <td className="px-3.5 py-2 font-bold text-[#102a4c]">Common-Collector (CC)</td>
                 <td className="px-3.5 py-2">≈ 1 (buffer)</td>
-                <td className="px-3.5 py-2">High (~β+1)</td>
+                <td className="px-3.5 py-2">High (~<MathFormula formula="β + 1" />)</td>
                 <td className="px-3.5 py-2">Very High</td>
                 <td className="px-3.5 py-2">Very Low</td>
                 <td className="px-3.5 py-2 font-mono font-bold text-emerald-700">0°</td>
@@ -307,7 +307,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
-              {tab.label}
+              {formatProseNotation(tab.label, `rc-tab-${tab.id}`)}
             </button>
           ))}
         </div>
@@ -335,7 +335,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               {/* +VCC rail */}
               <line x1="210" y1="22" x2="392" y2="22" stroke="#102a4c" strokeWidth="2.4" />
               <circle cx="300" cy="22" r="3.5" fill="#102a4c" />
-              <text x="300" y="14" textAnchor="middle" fill="#102a4c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+              <text x="300" y="14" textAnchor="middle" fill="#102a4c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('VCC', 11.5)}</text>
 
               {/* Input source + CC1 */}
               <line x1="60" y1="122" x2="108" y2="122" stroke="#1e293b" strokeWidth="2" />
@@ -383,21 +383,21 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               <line x1="554" y1="184" x2="554" y2="214" stroke="#1e293b" strokeWidth="2" />
               <SvgGround x={554} y={214} />
               <circle cx="554" cy="94" r="3.5" fill="#b91c1c" />
-              <text x="570" y="98" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vo</text>
+              <text x="570" y="98" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vo', 11.5)}</text>
             </svg>
           )}
 
           {rcStageMode === 'dc' && (
             <svg viewBox="0 0 640 245" className="w-full max-w-3xl h-auto" role="img" aria-label="DC equivalent of RC-coupled CE amplifier">
               <line x1="210" y1="22" x2="392" y2="22" stroke="#102a4c" strokeWidth="2.4" />
-              <text x="300" y="14" textAnchor="middle" fill="#102a4c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC (DC Active)</text>
+              <text x="300" y="14" textAnchor="middle" fill="#102a4c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('VCC', 11.5)} (DC Active)</text>
 
               {/* Disconnected input */}
               <line x1="60" y1="122" x2="112" y2="122" stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray="4 3" />
-              <text x="126" y="114" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CC1 Open</text>
+              <text x="126" y="114" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CC1', 10)} Open</text>
               <text x="126" y="128" textAnchor="middle" fill="#b91c1c" fontSize="14" fontWeight="700">×</text>
               <line x1="142" y1="122" x2="296" y2="122" stroke="#1e293b" strokeWidth="2" />
-              <text x="64" y="142" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">vs = 0</text>
+              <text x="64" y="142" textAnchor="middle" fill="#94a3b8" fontSize="10" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vs', 10)} = 0</text>
 
               {/* R1 & R2 */}
               <line x1="226" y1="22" x2="226" y2="48" stroke="#1e293b" strokeWidth="2" />
@@ -419,11 +419,11 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               <SvgGround x={332} y={214} />
 
               {/* Open CE & CC2 notes */}
-              <text x="442" y="176" textAnchor="middle" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CE Open (RE stays in DC)</text>
+              <text x="442" y="176" textAnchor="middle" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CE', 10.5)} Open ({renderSvgNotation('RE', 10.5)} stays in DC)</text>
               <line x1="332" y1="94" x2="446" y2="94" stroke="#1e293b" strokeWidth="1.8" />
               <text x="462" y="99" textAnchor="middle" fill="#b91c1c" fontSize="14" fontWeight="700">×</text>
               <line x1="478" y1="94" x2="546" y2="94" stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray="4 3" />
-              <text x="498" y="80" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CC2 Open (RL removed)</text>
+              <text x="498" y="80" textAnchor="middle" fill="#b91c1c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CC2', 10)} Open ({renderSvgNotation('RL', 10)} removed)</text>
             </svg>
           )}
 
@@ -431,7 +431,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
             <svg viewBox="0 0 640 245" className="w-full max-w-3xl h-auto" role="img" aria-label="Midband AC equivalent of RC-coupled CE amplifier">
               {/* Input vs straight into Base (CC1 shorted) */}
               <line x1="60" y1="106" x2="296" y2="106" stroke="#0369a1" strokeWidth="2.2" />
-              <text x="124" y="96" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CC1 Shorted</text>
+              <text x="124" y="96" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CC1', 9.5)} Shorted</text>
               <line x1="60" y1="106" x2="60" y2="132" stroke="#1e293b" strokeWidth="2" />
               <SvgVoltageSource cx={60} cy={148} ac label="vs" />
               <line x1="60" y1="164" x2="60" y2="202" stroke="#1e293b" strokeWidth="2" />
@@ -448,13 +448,13 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               <SvgBjtNpn cx={320} cy={106} label="Q1" />
               <line x1="332" y1="130" x2="332" y2="202" stroke="#047857" strokeWidth="2.2" />
               <SvgGround x={332} y={202} color="#047857" />
-              <text x="342" y="168" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CE shorts RE</text>
+              <text x="342" y="168" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CE', 9.8)} shorts {renderSvgNotation('RE', 9.8)}</text>
               <text x="342" y="180" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">to AC Ground</text>
 
               {/* Collector rail to RC (to AC GND) and RL (to AC GND) */}
               <line x1="332" y1="82" x2="332" y2="62" stroke="#1e293b" strokeWidth="2" />
               <line x1="332" y1="62" x2="544" y2="62" stroke="#1e293b" strokeWidth="2" />
-              <text x="415" y="52" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CC2 Shorted · +VCC → AC GND</text>
+              <text x="415" y="52" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('CC2', 9.5)} Shorted · +{renderSvgNotation('VCC', 9.5)} → AC GND</text>
 
               <line x1="454" y1="62" x2="454" y2="112" stroke="#1e293b" strokeWidth="2" />
               <SvgResistorV x={454} cy={136} label="RC" labelSide="left" />
@@ -467,7 +467,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               <line x1="544" y1="160" x2="544" y2="202" stroke="#b91c1c" strokeWidth="2" />
               <SvgGround x={544} y={202} color="#b91c1c" />
               <circle cx="544" cy="62" r="3.5" fill="#b91c1c" />
-              <text x="560" y="66" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vo</text>
+              <text x="560" y="66" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vo', 11.5)}</text>
             </svg>
           )}
         </FigureBox>
@@ -642,7 +642,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               Frequency f (log scale)
             </text>
             <text x="64" y="30" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              |Av| (dB)
+              |{renderSvgNotation('Av', 10.5)}| (dB)
             </text>
 
             {/* -3 dB dashed horizontal reference */}
@@ -658,13 +658,13 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
             <line x1={mapFreqX(fLHz)} y1={mapDbY(avMidDb - 3)} x2={mapFreqX(fLHz)} y2="206" stroke="#0369a1" strokeWidth="1.4" strokeDasharray="3 3" />
             <circle cx={mapFreqX(fLHz)} cy={mapDbY(avMidDb - 3)} r="4.5" fill="#0369a1" stroke="#ffffff" strokeWidth="1.5" />
             <text x={mapFreqX(fLHz)} y="201" textAnchor="middle" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              fL
+              {renderSvgNotation('fL', 9.5)}
             </text>
 
             <line x1={mapFreqX(fHHz)} y1={mapDbY(avMidDb - 3)} x2={mapFreqX(fHHz)} y2="206" stroke="#4338ca" strokeWidth="1.4" strokeDasharray="3 3" />
             <circle cx={mapFreqX(fHHz)} cy={mapDbY(avMidDb - 3)} r="4.5" fill="#4338ca" stroke="#ffffff" strokeWidth="1.5" />
             <text x={mapFreqX(fHHz)} y="201" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              fH
+              {renderSvgNotation('fH', 9.5)}
             </text>
 
             {/* Bandwidth arrow */}
@@ -685,7 +685,7 @@ export const PrereqAmplifierAnalysis: React.FC = () => {
               fontWeight="700"
               fontFamily="IBM Plex Mono, monospace"
             >
-              Midband BW = fH − fL
+              Midband BW = {renderSvgNotation('fH', 10)} − {renderSvgNotation('fL', 10)}
             </text>
           </svg>
         </FigureBox>

@@ -201,7 +201,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
     }
 
     // ------------------------------------------------------------------------
-    // L3-P2: Input Resistance (Rib vs Ri) and Output Resistance (Ro)
+    // L3-P2: Input Resistance (Rib vs Rin) and Output Resistance (Rout)
     // ------------------------------------------------------------------------
     case 1: {
       const v = pickVariant(
@@ -241,9 +241,9 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         id: `t15-l3-p2-s${seed}`,
         level: 3,
         numberInLevel: num,
-        conceptTag: 'Input & Output Resistance (Rib vs Ri, Ro)',
-        title: 'Transistor Input Resistance (Rib), Amplifier Input Resistance (Ri), and Output Resistance (Ro)',
-        statement: `For the bypassed RC-coupled CE amplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\` (bypassed by \`CE\`), and \`β = ${v.beta}\` (Early effect neglected, \`ro = ∞\`), calculate: (a) transistor input resistance \`Rib\` looking into the base, (b) total amplifier input resistance \`Ri\`, (c) output resistance \`Ro\`, and (d) unloaded midband gain \`Av\`.`,
+        conceptTag: 'Input & Output Resistance (Rib vs Rin, Rout)',
+        title: 'Transistor Input Resistance (Rib), Amplifier Input Resistance (Rin), and Output Resistance (Rout)',
+        statement: `For the bypassed RC-coupled CE amplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\` (bypassed by \`CE\`), and \`β = ${v.beta}\` (Early effect neglected, \`ro = ∞\`), calculate: (a) transistor input resistance \`Rib\` looking into the base, (b) total amplifier input resistance \`Rin\`, (c) output resistance \`Rout\`, and (d) unloaded midband gain \`Av\`.`,
         givenData: [
           { label: 'VCC', value: fmtV(v.vcc, 0) },
           { label: 'R1 / R2', value: `${fmtOhm(v.r1)} / ${fmtOhm(v.r2)}` },
@@ -253,28 +253,28 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Transistor base input resistance `Rib` (kΩ)',
-          'Total amplifier input resistance `Ri = R1 ∥ R2 ∥ Rib` (kΩ)',
-          'Amplifier output resistance `Ro` (kΩ)',
+          'Total amplifier input resistance `Rin = R1 ∥ R2 ∥ Rib` (kΩ)',
+          'Amplifier output resistance `Rout` (kΩ)',
           'Unloaded midband voltage gain `Av` (V/V)',
         ],
         assumptions: [
           'Active-region silicon BJT with `VBE = 0.7 V` and `VT = 25 mV`.',
           'All capacitors act as ideal midband AC short circuits; `CE` places the emitter at AC ground.',
-          'Early effect is neglected (`ro = ∞`), so `Ro = RC`.',
+          'Early effect is neglected (`ro = ∞`), so `Rout = RC`.',
         ],
         keyFormulas: [
           'RB = R1 ∥ R2   |   Rib = rπ (when emitter is bypassed)',
-          'Ri = R1 ∥ R2 ∥ Rib = RB ∥ rπ',
-          'Ro = RC ∥ ro = RC   (for ro → ∞)',
+          'Rin = R1 ∥ R2 ∥ Rib = RB ∥ rπ',
+          'Rout = RC ∥ ro = RC   (for ro → ∞)',
           'Av = −gm · RC',
         ],
-        hint: 'Do not confuse `Rib` (resistance looking directly into the transistor base, equal to `rπ` when bypassed) with total amplifier input resistance `Ri = R1 ∥ R2 ∥ Rib`.',
+        hint: 'Do not confuse `Rib` (resistance looking directly into the transistor base, equal to `rπ` when bypassed) with total amplifier input resistance `Rin = R1 ∥ R2 ∥ Rib`.',
         circuit,
         primaryDiagram: 'full-rc-coupled',
         primaryDiagramTitle: 'Bypassed RC-Coupled CE Amplifier Schematic',
         secondaryDiagrams: [
           { kind: 'ac-equivalent', title: 'Midband AC Equivalent Circuit' },
-          { kind: 'hybrid-pi', title: 'Hybrid-π Equivalent Showing Rib vs Total Ri' },
+          { kind: 'hybrid-pi', title: 'Hybrid-π Equivalent Showing Rib vs Total Rin' },
         ],
         steps: [
           {
@@ -285,7 +285,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Find transistor input resistance `Rib`, total amplifier input resistance `Ri`, amplifier output resistance `Ro`, and unloaded midband gain `Av`.',
+            explanation: 'Find transistor input resistance `Rib`, total amplifier input resistance `Rin`, amplifier output resistance `Rout`, and unloaded midband gain `Av`.',
           },
           {
             stepNumber: 3,
@@ -302,16 +302,16 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 5,
             heading: 'Relevant Small-Signal Equations',
-            formula: 'Rib = rπ   |   Ri = RB ∥ Rib = R1 ∥ R2 ∥ rπ   |   Ro = RC   |   Av = −gm · RC',
-            explanation: 'Notice on the hybrid-π schematic the clear boundary between `Rib` (to the right of the bias resistors, looking into base B) and `Ri` (at the amplifier input port including `RB = R1 ∥ R2`).',
+            formula: 'Rib = rπ   |   Rin = RB ∥ Rib = R1 ∥ R2 ∥ rπ   |   Rout = RC   |   Av = −gm · RC',
+            explanation: 'Notice on the hybrid-π schematic the clear boundary between `Rib` (to the right of the bias resistors, looking into base B) and `Rin` (at the amplifier input port including `RB = R1 ∥ R2`).',
             diagram: 'hybrid-pi',
           },
           {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)} ⇒ gm = ${fmtMs(ac.gm)},  Rib = rπ = ${fmtOhm(ac.rPi)}`,
-            calculation: `RB = ${fmtOhm(v.r1)} ∥ ${fmtOhm(v.r2)} = ${fmtOhm(ac.rB)}  ⇒  Ri = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rPi)} = ${fmtOhm(ac.rIn)}  |  Ro = ${fmtOhm(ac.rOut)}`,
-            explanation: `From DC Thévenin analysis (\`VTh = ${fmtV(dc.vTh)}\`, \`RTh = ${fmtOhm(dc.rTh)}\`), \`ICQ = ${fmtMa(dc.ic)}\`. Thus \`gm = ${fmtMs(ac.gm)}\` and \`Rib = rπ = ${fmtOhm(ac.rPi)}\`. Paralleling with \`RB = ${fmtOhm(ac.rB)}\` lowers the amplifier input resistance to \`Ri = ${fmtOhm(ac.rIn)}\`. With \`ro = ∞\` and test source at output (\`vi = 0 ⇒ gm·vπ = 0\`), \`Ro = RC = ${fmtOhm(ac.rOut)}\`.`,
+            calculation: `RB = ${fmtOhm(v.r1)} ∥ ${fmtOhm(v.r2)} = ${fmtOhm(ac.rB)}  ⇒  Rin = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rPi)} = ${fmtOhm(ac.rIn)}  |  Rout = ${fmtOhm(ac.rOut)}`,
+            explanation: `From DC Thévenin analysis (\`VTh = ${fmtV(dc.vTh)}\`, \`RTh = ${fmtOhm(dc.rTh)}\`), \`ICQ = ${fmtMa(dc.ic)}\`. Thus \`gm = ${fmtMs(ac.gm)}\` and \`Rib = rπ = ${fmtOhm(ac.rPi)}\`. Paralleling with \`RB = ${fmtOhm(ac.rB)}\` lowers the amplifier input resistance to \`Rin = ${fmtOhm(ac.rIn)}\`. With \`ro = ∞\` and test source at output (\`vi = 0 ⇒ gm·vπ = 0\`), \`Rout = RC = ${fmtOhm(ac.rOut)}\`.`,
           },
           {
             stepNumber: 7,
@@ -322,25 +322,25 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`Rib = ${fmtOhm(ac.rIb)}\`, \`Ri = ${fmtOhm(ac.rIn)}\`, \`Ro = ${fmtOhm(ac.rOut)}\`, and \`Av = ${ac.avMid.toFixed(1)} V/V\`.`,
+            explanation: `\`Rib = ${fmtOhm(ac.rIb)}\`, \`Rin = ${fmtOhm(ac.rIn)}\`, \`Rout = ${fmtOhm(ac.rOut)}\`, and \`Av = ${ac.avMid.toFixed(1)} V/V\`.`,
           },
           {
             stepNumber: 9,
             heading: 'Engineering Interpretation',
-            explanation: `The bias divider \`RB = ${fmtOhm(ac.rB)}\` shunts the base input and reduces total input resistance from \`Rib = ${fmtOhm(ac.rIb)}\` down to \`Ri = ${fmtOhm(ac.rIn)}\`. A stiffer DC divider improves Q-point stability but directly trades off against amplifier input resistance.`,
+            explanation: `The bias divider \`RB = ${fmtOhm(ac.rB)}\` shunts the base input and reduces total input resistance from \`Rib = ${fmtOhm(ac.rIb)}\` down to \`Rin = ${fmtOhm(ac.rIn)}\`. A stiffer DC divider improves Q-point stability but directly trades off against amplifier input resistance.`,
           },
         ],
         finalAnswers: [
           { label: 'Rib (base)', value: fmtOhm(ac.rIb) },
-          { label: 'Ri (total)', value: fmtOhm(ac.rIn) },
-          { label: 'Ro', value: fmtOhm(ac.rOut) },
+          { label: 'Rin (total)', value: fmtOhm(ac.rIn) },
+          { label: 'Rout', value: fmtOhm(ac.rOut) },
           { label: 'Av', value: `${ac.avMid.toFixed(1)} V/V` },
         ],
-        interpretation: `Distinguishing \`Rib = ${fmtOhm(ac.rIb)}\` from \`Ri = ${fmtOhm(ac.rIn)}\` is essential when interfacing with a real signal source: the source sees \`Ri\`, not \`Rib\`, because the voltage-divider resistors \`R1 ∥ R2\` shunt AC input current to ground.`,
+        interpretation: `Distinguishing \`Rib = ${fmtOhm(ac.rIb)}\` from \`Rin = ${fmtOhm(ac.rIn)}\` is essential when interfacing with a real signal source: the source sees \`Rin\`, not \`Rib\`, because the voltage-divider resistors \`R1 ∥ R2\` shunt AC input current to ground.`,
         answerChecks: [
           { id: 'rib', label: 'Transistor input resistance Rib', symbol: 'Rib', unit: 'kΩ', expected: roundTo(ac.rIb / 1e3, 2), relTol: 0.04, absTol: 0.08 },
-          { id: 'ri', label: 'Total amplifier input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.08 },
-          { id: 'ro', label: 'Output resistance Ro', symbol: 'Ro', unit: 'kΩ', expected: roundTo(ac.rOut / 1e3, 2), relTol: 0.02, absTol: 0.05 },
+          { id: 'ri', label: 'Total amplifier input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.08 },
+          { id: 'ro', label: 'Output resistance Rout', symbol: 'Rout', unit: 'kΩ', expected: roundTo(ac.rOut / 1e3, 2), relTol: 0.02, absTol: 0.05 },
         ],
         variantSeed: seed,
       };
@@ -487,7 +487,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 9,
             heading: 'Engineering Interpretation',
-            explanation: `Because the CE output resistance \`Ro = RC = ${fmtOhm(v.rc)}\` is comparable to \`RL = ${fmtOhm(v.rl)}\`, substantial gain is lost to output loading. When driving lower-impedance loads, designers either lower \`RC\` (at higher DC current) or add a common-collector buffer stage.`,
+            explanation: `Because the CE output resistance \`Rout = RC = ${fmtOhm(v.rc)}\` is comparable to \`RL = ${fmtOhm(v.rl)}\`, substantial gain is lost to output loading. When driving lower-impedance loads, designers either lower \`RC\` (at higher DC current) or add a common-collector buffer stage.`,
           },
         ],
         finalAnswers: [
@@ -562,7 +562,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'Source Resistance & Overall Gain Avs',
         title: 'Overall Voltage Gain (Avs = vo / vs) Including Source Resistance Rsig',
-        statement: `A signal source with internal resistance \`Rsig = ${fmtOhm(v.rsig)}\` drives a bypassed RC-coupled CE amplifier (\`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\`, \`RL = ${fmtOhm(v.rl)}\`, \`β = ${v.beta}\`, \`ro = ∞\`). Calculate \`Ri\`, the input voltage divider attenuation \`vi / vs\`, amplifier gain \`Av = vo / vi\`, and overall voltage gain \`Avs = vo / vs\`.`,
+        statement: `A signal source with internal resistance \`Rsig = ${fmtOhm(v.rsig)}\` drives a bypassed RC-coupled CE amplifier (\`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\`, \`RL = ${fmtOhm(v.rl)}\`, \`β = ${v.beta}\`, \`ro = ∞\`). Calculate \`Rin\`, the input voltage divider attenuation \`vi / vs\`, amplifier gain \`Av = vo / vi\`, and overall voltage gain \`Avs = vo / vs\`.`,
         givenData: [
           { label: 'Source Resistance Rsig', value: fmtOhm(v.rsig) },
           { label: 'VCC', value: fmtV(v.vcc, 0) },
@@ -571,8 +571,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           { label: 'β', value: `${v.beta} (ro = ∞)` },
         ],
         requiredQuantities: [
-          'Total amplifier input resistance `Ri = R1 ∥ R2 ∥ rπ` (kΩ)',
-          'Input attenuation factor `vi / vs = Ri / (Rsig + Ri)`',
+          'Total amplifier input resistance `Rin = R1 ∥ R2 ∥ rπ` (kΩ)',
+          'Input attenuation factor `vi / vs = Rin / (Rsig + Rin)`',
           'Stage midband gain `Av = vo / vi` (V/V)',
           'Overall voltage gain `Avs = vo / vs` (V/V)',
         ],
@@ -581,18 +581,18 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           'Midband capacitors `C1`, `C2`, `CE` act as ideal AC shorts.',
         ],
         keyFormulas: [
-          'Ri = R1 ∥ R2 ∥ rπ',
-          'vi / vs = Ri / (Rsig + Ri)',
+          'Rin = R1 ∥ R2 ∥ rπ',
+          'vi / vs = Rin / (Rsig + Rin)',
           'Av = vo / vi = −gm · (RC ∥ RL)',
-          'Avs = vo / vs = [Ri / (Rsig + Ri)] · Av',
+          'Avs = vo / vs = [Rin / (Rsig + Rin)] · Av',
         ],
-        hint: 'Only the fraction `Ri / (Rsig + Ri)` of the open-circuit source voltage `vs` reaches the base terminal as `vi`.',
+        hint: 'Only the fraction `Rin / (Rsig + Rin)` of the open-circuit source voltage `vs` reaches the base terminal as `vi`.',
         circuit,
         primaryDiagram: 'full-rc-coupled',
         primaryDiagramTitle: 'RC-Coupled CE Amplifier Driven by Non-Ideal Source Rsig',
         secondaryDiagrams: [
           { kind: 'ac-equivalent', title: 'Midband AC Equivalent with Rsig and RL' },
-          { kind: 'hybrid-pi', title: 'Hybrid-π Equivalent with Input Divider (Rsig, Ri)' },
+          { kind: 'hybrid-pi', title: 'Hybrid-π Equivalent with Input Divider (Rsig, Rin)' },
         ],
         acWaveData: acWave,
         steps: [
@@ -604,7 +604,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Determine `Ri`, input divider factor `vi / vs`, stage voltage gain `Av`, and overall voltage gain `Avs = vo / vs`.',
+            explanation: 'Determine `Rin`, input divider factor `vi / vs`, stage voltage gain `Av`, and overall voltage gain `Avs = vo / vs`.',
           },
           {
             stepNumber: 3,
@@ -621,7 +621,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 5,
             heading: 'Relevant Small-Signal Equations',
-            formula: 'Ri = RB ∥ rπ   |   vi / vs = Ri / (Rsig + Ri)   |   Avs = (vi / vs) · (−gm · (RC ∥ RL))',
+            formula: 'Rin = RB ∥ rπ   |   vi / vs = Rin / (Rsig + Rin)   |   Avs = (vi / vs) · (−gm · (RC ∥ RL))',
             explanation: 'The hybrid-π network separates the input loading divider from the controlled-source gain stage.',
             diagram: 'hybrid-pi',
           },
@@ -629,8 +629,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)} ⇒ gm = ${fmtMs(ac.gm)},  rπ = ${fmtOhm(ac.rPi)}`,
-            calculation: `RB = ${fmtOhm(ac.rB)}  ⇒  Ri = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rPi)} = ${fmtOhm(ac.rIn)}  ⇒  vi / vs = ${inputAtten.toFixed(3)}`,
-            explanation: `DC bias gives \`ICQ = ${fmtMa(dc.ic)}\` and \`VCEQ = ${fmtV(dc.vce)}\`. Therefore \`gm = ${fmtMs(ac.gm)}\`, \`Rib = rπ = ${fmtOhm(ac.rPi)}\`, and \`Ri = ${fmtOhm(ac.rIn)}\`. The source-to-base divider transmits \`${(inputAtten * 100).toFixed(1)}%\` of \`vs\`.`,
+            calculation: `RB = ${fmtOhm(ac.rB)}  ⇒  Rin = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rPi)} = ${fmtOhm(ac.rIn)}  ⇒  vi / vs = ${inputAtten.toFixed(3)}`,
+            explanation: `DC bias gives \`ICQ = ${fmtMa(dc.ic)}\` and \`VCEQ = ${fmtV(dc.vce)}\`. Therefore \`gm = ${fmtMs(ac.gm)}\`, \`Rib = rπ = ${fmtOhm(ac.rPi)}\`, and \`Rin = ${fmtOhm(ac.rIn)}\`. The source-to-base divider transmits \`${(inputAtten * 100).toFixed(1)}%\` of \`vs\`.`,
           },
           {
             stepNumber: 7,
@@ -643,7 +643,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`Ri = ${fmtOhm(ac.rIn)}\`, \`vi / vs = ${inputAtten.toFixed(3)}\`, \`Av = ${ac.avMid.toFixed(1)} V/V\`, and \`Avs = ${ac.avs.toFixed(1)} V/V\`.`,
+            explanation: `\`Rin = ${fmtOhm(ac.rIn)}\`, \`vi / vs = ${inputAtten.toFixed(3)}\`, \`Av = ${ac.avMid.toFixed(1)} V/V\`, and \`Avs = ${ac.avs.toFixed(1)} V/V\`.`,
           },
           {
             stepNumber: 9,
@@ -652,14 +652,14 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           },
         ],
         finalAnswers: [
-          { label: 'Ri', value: fmtOhm(ac.rIn) },
+          { label: 'Rin', value: fmtOhm(ac.rIn) },
           { label: 'vi / vs', value: inputAtten.toFixed(3) },
           { label: 'Av = vo / vi', value: `${ac.avMid.toFixed(1)} V/V` },
           { label: 'Avs = vo / vs', value: `${ac.avs.toFixed(1)} V/V` },
         ],
-        interpretation: `Input loading from \`Rsig\` cuts the overall gain from \`${ac.avMid.toFixed(1)} V/V\` to \`${ac.avs.toFixed(1)} V/V\`; matching \`Ri ≫ Rsig\` is essential for weak sensors.`,
+        interpretation: `Input loading from \`Rsig\` cuts the overall gain from \`${ac.avMid.toFixed(1)} V/V\` to \`${ac.avs.toFixed(1)} V/V\`; matching \`Rin ≫ Rsig\` is essential for weak sensors.`,
         answerChecks: [
-          { id: 'ri', label: 'Amplifier input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.08 },
+          { id: 'ri', label: 'Amplifier input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.08 },
           { id: 'av', label: 'Stage gain Av', symbol: 'Av', unit: 'V/V', expected: roundTo(ac.avMid, 1), relTol: 0.04, absTol: 2.5, checkSign: true },
           { id: 'avs', label: 'Overall gain Avs', symbol: 'Avs', unit: 'V/V', expected: roundTo(ac.avs, 1), relTol: 0.04, absTol: 2.5, checkSign: true },
         ],
@@ -720,7 +720,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'Unbypassed Emitter Degeneration',
         title: 'Small-Signal Analysis Without Emitter Bypass Capacitor (Unbypassed RE)',
-        statement: `Consider an RC-coupled CE amplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\` (no emitter bypass capacitor \`CE\`), \`RL = ${fmtOhm(v.rl)}\`, and \`β = ${v.beta}\`. Neglecting Early effect (\`ro = ∞\`) and source resistance (\`Rsig = 0\`), determine \`Rib\`, \`Ri\`, \`Ro\`, and the exact small-signal voltage gain \`Av\`. Compare \`Av\` with the quick resistor-ratio estimate \`−(RC ∥ RL) / RE\`.`,
+        statement: `Consider an RC-coupled CE amplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\` (no emitter bypass capacitor \`CE\`), \`RL = ${fmtOhm(v.rl)}\`, and \`β = ${v.beta}\`. Neglecting Early effect (\`ro = ∞\`) and source resistance (\`Rsig = 0\`), determine \`Rib\`, \`Rin\`, \`Rout\`, and the exact small-signal voltage gain \`Av\`. Compare \`Av\` with the quick resistor-ratio estimate \`−(RC ∥ RL) / RE\`.`,
         givenData: [
           { label: 'VCC', value: fmtV(v.vcc, 0) },
           { label: 'R1 / R2', value: `${fmtOhm(v.r1)} / ${fmtOhm(v.r2)}` },
@@ -730,8 +730,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Transistor input resistance `Rib = rπ + (β + 1)RE` (kΩ)',
-          'Total amplifier input resistance `Ri = R1 ∥ R2 ∥ Rib` (kΩ)',
-          'Output resistance `Ro` (kΩ)',
+          'Total amplifier input resistance `Rin = R1 ∥ R2 ∥ Rib` (kΩ)',
+          'Output resistance `Rout` (kΩ)',
           'Exact midband voltage gain `Av` (V/V) vs approximation `−R\'L / RE`',
         ],
         assumptions: [
@@ -740,7 +740,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         keyFormulas: [
           'Rib = rπ + (β + 1)·RE',
-          'Ri = R1 ∥ R2 ∥ Rib',
+          'Rin = R1 ∥ R2 ∥ Rib',
           'Av = −[β · (RC ∥ RL)] / [rπ + (β + 1)·RE] ≈ −(RC ∥ RL) / (re + RE)',
         ],
         hint: 'When `RE` is unbypassed, the emitter current `(β+1)·ib` flows through `RE`, reflecting `(β+1)·RE` into the base input resistance `Rib` and stabilizing gain near `−(RC ∥ RL) / RE`.',
@@ -761,7 +761,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Calculate `Rib`, `Ri`, `Ro`, exact `Av`, and compare against the approximate formula `−(RC ∥ RL) / RE`.',
+            explanation: 'Calculate `Rib`, `Rin`, `Rout`, exact `Av`, and compare against the approximate formula `−(RC ∥ RL) / RE`.',
           },
           {
             stepNumber: 3,
@@ -786,8 +786,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)} ⇒ gm = ${fmtMs(ac.gm)},  rπ = ${fmtOhm(ac.rPi)},  re = ${fmtOhm(ac.reSmall)}`,
-            calculation: `Rib = ${fmtOhm(ac.rPi)} + ${v.beta + 1}·(${fmtOhm(v.re)}) = ${fmtOhm(ac.rIb)}  ⇒  Ri = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rIb)} = ${fmtOhm(ac.rIn)}  |  Ro = ${fmtOhm(ac.rOut)}`,
-            explanation: `Emitter degeneration boosts \`Rib\` to \`${fmtOhm(ac.rIb)}\`—more than \`${Math.round(ac.rIb / ac.rPi)}×\` larger than \`rπ\`. Now \`RB = ${fmtOhm(ac.rB)}\` is much smaller than \`Rib\`, so \`RB\` dominates \`Ri = ${fmtOhm(ac.rIn)}\`.`,
+            calculation: `Rib = ${fmtOhm(ac.rPi)} + ${v.beta + 1}·(${fmtOhm(v.re)}) = ${fmtOhm(ac.rIb)}  ⇒  Rin = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rIb)} = ${fmtOhm(ac.rIn)}  |  Rout = ${fmtOhm(ac.rOut)}`,
+            explanation: `Emitter degeneration boosts \`Rib\` to \`${fmtOhm(ac.rIb)}\`—more than \`${Math.round(ac.rIb / ac.rPi)}×\` larger than \`rπ\`. Now \`RB = ${fmtOhm(ac.rB)}\` is much smaller than \`Rib\`, so \`RB\` dominates \`Rin = ${fmtOhm(ac.rIn)}\`.`,
           },
           {
             stepNumber: 7,
@@ -800,7 +800,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`Rib = ${fmtOhm(ac.rIb)}\`, \`Ri = ${fmtOhm(ac.rIn)}\`, \`Ro = ${fmtOhm(ac.rOut)}\`, and \`Av = ${ac.avMid.toFixed(2)} V/V\`.`,
+            explanation: `\`Rib = ${fmtOhm(ac.rIb)}\`, \`Rin = ${fmtOhm(ac.rIn)}\`, \`Rout = ${fmtOhm(ac.rOut)}\`, and \`Av = ${ac.avMid.toFixed(2)} V/V\`.`,
           },
           {
             stepNumber: 9,
@@ -810,14 +810,14 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         finalAnswers: [
           { label: 'Rib (base)', value: fmtOhm(ac.rIb) },
-          { label: 'Ri (total)', value: fmtOhm(ac.rIn) },
-          { label: 'Ro', value: fmtOhm(ac.rOut) },
+          { label: 'Rin (total)', value: fmtOhm(ac.rIn) },
+          { label: 'Rout', value: fmtOhm(ac.rOut) },
           { label: 'Av (exact)', value: `${ac.avMid.toFixed(2)} V/V` },
         ],
         interpretation: `Unbypassed emitter degeneration raises \`Rib\` to \`${fmtOhm(ac.rIb)}\` and locks the gain at \`${ac.avMid.toFixed(2)} V/V\`, nearly independent of transistor \`β\`.`,
         answerChecks: [
           { id: 'rib', label: 'Transistor base input resistance Rib', symbol: 'Rib', unit: 'kΩ', expected: roundTo(ac.rIb / 1e3, 1), relTol: 0.04, absTol: 1.5 },
-          { id: 'ri', label: 'Total amplifier input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.15 },
+          { id: 'ri', label: 'Total amplifier input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.15 },
           { id: 'av', label: 'Exact voltage gain Av', symbol: 'Av', unit: 'V/V', expected: roundTo(ac.avMid, 2), relTol: 0.04, absTol: 0.12, checkSign: true },
         ],
         variantSeed: seed,
@@ -891,7 +891,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         requiredQuantities: [
           'Midband voltage gain with `CE` connected (`Av(byp)`)',
           'Midband voltage gain with `CE` removed (`Av(unb)`)',
-          'Total input resistance in both cases (`Ri(byp)` vs `Ri(unb)`)',
+          'Total input resistance in both cases (`Rin(byp)` vs `Rin(unb)`)',
           'Gain ratio `|Av(byp) / Av(unb)|`',
         ],
         assumptions: [
@@ -899,8 +899,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           'Active-region silicon BJT (`VBE = 0.7 V`, `VT = 25 mV`, `ro = ∞`).',
         ],
         keyFormulas: [
-          'With CE:    Av(byp) = −gm·(RC ∥ RL),     Ri(byp) = RB ∥ rπ',
-          'Without CE: Av(unb) = −β·(RC ∥ RL) / [rπ + (β+1)RE],  Ri(unb) = RB ∥ [rπ + (β+1)RE]',
+          'With CE:    Av(byp) = −gm·(RC ∥ RL),     Rin(byp) = RB ∥ rπ',
+          'Without CE: Av(unb) = −β·(RC ∥ RL) / [rπ + (β+1)RE],  Rin(unb) = RB ∥ [rπ + (β+1)RE]',
           'Gain factor: |Av(byp) / Av(unb)| = 1 + gm·((β+1)/β)·RE ≈ 1 + gm·RE',
         ],
         hint: 'Notice that `ICQ`, `gm`, and `rπ` are identical in both cases because `CE` only affects the AC path.',
@@ -921,7 +921,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Compare `Av(byp)` vs `Av(unb)` and `Ri(byp)` vs `Ri(unb)` with and without `CE`.',
+            explanation: 'Compare `Av(byp)` vs `Av(unb)` and `Rin(byp)` vs `Rin(unb)` with and without `CE`.',
           },
           {
             stepNumber: 3,
@@ -946,7 +946,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)} ⇒ gm = ${fmtMs(acByp.gm)},  rπ = ${fmtOhm(acByp.rPi)},  R'L = ${fmtOhm(acByp.rLoadAc)}`,
-            calculation: `Ri(byp) = ${fmtOhm(acByp.rB)} ∥ ${fmtOhm(acByp.rPi)} = ${fmtOhm(acByp.rInBypassed)}   vs.   Ri(unb) = ${fmtOhm(acByp.rB)} ∥ ${fmtOhm(acByp.rPi + (v.beta + 1) * v.re)} = ${fmtOhm(acByp.rInUnbypassed)}`,
+            calculation: `Rin(byp) = ${fmtOhm(acByp.rB)} ∥ ${fmtOhm(acByp.rPi)} = ${fmtOhm(acByp.rInBypassed)}   vs.   Rin(unb) = ${fmtOhm(acByp.rB)} ∥ ${fmtOhm(acByp.rPi + (v.beta + 1) * v.re)} = ${fmtOhm(acByp.rInUnbypassed)}`,
             explanation: `Removing \`CE\` increases total amplifier input resistance by a factor of \`${riRatio.toFixed(2)}×\` (from \`${fmtOhm(acByp.rInBypassed)}\` to \`${fmtOhm(acByp.rInUnbypassed)}\`).`,
           },
           {
@@ -960,7 +960,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `With \`CE\`: \`Av(byp) = ${acByp.avBypassed.toFixed(1)} V/V\`, \`Ri(byp) = ${fmtOhm(acByp.rInBypassed)}\`. Without \`CE\`: \`Av(unb) = ${acByp.avUnbypassed.toFixed(2)} V/V\`, \`Ri(unb) = ${fmtOhm(acByp.rInUnbypassed)}\`. Gain ratio = \`${gainRatio.toFixed(1)}×\`.`,
+            explanation: `With \`CE\`: \`Av(byp) = ${acByp.avBypassed.toFixed(1)} V/V\`, \`Rin(byp) = ${fmtOhm(acByp.rInBypassed)}\`. Without \`CE\`: \`Av(unb) = ${acByp.avUnbypassed.toFixed(2)} V/V\`, \`Rin(unb) = ${fmtOhm(acByp.rInUnbypassed)}\`. Gain ratio = \`${gainRatio.toFixed(1)}×\`.`,
           },
           {
             stepNumber: 9,
@@ -971,14 +971,14 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         finalAnswers: [
           { label: 'Av (with CE)', value: `${acByp.avBypassed.toFixed(1)} V/V` },
           { label: 'Av (without CE)', value: `${acByp.avUnbypassed.toFixed(2)} V/V` },
-          { label: 'Ri (with CE)', value: fmtOhm(acByp.rInBypassed) },
-          { label: 'Ri (without CE)', value: fmtOhm(acByp.rInUnbypassed) },
+          { label: 'Rin (with CE)', value: fmtOhm(acByp.rInBypassed) },
+          { label: 'Rin (without CE)', value: fmtOhm(acByp.rInUnbypassed) },
         ],
         interpretation: `Emitter bypassing boosts voltage gain by \`${gainRatio.toFixed(1)}×\` while dropping input resistance by \`${riRatio.toFixed(2)}×\`, all without altering the DC operating point.`,
         answerChecks: [
           { id: 'avbyp', label: 'Bypassed gain Av(byp)', symbol: 'Av(byp)', unit: 'V/V', expected: roundTo(acByp.avBypassed, 1), relTol: 0.04, absTol: 2.5, checkSign: true },
           { id: 'avunb', label: 'Unbypassed gain Av(unb)', symbol: 'Av(unb)', unit: 'V/V', expected: roundTo(acByp.avUnbypassed, 2), relTol: 0.04, absTol: 0.12, checkSign: true },
-          { id: 'riunb', label: 'Unbypassed input resistance Ri(unb)', symbol: 'Ri(unb)', unit: 'kΩ', expected: roundTo(acByp.rInUnbypassed / 1e3, 2), relTol: 0.04, absTol: 0.15 },
+          { id: 'riunb', label: 'Unbypassed input resistance Rin(unb)', symbol: 'Rin(unb)', unit: 'kΩ', expected: roundTo(acByp.rInUnbypassed / 1e3, 2), relTol: 0.04, absTol: 0.15 },
         ],
         variantSeed: seed,
       };
@@ -1047,7 +1047,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'Partially Bypassed Emitter (RE1 + RE2)',
         title: 'Small-Signal Analysis of a Partially Bypassed (Split-Emitter) CE Amplifier',
-        statement: `To stabilize gain without losing too much amplification, an RC-coupled CE amplifier splits its emitter resistance into \`RE1 = ${fmtOhm(v.re1)}\` (unbypassed) and \`RE2 = ${fmtOhm(v.re2)}\` (bypassed by \`CE\`). Given \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RL = ${fmtOhm(v.rl)}\`, and \`β = ${v.beta}\` (\`ro = ∞\`, \`Rsig = 0\`), determine \`ICQ\`, \`Rib\`, \`Ri\`, and midband voltage gain \`Av\`.`,
+        statement: `To stabilize gain without losing too much amplification, an RC-coupled CE amplifier splits its emitter resistance into \`RE1 = ${fmtOhm(v.re1)}\` (unbypassed) and \`RE2 = ${fmtOhm(v.re2)}\` (bypassed by \`CE\`). Given \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RL = ${fmtOhm(v.rl)}\`, and \`β = ${v.beta}\` (\`ro = ∞\`, \`Rsig = 0\`), determine \`ICQ\`, \`Rib\`, \`Rin\`, and midband voltage gain \`Av\`.`,
         givenData: [
           { label: 'VCC', value: fmtV(v.vcc, 0) },
           { label: 'R1 / R2', value: `${fmtOhm(v.r1)} / ${fmtOhm(v.r2)}` },
@@ -1058,7 +1058,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         requiredQuantities: [
           'DC collector current `ICQ` using `RE,DC = RE1 + RE2` (mA)',
           'Transistor input resistance `Rib = rπ + (β + 1)RE1` (kΩ)',
-          'Total amplifier input resistance `Ri = R1 ∥ R2 ∥ Rib` (kΩ)',
+          'Total amplifier input resistance `Rin = R1 ∥ R2 ∥ Rib` (kΩ)',
           'Midband voltage gain `Av` (V/V)',
         ],
         assumptions: [
@@ -1068,7 +1068,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         keyFormulas: [
           'RE,DC = RE1 + RE2   (for Q-point analysis)',
-          'Rib = rπ + (β + 1)·RE1   |   Ri = R1 ∥ R2 ∥ Rib',
+          'Rib = rπ + (β + 1)·RE1   |   Rin = R1 ∥ R2 ∥ Rib',
           'Av = −β · (RC ∥ RL) / [rπ + (β + 1)·RE1] ≈ −(RC ∥ RL) / (re + RE1)',
         ],
         hint: 'Use `RE1 + RE2` for DC bias, then use ONLY `RE1` in the AC hybrid-π equations.',
@@ -1089,7 +1089,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Determine `ICQ`, `Rib`, `Ri`, and midband voltage gain `Av`.',
+            explanation: 'Determine `ICQ`, `Rib`, `Rin`, and midband voltage gain `Av`.',
           },
           {
             stepNumber: 3,
@@ -1106,7 +1106,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 5,
             heading: 'Relevant Small-Signal Equations',
-            formula: 'Rib = rπ + (β + 1)·RE1   |   Ri = RB ∥ Rib   |   Av = −β·(RC ∥ RL) / Rib',
+            formula: 'Rib = rπ + (β + 1)·RE1   |   Rin = RB ∥ Rib   |   Av = −β·(RC ∥ RL) / Rib',
             explanation: 'The hybrid-π model matches the unbypassed case, with `RE` replaced specifically by `RE1`.',
             diagram: 'hybrid-pi',
           },
@@ -1114,8 +1114,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `RE,DC = ${fmtOhm(reTotal)} ⇒ ICQ = ${fmtMa(dc.ic)}, gm = ${fmtMs(ac.gm)}, rπ = ${fmtOhm(ac.rPi)}`,
-            calculation: `Rib = ${fmtOhm(ac.rPi)} + ${v.beta + 1}·(${fmtOhm(v.re1)}) = ${fmtOhm(ac.rIb)}  ⇒  Ri = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rIb)} = ${fmtOhm(ac.rIn)}`,
-            explanation: `DC bias uses full \`RE = ${fmtOhm(reTotal)}\`, yielding \`ICQ = ${fmtMa(dc.ic)}\` and \`VCEQ = ${fmtV(dc.vce)}\`. In AC, \`RE1 = ${fmtOhm(v.re1)}\` increases \`Rib\` to \`${fmtOhm(ac.rIb)}\` and total input resistance to \`Ri = ${fmtOhm(ac.rIn)}\`.`,
+            calculation: `Rib = ${fmtOhm(ac.rPi)} + ${v.beta + 1}·(${fmtOhm(v.re1)}) = ${fmtOhm(ac.rIb)}  ⇒  Rin = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rIb)} = ${fmtOhm(ac.rIn)}`,
+            explanation: `DC bias uses full \`RE = ${fmtOhm(reTotal)}\`, yielding \`ICQ = ${fmtMa(dc.ic)}\` and \`VCEQ = ${fmtV(dc.vce)}\`. In AC, \`RE1 = ${fmtOhm(v.re1)}\` increases \`Rib\` to \`${fmtOhm(ac.rIb)}\` and total input resistance to \`Rin = ${fmtOhm(ac.rIn)}\`.`,
           },
           {
             stepNumber: 7,
@@ -1128,7 +1128,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`ICQ = ${fmtMa(dc.ic)}\`, \`Rib = ${fmtOhm(ac.rIb)}\`, \`Ri = ${fmtOhm(ac.rIn)}\`, and \`Av = ${ac.avMid.toFixed(1)} V/V\`.`,
+            explanation: `\`ICQ = ${fmtMa(dc.ic)}\`, \`Rib = ${fmtOhm(ac.rIb)}\`, \`Rin = ${fmtOhm(ac.rIn)}\`, and \`Av = ${ac.avMid.toFixed(1)} V/V\`.`,
           },
           {
             stepNumber: 9,
@@ -1139,13 +1139,13 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         finalAnswers: [
           { label: 'ICQ', value: fmtMa(dc.ic) },
           { label: 'Rib (base)', value: fmtOhm(ac.rIb) },
-          { label: 'Ri (total)', value: fmtOhm(ac.rIn) },
+          { label: 'Rin (total)', value: fmtOhm(ac.rIn) },
           { label: 'Av', value: `${ac.avMid.toFixed(1)} V/V` },
         ],
-        interpretation: `Splitting the emitter resistor into \`RE1 = ${fmtOhm(v.re1)}\` and \`RE2 = ${fmtOhm(v.re2)}\` delivers a stable \`${ac.avMid.toFixed(1)} V/V\` gain and \`Ri = ${fmtOhm(ac.rIn)}\` while retaining strong DC thermal stability.`,
+        interpretation: `Splitting the emitter resistor into \`RE1 = ${fmtOhm(v.re1)}\` and \`RE2 = ${fmtOhm(v.re2)}\` delivers a stable \`${ac.avMid.toFixed(1)} V/V\` gain and \`Rin = ${fmtOhm(ac.rIn)}\` while retaining strong DC thermal stability.`,
         answerChecks: [
           { id: 'rib', label: 'Base input resistance Rib', symbol: 'Rib', unit: 'kΩ', expected: roundTo(ac.rIb / 1e3, 2), relTol: 0.04, absTol: 0.4 },
-          { id: 'ri', label: 'Total input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.15 },
+          { id: 'ri', label: 'Total input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.15 },
           { id: 'av', label: 'Midband voltage gain Av', symbol: 'Av', unit: 'V/V', expected: roundTo(ac.avMid, 1), relTol: 0.04, absTol: 0.6, checkSign: true },
         ],
         variantSeed: seed,
@@ -1220,7 +1220,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'Early Effect & Finite ro',
         title: 'Impact of Early Effect (ro = VA / ICQ) on Output Resistance and Midband Gain',
-        statement: `A bypassed RC-coupled CE amplifier (\`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\`, \`RL = ${fmtOhm(v.rl)}\`, \`β = ${v.beta}\`) uses a BJT with Early voltage \`VA = ${v.va} V\`. Assuming \`Rsig = 0\`, determine the transistor output resistance \`ro = VA / ICQ\`, amplifier output resistance \`Ro = RC ∥ ro\`, and exact midband gain \`Av = −gm(RC ∥ RL ∥ ro)\`. Quantify the error introduced if \`ro\` is neglected.`,
+        statement: `A bypassed RC-coupled CE amplifier (\`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\`, \`RL = ${fmtOhm(v.rl)}\`, \`β = ${v.beta}\`) uses a BJT with Early voltage \`VA = ${v.va} V\`. Assuming \`Rsig = 0\`, determine the transistor output resistance \`ro = VA / ICQ\`, amplifier output resistance \`Rout = RC ∥ ro\`, and exact midband gain \`Av = −gm(RC ∥ RL ∥ ro)\`. Quantify the error introduced if \`ro\` is neglected.`,
         givenData: [
           { label: 'VCC', value: fmtV(v.vcc, 0) },
           { label: 'R1 / R2', value: `${fmtOhm(v.r1)} / ${fmtOhm(v.r2)}` },
@@ -1230,7 +1230,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Transistor output resistance `ro = VA / ICQ` (kΩ)',
-          'Amplifier output resistance `Ro = RC ∥ ro` (kΩ)',
+          'Amplifier output resistance `Rout = RC ∥ ro` (kΩ)',
           'Midband gain including Early effect `Av` (V/V)',
           'Percentage overestimation if `ro` is neglected',
         ],
@@ -1241,7 +1241,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         keyFormulas: [
           'ro = VA / ICQ',
-          'Ro = RC ∥ ro',
+          'Rout = RC ∥ ro',
           'Av = −gm · (RC ∥ RL ∥ ro)',
         ],
         hint: 'In a bypassed CE stage, `ro` connects directly from collector to AC ground, so it sits in parallel with `RC` and `RL`.',
@@ -1261,7 +1261,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Find `ro`, `Ro = RC ∥ ro`, exact `Av`, and percentage error when `ro` is omitted.',
+            explanation: 'Find `ro`, `Rout = RC ∥ ro`, exact `Av`, and percentage error when `ro` is omitted.',
           },
           {
             stepNumber: 3,
@@ -1278,7 +1278,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 5,
             heading: 'Relevant Small-Signal Equations',
-            formula: 'ro = VA / ICQ   |   Ro = RC ∥ ro   |   Av = −gm · (RC ∥ RL ∥ ro)',
+            formula: 'ro = VA / ICQ   |   Rout = RC ∥ ro   |   Av = −gm · (RC ∥ RL ∥ ro)',
             explanation: 'The hybrid-π schematic explicitly includes `ro` between collector and emitter (AC ground), paralleling `RC` and `RL`.',
             diagram: 'hybrid-pi',
           },
@@ -1286,8 +1286,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)} ⇒ gm = ${fmtMs(acWithRo.gm)},  ro = ${v.va} V / ${fmtMa(dc.ic)} = ${fmtOhm(acWithRo.ro)}`,
-            calculation: `Ro = ${fmtOhm(v.rc)} ∥ ${fmtOhm(acWithRo.ro)} = ${fmtOhm(acWithRo.rOut)}   |   RC ∥ RL ∥ ro = ${fmtOhm(acWithRo.rLoadAc)}`,
-            explanation: `Because \`ro = ${fmtOhm(acWithRo.ro)}\` is finite, it reduces amplifier output resistance from \`RC = ${fmtOhm(v.rc)}\` to \`Ro = ${fmtOhm(acWithRo.rOut)}\`.`,
+            calculation: `Rout = ${fmtOhm(v.rc)} ∥ ${fmtOhm(acWithRo.ro)} = ${fmtOhm(acWithRo.rOut)}   |   RC ∥ RL ∥ ro = ${fmtOhm(acWithRo.rLoadAc)}`,
+            explanation: `Because \`ro = ${fmtOhm(acWithRo.ro)}\` is finite, it reduces amplifier output resistance from \`RC = ${fmtOhm(v.rc)}\` to \`Rout = ${fmtOhm(acWithRo.rOut)}\`.`,
           },
           {
             stepNumber: 7,
@@ -1299,7 +1299,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`ro = ${fmtOhm(acWithRo.ro)}\`, \`Ro = ${fmtOhm(acWithRo.rOut)}\`, \`Av = ${acWithRo.avMid.toFixed(1)} V/V\` (neglecting \`ro\` overestimates gain by \`${pctError.toFixed(1)}%\`).`,
+            explanation: `\`ro = ${fmtOhm(acWithRo.ro)}\`, \`Rout = ${fmtOhm(acWithRo.rOut)}\`, \`Av = ${acWithRo.avMid.toFixed(1)} V/V\` (neglecting \`ro\` overestimates gain by \`${pctError.toFixed(1)}%\`).`,
           },
           {
             stepNumber: 9,
@@ -1309,14 +1309,14 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         finalAnswers: [
           { label: 'ro = VA / ICQ', value: fmtOhm(acWithRo.ro) },
-          { label: 'Ro = RC ∥ ro', value: fmtOhm(acWithRo.rOut) },
+          { label: 'Rout = RC ∥ ro', value: fmtOhm(acWithRo.rOut) },
           { label: 'Av (with ro)', value: `${acWithRo.avMid.toFixed(1)} V/V` },
           { label: 'Error if ro ignored', value: `+${pctError.toFixed(1)}%` },
         ],
-        interpretation: `Finite Early voltage \`VA = ${v.va} V\` introduces \`ro = ${fmtOhm(acWithRo.ro)}\` in parallel with \`RC ∥ RL\`, lowering both \`Ro\` and \`|Av|\`.`,
+        interpretation: `Finite Early voltage \`VA = ${v.va} V\` introduces \`ro = ${fmtOhm(acWithRo.ro)}\` in parallel with \`RC ∥ RL\`, lowering both \`Rout\` and \`|Av|\`.`,
         answerChecks: [
           { id: 'ro_bjt', label: 'Transistor output resistance ro', symbol: 'ro', unit: 'kΩ', expected: roundTo(acWithRo.ro / 1e3, 1), relTol: 0.04, absTol: 1.0 },
-          { id: 'rout', label: 'Amplifier output resistance Ro', symbol: 'Ro', unit: 'kΩ', expected: roundTo(acWithRo.rOut / 1e3, 2), relTol: 0.04, absTol: 0.1 },
+          { id: 'rout', label: 'Amplifier output resistance Rout', symbol: 'Rout', unit: 'kΩ', expected: roundTo(acWithRo.rOut / 1e3, 2), relTol: 0.04, absTol: 0.1 },
           { id: 'av', label: 'Exact midband gain Av', symbol: 'Av', unit: 'V/V', expected: roundTo(acWithRo.avMid, 1), relTol: 0.04, absTol: 2.5, checkSign: true },
         ],
         variantSeed: seed,
@@ -1381,7 +1381,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'High Input Resistance (RB vs Rib)',
         title: 'High-Input-Resistance CE Preamplifier: Balancing Bias Divider RB and Base Resistance Rib',
-        statement: `A high-impedance sensor (\`Rsig = ${fmtOhm(v.rsig)}\`) feeds a split-emitter RC-coupled CE preamplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE1 = ${fmtOhm(v.re1)}\` (unbypassed), \`RE2 = ${fmtOhm(v.re2)}\` (bypassed), \`RL = ${fmtOhm(v.rl)}\`, and \`β = ${v.beta}\` (\`ro = ∞\`). Determine \`RB = R1 ∥ R2\`, \`Rib\`, \`Ri\`, \`Av\`, and overall voltage gain \`Avs\`.`,
+        statement: `A high-impedance sensor (\`Rsig = ${fmtOhm(v.rsig)}\`) feeds a split-emitter RC-coupled CE preamplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE1 = ${fmtOhm(v.re1)}\` (unbypassed), \`RE2 = ${fmtOhm(v.re2)}\` (bypassed), \`RL = ${fmtOhm(v.rl)}\`, and \`β = ${v.beta}\` (\`ro = ∞\`). Determine \`RB = R1 ∥ R2\`, \`Rib\`, \`Rin\`, \`Av\`, and overall voltage gain \`Avs\`.`,
         givenData: [
           { label: 'Rsig / VCC', value: `${fmtOhm(v.rsig)} / ${fmtV(v.vcc, 0)}` },
           { label: 'R1 / R2', value: `${fmtOhm(v.r1)} / ${fmtOhm(v.r2)}` },
@@ -1392,7 +1392,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         requiredQuantities: [
           'Bias divider resistance `RB = R1 ∥ R2` (kΩ)',
           'Transistor base input resistance `Rib = rπ + (β + 1)RE1` (kΩ)',
-          'Total amplifier input resistance `Ri = RB ∥ Rib` (kΩ)',
+          'Total amplifier input resistance `Rin = RB ∥ Rib` (kΩ)',
           'Stage gain `Av` and overall gain `Avs` (V/V)',
         ],
         assumptions: [
@@ -1400,11 +1400,11 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           'Full `RE1 + RE2` sets the DC bias point; only `RE1` appears in the AC small-signal model.',
         ],
         keyFormulas: [
-          'RB = R1 ∥ R2   |   Rib = rπ + (β + 1)·RE1   |   Ri = RB ∥ Rib',
+          'RB = R1 ∥ R2   |   Rib = rπ + (β + 1)·RE1   |   Rin = RB ∥ Rib',
           'Av = −β · (RC ∥ RL) / Rib',
-          'Avs = [Ri / (Rsig + Ri)] · Av',
+          'Avs = [Rin / (Rsig + Rin)] · Av',
         ],
-        hint: 'Check which branch—`RB` or `Rib`—limits `Ri`. Because `Rib` is very large due to `(β+1)RE1`, `Ri` is primarily governed by `RB = R1 ∥ R2`.',
+        hint: 'Check which branch—`RB` or `Rib`—limits `Rin`. Because `Rib` is very large due to `(β+1)RE1`, `Rin` is primarily governed by `RB = R1 ∥ R2`.',
         circuit,
         primaryDiagram: 'full-rc-coupled',
         primaryDiagramTitle: 'High-Input-Resistance Split-Emitter RC-Coupled CE Stage',
@@ -1421,12 +1421,12 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Calculate `RB`, `Rib`, `Ri`, `Av`, and overall voltage gain `Avs`.',
+            explanation: 'Calculate `RB`, `Rib`, `Rin`, `Av`, and overall voltage gain `Avs`.',
           },
           {
             stepNumber: 3,
             heading: 'Original Circuit Diagram',
-            explanation: 'Large voltage-divider resistors paired with partial emitter degeneration keep total `Ri` high for the `Rsig` sensor.',
+            explanation: 'Large voltage-divider resistors paired with partial emitter degeneration keep total `Rin` high for the `Rsig` sensor.',
             diagram: 'full-rc-coupled',
           },
           {
@@ -1438,7 +1438,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 5,
             heading: 'Relevant Small-Signal Equations',
-            formula: 'Rib = rπ + (β + 1)·RE1   |   Ri = RB ∥ Rib   |   Avs = [Ri / (Rsig + Ri)] · Av',
+            formula: 'Rib = rπ + (β + 1)·RE1   |   Rin = RB ∥ Rib   |   Avs = [Rin / (Rsig + Rin)] · Av',
             explanation: 'The hybrid-π network shows `RB` in parallel with the boosted base impedance `Rib`.',
             diagram: 'hybrid-pi',
           },
@@ -1446,8 +1446,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)} ⇒ gm = ${fmtMs(ac.gm)},  rπ = ${fmtOhm(ac.rPi)}`,
-            calculation: `RB = ${fmtOhm(ac.rB)}  |  Rib = ${fmtOhm(ac.rIb)}  ⇒  Ri = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rIb)} = ${fmtOhm(ac.rIn)}`,
-            explanation: `Because \`Rib = ${fmtOhm(ac.rIb)}\` exceeds \`RB = ${fmtOhm(ac.rB)}\`, the total input resistance is \`Ri = ${fmtOhm(ac.rIn)}\`, allowing \`${((ac.rIn / (v.rsig + ac.rIn)) * 100).toFixed(1)}%\` of \`vs\` to reach the base.`,
+            calculation: `RB = ${fmtOhm(ac.rB)}  |  Rib = ${fmtOhm(ac.rIb)}  ⇒  Rin = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rIb)} = ${fmtOhm(ac.rIn)}`,
+            explanation: `Because \`Rib = ${fmtOhm(ac.rIb)}\` exceeds \`RB = ${fmtOhm(ac.rB)}\`, the total input resistance is \`Rin = ${fmtOhm(ac.rIn)}\`, allowing \`${((ac.rIn / (v.rsig + ac.rIn)) * 100).toFixed(1)}%\` of \`vs\` to reach the base.`,
           },
           {
             stepNumber: 7,
@@ -1459,24 +1459,24 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`RB = ${fmtOhm(ac.rB)}\`, \`Rib = ${fmtOhm(ac.rIb)}\`, \`Ri = ${fmtOhm(ac.rIn)}\`, \`Av = ${ac.avMid.toFixed(2)} V/V\`, and \`Avs = ${ac.avs.toFixed(2)} V/V\`.`,
+            explanation: `\`RB = ${fmtOhm(ac.rB)}\`, \`Rib = ${fmtOhm(ac.rIb)}\`, \`Rin = ${fmtOhm(ac.rIn)}\`, \`Av = ${ac.avMid.toFixed(2)} V/V\`, and \`Avs = ${ac.avs.toFixed(2)} V/V\`.`,
           },
           {
             stepNumber: 9,
             heading: 'Engineering Interpretation',
-            explanation: `Even though \`Rib = ${fmtOhm(ac.rIb)}\` is large, \`Ri = ${fmtOhm(ac.rIn)}\` cannot exceed \`RB = ${fmtOhm(ac.rB)}\`. To raise \`Ri\` further, both \`R1, R2\` and \`RE1\` must be scaled thoughtfully while verifying that DC base-current loading remains acceptable.`,
+            explanation: `Even though \`Rib = ${fmtOhm(ac.rIb)}\` is large, \`Rin = ${fmtOhm(ac.rIn)}\` cannot exceed \`RB = ${fmtOhm(ac.rB)}\`. To raise \`Rin\` further, both \`R1, R2\` and \`RE1\` must be scaled thoughtfully while verifying that DC base-current loading remains acceptable.`,
           },
         ],
         finalAnswers: [
           { label: 'RB = R1 ∥ R2', value: fmtOhm(ac.rB) },
           { label: 'Rib (base)', value: fmtOhm(ac.rIb) },
-          { label: 'Ri (total)', value: fmtOhm(ac.rIn) },
+          { label: 'Rin (total)', value: fmtOhm(ac.rIn) },
           { label: 'Avs = vo / vs', value: `${ac.avs.toFixed(2)} V/V` },
         ],
-        interpretation: `Pairing large bias resistors (\`RB = ${fmtOhm(ac.rB)}\`) with partial emitter degeneration (\`RE1 = ${fmtOhm(v.re1)}\`) achieves \`Ri = ${fmtOhm(ac.rIn)}\`, minimizing loading of the \`${fmtOhm(v.rsig)}\` source.`,
+        interpretation: `Pairing large bias resistors (\`RB = ${fmtOhm(ac.rB)}\`) with partial emitter degeneration (\`RE1 = ${fmtOhm(v.re1)}\`) achieves \`Rin = ${fmtOhm(ac.rIn)}\`, minimizing loading of the \`${fmtOhm(v.rsig)}\` source.`,
         answerChecks: [
           { id: 'rib', label: 'Base input resistance Rib', symbol: 'Rib', unit: 'kΩ', expected: roundTo(ac.rIb / 1e3, 1), relTol: 0.04, absTol: 1.5 },
-          { id: 'ri', label: 'Total amplifier input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.4 },
+          { id: 'ri', label: 'Total amplifier input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.4 },
           { id: 'avs', label: 'Overall voltage gain Avs', symbol: 'Avs', unit: 'V/V', expected: roundTo(ac.avs, 2), relTol: 0.04, absTol: 0.25, checkSign: true },
         ],
         variantSeed: seed,
@@ -1548,8 +1548,8 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         level: 3,
         numberInLevel: num,
         conceptTag: 'Complete Midband Small-Signal Performance',
-        title: 'Comprehensive Midband Analysis: gm, rπ, Ri, Ro, Av, Avs, and Output Peak Voltage',
-        statement: `Perform a complete midband small-signal analysis of a bypassed RC-coupled CE amplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\`, \`RL = ${fmtOhm(v.rl)}\`, \`Rsig = ${fmtOhm(v.rsig)}\`, \`β = ${v.beta}\`, and \`VA = ${v.va} V\`. Find \`gm\`, \`rπ\`, \`Ri\`, \`Ro\`, \`Av\`, \`Avs\`, and the peak output voltage \`vo(peak)\` when \`vs(t) = ${v.vsPeakMv} sin(ωt) mV\`.`,
+        title: 'Comprehensive Midband Analysis: gm, rπ, Rin, Rout, Av, Avs, and Output Peak Voltage',
+        statement: `Perform a complete midband small-signal analysis of a bypassed RC-coupled CE amplifier with \`VCC = ${v.vcc} V\`, \`R1 = ${fmtOhm(v.r1)}\`, \`R2 = ${fmtOhm(v.r2)}\`, \`RC = ${fmtOhm(v.rc)}\`, \`RE = ${fmtOhm(v.re)}\`, \`RL = ${fmtOhm(v.rl)}\`, \`Rsig = ${fmtOhm(v.rsig)}\`, \`β = ${v.beta}\`, and \`VA = ${v.va} V\`. Find \`gm\`, \`rπ\`, \`Rin\`, \`Rout\`, \`Av\`, \`Avs\`, and the peak output voltage \`vo(peak)\` when \`vs(t) = ${v.vsPeakMv} sin(ωt) mV\`.`,
         givenData: [
           { label: 'Input Source', value: `vs = ${v.vsPeakMv} mV peak, Rsig = ${fmtOhm(v.rsig)}` },
           { label: 'VCC / β / VA', value: `${v.vcc} V / ${v.beta} / ${v.va} V` },
@@ -1558,7 +1558,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         requiredQuantities: [
           'Small-signal parameters `gm` (mS), `rπ` (kΩ), and `ro` (kΩ)',
-          'Port resistances `Ri` (kΩ) and `Ro` (kΩ)',
+          'Port resistances `Rin` (kΩ) and `Rout` (kΩ)',
           'Stage gain `Av` and overall voltage gain `Avs` (V/V)',
           'Peak output voltage `vo(peak)` (V) and small-signal validity check (`vbe < 10 mV`)',
         ],
@@ -1568,11 +1568,11 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
         ],
         keyFormulas: [
           'gm = ICQ / VT   |   rπ = β / gm   |   ro = VA / ICQ',
-          'Ri = R1 ∥ R2 ∥ rπ   |   Ro = RC ∥ ro',
-          'Av = −gm · (RC ∥ RL ∥ ro)   |   Avs = [Ri / (Rsig + Ri)] · Av',
+          'Rin = R1 ∥ R2 ∥ rπ   |   Rout = RC ∥ ro',
+          'Av = −gm · (RC ∥ RL ∥ ro)   |   Avs = [Rin / (Rsig + Rin)] · Av',
           'vo(peak) = |Avs| · vs(peak)',
         ],
-        hint: 'Work systematically: DC Q-point → `gm, rπ, ro` → `Ri, Ro` → `Av` → `Avs` → `vo(peak)`. Check that `vi(peak)` stays small (`≤ 10 mV`) for linear small-signal operation.',
+        hint: 'Work systematically: DC Q-point → `gm, rπ, ro` → `Rin, Rout` → `Av` → `Avs` → `vo(peak)`. Check that `vi(peak)` stays small (`≤ 10 mV`) for linear small-signal operation.',
         circuit,
         primaryDiagram: 'full-rc-coupled',
         primaryDiagramTitle: 'Complete RC-Coupled CE Amplifier (With Rsig, RL, CE, and VA)',
@@ -1590,7 +1590,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 2,
             heading: 'Required Parameters',
-            explanation: 'Calculate `gm`, `rπ`, `ro`, `Ri`, `Ro`, `Av`, `Avs`, and `vo(peak)`.',
+            explanation: 'Calculate `gm`, `rπ`, `ro`, `Rin`, `Rout`, `Av`, `Avs`, and `vo(peak)`.',
           },
           {
             stepNumber: 3,
@@ -1607,7 +1607,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 5,
             heading: 'Relevant Small-Signal Equations',
-            formula: 'Ri = RB ∥ rπ  |  Ro = RC ∥ ro  |  Av = −gm·(RC ∥ RL ∥ ro)  |  Avs = [Ri/(Rsig+Ri)]·Av',
+            formula: 'Rin = RB ∥ rπ  |  Rout = RC ∥ ro  |  Av = −gm·(RC ∥ RL ∥ ro)  |  Avs = [Rin/(Rsig+Rin)]·Av',
             explanation: 'Full hybrid-π small-signal equivalent including `ro = VA / ICQ` at the output port.',
             diagram: 'hybrid-pi',
           },
@@ -1615,7 +1615,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
             stepNumber: 6,
             heading: 'Step-by-Step Parameter Calculations',
             formula: `ICQ = ${fmtMa(dc.ic)}, VCEQ = ${fmtV(dc.vce)} ⇒ gm = ${fmtMs(ac.gm)}, rπ = ${fmtOhm(ac.rPi)}, ro = ${fmtOhm(ac.ro)}`,
-            calculation: `Ri = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rPi)} = ${fmtOhm(ac.rIn)}   |   Ro = ${fmtOhm(v.rc)} ∥ ${fmtOhm(ac.ro)} = ${fmtOhm(ac.rOut)}`,
+            calculation: `Rin = ${fmtOhm(ac.rB)} ∥ ${fmtOhm(ac.rPi)} = ${fmtOhm(ac.rIn)}   |   Rout = ${fmtOhm(v.rc)} ∥ ${fmtOhm(ac.ro)} = ${fmtOhm(ac.rOut)}`,
             explanation: `The BJT is well inside the active region (\`VCEQ = ${fmtV(dc.vce)}\`). Input attenuation factor is \`vi / vs = ${(ac.rIn / (v.rsig + ac.rIn)).toFixed(3)}\`, so \`vi(peak) = ${viPeakMv.toFixed(2)} mV\`.`,
           },
           {
@@ -1629,7 +1629,7 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           {
             stepNumber: 8,
             heading: 'Final Answer with Units',
-            explanation: `\`gm = ${fmtMs(ac.gm)}\`, \`rπ = ${fmtOhm(ac.rPi)}\`, \`Ri = ${fmtOhm(ac.rIn)}\`, \`Ro = ${fmtOhm(ac.rOut)}\`, \`Av = ${ac.avMid.toFixed(1)} V/V\`, \`Avs = ${ac.avs.toFixed(1)} V/V\`, and \`vo(peak) = ${voPeakV.toFixed(2)} V\`.`,
+            explanation: `\`gm = ${fmtMs(ac.gm)}\`, \`rπ = ${fmtOhm(ac.rPi)}\`, \`Rin = ${fmtOhm(ac.rIn)}\`, \`Rout = ${fmtOhm(ac.rOut)}\`, \`Av = ${ac.avMid.toFixed(1)} V/V\`, \`Avs = ${ac.avs.toFixed(1)} V/V\`, and \`vo(peak) = ${voPeakV.toFixed(2)} V\`.`,
           },
           {
             stepNumber: 9,
@@ -1638,14 +1638,14 @@ export function buildLevel3Problem(index: number, seed = 0): Topic15Problem {
           },
         ],
         finalAnswers: [
-          { label: 'Ri / Ro', value: `${fmtOhm(ac.rIn)} / ${fmtOhm(ac.rOut)}` },
+          { label: 'Rin / Rout', value: `${fmtOhm(ac.rIn)} / ${fmtOhm(ac.rOut)}` },
           { label: 'Av', value: `${ac.avMid.toFixed(1)} V/V` },
           { label: 'Avs', value: `${ac.avs.toFixed(1)} V/V` },
           { label: 'vo(peak)', value: fmtV(voPeakV) },
         ],
         interpretation: `Complete midband verification confirms \`Avs = ${ac.avs.toFixed(1)} V/V\` and \`vo(peak) = ${voPeakV.toFixed(2)} V\` with valid small-signal base-emitter excursion (\`${viPeakMv.toFixed(2)} mV\`).`,
         answerChecks: [
-          { id: 'ri', label: 'Amplifier input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.08 },
+          { id: 'ri', label: 'Amplifier input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(ac.rIn / 1e3, 2), relTol: 0.04, absTol: 0.08 },
           { id: 'avs', label: 'Overall voltage gain Avs', symbol: 'Avs', unit: 'V/V', expected: roundTo(ac.avs, 1), relTol: 0.04, absTol: 2.5, checkSign: true },
           { id: 'vopk', label: 'Peak output voltage vo(peak)', symbol: 'vo(peak)', unit: 'V', expected: roundTo(voPeakV, 2), relTol: 0.05, absTol: 0.08, checkSign: false },
         ],
@@ -1824,13 +1824,13 @@ function assembleLevel4Problem(inp: DesignBuildInput): Topic15Problem {
       status: dcVer.stiffnessRatio >= 8 ? 'Pass' : 'Moderate',
     },
     {
-      parameter: 'Input Resistance Ri',
+      parameter: 'Input Resistance Rin',
       target: inp.re1Std !== undefined || !inp.hasCeBypass ? 'Elevated via RE' : 'Standard CE',
       verified: fmtOhm(acVer.rIn),
       status: 'Verified',
     },
     {
-      parameter: 'Output Resistance Ro',
+      parameter: 'Output Resistance Rout',
       target: '≈ RC',
       verified: fmtOhm(acVer.rOut),
       status: 'Verified',
@@ -1899,8 +1899,8 @@ function assembleLevel4Problem(inp: DesignBuildInput): Topic15Problem {
       stepNumber: 8,
       heading: 'AC Small-Signal Calculations',
       formula: `gm = ${fmtMa(dcVer.ic)} / 25 mV = ${fmtMs(acVer.gm)}   |   rπ = ${inp.beta} / ${(acVer.gm * 1e3).toFixed(2)} mS = ${fmtOhm(acVer.rPi)}`,
-      calculation: `Rib = ${fmtOhm(acVer.rIb)}  ⇒  Ri = ${fmtOhm(acVer.rB)} ∥ ${fmtOhm(acVer.rIb)} = ${fmtOhm(acVer.rIn)}  |  Ro = ${fmtOhm(acVer.rOut)}`,
-      explanation: `Using the verified \`ICQ = ${fmtMa(dcVer.ic)}\`, the midband AC equivalent circuit yields \`gm = ${fmtMs(acVer.gm)}\`, transistor base resistance \`Rib = ${fmtOhm(acVer.rIb)}\`, total input resistance \`Ri = ${fmtOhm(acVer.rIn)}\`, and output resistance \`Ro = ${fmtOhm(acVer.rOut)}\`.`,
+      calculation: `Rib = ${fmtOhm(acVer.rIb)}  ⇒  Rin = ${fmtOhm(acVer.rB)} ∥ ${fmtOhm(acVer.rIb)} = ${fmtOhm(acVer.rIn)}  |  Rout = ${fmtOhm(acVer.rOut)}`,
+      explanation: `Using the verified \`ICQ = ${fmtMa(dcVer.ic)}\`, the midband AC equivalent circuit yields \`gm = ${fmtMs(acVer.gm)}\`, transistor base resistance \`Rib = ${fmtOhm(acVer.rIb)}\`, total input resistance \`Rin = ${fmtOhm(acVer.rIn)}\`, and output resistance \`Rout = ${fmtOhm(acVer.rOut)}\`.`,
       diagram: 'ac-equivalent',
       diagramCaption: 'Midband AC equivalent circuit of the verified design.',
     },
@@ -1973,7 +1973,7 @@ function assembleLevel4Problem(inp: DesignBuildInput): Topic15Problem {
       { label: 'Verified Q = (VCEQ, ICQ)', value: `Q = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})` },
       { label: 'Verified Av', value: `${acVer.avMid.toFixed(1)} V/V` },
     ],
-    interpretation: `Using standard E24 resistors (\`R1 = ${fmtOhm(inp.r1Std)}\`, \`R2 = ${fmtOhm(inp.r2Std)}\`, \`RC = ${fmtOhm(inp.rcStd)}\`, \`RE = ${fmtOhm(inp.reStd)}\`), the verified DC operating point is \`Q = (VCEQ, ICQ) = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})\` in the active region with midband gain \`Av = ${acVer.avMid.toFixed(1)} V/V\` and input resistance \`Ri = ${fmtOhm(acVer.rIn)}\`.`,
+    interpretation: `Using standard E24 resistors (\`R1 = ${fmtOhm(inp.r1Std)}\`, \`R2 = ${fmtOhm(inp.r2Std)}\`, \`RC = ${fmtOhm(inp.rcStd)}\`, \`RE = ${fmtOhm(inp.reStd)}\`), the verified DC operating point is \`Q = (VCEQ, ICQ) = (${fmtV(dcVer.vce)}, ${fmtMa(dcVer.ic)})\` in the active region with midband gain \`Av = ${acVer.avMid.toFixed(1)} V/V\` and input resistance \`Rin = ${fmtOhm(acVer.rIn)}\`.`,
     answerChecks: inp.answerChecks,
     variantSeed: inp.seed,
   };
@@ -2179,7 +2179,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'Low-Power Stage & Divider Selection',
         title: 'Select RC, RE, R1, and R2 for a Low-Power 1 mA Preamplifier Stage',
-        statement: `Design a low-power RC-coupled CE preamplifier operating from \`VCC = ${v.vcc} V\` with \`ICQ = ${v.icMa.toFixed(1)} mA\`, \`VCEQ = ${v.vce.toFixed(1)} V\`, \`VE = ${v.ve.toFixed(1)} V\`, and a high-gain silicon BJT (\`β = ${v.beta}\`). Calculate ideal values for \`RC\`, \`RE\`, \`R1\`, and \`R2\`, choose nearest E24 standard resistors, and verify the Q-point, input resistance \`Ri\`, and unloaded bypassed voltage gain.`,
+        statement: `Design a low-power RC-coupled CE preamplifier operating from \`VCC = ${v.vcc} V\` with \`ICQ = ${v.icMa.toFixed(1)} mA\`, \`VCEQ = ${v.vce.toFixed(1)} V\`, \`VE = ${v.ve.toFixed(1)} V\`, and a high-gain silicon BJT (\`β = ${v.beta}\`). Calculate ideal values for \`RC\`, \`RE\`, \`R1\`, and \`R2\`, choose nearest E24 standard resistors, and verify the Q-point, input resistance \`Rin\`, and unloaded bypassed voltage gain.`,
         specList: [
           { label: 'Supply VCC', value: fmtV(v.vcc, 0) },
           { label: 'Target ICQ / VCEQ', value: `${v.icMa.toFixed(1)} mA / ${v.vce.toFixed(1)} V` },
@@ -2189,7 +2189,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         requiredQuantities: [
           'Standard E24 values for `RC`, `RE`, `R1`, `R2`',
           'Verified Q-point `Q = (VCEQ, ICQ)` and DC supply power `PDC`',
-          'Verified `Ri` and unloaded midband gain `Av`',
+          'Verified `Rin` and unloaded midband gain `Av`',
         ],
         assumptions: [
           'Silicon BJT (`VBE = 0.7 V`, `VT = 25 mV`, `ro = ∞`).',
@@ -2201,7 +2201,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
           'R2 = VB / (10·IBQ)   |   R1 = (VCC − VB) / (11·IBQ)',
           'PDC ≈ VCC · [ICQ + VCC / (R1 + R2)]',
         ],
-        hint: 'At low `ICQ = 1 mA` and high `β`, `IBQ` is very small (~7 µA), so `R1` and `R2` naturally fall in the tens to hundreds of kΩ range—giving higher `Ri` and lower DC power.',
+        hint: 'At low `ICQ = 1 mA` and high `β`, `IBQ` is very small (~7 µA), so `R1` and `R2` naturally fall in the tens to hundreds of kΩ range—giving higher `Rin` and lower DC power.',
         topologyNote: 'Low-current voltage-divider biased CE stage; higher resistor values simultaneously curb DC supply drain and preserve input resistance.',
         vcc: v.vcc,
         beta: v.beta,
@@ -2354,7 +2354,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         numberInLevel: num,
         conceptTag: 'Stabilized Unbypassed Gain Design',
         title: 'Design a Gain-Stabilized Unbypassed CE Amplifier for a Specified Voltage Gain',
-        statement: `Design an unbypassed (no \`CE\`) RC-coupled CE amplifier from \`VCC = ${v.vcc} V\` (\`β = ${v.beta}\`) to deliver a stable unloaded voltage gain \`Av ≈ −${v.targetGain.toFixed(1)} V/V\` at \`ICQ = ${v.icMa.toFixed(1)} mA\`, starting with \`RE = ${fmtOhm(v.re)}\`. Select standard E24 values for \`RC\`, \`R1\`, and \`R2\`, and verify the DC Q-point, input resistance \`Ri\`, and exact hybrid-π gain.`,
+        statement: `Design an unbypassed (no \`CE\`) RC-coupled CE amplifier from \`VCC = ${v.vcc} V\` (\`β = ${v.beta}\`) to deliver a stable unloaded voltage gain \`Av ≈ −${v.targetGain.toFixed(1)} V/V\` at \`ICQ = ${v.icMa.toFixed(1)} mA\`, starting with \`RE = ${fmtOhm(v.re)}\`. Select standard E24 values for \`RC\`, \`R1\`, and \`R2\`, and verify the DC Q-point, input resistance \`Rin\`, and exact hybrid-π gain.`,
         specList: [
           { label: 'Target Voltage Gain', value: `Av ≈ −${v.targetGain.toFixed(1)} V/V (unbypassed)` },
           { label: 'Supply VCC / ICQ', value: `${v.vcc} V / ${v.icMa.toFixed(1)} mA` },
@@ -2364,7 +2364,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         requiredQuantities: [
           'Standard E24 collector resistor `RC` from `RC ≈ |Av|·(re + RE)`',
           'Standard E24 bias divider resistors `R1` and `R2`',
-          'Verified Q-point, boosted `Ri`, and exact `Av`',
+          'Verified Q-point, boosted `Rin`, and exact `Av`',
         ],
         assumptions: [
           'Unbypassed emitter resistor provides negative feedback so `Av = −β·RC / [rπ + (β+1)RE] ≈ −RC / (re + RE)`.',
@@ -2373,7 +2373,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         keyFormulas: [
           're = VT / IEQ   ⇒   RC = |Av| · (re + RE)',
           'VCEQ = VCC − ICQ·RC − IEQ·RE   (verify active region)',
-          'Rib = rπ + (β+1)RE   |   Ri = R1 ∥ R2 ∥ Rib',
+          'Rib = rπ + (β+1)RE   |   Rin = R1 ∥ R2 ∥ Rib',
         ],
         hint: 'Include `re = VT / IEQ` when sizing `RC = |Av|·(re + RE)` so the exact gain lands right on target rather than slightly low.',
         topologyNote: 'Unbypassed RC-coupled CE stage: omitting `CE` locks the gain tightly to the resistor ratio `−RC / (re + RE)` while dramatically increasing `Rib`.',
@@ -2394,7 +2394,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         hasCeBypass: false,
         answerChecks: [
           { id: 'rc', label: 'Collector resistor RC (E24)', symbol: 'RC', unit: 'kΩ', expected: roundTo(rcStd / 1e3, 2), relTol: 0.08, absTol: 0.2 },
-          { id: 'ri', label: 'Verified input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(acVer.rIn / 1e3, 2), relTol: 0.06, absTol: 0.3 },
+          { id: 'ri', label: 'Verified input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(acVer.rIn / 1e3, 2), relTol: 0.06, absTol: 0.3 },
           { id: 'av', label: 'Verified exact gain Av', symbol: 'Av', unit: 'V/V', expected: roundTo(acVer.avMid, 2), relTol: 0.06, absTol: 0.25, checkSign: true },
         ],
         seed,
@@ -2491,7 +2491,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
     }
 
     // ------------------------------------------------------------------------
-    // L4-P7: Design Meeting Minimum Input Resistance (Ri ≥ 10 kΩ) and Gain Spec
+    // L4-P7: Design Meeting Minimum Input Resistance (Rin ≥ 10 kΩ) and Gain Spec
     // ------------------------------------------------------------------------
     case 6: {
       const v = pickVariant(
@@ -2513,7 +2513,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
       const re2Ideal = Math.max(220, reTotalIdeal - re1Std);
       const re2Std = nearestE24(re2Ideal);
       const reStd = re1Std + re2Std;
-      // Choose RB so that Ri = RB ∥ Rib comfortably exceeds targetRiK while remaining stiff (RTh <= 0.1*(beta+1)*reStd)
+      // Choose RB so that Rin = RB ∥ Rib comfortably exceeds targetRiK while remaining stiff (RTh <= 0.1*(beta+1)*reStd)
       const rbTarget = Math.min(0.095 * (v.beta + 1) * reStd, v.targetRiK * 1000 * 1.45);
       const vbTarget = ie * reStd + 0.7;
       // Since RB = R1 ∥ R2 and VTh/VCC = R2/(R1+R2) ≈ vbTarget/vcc => R2 ≈ RB / (1 - vbTarget/vcc), R1 ≈ RB / (vbTarget/vcc)
@@ -2529,31 +2529,31 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         id: `t15-l4-p7-s${seed}`,
         numberInLevel: num,
         conceptTag: 'Minimum Input Resistance Design',
-        title: 'Design a High-Input-Resistance CE Amplifier Meeting Both Ri and Gain Requirements',
-        statement: `Design a split-emitter RC-coupled CE preamplifier from \`VCC = ${v.vcc} V\` (\`β = ${v.beta}\`, \`ICQ ≈ ${v.icMa.toFixed(1)} mA\`, \`VE ≈ ${v.ve.toFixed(1)} V\`, \`VCEQ ≈ ${v.vce.toFixed(1)} V\`) that achieves a minimum total input resistance \`Ri ≥ ${v.targetRiK} kΩ\` and unloaded voltage gain \`|Av| ≥ ${v.targetGain} V/V\`. Select E24 resistors and verify that both \`Ri\` and \`|Av|\` meet specifications.`,
+        title: 'Design a High-Input-Resistance CE Amplifier Meeting Both Rin and Gain Requirements',
+        statement: `Design a split-emitter RC-coupled CE preamplifier from \`VCC = ${v.vcc} V\` (\`β = ${v.beta}\`, \`ICQ ≈ ${v.icMa.toFixed(1)} mA\`, \`VE ≈ ${v.ve.toFixed(1)} V\`, \`VCEQ ≈ ${v.vce.toFixed(1)} V\`) that achieves a minimum total input resistance \`Rin ≥ ${v.targetRiK} kΩ\` and unloaded voltage gain \`|Av| ≥ ${v.targetGain} V/V\`. Select E24 resistors and verify that both \`Rin\` and \`|Av|\` meet specifications.`,
         specList: [
-          { label: 'Min Input Resistance Ri', value: `≥ ${v.targetRiK} kΩ` },
+          { label: 'Min Input Resistance Rin', value: `≥ ${v.targetRiK} kΩ` },
           { label: 'Target Voltage Gain', value: `|Av| ≈ ${v.targetGain} V/V` },
           { label: 'Supply VCC / β', value: `${v.vcc} V / ${v.beta}` },
           { label: 'Target Bias', value: `ICQ ≈ ${v.icMa.toFixed(1)} mA, VE ≈ ${v.ve.toFixed(1)} V` },
         ],
         requiredQuantities: [
           'Collector and split-emitter resistors `RC`, `RE1`, `RE2`',
-          `High-value bias divider \`R1\`, \`R2\` keeping \`RB\` large enough for \`Ri ≥ ${v.targetRiK} kΩ\``,
-          'Verified `Rib`, `Ri`, `Av`, and DC Q-point',
+          `High-value bias divider \`R1\`, \`R2\` keeping \`RB\` large enough for \`Rin ≥ ${v.targetRiK} kΩ\``,
+          'Verified `Rib`, `Rin`, `Av`, and DC Q-point',
         ],
         assumptions: [
-          `To achieve \`Ri ≥ ${v.targetRiK} kΩ\`, BOTH \`RB = R1 ∥ R2\` AND \`Rib = rπ + (β+1)RE1\` must exceed \`${v.targetRiK} kΩ\`.`,
-          `Setting \`RB ≈ ${fmtOhm(rbTarget)}\` preserves both high \`Ri\` and stiff DC bias (\`(β+1)RE / RTh ≥ 10\`).`,
+          `To achieve \`Rin ≥ ${v.targetRiK} kΩ\`, BOTH \`RB = R1 ∥ R2\` AND \`Rib = rπ + (β+1)RE1\` must exceed \`${v.targetRiK} kΩ\`.`,
+          `Setting \`RB ≈ ${fmtOhm(rbTarget)}\` preserves both high \`Rin\` and stiff DC bias (\`(β+1)RE / RTh ≥ 10\`).`,
           'Silicon BJT (`VBE = 0.7 V`, `VT = 25 mV`, `ro = ∞`).',
         ],
         keyFormulas: [
-          'Rib = rπ + (β + 1)·RE1   |   RB = R1 ∥ R2   |   Ri = RB ∥ Rib ≥ Ri(min)',
+          'Rib = rπ + (β + 1)·RE1   |   RB = R1 ∥ R2   |   Rin = RB ∥ Rib ≥ Rin(min)',
           'R1 = RB / (VB / VCC)   |   R2 = RB / (1 − VB / VCC)',
           'Av = −β · RC / [rπ + (β + 1)·RE1]',
         ],
-        hint: 'Remember `Ri = RB ∥ Rib` is always smaller than `RB`. Choose `RB = R1 ∥ R2` at least 30–50% above `Ri(min)` while checking `RTh ≤ 0.1·(β+1)·RE`.',
-        topologyNote: 'High-input-resistance split-emitter CE amplifier: moderate `RE1` lifts `Rib` far above `RB`, while elevated `R1, R2` keep `Ri` above the target floor.',
+        hint: 'Remember `Rin = RB ∥ Rib` is always smaller than `RB`. Choose `RB = R1 ∥ R2` at least 30–50% above `Rin(min)` while checking `RTh ≤ 0.1·(β+1)·RE`.',
+        topologyNote: 'High-input-resistance split-emitter CE amplifier: moderate `RE1` lifts `Rib` far above `RB`, while elevated `R1, R2` keep `Rin` above the target floor.',
         vcc: v.vcc,
         beta: v.beta,
         targetIcMa: v.icMa,
@@ -2575,14 +2575,14 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         hasCeBypass: true,
         extraSummaryRows: [
           {
-            parameter: `Input Resistance Spec (Ri ≥ ${v.targetRiK} kΩ)`,
+            parameter: `Input Resistance Spec (Rin ≥ ${v.targetRiK} kΩ)`,
             target: `≥ ${v.targetRiK} kΩ`,
             verified: fmtOhm(acVer.rIn),
             status: acVer.rIn >= v.targetRiK * 1000 ? 'Pass' : 'Near Target',
           },
         ],
         answerChecks: [
-          { id: 'ri', label: 'Verified total input resistance Ri', symbol: 'Ri', unit: 'kΩ', expected: roundTo(acVer.rIn / 1e3, 2), relTol: 0.08, absTol: 0.6 },
+          { id: 'ri', label: 'Verified total input resistance Rin', symbol: 'Rin', unit: 'kΩ', expected: roundTo(acVer.rIn / 1e3, 2), relTol: 0.08, absTol: 0.6 },
           { id: 'av', label: 'Verified voltage gain Av', symbol: 'Av', unit: 'V/V', expected: roundTo(acVer.avMid, 1), relTol: 0.08, absTol: 1.0, checkSign: true },
           { id: 'ic', label: 'Verified ICQ', symbol: 'ICQ', unit: 'mA', expected: roundTo(dcVer.ic * 1e3, 2), relTol: 0.08, absTol: 0.1 },
         ],
@@ -2591,7 +2591,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
     }
 
     // ------------------------------------------------------------------------
-    // L4-P8: Loaded CE Amplifier Design Driving RL with Ro Constraint
+    // L4-P8: Loaded CE Amplifier Design Driving RL with Rout Constraint
     // ------------------------------------------------------------------------
     case 7: {
       const v = pickVariant(
@@ -2623,32 +2623,32 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
       return assembleLevel4Problem({
         id: `t15-l4-p8-s${seed}`,
         numberInLevel: num,
-        conceptTag: 'Loaded Amplifier & Ro Constraint Design',
+        conceptTag: 'Loaded Amplifier & Rout Constraint Design',
         title: 'Design a Loaded RC-Coupled CE Amplifier for Specified Loaded Gain and Output Resistance',
-        statement: `Design a bypassed RC-coupled CE amplifier powered by \`VCC = ${v.vcc} V\` (\`β = ${v.beta}\`, \`ro = ∞\`) to drive a load \`RL = ${fmtOhm(v.rl)}\` with loaded midband voltage gain \`Avmid ≈ −${v.targetAv} V/V\` and output resistance \`Ro ≤ ${fmtOhm(v.roMax)}\`. Use \`VE ≈ ${v.ve.toFixed(1)} V\` for bias stability. Select E24 values for \`RC\`, \`RE\`, \`R1\`, and \`R2\`, and verify \`Ro\`, Q-point, and loaded gain.`,
+        statement: `Design a bypassed RC-coupled CE amplifier powered by \`VCC = ${v.vcc} V\` (\`β = ${v.beta}\`, \`ro = ∞\`) to drive a load \`RL = ${fmtOhm(v.rl)}\` with loaded midband voltage gain \`Avmid ≈ −${v.targetAv} V/V\` and output resistance \`Rout ≤ ${fmtOhm(v.roMax)}\`. Use \`VE ≈ ${v.ve.toFixed(1)} V\` for bias stability. Select E24 values for \`RC\`, \`RE\`, \`R1\`, and \`R2\`, and verify \`Rout\`, Q-point, and loaded gain.`,
         specList: [
           { label: 'Load Resistance RL', value: fmtOhm(v.rl) },
-          { label: 'Max Output Resistance Ro', value: `≤ ${fmtOhm(v.roMax)}` },
+          { label: 'Max Output Resistance Rout', value: `≤ ${fmtOhm(v.roMax)}` },
           { label: 'Target Loaded Gain Avmid', value: `≈ −${v.targetAv} V/V` },
           { label: 'Supply VCC / β', value: `${v.vcc} V / ${v.beta}` },
         ],
         requiredQuantities: [
-          `Collector resistor \`RC\` from \`Ro ≤ ${fmtOhm(v.roMax)}\``,
+          `Collector resistor \`RC\` from \`Rout ≤ ${fmtOhm(v.roMax)}\``,
           'Required `ICQ` from `|Avmid| = (ICQ / VT) · (RC ∥ RL)`',
           'Standard E24 `RE`, `R1`, `R2` and verified Q-point & loaded gain',
         ],
         assumptions: [
-          `Output resistance of a bypassed CE stage (neglecting \`ro\`) is \`Ro = RC\`, so choosing \`RC = ${fmtOhm(rcStd)}\` directly satisfies \`Ro ≤ ${fmtOhm(v.roMax)}\`.`,
+          `Output resistance of a bypassed CE stage (neglecting \`ro\`) is \`Rout = RC\`, so choosing \`RC = ${fmtOhm(rcStd)}\` directly satisfies \`Rout ≤ ${fmtOhm(v.roMax)}\`.`,
           'Required transconductance `gm = |Avmid| / (RC ∥ RL)` sets the minimum DC collector current `ICQ = gm · VT`.',
           'Silicon BJT (`VBE = 0.7 V`, `VT = 25 mV`), stiff divider `ID = 10·IBQ`.',
         ],
         keyFormulas: [
-          'Ro = RC ≤ Ro(max)   |   R\'L = RC ∥ RL',
+          'Rout = RC ≤ Rout(max)   |   R\'L = RC ∥ RL',
           'gm = |Avmid| / R\'L   ⇒   ICQ = gm · VT',
           'RE = VE / IEQ   |   VCEQ = VCC − ICQ·RC − IEQ·RE',
         ],
-        hint: 'Set `RC` directly to the maximum allowed `Ro` (which maximizes `RC ∥ RL`), then solve `ICQ = |Avmid| · VT / (RC ∥ RL)`.',
-        topologyNote: 'Loaded bypassed RC-coupled CE stage: the `Ro` specification pins `RC`, and the loaded gain specification pins `ICQ`.',
+        hint: 'Set `RC` directly to the maximum allowed `Rout` (which maximizes `RC ∥ RL`), then solve `ICQ = |Avmid| · VT / (RC ∥ RL)`.',
+        topologyNote: 'Loaded bypassed RC-coupled CE stage: the `Rout` specification pins `RC`, and the loaded gain specification pins `ICQ`.',
         vcc: v.vcc,
         beta: v.beta,
         targetIcMa: icIdeal * 1e3,
@@ -2675,7 +2675,7 @@ export function buildLevel4Problem(index: number, seed = 0): Topic15Problem {
         ],
         answerChecks: [
           { id: 'icreq', label: 'Verified collector current ICQ', symbol: 'ICQ', unit: 'mA', expected: roundTo(dcVer.ic * 1e3, 2), relTol: 0.08, absTol: 0.12 },
-          { id: 'ro', label: 'Verified output resistance Ro', symbol: 'Ro', unit: 'kΩ', expected: roundTo(acVer.rOut / 1e3, 2), relTol: 0.05, absTol: 0.1 },
+          { id: 'ro', label: 'Verified output resistance Rout', symbol: 'Rout', unit: 'kΩ', expected: roundTo(acVer.rOut / 1e3, 2), relTol: 0.05, absTol: 0.1 },
           { id: 'avmid', label: 'Verified loaded gain Avmid', symbol: 'Avmid', unit: 'V/V', expected: roundTo(acVer.avMid, 1), relTol: 0.08, absTol: 6, checkSign: true },
         ],
         seed,
@@ -2964,7 +2964,7 @@ export const TOPIC15_LEVELS: LevelMeta[] = [
     title: 'Level 3 – Advanced',
     subtitle: 'AC Small-Signal Midband Amplifier Analysis',
     objective:
-      'Evaluate midband hybrid-π small-signal parameters (gm, rπ, ro), distinguish transistor base resistance (Rib) from amplifier input resistance (Ri), calculate Ro, Av, Avs, and analyse emitter bypassing.',
+      'Evaluate midband hybrid-π small-signal parameters (gm, rπ, ro), distinguish transistor base resistance (Rib) from amplifier input resistance (Rin), calculate Rout, Av, Avs, and analyse emitter bypassing.',
     count: 10,
   },
   {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Maximize2, X } from 'lucide-react';
-import { MathFormula, renderSvgNotation } from '../MathFormula';
+import { MathFormula, formatProseNotation, renderSvgNotation } from '../MathFormula';
 
 /**
  * Textbook-grade Figure wrapper with optional lightbox enlarge for detailed inspection.
@@ -31,13 +31,13 @@ export const FigureBox: React.FC<FigureBoxProps> = ({
               {figureNumber}
             </span>
             <span className="text-xs font-semibold text-slate-900 truncate">
-              {title}
+              {formatProseNotation(title, 'fig-t')}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {badge && (
               <span className="text-[10px] font-mono font-semibold text-slate-600 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
-                {badge}
+                {formatProseNotation(badge, 'fig-b')}
               </span>
             )}
             <button
@@ -57,7 +57,7 @@ export const FigureBox: React.FC<FigureBoxProps> = ({
         </div>
 
         <figcaption className="px-3.5 py-2.5 bg-slate-50/70 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
-          {caption}
+          {formatProseNotation(caption, 'fig-c')}
         </figcaption>
       </figure>
 
@@ -78,7 +78,9 @@ export const FigureBox: React.FC<FigureBoxProps> = ({
                 <span className="text-xs font-mono font-bold text-[#1b3f73] mr-2">
                   {figureNumber}
                 </span>
-                <span className="text-sm font-bold text-slate-900">{title}</span>
+                <span className="text-sm font-bold text-slate-900">
+                  {formatProseNotation(title, 'fig-mt')}
+                </span>
               </div>
               <button
                 type="button"
@@ -93,7 +95,7 @@ export const FigureBox: React.FC<FigureBoxProps> = ({
               <div className="w-full max-w-3xl">{children}</div>
             </div>
             <div className="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-700 leading-relaxed">
-              {caption}
+              {formatProseNotation(caption, 'fig-mc')}
             </div>
           </div>
         </div>
@@ -117,7 +119,7 @@ export const EquationGrid: React.FC<EquationGridProps> = ({ equations }) => (
         className="rounded border border-slate-200 bg-slate-50/80 px-3 py-2 flex flex-col justify-between gap-1"
       >
         <span className="text-[11px] font-semibold text-slate-600">
-          {eq.label}
+          {formatProseNotation(eq.label, `eqg-${idx}`)}
         </span>
         <div className="text-xs sm:text-sm text-[#102a4c] font-semibold overflow-x-auto">
           <MathFormula formula={eq.formula} />
@@ -146,20 +148,22 @@ export const SolvedExampleBox: React.FC<SolvedExampleBoxProps> = ({
   <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
       <span className="text-xs font-mono font-bold text-[#102a4c] uppercase">
-        Solved Numerical Example · {title}
+        Solved Numerical Example · {formatProseNotation(title, 'se-t')}
       </span>
-      <span className="text-xs text-slate-600">{given}</span>
+      <span className="text-xs text-slate-600">{formatProseNotation(given, 'se-g')}</span>
     </div>
     <ol className="space-y-1.5 text-xs text-slate-700">
       {steps.map((s, i) => (
         <li key={i} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
           <span className="font-semibold text-slate-900 shrink-0">
-            {i + 1}. {s.label}:
+            {i + 1}. {formatProseNotation(s.label, `se-l-${i}`)}:
           </span>
           <span className="text-[#102a4c]">
             <MathFormula formula={s.expr} />
           </span>
-          {s.note && <span className="text-slate-500">({s.note})</span>}
+          {s.note && (
+            <span className="text-slate-500">({formatProseNotation(s.note, `se-n-${i}`)})</span>
+          )}
         </li>
       ))}
     </ol>
@@ -194,10 +198,12 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
         <span className="inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-[#1e3a5f] text-white shrink-0">
           {code}
         </span>
-        <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">{title}</h4>
+        <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">
+          {formatProseNotation(title, 'sc-t')}
+        </h4>
       </div>
       <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-        {summary}
+        {formatProseNotation(summary, 'sc-s')}
       </p>
     </div>
     <div className="p-4 sm:p-5 space-y-4">{children}</div>
@@ -218,7 +224,7 @@ export const ObservationsBox: React.FC<ObservationsBoxProps> = ({ items }) => (
     </div>
     <ul className="list-disc pl-4 space-y-1 text-xs text-slate-700 leading-relaxed">
       {items.map((item, idx) => (
-        <li key={idx}>{item}</li>
+        <li key={idx}>{formatProseNotation(item, `obs-${idx}`)}</li>
       ))}
     </ul>
   </div>

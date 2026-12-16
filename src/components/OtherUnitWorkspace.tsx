@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CourseUnit, UnitId } from '../data/units';
-import { MathFormula, RichMathText } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation } from './MathFormula';
 
 interface OtherUnitWorkspaceProps {
   unit: CourseUnit;
@@ -1043,7 +1043,9 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             {unit.code}: {unit.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">{unit.subtitle}</p>
+          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+            {formatProseNotation(unit.subtitle, 'ou-sub')}
+          </p>
         </div>
 
         <button
@@ -1100,7 +1102,9 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
                 <span className="text-xs font-mono font-semibold text-[#1b3f73] shrink-0">
                   0{idx + 1}
                 </span>
-                <h3 className="text-base font-bold text-[#102a4c]">{note.heading}</h3>
+                <h3 className="text-base font-bold text-[#102a4c]">
+                  {formatProseNotation(note.heading, `ou-nh-${idx}`)}
+                </h3>
               </div>
               <div className="text-sm text-slate-700 leading-relaxed">
                 <RichMathText text={note.body} />
@@ -1124,7 +1128,7 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
                 onClick={() => onAskTutorPrompt(prompt)}
                 className="w-full text-left px-3.5 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-[#eef3f9] hover:text-[#102a4c] border border-slate-200 hover:border-[#1b3f73] rounded transition-colors"
               >
-                {prompt}
+                {formatProseNotation(prompt, `ou-tp-${prompt.slice(0, 12)}`)}
               </button>
             ))}
           </div>

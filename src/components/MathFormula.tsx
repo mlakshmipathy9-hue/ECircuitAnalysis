@@ -25,19 +25,26 @@ const SYMBOL_SPECS: SymbolSpec[] = [
 
   // Bandwidth & CMRR
   { pattern: 'CMRR\\(dB\\)', base: 'CMRR', sub: 'dB', italicBase: false },
+  { pattern: 'CMRR\\(SE\\)', base: 'CMRR', sub: 'SE', italicBase: false },
   { pattern: 'BWn', base: 'BW', sub: 'n', italicBase: false },
   { pattern: 'BW1', base: 'BW', sub: '1', italicBase: false },
   { pattern: 'BWf', base: 'BW', sub: 'f', italicBase: false },
 
   // Differentials & derivatives
+  { pattern: 'ΔVOS', prefix: 'Δ', base: 'V', sub: 'OS', italicBase: true },
   { pattern: 'ΔVBE1', prefix: 'Δ', base: 'V', sub: 'BE1', italicBase: true },
   { pattern: 'ΔVBE2', prefix: 'Δ', base: 'V', sub: 'BE2', italicBase: true },
   { pattern: 'ΔVBE', prefix: 'Δ', base: 'V', sub: 'BE', italicBase: true },
   { pattern: 'ΔVCE', prefix: 'Δ', base: 'V', sub: 'CE', italicBase: true },
   { pattern: 'ΔVCC', prefix: 'Δ', base: 'V', sub: 'CC', italicBase: true },
   { pattern: 'ΔVo', prefix: 'Δ', base: 'V', sub: 'o', italicBase: true },
+  { pattern: 'ΔVt', prefix: 'Δ', base: 'V', sub: 't', italicBase: true },
+  { pattern: 'ΔIS', prefix: 'Δ', base: 'I', sub: 'S', italicBase: true },
   { pattern: 'ΔIC', prefix: 'Δ', base: 'I', sub: 'C', italicBase: true },
   { pattern: 'ΔIB', prefix: 'Δ', base: 'I', sub: 'B', italicBase: true },
+  { pattern: 'ΔRD', prefix: 'Δ', base: 'R', sub: 'D', italicBase: true },
+  { pattern: 'ΔRC', prefix: 'Δ', base: 'R', sub: 'C', italicBase: true },
+  { pattern: 'dVOS', prefix: 'd', base: 'V', sub: 'OS', italicBase: true },
   { pattern: 'dVBE', prefix: 'd', base: 'V', sub: 'BE', italicBase: true },
   { pattern: 'dT', prefix: 'd', base: 'T', sub: '', italicBase: true },
 
@@ -81,6 +88,9 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Avs', base: 'A', sub: 'vs', italicBase: true },
   { pattern: 'Ais', base: 'A', sub: 'is', italicBase: true },
   { pattern: 'Av', base: 'A', sub: 'v', italicBase: true },
+  { pattern: 'Acm→d', base: 'A', sub: 'cm→d', italicBase: true },
+  { pattern: 'Acm\\(SE\\)', base: 'A', sub: 'cm(SE)', italicBase: true },
+  { pattern: 'Ad\\(SE\\)', base: 'A', sub: 'd(SE)', italicBase: true },
   { pattern: 'Acm', base: 'A', sub: 'cm', italicBase: true },
   { pattern: 'Aol', base: 'A', sub: 'ol', italicBase: true },
   { pattern: 'Aif', base: 'A', sub: 'if', italicBase: true },
@@ -92,6 +102,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   // Small-signal AC voltages
   { pattern: 'vout', base: 'v', sub: 'out', italicBase: true },
   { pattern: 'vin', base: 'v', sub: 'in', italicBase: true },
+  { pattern: 'vicm', base: 'v', sub: 'icm', italicBase: true },
   { pattern: 'vcm', base: 'v', sub: 'cm', italicBase: true },
   { pattern: 'vCM', base: 'v', sub: 'CM', italicBase: true },
   { pattern: 'vid\\(max\\)', base: 'v', sub: 'id(max)', italicBase: true },
@@ -118,15 +129,25 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'von', base: 'v', sub: 'on', italicBase: true },
   { pattern: 'vc1', base: 'v', sub: 'c1', italicBase: true },
   { pattern: 'vc2', base: 'v', sub: 'c2', italicBase: true },
+  { pattern: 'vd1', base: 'v', sub: 'd1', italicBase: true },
+  { pattern: 'vd2', base: 'v', sub: 'd2', italicBase: true },
+  { pattern: 'vg1', base: 'v', sub: 'g1', italicBase: true },
+  { pattern: 'vg2', base: 'v', sub: 'g2', italicBase: true },
+  { pattern: 'vb1', base: 'v', sub: 'b1', italicBase: true },
+  { pattern: 'vb2', base: 'v', sub: 'b2', italicBase: true },
   { pattern: 'vπ1', base: 'v', sub: 'π1', italicBase: true },
   { pattern: 'vπ2', base: 'v', sub: 'π2', italicBase: true },
   { pattern: 'vπ', base: 'v', sub: 'π', italicBase: true },
+  { pattern: 'vBE1', base: 'v', sub: 'BE1', italicBase: true },
+  { pattern: 'vBE2', base: 'v', sub: 'BE2', italicBase: true },
   { pattern: 'vBE', base: 'v', sub: 'BE', italicBase: true },
   { pattern: 'vCE', base: 'v', sub: 'CE', italicBase: true },
   { pattern: 'vGS', base: 'v', sub: 'GS', italicBase: true },
   { pattern: 'vDS', base: 'v', sub: 'DS', italicBase: true },
   { pattern: 'vbe', base: 'v', sub: 'be', italicBase: true },
   { pattern: 'vce', base: 'v', sub: 'ce', italicBase: true },
+  { pattern: 'vgs1', base: 'v', sub: 'gs1', italicBase: true },
+  { pattern: 'vgs2', base: 'v', sub: 'gs2', italicBase: true },
   { pattern: 'vgs', base: 'v', sub: 'gs', italicBase: true },
   { pattern: 'vds', base: 'v', sub: 'ds', italicBase: true },
   { pattern: 'v1', base: 'v', sub: '1', italicBase: true },
@@ -146,10 +167,32 @@ const SYMBOL_SPECS: SymbolSpec[] = [
 
   // DC & threshold voltages
   { pattern: 'VBE\\(total\\)', base: 'V', sub: 'BE(total)', italicBase: true },
+  { pattern: 'VBE\\(on\\)', base: 'V', sub: 'BE(on)', italicBase: true },
   { pattern: 'VCE\\(sat\\)', base: 'V', sub: 'CE(sat)', italicBase: true },
+  { pattern: 'VOS\\(MOS, RD\\)', base: 'V', sub: 'OS(MOS, RD)', italicBase: true },
+  { pattern: 'VOS\\(BJT, RC\\)', base: 'V', sub: 'OS(BJT, RC)', italicBase: true },
+  { pattern: 'VOS\\(total\\)', base: 'V', sub: 'OS(total)', italicBase: true },
+  { pattern: 'VOS\\(rms\\)', base: 'V', sub: 'OS(rms)', italicBase: true },
+  { pattern: 'VOS\\(MOS\\)', base: 'V', sub: 'OS(MOS)', italicBase: true },
+  { pattern: 'VOS\\(BJT\\)', base: 'V', sub: 'OS(BJT)', italicBase: true },
+  { pattern: 'VOS\\(RD\\)', base: 'V', sub: 'OS(RD)', italicBase: true },
+  { pattern: 'VOS\\(RC\\)', base: 'V', sub: 'OS(RC)', italicBase: true },
+  { pattern: 'VOS,eff', base: 'V', sub: 'OS,eff', italicBase: true },
+  { pattern: 'VOS1', base: 'V', sub: 'OS1', italicBase: true },
+  { pattern: 'VOS2', base: 'V', sub: 'OS2', italicBase: true },
+  { pattern: 'VOS3', base: 'V', sub: 'OS3', italicBase: true },
+  { pattern: 'VOS', base: 'V', sub: 'OS', italicBase: true },
+  { pattern: 'VOD', base: 'V', sub: 'OD', italicBase: true },
   { pattern: 'VBIAS', base: 'V', sub: 'BIAS', italicBase: true },
   { pattern: 'VUTP', base: 'V', sub: 'UTP', italicBase: true },
   { pattern: 'VLTP', base: 'V', sub: 'LTP', italicBase: true },
+  { pattern: 'VRC', base: 'V', sub: 'RC', italicBase: true },
+  { pattern: 'VRE', base: 'V', sub: 'RE', italicBase: true },
+  { pattern: 'Vrms', base: 'V', sub: 'rms', italicBase: true },
+  { pattern: 'Vout', base: 'V', sub: 'out', italicBase: true },
+  { pattern: 'Vin', base: 'V', sub: 'in', italicBase: true },
+  { pattern: 'Vpp', base: 'V', sub: 'pp', italicBase: true },
+  { pattern: 'Vtn', base: 'V', sub: 'tn', italicBase: true },
   { pattern: 'VBE1', base: 'V', sub: 'BE1', italicBase: true },
   { pattern: 'VBE2', base: 'V', sub: 'BE2', italicBase: true },
   { pattern: 'VBEQ', base: 'V', sub: 'BEQ', italicBase: true },
@@ -189,6 +232,10 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'VTh', base: 'V', sub: 'Th', italicBase: true },
   { pattern: 'VA', base: 'V', sub: 'A', italicBase: true },
   { pattern: 'VT', base: 'V', sub: 'T', italicBase: true },
+  { pattern: 'Vt', base: 'V', sub: 't', italicBase: true },
+  { pattern: 'VB', base: 'V', sub: 'B', italicBase: true },
+  { pattern: 'VC', base: 'V', sub: 'C', italicBase: true },
+  { pattern: 'VD', base: 'V', sub: 'D', italicBase: true },
   { pattern: 'VE', base: 'V', sub: 'E', italicBase: true },
   { pattern: 'Vm', base: 'V', sub: 'm', italicBase: true },
   { pattern: 'VH', base: 'V', sub: 'H', italicBase: true },
@@ -209,9 +256,14 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'vx', base: 'v', sub: 'x', italicBase: true },
 
   // Currents
+  { pattern: 'ICBO1', base: 'I', sub: 'CBO1', italicBase: true },
+  { pattern: 'ICBO2', base: 'I', sub: 'CBO2', italicBase: true },
   { pattern: 'ICBO', base: 'I', sub: 'CBO', italicBase: true },
+  { pattern: 'Idiv', base: 'I', sub: 'div', italicBase: true },
   { pattern: 'Imax', base: 'I', sub: 'max', italicBase: true },
   { pattern: 'Imin', base: 'I', sub: 'min', italicBase: true },
+  { pattern: 'IEE', base: 'I', sub: 'EE', italicBase: true },
+  { pattern: 'IOS', base: 'I', sub: 'OS', italicBase: true },
   { pattern: 'I0', base: 'I', sub: '0', italicBase: true },
   { pattern: 'I1', base: 'I', sub: '1', italicBase: true },
   { pattern: 'I2', base: 'I', sub: '2', italicBase: true },
@@ -234,6 +286,8 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'IC', base: 'I', sub: 'C', italicBase: true },
   { pattern: 'IB', base: 'I', sub: 'B', italicBase: true },
   { pattern: 'IE', base: 'I', sub: 'E', italicBase: true },
+  { pattern: 'IL', base: 'I', sub: 'L', italicBase: true },
+  { pattern: 'IT', base: 'I', sub: 'T', italicBase: true },
   { pattern: 'ISS', base: 'I', sub: 'SS', italicBase: true },
   { pattern: 'ID1', base: 'I', sub: 'D1', italicBase: true },
   { pattern: 'ID2', base: 'I', sub: 'D2', italicBase: true },
@@ -249,6 +303,11 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Ib', base: 'I', sub: 'b', italicBase: true },
   { pattern: 'Ie', base: 'I', sub: 'e', italicBase: true },
   { pattern: 'isig', base: 'i', sub: 'sig', italicBase: true },
+  { pattern: 'iRC', base: 'i', sub: 'RC', italicBase: true },
+  { pattern: 'iC1', base: 'i', sub: 'C1', italicBase: true },
+  { pattern: 'iC2', base: 'i', sub: 'C2', italicBase: true },
+  { pattern: 'iE1', base: 'i', sub: 'E1', italicBase: true },
+  { pattern: 'iE2', base: 'i', sub: 'E2', italicBase: true },
   { pattern: 'iC', base: 'i', sub: 'C', italicBase: true },
   { pattern: 'iB', base: 'i', sub: 'B', italicBase: true },
   { pattern: 'iE', base: 'i', sub: 'E', italicBase: true },
@@ -261,6 +320,8 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'ib2', base: 'i', sub: 'b2', italicBase: true },
   { pattern: 'ie1', base: 'i', sub: 'e1', italicBase: true },
   { pattern: 'ie2', base: 'i', sub: 'e2', italicBase: true },
+  { pattern: 'id1', base: 'i', sub: 'd1', italicBase: true },
+  { pattern: 'id2', base: 'i', sub: 'd2', italicBase: true },
   { pattern: 'ic', base: 'i', sub: 'c', italicBase: true },
   { pattern: 'ib', base: 'i', sub: 'b', italicBase: true },
   { pattern: 'ie', base: 'i', sub: 'e', italicBase: true },
@@ -282,10 +343,30 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Ri\\(k\\+1\\)', base: 'R', sub: 'i(k+1)', italicBase: true },
   { pattern: 'Ri,seen', base: 'R', sub: 'i,seen', italicBase: true },
   { pattern: 'Re,eq', base: 'R', sub: 'e,eq', italicBase: true },
+  { pattern: 'Rin\\(Darlington\\)', base: 'R', sub: 'in(Darlington)', italicBase: true },
+  { pattern: 'Rout\\(Darlington\\)', base: 'R', sub: 'out(Darlington)', italicBase: true },
+  { pattern: 'Rin\\(Cascode\\)', base: 'R', sub: 'in(Cascode)', italicBase: true },
+  { pattern: 'Rout\\(Cascode\\)', base: 'R', sub: 'out(Cascode)', italicBase: true },
+  { pattern: 'Rin\\(min\\)', base: 'R', sub: 'in(min)', italicBase: true },
+  { pattern: 'Rout\\(max\\)', base: 'R', sub: 'out(max)', italicBase: true },
+  { pattern: 'Ri\\(min\\)', base: 'R', sub: 'i(min)', italicBase: true },
+  { pattern: 'Ro\\(max\\)', base: 'R', sub: 'o(max)', italicBase: true },
+  { pattern: 'Ri2\\(CB\\)', base: 'R', sub: 'i2(CB)', italicBase: true },
   { pattern: 'Rsig', base: 'R', sub: 'sig', italicBase: true },
   { pattern: 'Rout', base: 'R', sub: 'out', italicBase: true },
+  { pattern: 'Ricm', base: 'R', sub: 'icm', italicBase: true },
+  { pattern: 'Rib1', base: 'R', sub: 'ib1', italicBase: true },
+  { pattern: 'Rib2', base: 'R', sub: 'ib2', italicBase: true },
   { pattern: 'Rin', base: 'R', sub: 'in', italicBase: true },
   { pattern: 'Rib', base: 'R', sub: 'ib', italicBase: true },
+  { pattern: 'Rid', base: 'R', sub: 'id', italicBase: true },
+  { pattern: 'Rod', base: 'R', sub: 'od', italicBase: true },
+  { pattern: 'Req', base: 'R', sub: 'eq', italicBase: true },
+  { pattern: 'RAC', base: 'R', sub: 'AC', italicBase: true },
+  { pattern: 'RDC', base: 'R', sub: 'DC', italicBase: true },
+  { pattern: 'REE', base: 'R', sub: 'EE', italicBase: true },
+  { pattern: 'RS1', base: 'R', sub: 'S1', italicBase: true },
+  { pattern: 'RS2', base: 'R', sub: 'S2', italicBase: true },
   { pattern: 'Rif', base: 'R', sub: 'if', italicBase: true },
   { pattern: 'Rof', base: 'R', sub: 'of', italicBase: true },
   { pattern: 'Ri1', base: 'R', sub: 'i1', italicBase: true },
@@ -317,6 +398,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Ro', base: 'R', sub: 'o', italicBase: true },
   { pattern: 'RC(?!\\s+Coupling|-)', base: 'R', sub: 'C', italicBase: true },
   { pattern: 'RE', base: 'R', sub: 'E', italicBase: true },
+  { pattern: 'Re', base: 'R', sub: 'e', italicBase: true },
   { pattern: 'RB', base: 'R', sub: 'B', italicBase: true },
   { pattern: 'RL', base: 'R', sub: 'L', italicBase: true },
   { pattern: 'RD1', base: 'R', sub: 'D1', italicBase: true },
@@ -335,12 +417,15 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'rπ1', base: 'r', sub: 'π1', italicBase: true },
   { pattern: 'rπ2', base: 'r', sub: 'π2', italicBase: true },
   { pattern: 'rπ', base: 'r', sub: 'π', italicBase: true },
+  { pattern: 're,equivalent', base: 'r', sub: 'e,equivalent', italicBase: true },
+  { pattern: 're,eq', base: 'r', sub: 'e,eq', italicBase: true },
   { pattern: 're1', base: 'r', sub: 'e1', italicBase: true },
   { pattern: 're2', base: 'r', sub: 'e2', italicBase: true },
   { pattern: 're', base: 'r', sub: 'e', italicBase: true },
   { pattern: 'ro1', base: 'r', sub: 'o1', italicBase: true },
   { pattern: 'ro2', base: 'r', sub: 'o2', italicBase: true },
   { pattern: 'ro', base: 'r', sub: 'o', italicBase: true },
+  { pattern: 'rD', base: 'r', sub: 'D', italicBase: true },
   { pattern: 'rd', base: 'r', sub: 'd', italicBase: true },
   { pattern: 'rx', base: 'r', sub: 'x', italicBase: true },
 
@@ -447,6 +532,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
 
   // Greek parameters (β, α, η, θ)
   { pattern: 'β\\(Darlington\\)', base: 'β', sub: 'Darlington', italicBase: true },
+  { pattern: 'βD', base: 'β', sub: 'D', italicBase: true },
   { pattern: 'βeff', base: 'β', sub: 'eff', italicBase: true },
   { pattern: 'βac', base: 'β', sub: 'ac', italicBase: true },
   { pattern: 'βdc', base: 'β', sub: 'dc', italicBase: true },
@@ -519,6 +605,66 @@ const SYMBOL_SPECS: SymbolSpec[] = [
 const SYMBOL_ALTERNATION = SYMBOL_SPECS.map((s) => s.pattern).join('|');
 const SYMBOL_REGEX = new RegExp(
   `(?<![A-Za-z°])(${SYMBOL_ALTERNATION})(?![A-Za-z0-9])`,
+  'g'
+);
+
+// Prose-safe subset: excludes amplifier topology acronyms (CE, CB, CC, CS, CL, RC, IC, IF, IR, IS, ID)
+// and short tokens that can collide with ordinary English words in free-running text.
+const PROSE_EXCLUDED_PATTERNS = new Set<string>([
+  'CE',
+  'CB',
+  'CC',
+  'CS',
+  'CL',
+  'RC(?!\\s+Coupling|-)',
+  'IC',
+  'ID',
+  'IF',
+  'IR',
+  'IS',
+  'IT',
+  'Re',
+  'Pi',
+  'Po',
+  'PD',
+  'PL',
+  'PT',
+  'TA',
+  'TC',
+  'TJ',
+  'Qu',
+  'vs',
+  'vi',
+  'vo',
+  'vb',
+  'vc',
+  've',
+  'vx',
+  'id',
+  'io',
+  'ii',
+  'ic',
+  'ib',
+  'ie',
+  'ig',
+  'ix',
+  're',
+  'ro',
+  'rd',
+  'rx',
+  'fo',
+  'fr',
+  'fc',
+  'kc',
+  'kn',
+]);
+
+const PROSE_SYMBOL_SPECS = SYMBOL_SPECS.filter(
+  (s) => !PROSE_EXCLUDED_PATTERNS.has(s.pattern)
+);
+const PROSE_SYMBOL_ALTERNATION = PROSE_SYMBOL_SPECS.map((s) => s.pattern).join('|');
+const PROSE_SYMBOL_REGEX = new RegExp(
+  `(?<![A-Za-z0-9°/])(${PROSE_SYMBOL_ALTERNATION})(?![A-Za-z0-9])`,
   'g'
 );
 
@@ -678,6 +824,53 @@ function renderHtmlNodes(nodes: NotationNode[], keyPrefix: string): React.ReactN
 export function formatEngineeringNotation(expr: string, keyPrefix = 'eng'): React.ReactNode[] {
   return renderHtmlNodes(parseNotation(expr), keyPrefix);
 }
+
+/**
+ * Formats unambiguous electrical engineering symbols inside ordinary English prose
+ * (headings, explanations, labels, quiz prompts) without altering English words
+ * or topology acronyms such as CE, CB, CC, CS, RC, IC, or IF.
+ */
+export function formatProseNotation(text: string, keyPrefix = 'prose'): React.ReactNode[] {
+  if (!text) return [];
+  const nodes: NotationNode[] = [];
+  let lastIdx = 0;
+
+  PROSE_SYMBOL_REGEX.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = PROSE_SYMBOL_REGEX.exec(text)) !== null) {
+    if (m.index > lastIdx) {
+      nodes.push({ kind: 'text', value: text.slice(lastIdx, m.index) });
+    }
+    const matched = m[1];
+    const spec = matchSymbolSpec(matched);
+    if (spec) {
+      if (spec.prefix) {
+        nodes.push({ kind: 'text', value: spec.prefix });
+      }
+      nodes.push({
+        kind: 'var',
+        base: spec.base,
+        prime: spec.prime,
+        sub: spec.sub || undefined,
+        italicBase: spec.italicBase ?? true,
+      });
+    } else {
+      nodes.push({ kind: 'text', value: matched });
+    }
+    lastIdx = m.index + m[0].length;
+  }
+
+  if (lastIdx < text.length) {
+    nodes.push({ kind: 'text', value: text.slice(lastIdx) });
+  }
+
+  return renderHtmlNodes(nodes, keyPrefix);
+}
+
+export const ProseMath: React.FC<{ text: string; className?: string }> = ({
+  text,
+  className,
+}) => <span className={className}>{formatProseNotation(text, 'pm')}</span>;
 
 /**
  * Formats an electrical engineering expression into SVG <tspan> children
@@ -871,7 +1064,7 @@ function renderInlineSegments(line: string, keyPrefix: string): React.ReactNode[
         </code>
       );
     }
-    return <React.Fragment key={key}>{part}</React.Fragment>;
+    return <React.Fragment key={key}>{formatProseNotation(part, `${key}-p`)}</React.Fragment>;
   });
 }
 

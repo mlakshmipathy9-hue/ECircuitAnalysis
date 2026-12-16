@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
 
 interface Topic9MosDiffPairProps {
   onAskTutor: (prompt: string) => void;
@@ -80,7 +81,7 @@ const MOS_DIFF_BLOCKS: BlockSpec[] = [
     ],
     signalRole: [
       'For **common-mode signals** (`vG1 = vG2 = vCM`), Node S moves up and down together with the gates.',
-      'For **pure differential signals** (`vG1 = +vid/2`, `vG2 = −vid/2`), Node S stays completely stationary (a **virtual AC ground**, explored in Topic 1.10!).',
+      'For **pure differential signals** (`vG1 = +vid/2`, `vG2 = −vid/2`), Node S stays completely stationary (a **virtual AC ground**, explored in Small-Signal Operation of the MOS Differential Pair!).',
     ],
     keyEquation: 'vS = VCM − VGS   (Common-Mode Tracking)',
   },
@@ -680,14 +681,14 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
 
           <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
             <div className="text-[11px] font-mono font-bold text-slate-700 uppercase">
-              Topic 1.9 vs. Topic 1.10 Roadmap
+              The MOS Differential Pair vs. Small-Signal Operation Roadmap
             </div>
             <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-snug">
               <li>
-                <strong>Topic 1.9 (Now):</strong> Symmetric DC biasing, common-mode range (<MathFormula formula="VCM(min)" /> to <MathFormula formula="VCM(max)" />), and large-signal current steering (<MathFormula formula="±√2·VOV" />).
+                <strong>The MOS Differential Pair (Now):</strong> Symmetric DC biasing, common-mode range (<MathFormula formula="VCM(min)" /> to <MathFormula formula="VCM(max)" />), and large-signal current steering (<MathFormula formula="±√2·VOV" />).
               </li>
               <li>
-                <strong>Topic 1.10 (Next):</strong> Zooming into tiny <MathFormula formula="vid" /> using half-circuit AC models to derive <MathFormula formula="Ad" />, <MathFormula formula="Acm" />, and <MathFormula formula="CMRR" />.
+                <strong>Small-Signal Operation (Next):</strong> Zooming into tiny <MathFormula formula="vid" /> using half-circuit AC models to derive <MathFormula formula="Ad" />, <MathFormula formula="Acm" />, and <MathFormula formula="CMRR" />.
               </li>
             </ul>
           </div>
@@ -749,7 +750,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  {selectedBlockSpec.title}
+                  {formatProseNotation(selectedBlockSpec.title, 't9-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
@@ -924,7 +925,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                 className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
               >
                 <div className="text-sm sm:text-base font-bold text-slate-900">
-                  Step {item.step} — {item.heading}
+                  Step {item.step} — {formatProseNotation(item.heading, `t9-h-${item.step}`)}
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
                   {item.bullets.map((pt) => (
@@ -990,6 +991,83 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         />
                       </div>
                     </div>
+
+                    <DerivationBoard
+                      heading="Continuous Derivation — Large-Signal Drain Currents (iD1, iD2) & Full-Steering Limit"
+                      subtitle="Deriving current steering from matched saturation square-law equations and tail KCL"
+                      steps={[
+                        {
+                          label: 'Matched saturation drain currents',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="iD1 = ½ · kn' · (" />
+                              <Frac num={<Eq expr="W" />} den={<Eq expr="L" />} />
+                              <Eq expr=") · (VGS1 − Vth)^2" />
+                            </span>
+                          ),
+                          supportTitle: 'Symmetrical square-law pair',
+                          supportEquations: [
+                            <Eq key="a" expr="iD1 + iD2 = ISS" />,
+                            <Eq key="b" expr="vid = VGS1 − VGS2" />,
+                          ],
+                          supportNote: 'Both matched MOSFETs share constant tail current ISS in saturation.',
+                        },
+                        {
+                          label: 'Take square roots and subtract',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="√iD1 − √iD2 = √[ ½ · kn' · (W/L) ] · vid" />
+                            </span>
+                          ),
+                          supportTitle: 'Eliminate threshold voltage Vth',
+                          supportNote: 'Subtracting gate–source expressions cancels common Vth directly.',
+                        },
+                        {
+                          label: 'Square and substitute equilibrium overdrive VOV',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="iD1 − iD2 = (" />
+                              <Frac num={<Eq expr="ISS" />} den={<Eq expr="VOV" />} />
+                              <Eq expr=") · vid · √(1 − (vid / 2·VOV)^2)" />
+                            </span>
+                          ),
+                          supportTitle: 'Equilibrium overdrive relation',
+                          supportEquations: [
+                            <span key="a" className="inline-flex items-center">
+                              <Eq expr="ISS / 2 = ½ · kn' · (" />
+                              <Frac compact num={<Eq expr="W" />} den={<Eq expr="L" />} />
+                              <Eq expr=") · VOV^2" />
+                            </span>,
+                          ],
+                          supportNote: 'Applies iD1 + iD2 = ISS to isolate differential current.',
+                        },
+                        {
+                          label: 'Combine sum and difference for iD1 and iD2',
+                          equation: (
+                            <Eq expr="iD1,2 = (ISS/2) ± (ISS/2) · (vid / VOV) · √(1 − (vid / 2·VOV)^2)" />
+                          ),
+                          supportTitle: 'Add and subtract tail KCL',
+                          supportNote: 'Valid while both transistors stay active in saturation.',
+                        },
+                        {
+                          label: 'Set iD1 = ISS (iD2 = 0) for full steering',
+                          equation: <Eq expr="|vid(max)| = √2 · VOV" />,
+                          supportTitle: 'Complete current steering boundary',
+                          supportNote: 'Beyond ±√2·VOV, one MOSFET cuts off and carries zero current.',
+                        },
+                      ]}
+                      finalLabel="Final Derived Expressions"
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="iD1,2 = (ISS/2) ± (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="|vid(max)| = √2 · VOV" />
+                          </EqBox>
+                        </>
+                      }
+                    />
                   </div>
                 )}
               </div>

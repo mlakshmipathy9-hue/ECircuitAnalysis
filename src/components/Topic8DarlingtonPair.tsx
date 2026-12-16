@@ -8,7 +8,8 @@ import {
   SlidersHorizontal,
   Zap,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
 
 interface Topic8DarlingtonPairProps {
   onAskTutor: (prompt: string) => void;
@@ -998,10 +999,10 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
             </div>
           </div>
 
-          {/* Right: Bridge Comparison (Topic 1.7 -> Topic 1.8) */}
+          {/* Right: Bridge Comparison (Cascode Amplifier -> Darlington Pair) */}
           <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
             <div className="text-[11px] font-mono font-bold text-slate-700 uppercase">
-              From Topic 1.7 (Cascode) → Topic 1.8 (Darlington)
+              Cascode Amplifier (CE–CB) → Darlington Pair (CC–CC)
             </div>
             <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-snug">
               <li>
@@ -1077,7 +1078,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  {selectedBlockSpec.title}
+                  {formatProseNotation(selectedBlockSpec.title, 't8-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
@@ -1253,7 +1254,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                   className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
                 >
                   <div className="text-sm sm:text-base font-bold text-slate-900">
-                    Step {item.step} Derivation — {item.heading}
+                    Step {item.step} Derivation — {formatProseNotation(item.heading, `t8-h-${item.step}`)}
                   </div>
                   <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
                     {item.bullets.map((pt) => (
@@ -1314,11 +1315,74 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                         <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-sky-900">6. Output Resistance:</span>
                           <MathFormula
-                            formula="Ro(Darlington) ≈ re2 + [re1 + Rsig/(β1+1)] / (β2+1)"
+                            formula="Rout(Darlington) ≈ re2 + [re1 + Rsig/(β1+1)] / (β2+1)"
                             className="font-bold text-sky-950"
                           />
                         </div>
                       </div>
+
+                      <DerivationBoard
+                        heading="Continuous Derivation — Composite β and Base Input Resistance (Rib)"
+                        subtitle="Tracing current multiplication from Q1 base through Q2 emitter load R'E = RE ∥ RL"
+                        steps={[
+                          {
+                            label: 'Definition of composite current gain',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="βD = " />
+                                <Frac num={<Eq expr="ic1 + ic2" />} den={<Eq expr="ib1" />} />
+                              </span>
+                            ),
+                            supportTitle: 'Shared collector terminal',
+                            supportNote: 'Shared collectors sum both transistor collector currents.',
+                          },
+                          {
+                            label: 'Substitute Q1 and Q2 collector currents',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="βD = " />
+                                <Frac num={<Eq expr="β1·ib1 + β2·(β1 + 1)·ib1" />} den={<Eq expr="ib1" />} />
+                              </span>
+                            ),
+                            supportTitle: 'Emitter-to-base link (ie1 = ib2)',
+                            supportEquations: [
+                              <Eq key="a" expr="ic1 = β1·ib1   ,   ib2 = ie1 = (β1 + 1)·ib1" />,
+                              <Eq key="b" expr="ic2 = β2·ib2 = β2·(β1 + 1)·ib1" />,
+                            ],
+                          },
+                          {
+                            label: 'Cancel ib1 to obtain composite current gain',
+                            equation: <Eq expr="βD = β1·β2 + β1 + β2 ≈ β1·β2" />,
+                          },
+                          {
+                            label: 'Reflect emitter load R\'E twice to Base 1',
+                            equation: <Eq expr="Rib = rπ1 + (β1 + 1)·[ rπ2 + (β2 + 1)·R'E ]" />,
+                            supportTitle: 'Two-stage emitter reflection',
+                            supportEquations: [
+                              <Eq key="a" expr="Rib2 = rπ2 + (β2 + 1)·R'E" />,
+                              <Eq key="b" expr="R'E = RE ∥ RL" />,
+                            ],
+                            supportNote: 'Emitter load reflects through Q2 and Q1 sequentially.',
+                          },
+                          {
+                            label: 'Apply high-β approximation',
+                            equation: <Eq expr="Rib ≈ (β1 + 1)·(β2 + 1)·(re2 + R'E) ≈ β1·β2·R'E" />,
+                            supportTitle: 'Dominant reflected load term',
+                            supportEquations: [<Eq key="a" expr="rπ2 = (β2 + 1)·re2" />],
+                          },
+                        ]}
+                        finalLabel="Final Derived Expressions"
+                        finalExpression={
+                          <>
+                            <EqBox variant="final">
+                              <Eq expr="βD = β1·β2 + β1 + β2 ≈ β1·β2" />
+                            </EqBox>
+                            <EqBox variant="final">
+                              <Eq expr="Rib ≈ β1·β2·R'E" />
+                            </EqBox>
+                          </>
+                        }
+                      />
                     </div>
                   )}
                 </div>

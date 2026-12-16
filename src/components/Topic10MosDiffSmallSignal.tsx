@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
 
 interface Topic10MosDiffSmallSignalProps {
   onAskTutor: (prompt: string) => void;
@@ -100,7 +101,7 @@ const SMALL_SIG_STEPS: DerivStepInfo[] = [
     shortTitle: '1. Linearize (|vid| ≪ 2VOV)',
     heading: 'Small-Signal Linearization & Transconductance gm',
     bullets: [
-      'Keep differential input small (`|vid| ≪ 2·VOV`) so the square-law transfer curve from Topic 1.9 behaves linearly around `vid = 0`.',
+      'Keep differential input small (`|vid| ≪ 2·VOV`) so the square-law transfer curve from The MOS Differential Pair behaves linearly around `vid = 0`.',
       'At the balanced Q-point `ID = ISS / 2`, each MOSFET has transconductance **`gm = 2·ID / VOV = ISS / VOV`**.',
       'The differential input splits equally across both gates (`vgs1 = +vid/2`, `vgs2 = −vid/2`), producing equal and opposite drain currents **`id1 = +(gm/2)·vid`** and **`id2 = −(gm/2)·vid`**.',
     ],
@@ -1063,7 +1064,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  {selectedBlockSpec.title}
+                  {formatProseNotation(selectedBlockSpec.title, 't10-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
@@ -1238,7 +1239,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                 className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
               >
                 <div className="text-sm sm:text-base font-bold text-slate-900">
-                  Step {item.step} — {item.heading}
+                  Step {item.step} — {formatProseNotation(item.heading, `t10-h-${item.step}`)}
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
                   {item.bullets.map((pt) => (
@@ -1313,6 +1314,71 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                         />
                       </div>
                     </div>
+
+                    <DerivationBoard
+                      heading="Continuous Derivation — Differential Gain (Ad), Common-Mode Gain, and CMRR"
+                      subtitle="Using differential and common-mode half-circuits around the symmetrical source node"
+                      steps={[
+                        {
+                          label: 'Differential gain from half-circuit',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Ad = " />
+                              <Frac num={<Eq expr="vod" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="vd2 − vd1" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = gm · (RD ∥ ro)" />
+                            </span>
+                          ),
+                          supportTitle: 'Differential virtual ground',
+                          supportEquations: [
+                            <Eq key="a" expr="vgs1 = +vid/2   ,   vgs2 = −vid/2" />,
+                            <Eq key="b" expr="vd1 = −gm·(RD ∥ ro)·(vid/2)" />,
+                          ],
+                        },
+                        {
+                          label: 'Single-ended common-mode gain',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Acm(SE) = " />
+                              <Frac num={<Eq expr="vd1" />} den={<Eq expr="vicm" />} />
+                              <Eq expr=" = −" />
+                              <Frac num={<Eq expr="RD" />} den={<Eq expr="1/gm + 2·RSS" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Tail resistance splits into 2·RSS',
+                          supportNote: 'Each symmetrical half-circuit sees twice the tail resistance.',
+                        },
+                        {
+                          label: 'Compute CMRR ratio',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="CMRR(SE) = " />
+                              <Frac num={<Eq expr="|Ad(SE)|" />} den={<Eq expr="|Acm(SE)|" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="½·gm·RD" />} den={<Eq expr="RD / (1/gm + 2·RSS)" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Single-ended differential gain',
+                          supportEquations: [<Eq key="a" expr="|Ad(SE)| = ½·gm·RD   (ro neglected)" />],
+                        },
+                        {
+                          label: 'Simplify to tail-resistance form',
+                          equation: <Eq expr="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" />,
+                        },
+                      ]}
+                      finalLabel="Final Derived Expressions"
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="Ad = gm·(RD ∥ ro)" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" />
+                          </EqBox>
+                        </>
+                      }
+                    />
                   </div>
                 )}
               </div>

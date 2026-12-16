@@ -9,7 +9,8 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
 
 interface Topic11BjtDiffPairProps {
   onAskTutor: (prompt: string) => void;
@@ -937,8 +938,8 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             <thead>
               <tr className="border-b border-slate-200 text-slate-500 font-mono text-[11px] uppercase">
                 <th className="py-2 pr-4 font-bold">Property</th>
-                <th className="py-2 px-4 font-bold text-indigo-700">BJT Differential Pair (Topic 1.11)</th>
-                <th className="py-2 pl-4 font-bold text-slate-700">MOS Differential Pair (Topics 1.9–1.10)</th>
+                <th className="py-2 px-4 font-bold text-indigo-700">The BJT Differential Pair</th>
+                <th className="py-2 pl-4 font-bold text-slate-700">The MOS Differential Pair (DC &amp; Small-Signal)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -1029,7 +1030,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  {selectedBlockSpec.title}
+                  {formatProseNotation(selectedBlockSpec.title, 't11-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
@@ -1204,7 +1205,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                 className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
               >
                 <div className="text-sm sm:text-base font-bold text-slate-900">
-                  Step {item.step} — {item.heading}
+                  Step {item.step} — {formatProseNotation(item.heading, `t11-h-${item.step}`)}
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
                   {item.bullets.map((pt) => (
@@ -1279,6 +1280,80 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                         />
                       </div>
                     </div>
+
+                    <DerivationBoard
+                      heading="Continuous Derivation — BJT Differential Gain (Ad) and Input Resistance (Rid)"
+                      subtitle="Linearizing the symmetrical BJT differential pair with emitter degeneration Re"
+                      steps={[
+                        {
+                          label: 'Differential input resistance definition',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Rid = " />
+                              <Frac num={<Eq expr="vid" />} den={<Eq expr="ib1" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Base-to-base test loop',
+                          supportNote: 'Input spans both base–emitter junctions in series.',
+                        },
+                        {
+                          label: 'Apply KVL across both emitter junctions',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Rid = " />
+                              <Frac num={<Eq expr="2·ib1·(β + 1)·(re + Re)" />} den={<Eq expr="ib1" />} />
+                              <Eq expr=" = 2·(β + 1)·(re + Re)" />
+                            </span>
+                          ),
+                          supportTitle: 'Symmetrical emitter drops',
+                          supportEquations: [
+                            <Eq key="a" expr="ie1 = (β + 1)·ib1 = −ie2" />,
+                            <Eq key="b" expr="vid = 2·ie1·(re + Re)" />,
+                          ],
+                        },
+                        {
+                          label: 'Differential output voltage gain definition',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Ad = " />
+                              <Frac num={<Eq expr="vod" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="(ic1 − ic2)·RC" />} den={<Eq expr="2·ie1·(re + Re)" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Collector output swing',
+                          supportEquations: [
+                            <Eq key="a" expr="vod = vc2 − vc1 = (ic1 − ic2)·RC" />,
+                            <Eq key="b" expr="ic1 = α·ie1   ,   ic2 = −α·ie1" />,
+                          ],
+                        },
+                        {
+                          label: 'Substitute ic1 − ic2 = 2·α·ie1 and cancel',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Ad = " />
+                              <Frac num={<Eq expr="2·α·ie1·RC" />} den={<Eq expr="2·ie1·(re + Re)" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re" />} />
+                            </span>
+                          ),
+                        },
+                      ]}
+                      finalLabel="Final Derived Expressions"
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="Ad = " />
+                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re" />} />
+                            </span>
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="Rid = 2·(β + 1)·(re + Re)" />
+                          </EqBox>
+                        </>
+                      }
+                    />
                   </div>
                 )}
               </div>

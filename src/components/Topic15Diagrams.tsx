@@ -1146,7 +1146,7 @@ export const HybridPiCircuitSvg: React.FC<{
         fontWeight={600}
       >
         SMALL-SIGNAL HYBRID-π EQUIVALENT CIRCUIT (DISTINGUISHING {renderSvgNotation('Rib', 10.5)} FROM TOTAL{' '}
-        {renderSvgNotation('Ri', 10.5)})
+        {renderSvgNotation('Rin', 10.5)})
       </text>
 
       {/* Input Source */}
@@ -1170,9 +1170,9 @@ export const HybridPiCircuitSvg: React.FC<{
         <line x1={52} y1={92} x2={192} y2={92} stroke="#1e293b" strokeWidth={1.8} />
       )}
 
-      {/* Ri total indicator */}
+      {/* Rin total indicator */}
       <text x={165} y={64} textAnchor="middle" fill="#102a4c" fontSize={10} fontWeight={700}>
-        {renderSvgNotation('Ri', 10)} (total) →
+        {renderSvgNotation('Rin', 10)} (total) →
       </text>
 
       {/* RB = R1 || R2 */}
@@ -1291,9 +1291,9 @@ export const HybridPiCircuitSvg: React.FC<{
         </text>
       )}
 
-      {/* Ro arrow */}
+      {/* Rout arrow */}
       <text x={656} y={76} textAnchor="middle" fill="#102a4c" fontSize={10} fontWeight={700}>
-        ← {renderSvgNotation('Ro', 10)}
+        ← {renderSvgNotation('Rout', 10)}
       </text>
 
       {/* Optional Load RL */}

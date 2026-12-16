@@ -3,16 +3,16 @@ import {
   Activity,
   ArrowLeft,
   ArrowRight,
-  Cpu,
   RotateCcw,
   TrendingDown,
   Zap,
 } from 'lucide-react';
-import { MathFormula, formatEngineeringNotation, renderSvgNotation } from './MathFormula';
+import { MathFormula, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac, KatexExpr } from './DerivationBoard';
 
-type PrimaryAnalysisId = 'dc' | 'ac';
-type AcSubTabId = 'midband' | 'low' | 'high';
-type DerivationTabId = 'dc' | 'midband' | 'low' | 'high';
+export type PrimaryAnalysisId = 'dc' | 'ac' | 'lab';
+export type AcSubTabId = 'midband' | 'low' | 'high';
+type DerivationTabId = 'dc' | 'midband' | 'low' | 'high' | 'lab';
 
 interface DerivationTabMeta {
   id: DerivationTabId;
@@ -21,25 +21,27 @@ interface DerivationTabMeta {
 }
 
 const DERIVATION_FLOW: DerivationTabMeta[] = [
-  { id: 'dc', label: '1. DC Analysis (Bias & Q-Point)', shortLabel: 'DC Analysis' },
-  { id: 'midband', label: '2.1 Midband AC (Av, Avs, Ri, Ro)', shortLabel: 'AC · Midband' },
-  { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: 'AC · Low Freq (fL)' },
-  { id: 'high', label: '2.3 High-Frequency AC (fH)', shortLabel: 'AC · High Freq (fH)' },
+  { id: 'dc', label: '1. DC Analysis (Bias & Q-Point)', shortLabel: '1. DC Analysis' },
+  { id: 'midband', label: '2.1 Midband AC (Av, Avs, Rin, Rout)', shortLabel: '2.1 Midband' },
+  { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: '2.2 Low Freq (fL)' },
+  { id: 'high', label: '2.3 High-Frequency AC (fH)', shortLabel: '2.3 High Freq (fH)' },
+  { id: 'lab', label: '3. Laboratory Exercise (Freq Response & Bias)', shortLabel: '3. Lab Exercise' },
 ];
 
 const AC_SUB_TABS: { id: AcSubTabId; label: string; shortLabel: string }[] = [
-  { id: 'midband', label: '2.1 Midband AC (Av, Avs, Ri, Ro)', shortLabel: '2.1 Midband' },
+  { id: 'midband', label: '2.1 Midband AC (Av, Avs, Rin, Rout)', shortLabel: '2.1 Midband' },
   { id: 'low', label: '2.2 Low-Frequency AC (fL)', shortLabel: '2.2 Low Freq (fL)' },
-  { id: 'high', label: '2.3 High-Frequency AC (fH & Miller)', shortLabel: '2.3 High Freq (fH)' },
+  { id: 'high', label: '2.3 High-Frequency AC (fH)', shortLabel: '2.3 High Freq (fH)' },
 ];
 
 export interface Topic5DerivationsProps {
   requestedMode?: { mode: PrimaryAnalysisId; nonce: number } | null;
+  onPrimaryModeChange?: (mode: PrimaryAnalysisId) => void;
 }
 
 interface StepBlockProps {
   number: string;
-  title: string;
+  title: React.ReactNode;
   accent?: 'slate' | 'indigo' | 'emerald' | 'amber' | 'sky';
   compact?: boolean;
   children: React.ReactNode;
@@ -94,7 +96,9 @@ const StepBlock: React.FC<StepBlockProps> = ({
         >
           {number}
         </span>
-        <h4 className="text-sm font-bold text-slate-900 leading-snug">{title}</h4>
+        <h4 className="text-sm font-bold text-slate-900 leading-snug">
+          {typeof title === 'string' ? formatProseNotation(title, 'sb-t') : title}
+        </h4>
       </div>
       <div
         className={`text-xs sm:text-sm text-slate-700 leading-relaxed ${
@@ -114,282 +118,140 @@ function acSvgSym(expr: string, baseFontSize: number): React.ReactNode {
   return renderSvgNotation(`${expr}\u200B`, baseFontSize);
 }
 
-/* ============================================================================
- * TEXTBOOK TWO-COLUMN DERIVATION BOARD (Main Derivation + KVL/KCL Side Cards)
- * ==========================================================================*/
-const Eq: React.FC<{ expr: string; className?: string }> = ({ expr, className = '' }) => (
-  <span
-    className={`font-serif text-[16.5px] sm:text-[18px] text-slate-900 tracking-[0.01em] leading-snug ${className}`}
-  >
-    {formatEngineeringNotation(expr, 'eq')}
-  </span>
-);
-
-const Frac: React.FC<{ num: React.ReactNode; den: React.ReactNode; compact?: boolean }> = ({
-  num,
-  den,
-  compact = false,
-}) => (
-  <span
-    className={`inline-flex flex-col items-center align-middle mx-1.5 leading-snug ${
-      compact ? 'text-[0.94em]' : ''
-    }`}
-  >
-    <span className="px-2 pb-[3px] border-b-[1.5px] border-slate-800 text-center whitespace-nowrap">
-      {num}
-    </span>
-    <span className="px-2 pt-[3px] text-center whitespace-nowrap">{den}</span>
-  </span>
-);
-
-const EqBox: React.FC<{ children: React.ReactNode; variant?: 'default' | 'final' }> = ({
-  children,
-  variant = 'default',
-}) => (
-  <div
-    className={
-      variant === 'final'
-        ? 'inline-flex items-center justify-center border-2 border-[#1e3a5f] bg-emerald-50/50 px-4 py-2 rounded-md shadow-xs'
-        : 'inline-flex items-center justify-center border-[1.5px] border-slate-800 bg-white px-3.5 py-1.5 rounded-[4px] shadow-[0_1px_2px_rgba(15,23,42,0.06)]'
-    }
-  >
-    {children}
-  </div>
-);
-
-interface DerivationStep {
-  label: string;
-  equation: React.ReactNode;
-  supportTitle: string;
-  supportEquations?: React.ReactNode[];
-  supportNote?: React.ReactNode;
-}
-
-interface DerivationBoardProps {
-  heading: string;
-  subtitle: string;
-  steps: DerivationStep[];
-  finalLabel?: string;
-  finalExpression: React.ReactNode;
-  physicalInterpretation?: React.ReactNode;
-}
-
-const DerivationBoard: React.FC<DerivationBoardProps> = ({
-  heading,
-  subtitle,
-  steps,
-  finalLabel = 'Final derived expression',
-  finalExpression,
-  physicalInterpretation,
-}) => (
-  <div className="rounded-xl border border-slate-200 bg-white px-4 py-3.5 sm:px-6 sm:py-4 shadow-xs space-y-3">
-    {/* Board Title Header */}
-    <div className="space-y-0.5 pb-2.5 border-b border-slate-200/80">
-      <h5 className="text-sm sm:text-base font-bold text-[#102a4c] leading-snug">{heading}</h5>
-      <p className="text-xs sm:text-[13px] text-slate-600 leading-snug">{subtitle}</p>
-    </div>
-
-    {/* Row-by-Row Synchronized Derivation Steps & Supporting Explanations */}
-    <div className="divide-y divide-slate-200/80">
-      {steps.map((step, idx) => (
-        <div
-          key={idx}
-          className="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-6 py-3.5 first:pt-1.5 items-start"
-        >
-          {/* Left Cell: Step Heading + Centered Equation */}
-          <div className="min-w-0 space-y-2.5">
-            <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
-              Step {idx + 1}: {step.label}
-            </div>
-            <div className="w-full overflow-x-auto py-1">
-              <div className="w-fit mx-auto flex items-center justify-center whitespace-nowrap px-1">
-                {step.equation}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Cell: Matched Support Concept + Equations + Note */}
-          <div className="min-w-0 space-y-2 border-l-2 border-emerald-200/80 pl-3 md:border-l md:border-slate-200/70 md:pl-6">
-            <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
-              {step.supportTitle}
-            </div>
-
-            {step.supportEquations && step.supportEquations.length > 0 && (
-              <div className="w-full overflow-x-auto py-0.5">
-                <div className="flex flex-col space-y-2 min-w-fit px-1">
-                  {step.supportEquations.map((eq, eIdx) => (
-                    <div
-                      key={eIdx}
-                      className="mx-auto flex items-center justify-center whitespace-nowrap"
-                    >
-                      {eq}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {step.supportNote && (
-              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                {step.supportNote}
-              </p>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-
-    {/* Final Derived Expression */}
-    <div className="border-t border-slate-200/80 pt-3 space-y-2">
-      <div>
-        <span className="inline-block rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-          {finalLabel}
-        </span>
-      </div>
-      <div className="w-full overflow-x-auto py-0.5">
-        <div className="flex flex-wrap items-center justify-center gap-3 min-w-fit mx-auto px-1">
-          {finalExpression}
-        </div>
-      </div>
-    </div>
-
-    {/* Bottom Footer: Physical Interpretation */}
-    {physicalInterpretation && (
-      <div className="border-t border-slate-200/80 pt-3 space-y-1.5">
-        <h6 className="text-xs sm:text-sm font-bold text-[#102a4c]">Physical interpretation</h6>
-        <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
-          {physicalInterpretation}
-        </div>
-      </div>
-    )}
-  </div>
-);
+/* Shared DerivationBoard, Eq, Frac, EqBox imported from ./DerivationBoard */
 
 /* ============================================================================
  * SVG 1A: STAGE 1 — BASIC RC-COUPLED CIRCUIT WITH DC RULES APPLIED
  * ==========================================================================*/
 const BasicCircuitDcRulesSvg: React.FC = () => (
   <svg
-    viewBox="0 0 360 225"
+    viewBox="0 0 390 225"
     className="w-full h-auto block"
     role="img"
-    aria-label="Basic RC-coupled BJT amplifier showing AC input vi set to zero and coupling/bypass capacitors CC1, CC2, and CE replaced by open circuits at DC"
+    aria-label="Basic RC-coupled BJT amplifier showing AC source vs set to zero with source resistance RS and coupling/bypass capacitors CC1, CC2, and CE replaced by open circuits at DC"
   >
     {/* +VCC Rail */}
-    <line x1="108" y1="22" x2="236" y2="22" stroke="#b91c1c" strokeWidth="2.2" />
-    <text x="242" y="26" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="138" y1="22" x2="266" y2="22" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="272" y="26" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       +{renderSvgNotation('VCC', 10.5)}
     </text>
 
     {/* Ground Rail */}
-    <line x1="16" y1="202" x2="344" y2="202" stroke="#334155" strokeWidth="2" />
+    <line x1="14" y1="202" x2="374" y2="202" stroke="#334155" strokeWidth="2" />
 
-    {/* Muted AC Source vi = 0 */}
+    {/* Muted AC Source vs = 0 */}
     <circle cx="32" cy="118" r="11" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="3 2" />
     <text x="32" y="100" textAnchor="middle" fill="#64748b" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('vi = 0', 9.2)}
+      {renderSvgNotation('vs = 0', 9.2)}
     </text>
     <line x1="32" y1="129" x2="32" y2="202" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <line x1="43" y1="118" x2="62" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="43" y1="118" x2="54" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+
+    {/* Muted Source Resistor RS */}
+    <rect x="54" y="111" width="26" height="14" rx="2.5" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <text x="67" y="103" textAnchor="middle" fill="#64748b" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RS', 9)}
+    </text>
+    <line x1="80" y1="118" x2="92" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
 
     {/* CC1 OPEN (Red X) */}
-    <line x1="62" y1="106" x2="62" y2="130" stroke="#dc2626" strokeWidth="2.4" />
-    <line x1="70" y1="106" x2="70" y2="130" stroke="#dc2626" strokeWidth="2.4" />
-    <line x1="57" y1="108" x2="75" y2="128" stroke="#dc2626" strokeWidth="1.8" />
-    <line x1="75" y1="108" x2="57" y2="128" stroke="#dc2626" strokeWidth="1.8" />
-    <text x="66" y="98" textAnchor="middle" fill="#dc2626" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="92" y1="106" x2="92" y2="130" stroke="#dc2626" strokeWidth="2.4" />
+    <line x1="100" y1="106" x2="100" y2="130" stroke="#dc2626" strokeWidth="2.4" />
+    <line x1="87" y1="108" x2="105" y2="128" stroke="#dc2626" strokeWidth="1.8" />
+    <line x1="105" y1="108" x2="87" y2="128" stroke="#dc2626" strokeWidth="1.8" />
+    <text x="96" y="98" textAnchor="middle" fill="#dc2626" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('CC1', 9.2)}
     </text>
-    <text x="66" y="144" textAnchor="middle" fill="#dc2626" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="96" y="144" textAnchor="middle" fill="#dc2626" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       OPEN
     </text>
-    <line x1="70" y1="118" x2="108" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="100" y1="118" x2="138" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
 
     {/* Active Voltage Divider R1 & R2 */}
-    <line x1="108" y1="22" x2="108" y2="44" stroke="#0f172a" strokeWidth="1.9" />
-    <rect x="100" y="44" width="16" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-    <text x="93" y="66" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="138" y1="22" x2="138" y2="44" stroke="#0f172a" strokeWidth="1.9" />
+    <rect x="130" y="44" width="16" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <text x="123" y="66" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('R1', 10)}
     </text>
-    <line x1="108" y1="80" x2="108" y2="118" stroke="#0f172a" strokeWidth="1.9" />
-    <circle cx="108" cy="118" r="3.4" fill="#0f172a" />
+    <line x1="138" y1="80" x2="138" y2="118" stroke="#0f172a" strokeWidth="1.9" />
+    <circle cx="138" cy="118" r="3.4" fill="#0f172a" />
 
-    <line x1="108" y1="118" x2="108" y2="142" stroke="#0f172a" strokeWidth="1.9" />
-    <rect x="100" y="142" width="16" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-    <text x="93" y="164" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="138" y1="118" x2="138" y2="142" stroke="#0f172a" strokeWidth="1.9" />
+    <rect x="130" y="142" width="16" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <text x="123" y="164" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('R2', 10)}
     </text>
-    <line x1="108" y1="178" x2="108" y2="202" stroke="#0f172a" strokeWidth="1.9" />
+    <line x1="138" y1="178" x2="138" y2="202" stroke="#0f172a" strokeWidth="1.9" />
 
     {/* Base Wire to Q1 */}
-    <line x1="108" y1="118" x2="164" y2="118" stroke="#0f172a" strokeWidth="1.9" />
+    <line x1="138" y1="118" x2="194" y2="118" stroke="#0f172a" strokeWidth="1.9" />
 
     {/* Active Q1 */}
-    <circle cx="180" cy="118" r="20" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-    <line x1="171" y1="105" x2="171" y2="131" stroke="#0f172a" strokeWidth="2.8" />
-    <line x1="164" y1="118" x2="171" y2="118" stroke="#0f172a" strokeWidth="1.9" />
-    <line x1="171" y1="112" x2="202" y2="100" stroke="#0f172a" strokeWidth="1.9" />
-    <line x1="171" y1="124" x2="202" y2="136" stroke="#0f172a" strokeWidth="1.9" />
-    <polygon points="193,131 200,136 191,137" fill="#0f172a" />
-    <text x="158" y="98" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <circle cx="210" cy="118" r="20" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <line x1="201" y1="105" x2="201" y2="131" stroke="#0f172a" strokeWidth="2.8" />
+    <line x1="194" y1="118" x2="201" y2="118" stroke="#0f172a" strokeWidth="1.9" />
+    <line x1="201" y1="112" x2="232" y2="100" stroke="#0f172a" strokeWidth="1.9" />
+    <line x1="201" y1="124" x2="232" y2="136" stroke="#0f172a" strokeWidth="1.9" />
+    <polygon points="223,131 230,136 221,137" fill="#0f172a" />
+    <text x="188" y="98" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('Q1', 10)}
     </text>
 
     {/* Active RC */}
-    <line x1="202" y1="22" x2="202" y2="38" stroke="#0f172a" strokeWidth="1.9" />
-    <rect x="194" y="38" width="16" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-    <text x="187" y="60" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="232" y1="22" x2="232" y2="38" stroke="#0f172a" strokeWidth="1.9" />
+    <rect x="224" y="38" width="16" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <text x="217" y="60" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RC', 10)}
     </text>
-    <line x1="202" y1="74" x2="202" y2="100" stroke="#0f172a" strokeWidth="1.9" />
-    <circle cx="202" cy="88" r="3.4" fill="#0f172a" />
+    <line x1="232" y1="74" x2="232" y2="100" stroke="#0f172a" strokeWidth="1.9" />
+    <circle cx="232" cy="88" r="3.4" fill="#0f172a" />
 
     {/* Active RE */}
-    <line x1="202" y1="136" x2="202" y2="152" stroke="#0f172a" strokeWidth="1.9" />
-    <circle cx="202" cy="144" r="3.2" fill="#0f172a" />
-    <rect x="194" y="152" width="16" height="32" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-    <text x="187" y="172" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="232" y1="136" x2="232" y2="152" stroke="#0f172a" strokeWidth="1.9" />
+    <circle cx="232" cy="144" r="3.2" fill="#0f172a" />
+    <rect x="224" y="152" width="16" height="32" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <text x="217" y="172" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RE', 10)}
     </text>
-    <line x1="202" y1="184" x2="202" y2="202" stroke="#0f172a" strokeWidth="1.9" />
+    <line x1="232" y1="184" x2="232" y2="202" stroke="#0f172a" strokeWidth="1.9" />
 
     {/* CE OPEN (Red X) */}
-    <line x1="202" y1="144" x2="252" y2="144" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <line x1="252" y1="144" x2="252" y2="164" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <line x1="241" y1="164" x2="263" y2="164" stroke="#dc2626" strokeWidth="2.4" />
-    <line x1="241" y1="172" x2="263" y2="172" stroke="#dc2626" strokeWidth="2.4" />
-    <line x1="242" y1="160" x2="262" y2="176" stroke="#dc2626" strokeWidth="1.8" />
-    <line x1="262" y1="160" x2="242" y2="176" stroke="#dc2626" strokeWidth="1.8" />
-    <line x1="252" y1="172" x2="252" y2="202" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <text x="268" y="167" fill="#dc2626" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="232" y1="144" x2="282" y2="144" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="282" y1="144" x2="282" y2="164" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="271" y1="164" x2="293" y2="164" stroke="#dc2626" strokeWidth="2.4" />
+    <line x1="271" y1="172" x2="293" y2="172" stroke="#dc2626" strokeWidth="2.4" />
+    <line x1="272" y1="160" x2="292" y2="176" stroke="#dc2626" strokeWidth="1.8" />
+    <line x1="292" y1="160" x2="272" y2="176" stroke="#dc2626" strokeWidth="1.8" />
+    <line x1="282" y1="172" x2="282" y2="202" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <text x="298" y="167" fill="#dc2626" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('CE', 9.2)}
     </text>
-    <text x="268" y="179" fill="#dc2626" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="298" y="179" fill="#dc2626" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       OPEN
     </text>
 
     {/* CC2 OPEN (Red X) */}
-    <line x1="202" y1="88" x2="256" y2="88" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <line x1="256" y1="76" x2="256" y2="100" stroke="#dc2626" strokeWidth="2.4" />
-    <line x1="264" y1="76" x2="264" y2="100" stroke="#dc2626" strokeWidth="2.4" />
-    <line x1="251" y1="78" x2="269" y2="98" stroke="#dc2626" strokeWidth="1.8" />
-    <line x1="269" y1="78" x2="251" y2="98" stroke="#dc2626" strokeWidth="1.8" />
-    <text x="260" y="68" textAnchor="middle" fill="#dc2626" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="232" y1="88" x2="286" y2="88" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="286" y1="76" x2="286" y2="100" stroke="#dc2626" strokeWidth="2.4" />
+    <line x1="294" y1="76" x2="294" y2="100" stroke="#dc2626" strokeWidth="2.4" />
+    <line x1="281" y1="78" x2="299" y2="98" stroke="#dc2626" strokeWidth="1.8" />
+    <line x1="299" y1="78" x2="281" y2="98" stroke="#dc2626" strokeWidth="1.8" />
+    <text x="290" y="68" textAnchor="middle" fill="#dc2626" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('CC2', 9.2)}
     </text>
-    <text x="260" y="114" textAnchor="middle" fill="#dc2626" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="290" y="114" textAnchor="middle" fill="#dc2626" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       OPEN
     </text>
-    <line x1="264" y1="88" x2="318" y2="88" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="294" y1="88" x2="348" y2="88" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
 
     {/* Muted Disconnected Load RL */}
-    <line x1="318" y1="88" x2="318" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <rect x="310" y="118" width="16" height="38" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <line x1="318" y1="156" x2="318" y2="202" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
-    <text x="332" y="136" fill="#64748b" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="348" y1="88" x2="348" y2="118" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <rect x="340" y="118" width="16" height="38" rx="3" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <line x1="348" y1="156" x2="348" y2="202" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="3 2" />
+    <text x="362" y="136" fill="#64748b" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RL', 9.2)}
     </text>
-    <text x="332" y="148" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">
+    <text x="362" y="148" fill="#64748b" fontSize="8" fontFamily="IBM Plex Mono, monospace">
       (Off)
     </text>
   </svg>
@@ -621,8 +483,10 @@ const TheveninDcEquivalentSvg: React.FC = () => (
 /* ============================================================================
  * SVG 2A-0: HOW THE GENERAL MIDBAND AC EQUIVALENT CIRCUIT IS DERIVED (3 STAGES)
  * ==========================================================================*/
-const MidbandCircuitDerivationSvg: React.FC = () => {
-  const [stage, setStage] = useState<1 | 2 | 3>(1);
+const MidbandCircuitDerivationSvg: React.FC<{
+  stage: 1 | 2 | 3;
+  onStageChange: (stage: 1 | 2 | 3) => void;
+}> = ({ stage, onStageChange }) => {
 
   const stageMeta: Record<
     1 | 2 | 3,
@@ -706,7 +570,7 @@ const MidbandCircuitDerivationSvg: React.FC = () => {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setStage(s)}
+              onClick={() => onStageChange(s)}
               className={`px-3 py-1.5 rounded-lg border text-left transition-all cursor-pointer ${
                 active
                   ? 'bg-[#102a4c] text-white border-[#102a4c] shadow-xs'
@@ -725,7 +589,7 @@ const MidbandCircuitDerivationSvg: React.FC = () => {
       <div className={`rounded-lg border ${current.accentBorder} bg-white p-2 sm:p-3 space-y-2`}>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div className={`text-xs font-mono font-bold ${current.accentText}`}>
-            {current.heading}
+            {formatProseNotation(current.heading, 'mb-hd')}
           </div>
           <span className="text-[11px] font-mono font-semibold text-slate-500">
             {current.badge}
@@ -975,137 +839,7 @@ const MidbandCircuitDerivationSvg: React.FC = () => {
           </svg>
         )}
 
-        {stage === 3 && (
-          <svg
-            viewBox="0 0 660 284"
-            className="w-full max-w-3xl mx-auto h-auto block"
-            role="img"
-            aria-label="Stage 3: General hybrid-pi small-signal equivalent circuit with vs, RS, RB, rpi, gm vpi, shared emitter resistor RE, RC, and RL with ro neglected"
-          >
-            <rect x="0" y="0" width="660" height="284" rx="8" fill="#ffffff" />
-
-            {/* Background Dashed Box for BJT Hybrid-pi Model (drawn first so wires stay on top) */}
-            <rect
-              x="230"
-              y="30"
-              width="226"
-              height="150"
-              rx="10"
-              fill="#f8fafc"
-              stroke="#94a3b8"
-              strokeWidth="1.6"
-              strokeDasharray="6 4"
-            />
-            <text x="343" y="47" textAnchor="middle" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              BJT HYBRID-π MODEL ({acSvgSym('ro', 10.5)} NEGLECTED)
-            </text>
-
-            {/* Ground Rail */}
-            <line x1="36" y1="246" x2="624" y2="246" stroke="#1e293b" strokeWidth="2.6" />
-
-            {/* Input Source vs -> RS -> RB -> Base */}
-            <circle cx="64" cy="176" r="17" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
-            <path d="M 54 176 Q 59 166 64 176 T 74 176" fill="none" stroke="#4f46e5" strokeWidth="1.9" />
-            <text x="38" y="180" textAnchor="end" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('vs', 12.5)}
-            </text>
-            <line x1="64" y1="193" x2="64" y2="246" stroke="#475569" strokeWidth="2" />
-            <line x1="64" y1="159" x2="64" y2="92" stroke="#4f46e5" strokeWidth="2.2" />
-            <line x1="64" y1="92" x2="94" y2="92" stroke="#4f46e5" strokeWidth="2.2" />
-
-            {/* RS */}
-            <rect x="94" y="83" width="46" height="18" rx="3.5" fill="#fffbeb" stroke="#d97706" strokeWidth="2.1" />
-            <text x="117" y="74" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('RS', 12)}
-            </text>
-
-            {/* Base Input Bus */}
-            <line x1="140" y1="92" x2="284" y2="92" stroke="#4f46e5" strokeWidth="2.4" />
-            <circle cx="190" cy="92" r="4" fill="#4f46e5" />
-            <text x="190" y="78" textAnchor="middle" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('vi', 11.5)}
-            </text>
-
-            {/* Bias Resistor RB */}
-            <line x1="190" y1="92" x2="190" y2="142" stroke="#1e293b" strokeWidth="2.1" />
-            <rect x="181" y="142" width="18" height="58" rx="3.5" fill="#ffffff" stroke="#1e293b" strokeWidth="2.1" />
-            <line x1="190" y1="200" x2="190" y2="246" stroke="#1e293b" strokeWidth="2.1" />
-            <text x="172" y="175" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('RB', 12)}
-            </text>
-
-            {/* Base Node & rπ */}
-            <circle cx="284" cy="92" r="4.2" fill="#4f46e5" />
-            <text x="284" y="78" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              Base (B)
-            </text>
-            <line x1="284" y1="92" x2="284" y2="108" stroke="#4f46e5" strokeWidth="2.3" />
-            <rect x="275" y="108" width="18" height="44" rx="3.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
-            <line x1="284" y1="152" x2="284" y2="170" stroke="#4f46e5" strokeWidth="2.3" />
-            <text x="266" y="134" textAnchor="end" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('rπ', 12)}
-            </text>
-            <text x="302" y="117" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
-            <text x="302" y="134" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('vπ', 11)}
-            </text>
-            <text x="302" y="151" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
-
-            {/* Controlled Current Source gm·vπ */}
-            <circle cx="404" cy="92" r="4.2" fill="#059669" />
-            <text x="404" y="78" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              Collector (C)
-            </text>
-            <line x1="404" y1="92" x2="404" y2="104" stroke="#059669" strokeWidth="2.3" />
-            <polygon points="404,104 424,130 404,156 384,130" fill="#ffffff" stroke="#059669" strokeWidth="2.3" />
-            <line x1="404" y1="114" x2="404" y2="140" stroke="#059669" strokeWidth="2.1" />
-            <polygon points="399,136 409,136 404,146" fill="#059669" />
-            <line x1="404" y1="156" x2="404" y2="170" stroke="#059669" strokeWidth="2.3" />
-            <text x="376" y="134" textAnchor="end" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('gm·vπ', 11.5)}
-            </text>
-
-            {/* Shared Emitter Node (E) & RE */}
-            <line x1="284" y1="170" x2="404" y2="170" stroke="#d97706" strokeWidth="2.6" />
-            <circle cx="344" cy="170" r="4.2" fill="#d97706" />
-            <text x="356" y="164" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              E
-            </text>
-            <line x1="344" y1="170" x2="344" y2="188" stroke="#d97706" strokeWidth="2.3" />
-            <rect x="335" y="188" width="18" height="42" rx="3.5" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
-            <line x1="344" y1="230" x2="344" y2="246" stroke="#d97706" strokeWidth="2.3" />
-            <text x="363" y="213" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('RE', 12)}
-            </text>
-
-            {/* Collector Output Bus -> RC || RL -> vo */}
-            <line x1="404" y1="92" x2="604" y2="92" stroke="#059669" strokeWidth="2.4" />
-            <circle cx="502" cy="92" r="4" fill="#1e293b" />
-            <line x1="502" y1="92" x2="502" y2="142" stroke="#1e293b" strokeWidth="2.1" />
-            <rect x="493" y="142" width="18" height="58" rx="3.5" fill="#ffffff" stroke="#1e293b" strokeWidth="2.1" />
-            <line x1="502" y1="200" x2="502" y2="246" stroke="#1e293b" strokeWidth="2.1" />
-            <text x="484" y="175" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('RC', 12)}
-            </text>
-
-            <circle cx="560" cy="92" r="4" fill="#059669" />
-            <line x1="560" y1="92" x2="560" y2="142" stroke="#059669" strokeWidth="2.1" />
-            <rect x="551" y="142" width="18" height="58" rx="3.5" fill="#ecfdf5" stroke="#059669" strokeWidth="2.1" />
-            <line x1="560" y1="200" x2="560" y2="246" stroke="#059669" strokeWidth="2.1" />
-            <text x="578" y="175" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('RL', 12)}
-            </text>
-
-            <circle cx="604" cy="92" r="4.5" fill="#059669" />
-            <text x="617" y="96" fill="#047857" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-              {acSvgSym('vo', 13)}
-            </text>
-
-            <text x="330" y="271" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-              General Hybrid-π AC Equivalent Circuit ({acSvgSym('ro', 11)} neglected)
-            </text>
-          </svg>
-        )}
+        {stage === 3 && <GeneralMidbandAcSvg />}
 
         {/* Active Stage Explanation */}
         <div className={`rounded-md border ${current.accentBorder} ${current.accentBg} px-3 py-2 text-xs sm:text-sm text-slate-700 leading-relaxed`}>
@@ -1117,7 +851,7 @@ const MidbandCircuitDerivationSvg: React.FC = () => {
           <button
             type="button"
             disabled={stage === 1}
-            onClick={() => setStage((prev) => (prev > 1 ? ((prev - 1) as 1 | 2 | 3) : prev))}
+            onClick={() => onStageChange(stage > 1 ? ((stage - 1) as 1 | 2 | 3) : stage)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -1136,7 +870,7 @@ const MidbandCircuitDerivationSvg: React.FC = () => {
           <button
             type="button"
             disabled={stage === 3}
-            onClick={() => setStage((prev) => (prev < 3 ? ((prev + 1) as 1 | 2 | 3) : prev))}
+            onClick={() => onStageChange(stage < 3 ? ((stage + 1) as 1 | 2 | 3) : stage)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#102a4c] bg-[#102a4c] text-xs font-semibold text-white hover:bg-[#1e3a5f] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             Next Stage
@@ -1153,203 +887,250 @@ const MidbandCircuitDerivationSvg: React.FC = () => {
  * ==========================================================================*/
 const GeneralMidbandAcSvg: React.FC = () => (
   <svg
-    viewBox="0 0 800 332"
+    viewBox="0 0 820 356"
     className="w-full max-w-4xl mx-auto h-auto block"
     role="img"
-    aria-label="General midband hybrid-pi small-signal equivalent circuit showing AC source vs, source resistance RS, bias resistance RB equal to R1 parallel R2, base-emitter resistance r-pi, controlled current source gm v-pi, unbypassed emitter resistance RE, collector resistance RC, and load resistance RL with transistor output resistance ro neglected"
+    aria-label="General midband hybrid-pi small-signal equivalent circuit showing AC source vs, source resistance RS, input current ii, total input resistance Rin, input voltage vi, bias current iB through RB equal to R1 parallel R2, base current ib, base input resistance Rib, base-emitter resistance r-pi with voltage v-pi, controlled current source gm v-pi equal to beta ib, emitter resistance RE with voltage ve and current ie, collector current ic, output resistance Rout, collector load RC parallel RL equal to R prime C, and output voltage vo"
   >
-    <rect x="0" y="0" width="800" height="332" rx="8" fill="#ffffff" />
+    <rect x="0" y="0" width="820" height="356" rx="8" fill="#ffffff" />
 
     {/* BJT Hybrid-π Model Background Box (drawn FIRST so wires stay continuous on top) */}
-    <rect x="308" y="18" width="236" height="190" rx="10" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />
-    <text x="426" y="36" textAnchor="middle" fill="#1e3a5f" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <rect x="328" y="16" width="230" height="194" rx="10" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />
+    <text x="443" y="34" textAnchor="middle" fill="#1e3a5f" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       BJT HYBRID-π MODEL ({acSvgSym('ro → ∞', 11)})
     </text>
 
+    {/* Effective Collector Load Bracket: R'C = RC || RL */}
+    <path d="M 620 54 L 620 44 L 714 44 L 714 54" fill="none" stroke="#059669" strokeWidth="1.6" strokeDasharray="4 2" />
+    <text x="667" y="36" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym("R'C = RC ∥ RL", 11)}
+    </text>
+
     {/* Common AC Ground Rail + Ground Symbol */}
-    <line x1="48" y1="286" x2="754" y2="286" stroke="#1e293b" strokeWidth="2.6" />
-    <line x1="426" y1="286" x2="426" y2="298" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="412" y1="298" x2="440" y2="298" stroke="#1e293b" strokeWidth="2.2" />
-    <line x1="417" y1="303" x2="435" y2="303" stroke="#1e293b" strokeWidth="2" />
-    <line x1="422" y1="308" x2="430" y2="308" stroke="#1e293b" strokeWidth="1.8" />
-    <text x="426" y="324" textAnchor="middle" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="48" y1="300" x2="778" y2="300" stroke="#1e293b" strokeWidth="2.6" />
+    <line x1="442" y1="300" x2="442" y2="312" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="428" y1="312" x2="456" y2="312" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="433" y1="317" x2="451" y2="317" stroke="#1e293b" strokeWidth="2" />
+    <line x1="438" y1="322" x2="446" y2="322" stroke="#1e293b" strokeWidth="1.8" />
+    <text x="442" y="340" textAnchor="middle" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       COMMON AC GROUND ({acSvgSym('+VCC → 0 V', 10.5)}, {acSvgSym('CC1 & CC2', 10.5)} shorted, {acSvgSym('ro', 10.5)} neglected)
     </text>
 
     {/* AC Input Voltage Source vs */}
-    <line x1="48" y1="78" x2="48" y2="152" stroke="#4f46e5" strokeWidth="2.4" />
-    <circle cx="48" cy="170" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-    <path d="M 38 170 Q 43 161 48 170 T 58 170" fill="none" stroke="#4f46e5" strokeWidth="2.2" />
-    <line x1="48" y1="188" x2="48" y2="286" stroke="#1e293b" strokeWidth="2.2" />
-    <text x="33" y="143" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
-    <text x="24" y="175" textAnchor="end" fill="#4338ca" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="48" y1="82" x2="48" y2="162" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="48" cy="180" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
+    <path d="M 38 180 Q 43 171 48 180 T 58 180" fill="none" stroke="#4f46e5" strokeWidth="2.2" />
+    <line x1="48" y1="198" x2="48" y2="300" stroke="#1e293b" strokeWidth="2.2" />
+    <text x="33" y="152" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+    <text x="24" y="185" textAnchor="end" fill="#4338ca" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('vs', 13.5)}
     </text>
-    <text x="33" y="205" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+    <text x="33" y="214" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
 
     {/* Series Source Resistance RS (horizontal zig-zag) */}
-    <line x1="48" y1="78" x2="88" y2="78" stroke="#4f46e5" strokeWidth="2.4" />
+    <line x1="48" y1="82" x2="84" y2="82" stroke="#4f46e5" strokeWidth="2.4" />
     <path
-      d="M 88 78 L 93 70 L 101 86 L 109 70 L 117 86 L 125 70 L 133 86 L 138 78"
+      d="M 84 82 L 89 74 L 97 90 L 105 74 L 113 90 L 121 74 L 129 90 L 134 82"
       fill="none"
       stroke="#d97706"
       strokeWidth="2.4"
       strokeLinejoin="round"
     />
-    <text x="113" y="60" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="109" y="64" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RS', 12.5)}
     </text>
 
     {/* Input Bus from RS to Base (B) */}
-    <line x1="138" y1="78" x2="362" y2="78" stroke="#4f46e5" strokeWidth="2.6" />
+    <line x1="134" y1="82" x2="378" y2="82" stroke="#4f46e5" strokeWidth="2.6" />
 
     {/* Total Amplifier Input Current ii -> */}
-    <line x1="150" y1="64" x2="180" y2="64" stroke="#4f46e5" strokeWidth="2" />
-    <polygon points="176,59 186,64 176,69" fill="#4f46e5" />
-    <text x="167" y="55" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="150" y1="68" x2="182" y2="68" stroke="#4f46e5" strokeWidth="2" />
+    <polygon points="178,63 188,68 178,73" fill="#4f46e5" />
+    <text x="167" y="58" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('ii', 11)}
     </text>
 
-    {/* Node vi (Amplifier Input) & Bias Resistor RB = R1 || R2 */}
-    <circle cx="222" cy="78" r="4.2" fill="#4f46e5" />
-    <text x="222" y="61" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Looking-in Indicator: Total Input Resistance Rin -> */}
+    <path d="M 154 134 L 154 116 L 180 116" fill="none" stroke="#6366f1" strokeWidth="1.9" />
+    <polygon points="176,111 186,116 176,121" fill="#6366f1" />
+    <text x="164" y="150" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rin', 12)}
+    </text>
+
+    {/* Node vi (Amplifier Input), Bias Current iB ↓ & Bias Resistor RB = R1 || R2 */}
+    <circle cx="236" cy="82" r="4.2" fill="#4f46e5" />
+    <text x="236" y="65" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('vi', 12)}
     </text>
-    <line x1="222" y1="78" x2="222" y2="148" stroke="#1e293b" strokeWidth="2.2" />
+    <line x1="236" y1="82" x2="236" y2="164" stroke="#1e293b" strokeWidth="2.2" />
+    {/* Bias Current Arrow iB ↓ */}
+    <line x1="250" y1="104" x2="250" y2="134" stroke="#4f46e5" strokeWidth="2" />
+    <polygon points="245,130 255,130 250,140" fill="#4f46e5" />
+    <text x="260" y="126" textAnchor="start" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('iB', 11)}
+    </text>
     <path
-      d="M 222 148 L 214 152 L 230 160 L 214 168 L 230 176 L 214 184 L 230 192 L 222 196"
+      d="M 236 164 L 228 168 L 244 176 L 228 184 L 244 192 L 228 200 L 244 208 L 236 212"
       fill="none"
       stroke="#1e293b"
       strokeWidth="2.2"
       strokeLinejoin="round"
     />
-    <line x1="222" y1="196" x2="222" y2="286" stroke="#1e293b" strokeWidth="2.2" />
-    <circle cx="222" cy="286" r="3.4" fill="#1e293b" />
-    <text x="206" y="168" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="236" y1="212" x2="236" y2="300" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="236" cy="300" r="3.4" fill="#1e293b" />
+    <text x="220" y="184" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('RB', 12)}
     </text>
-    <text x="206" y="185" textAnchor="end" fill="#475569" fontSize="9.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+    <text x="220" y="200" textAnchor="end" fill="#475569" fontSize="9.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
       ({acSvgSym('R1∥R2', 9.8)})
     </text>
 
     {/* Base Current Arrow ib -> entering Base (B) */}
-    <line x1="264" y1="64" x2="294" y2="64" stroke="#4f46e5" strokeWidth="2" />
-    <polygon points="290,59 300,64 290,69" fill="#4f46e5" />
-    <text x="280" y="55" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="278" y1="68" x2="310" y2="68" stroke="#4f46e5" strokeWidth="2" />
+    <polygon points="306,63 316,68 306,73" fill="#4f46e5" />
+    <text x="295" y="58" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('ib', 11)}
     </text>
 
-    {/* Base Node B & rπ (connects from Base B down to shared Emitter E at y=194) */}
-    <circle cx="362" cy="78" r="4.5" fill="#4f46e5" />
-    <text x="362" y="62" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Looking-in Indicator: Base Input Resistance Rib -> */}
+    <path d="M 284 218 L 284 200 L 312 200" fill="none" stroke="#6366f1" strokeWidth="1.9" />
+    <polygon points="308,195 318,200 308,205" fill="#6366f1" />
+    <text x="295" y="234" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rib', 12)}
+    </text>
+
+    {/* Base Node B & rπ (connects from Base B down to shared Emitter E at y=198) */}
+    <circle cx="378" cy="82" r="4.5" fill="#4f46e5" />
+    <text x="378" y="66" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       Base (B)
     </text>
-    <line x1="362" y1="78" x2="362" y2="110" stroke="#4f46e5" strokeWidth="2.4" />
+    <line x1="378" y1="82" x2="378" y2="114" stroke="#4f46e5" strokeWidth="2.4" />
     <path
-      d="M 362 110 L 354 114 L 370 122 L 354 130 L 370 138 L 354 146 L 370 154 L 362 158"
+      d="M 378 114 L 370 118 L 386 126 L 370 134 L 386 142 L 370 150 L 386 158 L 378 162"
       fill="none"
       stroke="#4f46e5"
       strokeWidth="2.4"
       strokeLinejoin="round"
     />
-    <line x1="362" y1="158" x2="362" y2="194" stroke="#4f46e5" strokeWidth="2.4" />
-    <text x="345" y="138" textAnchor="end" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="378" y1="162" x2="378" y2="198" stroke="#4f46e5" strokeWidth="2.4" />
+    <text x="362" y="142" textAnchor="end" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('rπ', 13)}
     </text>
-    <text x="382" y="114" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
-    <text x="382" y="138" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="398" y="118" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+    <text x="398" y="142" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('vπ', 12)}
     </text>
-    <text x="382" y="162" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+    <text x="398" y="166" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
 
-    {/* Collector Node C & Dependent Current Source gm·vπ (= β·ib) down to Emitter E (y=194) */}
-    <circle cx="490" cy="78" r="4.5" fill="#059669" />
-    <text x="490" y="62" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Collector Node C & Dependent Current Source gm·vπ (= β·ib) down to Emitter E (y=198) */}
+    <circle cx="506" cy="82" r="4.5" fill="#059669" />
+    <text x="506" y="66" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       Collector (C)
     </text>
-    <line x1="490" y1="78" x2="490" y2="106" stroke="#059669" strokeWidth="2.4" />
-    <polygon points="490,106 516,134 490,162 464,134" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-    <line x1="490" y1="118" x2="490" y2="147" stroke="#059669" strokeWidth="2.4" />
-    <polygon points="484,142 496,142 490,153" fill="#059669" />
-    <line x1="490" y1="162" x2="490" y2="194" stroke="#059669" strokeWidth="2.4" />
-    <text x="458" y="131" textAnchor="end" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="506" y1="82" x2="506" y2="110" stroke="#059669" strokeWidth="2.4" />
+    <polygon points="506,110 532,138 506,166 480,138" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
+    <line x1="506" y1="122" x2="506" y2="151" stroke="#059669" strokeWidth="2.4" />
+    <polygon points="500,146 512,146 506,157" fill="#059669" />
+    <line x1="506" y1="166" x2="506" y2="198" stroke="#059669" strokeWidth="2.4" />
+    <text x="474" y="135" textAnchor="end" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('gm·vπ', 11.5)}
     </text>
-    <text x="458" y="147" textAnchor="end" fill="#047857" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+    <text x="474" y="151" textAnchor="end" fill="#047857" fontSize="10" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
       ({acSvgSym('= β·ib', 10)})
     </text>
 
     {/* Shared Emitter Bus (E) & Emitter Resistance RE to AC Ground */}
-    <line x1="362" y1="194" x2="490" y2="194" stroke="#d97706" strokeWidth="2.6" />
-    <circle cx="426" cy="194" r="4.2" fill="#d97706" />
-    <text x="426" y="184" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="378" y1="198" x2="506" y2="198" stroke="#d97706" strokeWidth="2.6" />
+    <circle cx="442" cy="198" r="4.2" fill="#d97706" />
+    <text x="442" y="188" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       Emitter (E)
     </text>
 
     {/* Vertical RE from Emitter (E) to AC Ground */}
-    <line x1="426" y1="194" x2="426" y2="218" stroke="#d97706" strokeWidth="2.5" />
+    <line x1="442" y1="198" x2="442" y2="224" stroke="#d97706" strokeWidth="2.5" />
     <path
-      d="M 426 218 L 418 222 L 434 230 L 418 238 L 434 246 L 418 254 L 434 262 L 426 266"
+      d="M 442 224 L 434 228 L 450 236 L 434 244 L 450 252 L 434 260 L 450 268 L 442 272"
       fill="none"
       stroke="#d97706"
       strokeWidth="2.5"
       strokeLinejoin="round"
     />
-    <line x1="426" y1="266" x2="426" y2="286" stroke="#d97706" strokeWidth="2.5" />
-    <circle cx="426" cy="286" r="3.6" fill="#1e293b" />
-    <text x="408" y="246" textAnchor="end" fill="#b45309" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="442" y1="272" x2="442" y2="300" stroke="#d97706" strokeWidth="2.5" />
+    <circle cx="442" cy="300" r="3.6" fill="#1e293b" />
+    <text x="424" y="252" textAnchor="end" fill="#b45309" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RE', 13)}
     </text>
+    {/* Emitter voltage polarity + ve - */}
+    <text x="382" y="229" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+    <text x="382" y="252" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ve', 11.5)}
+    </text>
+    <text x="382" y="275" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+
     {/* Downward emitter current arrow ie = (β+1)ib */}
-    <line x1="450" y1="224" x2="450" y2="254" stroke="#d97706" strokeWidth="2" />
-    <polygon points="445,250 455,250 450,260" fill="#d97706" />
-    <text x="460" y="244" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {renderSvgNotation('ie = (β+1)ib', 10.5)}
+    <line x1="466" y1="230" x2="466" y2="260" stroke="#d97706" strokeWidth="2" />
+    <polygon points="461,256 471,256 466,266" fill="#d97706" />
+    <text x="476" y="250" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ie = (β+1)ib', 10.5)}
     </text>
 
     {/* Output Bus: Collector (C) -> RC -> RL -> vo */}
-    <line x1="490" y1="78" x2="754" y2="78" stroke="#059669" strokeWidth="2.6" />
+    <line x1="506" y1="82" x2="778" y2="82" stroke="#059669" strokeWidth="2.6" />
+
+    {/* Collector Current Arrow ic <- entering Collector (C) */}
+    <line x1="572" y1="68" x2="604" y2="68" stroke="#e11d48" strokeWidth="2" />
+    <polygon points="576,63 566,68 576,73" fill="#e11d48" />
+    <text x="587" y="58" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ic', 11)}
+    </text>
 
     {/* Collector Resistor RC */}
-    <circle cx="604" cy="78" r="3.6" fill="#059669" />
-    <line x1="604" y1="78" x2="604" y2="148" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="626" cy="82" r="3.6" fill="#059669" />
+    <line x1="626" y1="82" x2="626" y2="164" stroke="#1e293b" strokeWidth="2.2" />
     <path
-      d="M 604 148 L 596 152 L 612 160 L 596 168 L 612 176 L 596 184 L 612 192 L 604 196"
+      d="M 626 164 L 618 168 L 634 176 L 618 184 L 634 192 L 618 200 L 634 208 L 626 212"
       fill="none"
       stroke="#1e293b"
       strokeWidth="2.2"
       strokeLinejoin="round"
     />
-    <line x1="604" y1="196" x2="604" y2="286" stroke="#1e293b" strokeWidth="2.2" />
-    <circle cx="604" cy="286" r="3.4" fill="#1e293b" />
-    <text x="588" y="176" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="626" y1="212" x2="626" y2="300" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="626" cy="300" r="3.4" fill="#1e293b" />
+    <text x="610" y="192" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RC', 12.5)}
     </text>
 
+    {/* Looking-in Indicator: Output Resistance <- Rout (looking back from load) */}
+    <path d="M 680 132 L 680 114 L 652 114" fill="none" stroke="#059669" strokeWidth="1.9" />
+    <polygon points="656,109 646,114 656,119" fill="#059669" />
+    <text x="666" y="147" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rout', 11.5)}
+    </text>
+
     {/* Load Resistor RL */}
-    <circle cx="684" cy="78" r="3.6" fill="#059669" />
-    <line x1="684" y1="78" x2="684" y2="148" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="708" cy="82" r="3.6" fill="#059669" />
+    <line x1="708" y1="82" x2="708" y2="164" stroke="#059669" strokeWidth="2.4" />
     <path
-      d="M 684 148 L 676 152 L 692 160 L 676 168 L 692 176 L 676 184 L 692 192 L 684 196"
+      d="M 708 164 L 700 168 L 716 176 L 700 184 L 716 192 L 700 200 L 716 208 L 708 212"
       fill="none"
       stroke="#059669"
       strokeWidth="2.4"
       strokeLinejoin="round"
     />
-    <line x1="684" y1="196" x2="684" y2="286" stroke="#059669" strokeWidth="2.4" />
-    <circle cx="684" cy="286" r="3.4" fill="#1e293b" />
-    <text x="668" y="176" textAnchor="end" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="708" y1="212" x2="708" y2="300" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="708" cy="300" r="3.4" fill="#1e293b" />
+    <text x="692" y="192" textAnchor="end" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RL', 12.5)}
     </text>
 
     {/* Output Terminals + vo - */}
-    <circle cx="754" cy="78" r="4.8" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
-    <circle cx="754" cy="286" r="4.8" fill="#ffffff" stroke="#1e293b" strokeWidth="2.4" />
-    <text x="754" y="128" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
-    <text x="754" y="178" textAnchor="middle" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <circle cx="778" cy="82" r="4.8" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="778" cy="300" r="4.8" fill="#ffffff" stroke="#1e293b" strokeWidth="2.4" />
+    <text x="778" y="136" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+    <text x="778" y="192" textAnchor="middle" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('vo', 14.5)}
     </text>
-    <text x="754" y="232" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+    <text x="778" y="248" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
   </svg>
 );
 
@@ -1361,7 +1142,7 @@ const GeneralInputResistanceSvg: React.FC = () => (
     viewBox="0 0 740 288"
     className="w-full max-w-4xl mx-auto h-auto block"
     role="img"
-    aria-label="Input resistance equivalent circuit distinguishing total amplifier input resistance Ri looking past RS into RB parallel Rib, and base input resistance Rib looking directly into the transistor base through r-pi and RE carrying emitter current (beta + 1) ib"
+    aria-label="Input resistance equivalent circuit distinguishing total amplifier input resistance Rin looking past RS into RB parallel Rib, and base input resistance Rib looking directly into the transistor base through r-pi and RE carrying emitter current (beta + 1) ib"
   >
     <rect x="0" y="0" width="740" height="288" rx="8" fill="#ffffff" />
 
@@ -1374,7 +1155,7 @@ const GeneralInputResistanceSvg: React.FC = () => (
     {/* AC Ground Rail */}
     <line x1="44" y1="244" x2="716" y2="244" stroke="#1e293b" strokeWidth="2.5" />
     <text x="370" y="272" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('Rib = rπ + (β + 1)·RE', 11)}     |     {acSvgSym('Ri = RB || Rib', 11)}
+      {acSvgSym('Rib = rπ + (β + 1)·RE', 11)}     |     {acSvgSym('Rin = RB || Rib', 11)}
     </text>
 
     {/* Input Bus from vi to Base (B) */}
@@ -1394,11 +1175,11 @@ const GeneralInputResistanceSvg: React.FC = () => (
       {acSvgSym('ii', 11.5)}
     </text>
 
-    {/* Look-in indicator Ri -> (before RB) */}
+    {/* Look-in indicator Rin -> (before RB) */}
     <line x1="92" y1="116" x2="136" y2="116" stroke="#0f766e" strokeWidth="2.4" />
     <polygon points="132,110 144,116 132,122" fill="#0f766e" />
     <text x="116" y="138" textAnchor="middle" fill="#0f766e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('Ri', 12)} →
+      {acSvgSym('Rin', 12)} →
     </text>
     <text x="116" y="155" textAnchor="middle" fill="#475569" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
       (Total Stage)
@@ -1518,7 +1299,7 @@ const InputVoltageDividerSvg: React.FC = () => (
     viewBox="0 0 560 218"
     className="w-full max-w-2xl mx-auto h-auto block"
     role="img"
-    aria-label="Input voltage divider formed by signal source vs, source resistance RS, and total amplifier input resistance Ri showing vi equals vs times Ri over RS plus Ri"
+    aria-label="Input voltage divider formed by signal source vs, source resistance RS, and total amplifier input resistance Rin showing vi equals vs times Rin over RS plus Rin"
   >
     <rect x="0" y="0" width="560" height="218" rx="8" fill="#ffffff" />
 
@@ -1531,7 +1312,7 @@ const InputVoltageDividerSvg: React.FC = () => (
     {/* Ground Rail */}
     <line x1="60" y1="170" x2="500" y2="170" stroke="#1e293b" strokeWidth="2.4" />
     <text x="280" y="200" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('vi = vs · [ Ri / (RS + Ri) ]', 11.5)}
+      {acSvgSym('vi = vs · [ Rin / (RS + Rin) ]', 11.5)}
     </text>
 
     {/* AC Source vs */}
@@ -1566,7 +1347,7 @@ const InputVoltageDividerSvg: React.FC = () => (
       {acSvgSym('ii', 11.5)}
     </text>
 
-    {/* Equivalent Amplifier Input Resistance Ri */}
+    {/* Equivalent Amplifier Input Resistance Rin */}
     <circle cx="372" cy="68" r="4" fill="#4f46e5" />
     <line x1="372" y1="68" x2="372" y2="95" stroke="#4f46e5" strokeWidth="2.4" />
     <path
@@ -1579,7 +1360,7 @@ const InputVoltageDividerSvg: React.FC = () => (
     <line x1="372" y1="143" x2="372" y2="170" stroke="#4f46e5" strokeWidth="2.4" />
     <circle cx="372" cy="170" r="3.6" fill="#1e293b" />
     <text x="352" y="123" textAnchor="end" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('Ri', 13.5)}
+      {acSvgSym('Rin', 13.5)}
     </text>
 
     {/* Voltage vi across Ri (vertically aligned) */}
@@ -1596,17 +1377,17 @@ const InputVoltageDividerSvg: React.FC = () => (
  * ==========================================================================*/
 const MidbandGainCircuitSvg: React.FC = () => (
   <svg
-    viewBox="0 0 760 258"
-    className="w-full max-w-4xl mx-auto h-auto block"
+    viewBox="0 0 430 258"
+    className="w-full max-w-xl mx-auto h-auto block"
     role="img"
-    aria-label="Collector output circuit showing dependent current source ic equal to beta ib or gm v-pi driving parallel combination R prime C equal to RC parallel RL to produce inverted output voltage vo, alongside input and output waveforms illustrating 180-degree phase reversal"
+    aria-label="Collector output circuit showing dependent current source ic equal to beta ib or gm v-pi driving parallel combination R prime C equal to RC parallel RL to produce inverted output voltage vo"
   >
-    <rect x="0" y="0" width="760" height="258" rx="8" fill="#ffffff" />
+    <rect x="0" y="0" width="430" height="258" rx="8" fill="#ffffff" />
 
-    {/* LEFT PANEL: COLLECTOR OUTPUT CIRCUIT */}
+    {/* COLLECTOR OUTPUT CIRCUIT */}
     <rect x="8" y="8" width="414" height="242" rx="10" fill="#ecfdf5" fillOpacity="0.45" stroke="#34d399" strokeWidth="1.6" />
     <text x="215" y="28" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      1. COLLECTOR OUTPUT CIRCUIT ({acSvgSym("R'C = RC ∥ RL", 11)})
+      COLLECTOR OUTPUT CIRCUIT ({acSvgSym("R'C = RC ∥ RL", 11)})
     </text>
 
     {/* Collector Top Bus */}
@@ -1675,44 +1456,6 @@ const MidbandGainCircuitSvg: React.FC = () => (
       ({acSvgSym('RC∥RL', 9.5)})
     </text>
     <text x="310" y="170" fill="#047857" fontSize="14" fontWeight="800" fontFamily="IBM Plex Mono, monospace">+</text>
-
-    {/* RIGHT PANEL: 180° PHASE REVERSAL WAVEFORMS */}
-    <rect x="434" y="8" width="318" height="242" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#818cf8" strokeWidth="1.6" />
-    <text x="593" y="28" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      2. 180° PHASE REVERSAL
-    </text>
-
-    {/* Input sine wave vi */}
-    <text x="452" y="53" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Input {acSvgSym('vi', 10.5)} (small)
-    </text>
-    <line x1="452" y1="92" x2="730" y2="92" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 3" />
-    <path
-      d="M 462 92 Q 494 64 526 92 T 590 92 T 654 92 T 718 92"
-      fill="none"
-      stroke="#4f46e5"
-      strokeWidth="2.4"
-    />
-    <text x="494" y="72" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
-    <text x="558" y="119" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
-
-    {/* Output inverted sine wave vo */}
-    <text x="452" y="142" fill="#be123c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Output {acSvgSym('vo', 10.5)} (amplified &amp; inverted)
-    </text>
-    <line x1="452" y1="186" x2="730" y2="186" stroke="#94a3b8" strokeWidth="1.2" strokeDasharray="3 3" />
-    <path
-      d="M 462 186 Q 494 226 526 186 T 590 186 T 654 186 T 718 186"
-      fill="none"
-      stroke="#e11d48"
-      strokeWidth="2.6"
-    />
-    <text x="494" y="219" textAnchor="middle" fill="#be123c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
-    <text x="558" y="160" textAnchor="middle" fill="#be123c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
-
-    <text x="593" y="238" textAnchor="middle" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('vi', 9.8)} positive (+) ⇒ {acSvgSym('vo', 9.8)} negative (−)
-    </text>
   </svg>
 );
 
@@ -1724,13 +1467,13 @@ const OutputResistanceSvg: React.FC = () => (
     viewBox="0 0 600 264"
     className="w-full max-w-2xl mx-auto h-auto block"
     role="img"
-    aria-label="Output resistance test-source circuit showing independent source vs set to zero volts, making ib and v-pi zero so gm v-pi is an open circuit, load RL disconnected, ro neglected, and test source vx driving RC to yield Ro approximately equal to RC"
+    aria-label="Output resistance test-source circuit showing independent source vs set to zero volts, making ib and v-pi zero so gm v-pi is an open circuit, load RL disconnected, ro neglected, and test source vx driving RC to yield Rout approximately equal to RC"
   >
     <rect x="0" y="0" width="600" height="264" rx="8" fill="#ffffff" />
 
     <rect x="8" y="8" width="584" height="248" rx="10" fill="#ecfdf5" fillOpacity="0.45" stroke="#34d399" strokeWidth="1.6" />
     <text x="300" y="30" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      OUTPUT RESISTANCE TEST-SOURCE CIRCUIT ({acSvgSym('Ro = vx / ix', 11.5)})
+      OUTPUT RESISTANCE TEST-SOURCE CIRCUIT ({acSvgSym('Rout = vx / ix', 11.5)})
     </text>
 
     {/* AC Ground Rail */}
@@ -1775,11 +1518,11 @@ const OutputResistanceSvg: React.FC = () => (
       {acSvgSym('RC', 13)}
     </text>
 
-    {/* Look-back indicator <- Ro */}
+    {/* Look-back indicator <- Rout */}
     <line x1="404" y1="128" x2="450" y2="128" stroke="#0f766e" strokeWidth="2.4" />
     <polygon points="408,122 396,128 408,134" fill="#0f766e" />
     <text x="427" y="150" textAnchor="middle" fill="#0f766e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ← {acSvgSym('Ro', 12)}
+      ← {acSvgSym('Rout', 12)}
     </text>
 
     {/* Test current <- ix */}
@@ -1803,7 +1546,7 @@ const OutputResistanceSvg: React.FC = () => (
     </text>
 
     <text x="300" y="238" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('Ro = vx / ix ≈ RC', 11.5)}   (for simplified model neglecting {acSvgSym('ro', 11.5)})
+      {acSvgSym('Rout = vx / ix ≈ RC', 11.5)}   (for simplified model neglecting {acSvgSym('ro', 11.5)})
     </text>
   </svg>
 );
@@ -2240,6 +1983,450 @@ const LowFreqEquivalentSvg: React.FC = () => (
 );
 
 /* ============================================================================
+ * SVG 3A: THÉVENIN CIRCUIT SEEN BY INPUT COUPLING CAPACITOR CC1 (fLi)
+ * ==========================================================================*/
+const LowFreqTheveninInputSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 680 258"
+    className="w-full max-w-3xl mx-auto h-auto block"
+    role="img"
+    aria-label="Thévenin equivalent circuit seen by input coupling capacitor CC1 with vs shorted to AC ground and CC2 and CE shorted, showing Rs in series with Rin = RB parallel Rib so RTh = Rs + Rin"
+  >
+    <rect x="0" y="0" width="680" height="258" rx="8" fill="#ffffff" />
+    <rect x="8" y="8" width="664" height="242" rx="10" fill="#f0f9ff" fillOpacity="0.42" stroke="#7dd3fc" strokeWidth="1.5" />
+
+    <text x="340" y="28" textAnchor="middle" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      THÉVENIN CIRCUIT SEEN BY {acSvgSym('CC1', 11)}  (Set {acSvgSym('vs = 0 V', 11)} short; {acSvgSym('CC2, CE', 11)} shorted)
+    </text>
+
+    {/* AC Ground Rail */}
+    <line x1="28" y1="196" x2="646" y2="196" stroke="#1e293b" strokeWidth="2.6" />
+    <text x="340" y="216" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V) — Shared return path placing {acSvgSym('Rs', 10)} and {acSvgSym('Rin', 10)} in series
+    </text>
+
+    {/* Left: Shorted vs = 0 V to AC Ground */}
+    <line x1="68" y1="90" x2="68" y2="196" stroke="#4f46e5" strokeWidth="2.3" />
+    <circle cx="68" cy="144" r="14" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="3 2" />
+    <line x1="68" y1="126" x2="68" y2="162" stroke="#4f46e5" strokeWidth="2.5" />
+    <circle cx="68" cy="196" r="3.4" fill="#1e293b" />
+    <text x="48" y="140" textAnchor="end" fill="#4338ca" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('vs = 0', 10.2)}
+    </text>
+    <text x="48" y="154" textAnchor="end" fill="#64748b" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      (Short)
+    </text>
+
+    {/* Top Wire -> Rs -> Terminal a */}
+    <line x1="68" y1="90" x2="112" y2="90" stroke="#1e293b" strokeWidth="2.3" />
+    <path
+      d="M 112 90 L 117 82 L 125 98 L 133 82 L 141 98 L 149 82 L 157 98 L 162 90"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <text x="137" y="72" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rs', 12)}
+    </text>
+    <line x1="162" y1="90" x2="226" y2="90" stroke="#1e293b" strokeWidth="2.3" />
+
+    {/* Removed CC1 Port (a -- b) with RTh look-in */}
+    <circle cx="226" cy="90" r="4.2" fill="#ffffff" stroke="#0284c7" strokeWidth="2.4" />
+    <text x="226" y="76" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      a
+    </text>
+    <line x1="250" y1="74" x2="250" y2="106" stroke="#0284c7" strokeWidth="2.6" strokeDasharray="3 2" />
+    <line x1="262" y1="74" x2="262" y2="106" stroke="#0284c7" strokeWidth="2.6" strokeDasharray="3 2" />
+    <text x="256" y="61" textAnchor="middle" fill="#0369a1" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CC1', 10)} (open port)
+    </text>
+    <circle cx="286" cy="90" r="4.2" fill="#ffffff" stroke="#0284c7" strokeWidth="2.4" />
+    <text x="286" y="76" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      b
+    </text>
+
+    {/* Look-in arrows for RTh across a-b */}
+    <line x1="226" y1="126" x2="286" y2="126" stroke="#0284c7" strokeWidth="2.1" />
+    <polygon points="231,121 221,126 231,131" fill="#0284c7" />
+    <polygon points="281,121 291,126 281,131" fill="#0284c7" />
+    <text x="256" y="146" textAnchor="middle" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh', 11)}
+    </text>
+    <text x="256" y="161" textAnchor="middle" fill="#0369a1" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('Rs + Rin', 9.5)}
+    </text>
+
+    {/* Right: Dashed Box for Rin = RB || Rib */}
+    <rect x="334" y="46" width="296" height="140" rx="10" fill="#eef2ff" fillOpacity="0.6" stroke="#6366f1" strokeWidth="1.5" strokeDasharray="5 4" />
+    <text x="482" y="65" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rin = RB ∥ Rib', 11)}
+    </text>
+
+    {/* Wire from b to RB and Rib */}
+    <line x1="286" y1="90" x2="546" y2="90" stroke="#1e293b" strokeWidth="2.3" />
+
+    {/* RB Branch */}
+    <circle cx="408" cy="90" r="3.4" fill="#1e293b" />
+    <line x1="408" y1="90" x2="408" y2="116" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 408 116 L 400 120 L 416 128 L 400 136 L 416 144 L 400 152 L 416 160 L 408 164"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="408" y1="164" x2="408" y2="196" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="408" cy="196" r="3.4" fill="#1e293b" />
+    <text x="392" y="138" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RB', 11.5)}
+    </text>
+    <text x="392" y="153" textAnchor="end" fill="#475569" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('R1∥R2', 9.2)})
+    </text>
+
+    {/* Rib Branch (Base looking into rπ when CE shorted) */}
+    <line x1="546" y1="90" x2="546" y2="116" stroke="#4f46e5" strokeWidth="2.3" />
+    <path
+      d="M 546 116 L 538 120 L 554 128 L 538 136 L 554 144 L 538 152 L 554 160 L 546 164"
+      fill="none"
+      stroke="#4f46e5"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <line x1="546" y1="164" x2="546" y2="196" stroke="#4f46e5" strokeWidth="2.3" />
+    <circle cx="546" cy="196" r="3.4" fill="#1e293b" />
+    <text x="564" y="138" textAnchor="start" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rib', 11.5)}
+    </text>
+    <text x="564" y="153" textAnchor="start" fill="#4338ca" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('= rπ', 9)} w/ {acSvgSym('CE', 9)} on)
+    </text>
+
+    {/* Bottom Summary */}
+    <text x="340" y="238" textAnchor="middle" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh = Rs + Rin = Rs + (RB ∥ Rib)', 11)}
+    </text>
+  </svg>
+);
+
+/* ============================================================================
+ * SVG 3B: THÉVENIN CIRCUIT SEEN BY OUTPUT COUPLING CAPACITOR CC2 (fLo)
+ * ==========================================================================*/
+const LowFreqTheveninOutputSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 680 258"
+    className="w-full max-w-3xl mx-auto h-auto block"
+    role="img"
+    aria-label="Thévenin equivalent circuit seen by output coupling capacitor CC2 with vs set to zero making gm v-pi open circuit, showing Rout = RC parallel ro in series with RL through AC ground so RTh = Rout + RL"
+  >
+    <rect x="0" y="0" width="680" height="258" rx="8" fill="#ffffff" />
+    <rect x="8" y="8" width="664" height="242" rx="10" fill="#ecfdf5" fillOpacity="0.42" stroke="#6ee7b7" strokeWidth="1.5" />
+
+    <text x="340" y="28" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      THÉVENIN CIRCUIT SEEN BY {acSvgSym('CC2', 11)}  (Set {acSvgSym('vs = 0 V', 11)} ⇒ {acSvgSym('gm·vπ = 0', 11)} OPEN; {acSvgSym('CC1, CE', 11)} shorted)
+    </text>
+
+    {/* AC Ground Rail */}
+    <line x1="28" y1="196" x2="646" y2="196" stroke="#1e293b" strokeWidth="2.6" />
+    <text x="340" y="216" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V) — Shared return path placing {acSvgSym('Rout', 10)} and {acSvgSym('RL', 10)} in series
+    </text>
+
+    {/* Left: Open Dependent Source gm·vπ = 0 */}
+    <rect x="26" y="48" width="174" height="138" rx="9" fill="#fff1f2" fillOpacity="0.72" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
+    <text x="113" y="67" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('vs = 0 V', 9.8)} ⇒ {acSvgSym('vπ = 0 V', 9.8)}
+    </text>
+    <polygon points="113,84 134,106 113,128 92,106" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
+    <line x1="94" y1="88" x2="132" y2="124" stroke="#e11d48" strokeWidth="2" />
+    <text x="113" y="148" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('gm·vπ = 0', 9.8)} (OPEN)
+    </text>
+    <text x="113" y="168" textAnchor="middle" fill="#64748b" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      No current injected
+    </text>
+
+    {/* Dashed Box for Rout = RC || ro ≈ RC */}
+    <rect x="224" y="46" width="142" height="140" rx="10" fill="#ffffff" fillOpacity="0.82" stroke="#059669" strokeWidth="1.5" strokeDasharray="5 4" />
+    <text x="295" y="65" textAnchor="middle" fill="#065f46" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rout = RC ∥ ro ≈ RC', 10.8)}
+    </text>
+
+    {/* Collector Bus to Terminal a */}
+    <line x1="278" y1="90" x2="404" y2="90" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="278" cy="90" r="3.5" fill="#059669" />
+
+    {/* RC Branch */}
+    <line x1="278" y1="90" x2="278" y2="116" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 278 116 L 270 120 L 286 128 L 270 136 L 286 144 L 270 152 L 286 160 L 278 164"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="278" y1="164" x2="278" y2="196" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="278" cy="196" r="3.4" fill="#1e293b" />
+    <text x="300" y="142" textAnchor="start" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RC', 12)}
+    </text>
+    <text x="300" y="157" textAnchor="start" fill="#64748b" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('ro', 8.8)} ≫ {acSvgSym('RC', 8.8)})
+    </text>
+
+    {/* Removed CC2 Port (a -- b) with RTh look-in */}
+    <circle cx="404" cy="90" r="4.2" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+    <text x="404" y="76" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      a
+    </text>
+    <line x1="428" y1="74" x2="428" y2="106" stroke="#059669" strokeWidth="2.6" strokeDasharray="3 2" />
+    <line x1="440" y1="74" x2="440" y2="106" stroke="#059669" strokeWidth="2.6" strokeDasharray="3 2" />
+    <text x="434" y="61" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CC2', 10)} (open port)
+    </text>
+    <circle cx="464" cy="90" r="4.2" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+    <text x="464" y="76" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      b
+    </text>
+
+    {/* Look-in arrows for RTh across a-b */}
+    <line x1="404" y1="126" x2="464" y2="126" stroke="#059669" strokeWidth="2.1" />
+    <polygon points="409,121 399,126 409,131" fill="#059669" />
+    <polygon points="459,121 469,126 459,131" fill="#059669" />
+    <text x="434" y="146" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh', 11)}
+    </text>
+    <text x="434" y="161" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('Rout + RL', 9.5)}
+    </text>
+
+    {/* Load RL Branch */}
+    <line x1="464" y1="90" x2="558" y2="90" stroke="#059669" strokeWidth="2.4" />
+    <line x1="558" y1="90" x2="558" y2="116" stroke="#059669" strokeWidth="2.3" />
+    <path
+      d="M 558 116 L 550 120 L 566 128 L 550 136 L 566 144 L 550 152 L 566 160 L 558 164"
+      fill="none"
+      stroke="#059669"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <line x1="558" y1="164" x2="558" y2="196" stroke="#059669" strokeWidth="2.3" />
+    <circle cx="558" cy="196" r="3.4" fill="#1e293b" />
+    <text x="580" y="143" textAnchor="start" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RL', 12.5)}
+    </text>
+
+    {/* Bottom Summary */}
+    <text x="340" y="238" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh = Rout + RL ≈ RC + RL', 11)}
+    </text>
+  </svg>
+);
+
+/* ============================================================================
+ * SVG 3C: THÉVENIN CIRCUIT SEEN BY EMITTER BYPASS CAPACITOR CE (fLE)
+ * ==========================================================================*/
+const LowFreqTheveninEmitterSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 800 298"
+    className="w-full max-w-4xl mx-auto h-auto block"
+    role="img"
+    aria-label="Two-panel Thévenin transformation for CE showing: 1. Hybrid-pi circuit with vs shorted and CC1, CC2 shorted where ie = (beta + 1) ib; and 2. Referred equivalent circuit at the Emitter node with re = r-pi/(beta + 1) plus (Rs parallel RB)/(beta + 1) in parallel with RE"
+  >
+    <rect x="0" y="0" width="800" height="298" rx="8" fill="#ffffff" />
+
+    {/* LEFT PANEL: 1. ORIGINAL HYBRID-π CIRCUIT SEEN BY CE */}
+    <rect x="10" y="10" width="338" height="278" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+    <text x="179" y="31" textAnchor="middle" fill="#1e293b" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      1. HYBRID-π CIRCUIT ({acSvgSym('vs = 0', 10.5)}; {acSvgSym('CC1, CC2', 10.5)} SHORT)
+    </text>
+
+    {/* Left Ground Rail */}
+    <line x1="22" y1="246" x2="334" y2="246" stroke="#1e293b" strokeWidth="2.4" />
+
+    {/* Base Bus (B) */}
+    <line x1="54" y1="84" x2="194" y2="84" stroke="#4f46e5" strokeWidth="2.2" />
+    <circle cx="194" cy="84" r="3.8" fill="#4f46e5" />
+    <text x="194" y="72" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      B
+    </text>
+
+    {/* Rs to GND */}
+    <line x1="54" y1="84" x2="54" y2="126" stroke="#1e293b" strokeWidth="2" />
+    <rect x="45" y="126" width="18" height="44" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+    <line x1="54" y1="170" x2="54" y2="246" stroke="#1e293b" strokeWidth="2" />
+    <circle cx="54" cy="246" r="3" fill="#1e293b" />
+    <text x="41" y="152" textAnchor="end" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rs', 10.5)}
+    </text>
+
+    {/* RB to GND */}
+    <line x1="112" y1="84" x2="112" y2="126" stroke="#1e293b" strokeWidth="2" />
+    <rect x="103" y="126" width="18" height="44" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+    <line x1="112" y1="170" x2="112" y2="246" stroke="#1e293b" strokeWidth="2" />
+    <circle cx="112" cy="246" r="3" fill="#1e293b" />
+    <text x="99" y="152" textAnchor="end" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RB', 10.5)}
+    </text>
+
+    {/* Base Current ib -> */}
+    <line x1="136" y1="72" x2="168" y2="72" stroke="#4f46e5" strokeWidth="1.9" />
+    <polygon points="164,68 173,72 164,76" fill="#4f46e5" />
+    <text x="152" y="64" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ib', 10)}
+    </text>
+
+    {/* rπ from B down to E */}
+    <line x1="194" y1="84" x2="194" y2="104" stroke="#4f46e5" strokeWidth="2.2" />
+    <rect x="184" y="104" width="20" height="44" rx="3" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.1" />
+    <line x1="194" y1="148" x2="194" y2="176" stroke="#4f46e5" strokeWidth="2.2" />
+    <text x="178" y="130" textAnchor="end" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('rπ', 11)}
+    </text>
+    <text x="212" y="111" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+    <text x="216" y="130" textAnchor="start" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('vbe', 9.5)}
+    </text>
+    <text x="212" y="148" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+
+    {/* Dependent Current Source gm·vπ (= β·ib) into E */}
+    <circle cx="272" cy="70" r="3.4" fill="#059669" />
+    <text x="272" y="59" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      C (via {acSvgSym("R'C", 9.5)})
+    </text>
+    <line x1="272" y1="70" x2="272" y2="94" stroke="#059669" strokeWidth="2" />
+    <polygon points="272,94 291,116 272,138 253,116" fill="#ecfdf5" stroke="#059669" strokeWidth="2" />
+    <line x1="272" y1="104" x2="272" y2="127" stroke="#059669" strokeWidth="2" />
+    <polygon points="267,123 277,123 272,132" fill="#059669" />
+    <line x1="272" y1="138" x2="272" y2="176" stroke="#059669" strokeWidth="2" />
+    <text x="295" y="113" textAnchor="start" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('gm·vπ', 9.8)}
+    </text>
+    <text x="295" y="127" textAnchor="start" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('β·ib', 9.2)}
+    </text>
+
+    {/* Emitter Bus (E) */}
+    <line x1="194" y1="176" x2="300" y2="176" stroke="#d97706" strokeWidth="2.4" />
+    <circle cx="234" cy="176" r="3.6" fill="#d97706" />
+    <text x="234" y="166" textAnchor="middle" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      E
+    </text>
+
+    {/* RE & open CE port on Left */}
+    <line x1="234" y1="176" x2="234" y2="194" stroke="#1e293b" strokeWidth="2" />
+    <rect x="225" y="194" width="18" height="34" rx="3" fill="#ffffff" stroke="#1e293b" strokeWidth="2" />
+    <line x1="234" y1="228" x2="234" y2="246" stroke="#1e293b" strokeWidth="2" />
+    <text x="218" y="216" textAnchor="end" fill="#0f172a" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RE', 10.2)}
+    </text>
+
+    <line x1="300" y1="176" x2="300" y2="205" stroke="#d97706" strokeWidth="2" />
+    <line x1="289" y1="205" x2="311" y2="205" stroke="#d97706" strokeWidth="2.4" strokeDasharray="3 2" />
+    <line x1="289" y1="215" x2="311" y2="215" stroke="#d97706" strokeWidth="2.4" strokeDasharray="3 2" />
+    <line x1="300" y1="215" x2="300" y2="246" stroke="#d97706" strokeWidth="2" />
+    <text x="316" y="214" textAnchor="start" fill="#b45309" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CE', 9.8)}
+    </text>
+
+    <text x="179" y="271" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ie = ib + β·ib = (β + 1)·ib', 10)}
+    </text>
+
+    {/* CENTER TRANSFORMATION ARROW */}
+    <line x1="354" y1="146" x2="394" y2="146" stroke="#4f46e5" strokeWidth="2.8" />
+    <polygon points="390,139 404,146 390,153" fill="#4f46e5" />
+    <text x="378" y="126" textAnchor="middle" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Refer
+    </text>
+    <text x="378" y="168" textAnchor="middle" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      to E
+    </text>
+    <text x="378" y="182" textAnchor="middle" fill="#4338ca" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ÷({acSvgSym('β+1', 8.8)})
+    </text>
+
+    {/* RIGHT PANEL: 2. REFERRED EQUIVALENT CIRCUIT AT EMITTER */}
+    <rect x="410" y="10" width="380" height="278" rx="10" fill="#fffbeb" fillOpacity="0.55" stroke="#f59e0b" strokeWidth="1.6" />
+    <text x="600" y="31" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      2. REFERRED EQUIVALENT CIRCUIT AT EMITTER ({acSvgSym('RTh = RCE', 10.5)})
+    </text>
+
+    {/* Right Emitter Node Bus (E) */}
+    <line x1="454" y1="74" x2="704" y2="74" stroke="#d97706" strokeWidth="2.6" />
+    <circle cx="454" cy="74" r="4" fill="#d97706" />
+    <text x="564" y="61" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Emitter Node (E)
+    </text>
+
+    {/* Right AC Ground Rail */}
+    <line x1="424" y1="246" x2="776" y2="246" stroke="#1e293b" strokeWidth="2.5" />
+
+    {/* Branch 1: re = rπ/(β+1) + (Rs || RB)/(β+1) */}
+    <line x1="454" y1="74" x2="454" y2="96" stroke="#4f46e5" strokeWidth="2.2" />
+    <rect x="444" y="96" width="20" height="36" rx="3" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.1" />
+    <text x="472" y="110" textAnchor="start" fill="#312e81" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('re', 10.8)}
+    </text>
+    <text x="472" y="124" textAnchor="start" fill="#4338ca" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('rπ / (β + 1)', 9.2)}
+    </text>
+
+    <line x1="454" y1="132" x2="454" y2="154" stroke="#4f46e5" strokeWidth="2.2" />
+    <rect x="444" y="154" width="20" height="44" rx="3" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.1" />
+    <line x1="454" y1="198" x2="454" y2="246" stroke="#4f46e5" strokeWidth="2.2" />
+    <circle cx="454" cy="246" r="3.4" fill="#1e293b" />
+    <text x="472" y="172" textAnchor="start" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('Rs ∥ RB', 9.8)})
+    </text>
+    <text x="472" y="186" textAnchor="start" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      / ({acSvgSym('β + 1', 9.5)})
+    </text>
+
+    {/* Branch 2: RE */}
+    <circle cx="604" cy="74" r="3.6" fill="#d97706" />
+    <line x1="604" y1="74" x2="604" y2="124" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 604 124 L 596 128 L 612 136 L 596 144 L 612 152 L 596 160 L 612 168 L 604 172"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="604" y1="172" x2="604" y2="246" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="604" cy="246" r="3.4" fill="#1e293b" />
+    <text x="622" y="153" textAnchor="start" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RE', 11.5)}
+    </text>
+
+    {/* Branch 3: Open CE Port (a -- b) */}
+    <line x1="704" y1="74" x2="704" y2="144" stroke="#d97706" strokeWidth="2.2" />
+    <circle cx="704" cy="74" r="4.2" fill="#ffffff" stroke="#d97706" strokeWidth="2.4" />
+    <text x="717" y="78" textAnchor="start" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      a
+    </text>
+    <line x1="686" y1="144" x2="722" y2="144" stroke="#d97706" strokeWidth="2.6" strokeDasharray="3 2" />
+    <line x1="686" y1="156" x2="722" y2="156" stroke="#d97706" strokeWidth="2.6" strokeDasharray="3 2" />
+    <line x1="704" y1="156" x2="704" y2="246" stroke="#d97706" strokeWidth="2.2" />
+    <circle cx="704" cy="246" r="4.2" fill="#ffffff" stroke="#d97706" strokeWidth="2.4" />
+    <text x="717" y="239" textAnchor="start" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      b
+    </text>
+    <text x="730" y="154" textAnchor="start" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CE', 10)} (open)
+    </text>
+    <text x="688" y="106" textAnchor="end" fill="#b45309" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ← {acSvgSym('RTh = RCE', 10.2)}
+    </text>
+
+    <text x="600" y="271" textAnchor="middle" fill="#b45309" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh = RCE = RE ∥ [ re + (Rs ∥ RB)/(β + 1) ]', 10.2)}
+    </text>
+  </svg>
+);
+
+/* ============================================================================
  * SVG 4: HIGH-FREQUENCY HYBRID-π & MILLER'S THEOREM TRANSFORMATION
  * ==========================================================================*/
 const HighFreqMillerSvg: React.FC = () => (
@@ -2386,12 +2573,273 @@ const HighFreqMillerSvg: React.FC = () => (
   </svg>
 );
 
+/* ============================================================================
+ * SVG 4A: HIGH-FREQUENCY THÉVENIN CIRCUIT SEEN BY CT,in (fHi)
+ * ==========================================================================*/
+const HighFreqTheveninInputSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 680 268"
+    className="w-full max-w-3xl mx-auto h-auto block"
+    role="img"
+    aria-label="High-frequency Thévenin equivalent circuit seen by total input capacitance CT,in = C-pi + CM,in with vs = 0 V shorted and CC1, CC2, CE shorted, placing RS in parallel with Rin = RB parallel Rib so RTh = RS parallel Rin"
+  >
+    <rect x="0" y="0" width="680" height="268" rx="8" fill="#ffffff" />
+    <rect x="8" y="8" width="664" height="252" rx="10" fill="#f0f9ff" fillOpacity="0.42" stroke="#7dd3fc" strokeWidth="1.5" />
+
+    <text x="340" y="28" textAnchor="middle" fill="#0369a1" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      THÉVENIN CIRCUIT SEEN BY {acSvgSym('CT,in', 10.8)}  (Set {acSvgSym('vs = 0 V', 10.8)} short; {acSvgSym('CC1, CC2, CE', 10.8)} shorted)
+    </text>
+
+    {/* AC Ground Rail */}
+    <line x1="28" y1="206" x2="648" y2="206" stroke="#1e293b" strokeWidth="2.6" />
+    <text x="340" y="225" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V) — {acSvgSym('CC1', 10)} shorted places {acSvgSym('RS', 10)} and {acSvgSym('Rin', 10)} in parallel
+    </text>
+
+    {/* Top Base Bus */}
+    <line x1="105" y1="88" x2="546" y2="88" stroke="#1e293b" strokeWidth="2.3" />
+    <circle cx="105" cy="88" r="3.4" fill="#1e293b" />
+
+    {/* Rung 1 (Left): RS in series with vs = 0 V Short to AC Ground */}
+    <line x1="105" y1="88" x2="105" y2="104" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 105 104 L 97 108 L 113 114 L 97 120 L 113 126 L 97 132 L 113 138 L 105 144"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <text x="86" y="128" textAnchor="end" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RS', 12)}
+    </text>
+    <line x1="105" y1="144" x2="105" y2="206" stroke="#4f46e5" strokeWidth="2.3" />
+    <circle cx="105" cy="174" r="12" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="3 2" />
+    <line x1="105" y1="158" x2="105" y2="190" stroke="#4f46e5" strokeWidth="2.6" />
+    <circle cx="105" cy="206" r="3.4" fill="#1e293b" />
+    <text x="86" y="172" textAnchor="end" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('vs = 0', 10)}
+    </text>
+    <text x="86" y="185" textAnchor="end" fill="#64748b" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      (Short)
+    </text>
+
+    {/* Rung 2 (Center): Open Port a-b for CT,in = Cπ + CM,in */}
+    <circle cx="248" cy="88" r="4.2" fill="#ffffff" stroke="#0284c7" strokeWidth="2.4" />
+    <text x="248" y="73" textAnchor="middle" fill="#0369a1" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      a (Base)
+    </text>
+    <line x1="248" y1="92" x2="248" y2="132" stroke="#0284c7" strokeWidth="2.2" strokeDasharray="4 3" />
+    <line x1="232" y1="132" x2="264" y2="132" stroke="#0284c7" strokeWidth="2.8" strokeDasharray="4 2" />
+    <line x1="232" y1="143" x2="264" y2="143" stroke="#0284c7" strokeWidth="2.8" strokeDasharray="4 2" />
+    <line x1="248" y1="143" x2="248" y2="202" stroke="#0284c7" strokeWidth="2.2" strokeDasharray="4 3" />
+    <circle cx="248" cy="206" r="4.2" fill="#ffffff" stroke="#0284c7" strokeWidth="2.4" />
+    <text x="248" y="196" textAnchor="middle" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      b
+    </text>
+
+    {/* CT,in label to left of capacitor plates */}
+    <text x="224" y="133" textAnchor="end" fill="#0369a1" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CT,in', 10.2)} (open)
+    </text>
+    <text x="224" y="147" textAnchor="end" fill="#475569" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('Cπ + CM,in', 9)}
+    </text>
+
+    {/* Look-in arrows for RTh across a-b */}
+    <line x1="294" y1="104" x2="294" y2="190" stroke="#0284c7" strokeWidth="2" />
+    <polygon points="289,109 294,99 299,109" fill="#0284c7" />
+    <polygon points="289,185 294,195 299,185" fill="#0284c7" />
+    <text x="304" y="144" textAnchor="start" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh', 11)}
+    </text>
+    <text x="304" y="159" textAnchor="start" fill="#0369a1" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('RS∥Rin', 9.2)}
+    </text>
+
+    {/* Right: Dashed Box for Rin = RB || Rib */}
+    <rect x="358" y="46" width="268" height="148" rx="10" fill="#eef2ff" fillOpacity="0.6" stroke="#6366f1" strokeWidth="1.5" strokeDasharray="5 4" />
+    <text x="492" y="65" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rin = RB ∥ Rib', 11)}
+    </text>
+
+    {/* Rung 3: RB Branch */}
+    <circle cx="426" cy="88" r="3.4" fill="#1e293b" />
+    <line x1="426" y1="88" x2="426" y2="116" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 426 116 L 418 120 L 434 128 L 418 136 L 434 144 L 418 152 L 434 160 L 426 164"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="426" y1="164" x2="426" y2="206" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="426" cy="206" r="3.4" fill="#1e293b" />
+    <text x="410" y="138" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RB', 11.5)}
+    </text>
+    <text x="410" y="153" textAnchor="end" fill="#475569" fontSize="9.2" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('R1∥R2', 9.2)})
+    </text>
+
+    {/* Rung 4: Rib Branch (= rπ since CE shorted) */}
+    <line x1="546" y1="88" x2="546" y2="116" stroke="#4f46e5" strokeWidth="2.3" />
+    <path
+      d="M 546 116 L 538 120 L 554 128 L 538 136 L 554 144 L 538 152 L 554 160 L 546 164"
+      fill="none"
+      stroke="#4f46e5"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <line x1="546" y1="164" x2="546" y2="206" stroke="#4f46e5" strokeWidth="2.3" />
+    <circle cx="546" cy="206" r="3.4" fill="#1e293b" />
+    <text x="564" y="138" textAnchor="start" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rib', 11.5)}
+    </text>
+    <text x="564" y="153" textAnchor="start" fill="#4338ca" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('= rπ', 9)} w/ {acSvgSym('CE', 9)} on)
+    </text>
+
+    {/* Bottom Summary */}
+    <text x="340" y="247" textAnchor="middle" fill="#0369a1" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym("RTh = R'sig = RS ∥ Rin = RS ∥ RB ∥ rπ", 11)}
+    </text>
+  </svg>
+);
+
+/* ============================================================================
+ * SVG 4B: HIGH-FREQUENCY THÉVENIN CIRCUIT SEEN BY CT,out (fHo)
+ * ==========================================================================*/
+const HighFreqTheveninOutputSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 680 268"
+    className="w-full max-w-3xl mx-auto h-auto block"
+    role="img"
+    aria-label="High-frequency Thévenin equivalent circuit seen by total output capacitance CT,out = CM,out + Cstray with vs = 0 V making gm v-pi open circuit and CC2 shorted, placing Rout = RC parallel ro in parallel with RL so RTh = Rout parallel RL"
+  >
+    <rect x="0" y="0" width="680" height="268" rx="8" fill="#ffffff" />
+    <rect x="8" y="8" width="664" height="252" rx="10" fill="#ecfdf5" fillOpacity="0.42" stroke="#6ee7b7" strokeWidth="1.5" />
+
+    <text x="340" y="28" textAnchor="middle" fill="#065f46" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      THÉVENIN CIRCUIT SEEN BY {acSvgSym('CT,out', 10.8)}  (Set {acSvgSym('vs = 0 V', 10.8)} ⇒ {acSvgSym('gm·vπ = 0', 10.8)} OPEN; {acSvgSym('CC2', 10.8)} shorted)
+    </text>
+
+    {/* AC Ground Rail */}
+    <line x1="28" y1="204" x2="648" y2="204" stroke="#1e293b" strokeWidth="2.6" />
+    <text x="340" y="223" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V) — {acSvgSym('CC2', 10)} shorted places {acSvgSym('Rout', 10)} and {acSvgSym('RL', 10)} in parallel
+    </text>
+
+    {/* Left: Open Dependent Source gm·vπ = 0 */}
+    <rect x="24" y="48" width="168" height="142" rx="9" fill="#fff1f2" fillOpacity="0.72" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
+    <text x="108" y="67" textAnchor="middle" fill="#be123c" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('vs = 0 V', 9.6)} ⇒ {acSvgSym('vπ = 0 V', 9.6)}
+    </text>
+    <polygon points="108,84 129,106 108,128 87,106" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
+    <line x1="89" y1="88" x2="127" y2="124" stroke="#e11d48" strokeWidth="2" />
+    <text x="108" y="148" textAnchor="middle" fill="#be123c" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('gm·vπ = 0', 9.6)} (OPEN)
+    </text>
+    <text x="108" y="168" textAnchor="middle" fill="#64748b" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      No current injected
+    </text>
+
+    {/* Dashed Box for Rout = RC || ro ≈ RC */}
+    <rect x="210" y="46" width="136" height="144" rx="10" fill="#ffffff" fillOpacity="0.82" stroke="#059669" strokeWidth="1.5" strokeDasharray="5 4" />
+    <text x="278" y="65" textAnchor="middle" fill="#065f46" fontSize="10.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rout = RC ∥ ro ≈ RC', 10.4)}
+    </text>
+
+    {/* Collector Bus to CC2 short and RL & CT,out */}
+    <line x1="262" y1="88" x2="534" y2="88" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="262" cy="88" r="3.5" fill="#059669" />
+
+    {/* CC2 AC Short Indicator on Collector Bus */}
+    <line x1="364" y1="88" x2="396" y2="88" stroke="#047857" strokeWidth="4.2" />
+    <text x="380" y="73" textAnchor="middle" fill="#047857" fontSize="9.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CC2', 9.4)} (short)
+    </text>
+
+    {/* RC Branch */}
+    <line x1="262" y1="88" x2="262" y2="116" stroke="#1e293b" strokeWidth="2.2" />
+    <path
+      d="M 262 116 L 254 120 L 270 128 L 254 136 L 270 144 L 254 152 L 270 160 L 262 164"
+      fill="none"
+      stroke="#1e293b"
+      strokeWidth="2.2"
+      strokeLinejoin="round"
+    />
+    <line x1="262" y1="164" x2="262" y2="204" stroke="#1e293b" strokeWidth="2.2" />
+    <circle cx="262" cy="204" r="3.4" fill="#1e293b" />
+    <text x="282" y="142" textAnchor="start" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RC', 12)}
+    </text>
+    <text x="282" y="157" textAnchor="start" fill="#64748b" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('ro', 8.8)} ≫ {acSvgSym('RC', 8.8)})
+    </text>
+
+    {/* Load RL Branch (in parallel via CC2 short) */}
+    <circle cx="436" cy="88" r="3.5" fill="#059669" />
+    <line x1="436" y1="88" x2="436" y2="116" stroke="#059669" strokeWidth="2.3" />
+    <path
+      d="M 436 116 L 428 120 L 444 128 L 428 136 L 444 144 L 428 152 L 444 160 L 436 164"
+      fill="none"
+      stroke="#059669"
+      strokeWidth="2.3"
+      strokeLinejoin="round"
+    />
+    <line x1="436" y1="164" x2="436" y2="204" stroke="#059669" strokeWidth="2.3" />
+    <circle cx="436" cy="204" r="3.4" fill="#1e293b" />
+    <text x="418" y="143" textAnchor="end" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RL', 12)}
+    </text>
+
+    {/* Look-in arrow for RTh looking left from CT,out port */}
+    <line x1="504" y1="138" x2="466" y2="138" stroke="#047857" strokeWidth="2.1" />
+    <polygon points="471,133 461,138 471,143" fill="#047857" />
+    <text x="485" y="128" textAnchor="middle" fill="#047857" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RTh', 10.8)}
+    </text>
+    <text x="485" y="156" textAnchor="middle" fill="#047857" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('Rout∥RL', 9)}
+    </text>
+
+    {/* Open Port a-b for CT,out = CM,out + Cstray */}
+    <circle cx="534" cy="88" r="4.2" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+    <text x="534" y="73" textAnchor="middle" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      a (Collector)
+    </text>
+    <line x1="534" y1="92" x2="534" y2="130" stroke="#059669" strokeWidth="2.2" strokeDasharray="4 3" />
+    <line x1="518" y1="130" x2="550" y2="130" stroke="#059669" strokeWidth="2.8" strokeDasharray="4 2" />
+    <line x1="518" y1="141" x2="550" y2="141" stroke="#059669" strokeWidth="2.8" strokeDasharray="4 2" />
+    <line x1="534" y1="141" x2="534" y2="200" stroke="#059669" strokeWidth="2.2" strokeDasharray="4 3" />
+    <circle cx="534" cy="204" r="4.2" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+    <text x="534" y="194" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      b
+    </text>
+
+    {/* CT,out label to right of capacitor plates */}
+    <text x="556" y="131" textAnchor="start" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('CT,out', 10.2)} (open)
+    </text>
+    <text x="556" y="146" textAnchor="start" fill="#475569" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = {acSvgSym('CM,out + Cstray', 8.8)}
+    </text>
+
+    {/* Bottom Summary */}
+    <text x="340" y="246" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym("RTh = R'L = Rout ∥ RL ≈ RC ∥ RL", 11)}
+    </text>
+  </svg>
+);
+
 export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
   requestedMode,
+  onPrimaryModeChange,
 }) => {
   const [primaryMode, setPrimaryMode] = useState<PrimaryAnalysisId>('dc');
   const [acSubTab, setAcSubTab] = useState<AcSubTabId>('midband');
   const [revealedDcStages, setRevealedDcStages] = useState<number>(1);
+  const [midbandDerivationStage, setMidbandDerivationStage] = useState<1 | 2 | 3>(1);
 
   React.useEffect(() => {
     if (!requestedMode) return;
@@ -2401,15 +2849,32 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
     }
   }, [requestedMode]);
 
-  const activeTab: DerivationTabId = primaryMode === 'dc' ? 'dc' : acSubTab;
+  React.useEffect(() => {
+    onPrimaryModeChange?.(primaryMode);
+  }, [primaryMode, onPrimaryModeChange]);
+
+  const activeTab: DerivationTabId =
+    primaryMode === 'dc' ? 'dc' : primaryMode === 'lab' ? 'lab' : acSubTab;
 
   const selectFlowStep = (id: DerivationTabId) => {
     if (id === 'dc') {
       setPrimaryMode('dc');
+      onPrimaryModeChange?.('dc');
+    } else if (id === 'lab') {
+      setPrimaryMode('lab');
+      onPrimaryModeChange?.('lab');
     } else {
       setPrimaryMode('ac');
       setAcSubTab(id);
+      onPrimaryModeChange?.('ac');
     }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document
+          .getElementById(id === 'lab' ? 't15-step3' : 't15-step2')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   };
 
   const currentIdx = DERIVATION_FLOW.findIndex((t) => t.id === activeTab);
@@ -2422,7 +2887,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
       id="t15-step2"
       className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
     >
-      {/* Header + Primary 2-Part Switcher (DC Analysis vs AC Analysis) */}
+      {/* Header + Primary 3-Tab Switcher (1. DC Analysis | 2. AC Analysis | 3. Laboratory Exercise) */}
       <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
           <div>
@@ -2430,16 +2895,16 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               2. Theory and Derivations: DC and AC Analysis
             </h3>
             <p className="mt-1 text-sm text-slate-600 max-w-3xl">
-              Follow the complete two-part engineering analysis: first solve the <strong>DC Analysis</strong> (biasing &amp; Q-point), then perform the <strong>AC Analysis</strong> (midband small-signal gain, <MathFormula formula="Ri, Ro" />, and low/high cutoff frequencies <MathFormula formula="fL, fH" />).
+              Follow the complete engineering workflow: solve the <strong>DC Analysis</strong> (biasing &amp; Q-point), perform the <strong>AC Analysis</strong> (midband small-signal gain, <MathFormula formula="Rin, Rout" />, and cutoff frequencies <MathFormula formula="fL, fH" />), and verify in the <strong>Laboratory Exercise</strong>.
             </p>
           </div>
         </div>
 
-        {/* Primary 2-Tab Bar: DC Analysis | AC Analysis */}
+        {/* Primary 3-Tab Bar: 1. DC Analysis | 2. AC Analysis | 3. Laboratory Exercise */}
         <div
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-1 md:grid-cols-3 gap-3"
           role="tablist"
-          aria-label="Topic 1.5 DC Analysis and AC Analysis"
+          aria-label="Topic 1.5 DC Analysis, AC Analysis, and Laboratory Exercise"
         >
           <button
             type="button"
@@ -2505,7 +2970,41 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 primaryMode === 'ac' ? 'text-slate-200' : 'text-slate-500'
               }`}
             >
-              Midband AC (<MathFormula formula="Av, Avs, Ri, Ro" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) + Low (<MathFormula formula="fL" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) &amp; High (<MathFormula formula="fH" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) Frequency
+              Midband AC (<MathFormula formula="Av, Avs, Rin, Rout" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) + Low (<MathFormula formula="fL" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) &amp; High (<MathFormula formula="fH" className={primaryMode === 'ac' ? 'text-white' : 'text-slate-600'} />) Frequency
+            </p>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={primaryMode === 'lab'}
+            onClick={() => setPrimaryMode('lab')}
+            className={`px-4 py-3 rounded-xl border-2 text-left transition-colors ${
+              primaryMode === 'lab'
+                ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-[#1e3a5f]/40 hover:bg-slate-50'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm sm:text-base font-bold">
+                3. Laboratory Exercise
+              </span>
+              <span
+                className={`text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded ${
+                  primaryMode === 'lab'
+                    ? 'bg-[#142944] text-slate-100'
+                    : 'bg-slate-100 text-[#1e3a5f]'
+                }`}
+              >
+                Interactive Lab
+              </span>
+            </div>
+            <p
+              className={`mt-0.5 text-xs ${
+                primaryMode === 'lab' ? 'text-slate-200' : 'text-slate-500'
+              }`}
+            >
+              Frequency Response (<MathFormula formula="fL, fH, BW" className={primaryMode === 'lab' ? 'text-white' : 'text-slate-600'} />) and Bias Parameters
             </p>
           </button>
         </div>
@@ -2517,7 +3016,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               AC Region:
             </span>
             <div
-              className="grid grid-cols-3 gap-2 flex-1"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1"
               role="tablist"
               aria-label="AC Analysis frequency regions"
             >
@@ -2536,8 +3035,12 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'
                     }`}
                   >
-                    <span className="hidden md:inline">{sub.label}</span>
-                    <span className="md:hidden">{sub.shortLabel}</span>
+                    <span className="hidden md:inline">
+                      {formatProseNotation(sub.label, `ac-tab-l-${sub.id}`)}
+                    </span>
+                    <span className="md:hidden">
+                      {formatProseNotation(sub.shortLabel, `ac-tab-s-${sub.id}`)}
+                    </span>
                   </button>
                 );
               })}
@@ -2551,6 +3054,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
         className={
           primaryMode === 'ac'
             ? 'topic15-ac-analysis px-4 py-3.5 sm:px-5 sm:py-4 space-y-4'
+            : primaryMode === 'lab'
+            ? 'px-4 py-3 sm:px-5 sm:py-3.5'
             : 'p-5 sm:p-6 space-y-6'
         }
       >
@@ -2654,7 +3159,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     <BasicCircuitDcRulesSvg />
                   </div>
                   <p className="text-[11px] text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
-                    Set AC input <MathFormula formula="vi = 0" /> and replace <MathFormula formula="CC1, CC2, CE" /> with <strong>open circuits</strong> (<MathFormula formula="XC = ∞" />). Both <MathFormula formula="vi" /> and <MathFormula formula="RL" /> disconnect completely.
+                    Set AC source <MathFormula formula="vs = 0" /> (with <MathFormula formula="RS" />) and replace <MathFormula formula="CC1, CC2, CE" /> with <strong>open circuits</strong> (<MathFormula formula="XC = ∞" />). Both <MathFormula formula="vs" /> (with <MathFormula formula="RS" />) and <MathFormula formula="RL" /> disconnect completely.
                   </p>
                 </div>
 
@@ -2667,7 +3172,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     <div className="flex-1 flex flex-col divide-y divide-slate-200 text-xs">
                       <div className="flex-1 px-3.5 py-2.5 flex items-center justify-between gap-3">
                         <span className="font-mono font-bold text-slate-900 shrink-0">
-                          <MathFormula formula="vi" />
+                          <MathFormula formula="vs, RS" />
                         </span>
                         <span className="text-slate-600 text-right">
                           Zeroed (<MathFormula formula="0 V" />) &amp; isolated by open <MathFormula formula="CC1" />
@@ -2821,17 +3326,17 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 accent="amber"
               >
                 <p>
-                  Because the basic amplifier contains both a DC supply (<MathFormula formula="+VCC" />) and an AC signal (<MathFormula formula="vi" />), apply the <strong>Superposition Theorem</strong> for the DC pass (<MathFormula formula="f = 0 Hz" />):
+                  Because the basic amplifier contains both a DC supply (<MathFormula formula="+VCC" />) and an AC source (<MathFormula formula="vs" /> with source resistance <MathFormula formula="RS" />), apply the <strong>Superposition Theorem</strong> for the DC pass (<MathFormula formula="f = 0 Hz" />):
                 </p>
                 <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
                   <li>
-                    <strong>Rule 1 — Turn Off AC Input:</strong> Set the small-signal input voltage source <MathFormula formula="vi = 0 V" /> (replace with a short to ground).
+                    <strong>Rule 1 — Turn Off AC Input:</strong> Set the small-signal input voltage source <MathFormula formula="vs = 0 V" /> (replace with a short to ground).
                   </li>
                   <li>
                     <strong>Rule 2 — Open-Circuit All Capacitors:</strong> Capacitive reactance is <MathFormula formula="XC = 1 / (2πf·C)" />. At <MathFormula formula="f = 0 Hz" />, <MathFormula formula="XC → ∞ Ω" />, so <MathFormula formula="CC1" />, <MathFormula formula="CC2" />, and <MathFormula formula="CE" /> become <strong>open circuits</strong>.
                   </li>
                   <li>
-                    <strong>Rule 3 — Erase Disconnected Branches:</strong> Opening <MathFormula formula="CC1" /> isolates the input source <MathFormula formula="vi" />; opening <MathFormula formula="CC2" /> isolates the external load <MathFormula formula="RL" /> (zero DC current flows in <MathFormula formula="RL" />); opening <MathFormula formula="CE" /> removes the bypass path so <MathFormula formula="RE" /> stays fully active in the DC circuit.
+                    <strong>Rule 3 — Erase Disconnected Branches:</strong> Opening <MathFormula formula="CC1" /> isolates the input source <MathFormula formula="vs" /> and <MathFormula formula="RS" />; opening <MathFormula formula="CC2" /> isolates the external load <MathFormula formula="RL" /> (zero DC current flows in <MathFormula formula="RL" />); opening <MathFormula formula="CE" /> removes the bypass path so <MathFormula formula="RE" /> stays fully active in the DC circuit.
                   </li>
                 </ul>
                 <p className="text-xs text-slate-600 pt-0.5">
@@ -2841,11 +3346,61 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
 
               <StepBlock number="Step 2" title="Thévenin Reduction of the Base Voltage Divider (Stage B → Stage C)" accent="slate">
                 <p>
-                  To solve the input loop with a single equation, disconnect the transistor Base (<MathFormula formula="B" />) and replace the <MathFormula formula="R1–R2–VCC" /> divider on the left with its Thévenin voltage <MathFormula formula="VTh" /> (open-circuit voltage across <MathFormula formula="R2" />) and Thévenin resistance <MathFormula formula="RTh" /> (found by grounding <MathFormula formula="+VCC" />, putting <MathFormula formula="R1" /> in parallel with <MathFormula formula="R2" />):
+                  To solve the input loop with a single equation, disconnect the transistor Base (<MathFormula formula="B" />) and replace the <MathFormula formula="R1–R2–VCC" /> divider on the left with its Thévenin voltage <MathFormula formula="VTh" /> and Thévenin resistance <MathFormula formula="RTh" />:
                 </p>
-                <MathFormula
-                  display
-                  formula="VTh = VCC · [ R2 / (R1 + R2) ]     and     RTh = R1 ∥ R2 = (R1 · R2) / (R1 + R2)"
+                <DerivationBoard
+                  heading="Base Bias Thévenin Equivalent (VTh and RTh)"
+                  subtitle="Reducing the R1–R2 voltage-divider network looking left from the Base terminal"
+                  steps={[
+                    {
+                      label: 'Open-circuit voltage across R2',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="VTh = VCC · " />
+                          <Frac num={<Eq expr="R2" />} den={<Eq expr="R1 + R2" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Voltage-divider rule',
+                      supportNote: (
+                        <>
+                          Series divider across <MathFormula formula="+VCC" /> with Base open.
+                        </>
+                      ),
+                    },
+                    {
+                      label: 'Equivalent resistance with +VCC grounded',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="RTh = R1 ∥ R2 = " />
+                          <Frac num={<Eq expr="R1 · R2" />} den={<Eq expr="R1 + R2" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Thévenin resistance rule',
+                      supportEquations: [<Eq key="a" expr="VCC = 0 V   (shorted to ground)" />],
+                      supportNote: (
+                        <>
+                          Grounding <MathFormula formula="+VCC" /> places <MathFormula formula="R1" /> in parallel with <MathFormula formula="R2" />.
+                        </>
+                      ),
+                    },
+                  ]}
+                  finalLabel="Final Derived Expressions"
+                  finalExpression={
+                    <>
+                      <EqBox variant="final">
+                        <span className="inline-flex items-center">
+                          <Eq expr="VTh = VCC · " />
+                          <Frac num={<Eq expr="R2" />} den={<Eq expr="R1 + R2" />} />
+                        </span>
+                      </EqBox>
+                      <EqBox variant="final">
+                        <span className="inline-flex items-center">
+                          <Eq expr="RTh = R1 ∥ R2 = " />
+                          <Frac num={<Eq expr="R1 · R2" />} den={<Eq expr="R1 + R2" />} />
+                        </span>
+                      </EqBox>
+                    </>
+                  }
                 />
               </StepBlock>
 
@@ -2853,41 +3408,131 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 <p>
                   Tracing <strong>Loop 1</strong> in Stage C from <MathFormula formula="VTh" /> through <MathFormula formula="RTh" />, the forward-biased Base-Emitter junction (<MathFormula formula="VBE ≈ 0.7 V" /> for Silicon), and emitter resistor <MathFormula formula="RE" /> to ground:
                 </p>
-                <MathFormula display formula="VTh − IB · RTh − VBE − IE · RE = 0" />
-                <p>
-                  Since the emitter current equals <MathFormula formula="IE = IB + IC = (β + 1) · IB" />, substitute <MathFormula formula="IE" /> and collect the <MathFormula formula="IB" /> terms:
-                </p>
-                <MathFormula
-                  display
-                  formula="VTh − VBE = IB · [ RTh + (β + 1) · RE ]   ⇒   IB = (VTh − VBE) / [ RTh + (β + 1) · RE ]"
+                <DerivationBoard
+                  heading="Quiescent Base & Collector Currents (IB and IC)"
+                  subtitle="Continuous KVL derivation around the Thévenin base–emitter DC loop"
+                  steps={[
+                    {
+                      label: 'Write KVL around Loop 1',
+                      equation: <Eq expr="VTh − IB·RTh − VBE − IE·RE = 0" />,
+                      supportTitle: 'Base–emitter DC loop',
+                      supportNote: (
+                        <>
+                          Forward-biased Silicon BJT junction drop is <MathFormula formula="VBE ≈ 0.7 V" />.
+                        </>
+                      ),
+                    },
+                    {
+                      label: 'Substitute emitter current IE',
+                      equation: <Eq expr="VTh − IB·RTh − VBE − (β + 1)·IB·RE = 0" />,
+                      supportTitle: 'DC transistor current relation',
+                      supportEquations: [
+                        <Eq key="a" expr="IE = IB + IC = (β + 1)·IB" />,
+                      ],
+                    },
+                    {
+                      label: 'Solve for quiescent base current IB',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="IB = " />
+                          <Frac num={<Eq expr="VTh − VBE" />} den={<Eq expr="RTh + (β + 1)·RE" />} />
+                        </span>
+                      ),
+                    },
+                    {
+                      label: 'Multiply by β to obtain IC',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="IC = " />
+                          <Frac num={<Eq expr="β·(VTh − VBE)" />} den={<Eq expr="RTh + (β + 1)·RE" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Active-region collector current',
+                      supportEquations: [<Eq key="a" expr="IC = β·IB" />],
+                    },
+                    {
+                      label: 'Apply stiff-divider approximation',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="IC ≈ " />
+                          <Frac num={<Eq expr="β" />} den={<Eq expr="β + 1" />} />
+                          <Eq expr=" · " />
+                          <Frac num={<Eq expr="VTh − VBE" />} den={<Eq expr="RE" />} />
+                          <Eq expr=" ≈ " />
+                          <Frac num={<Eq expr="VTh − VBE" />} den={<Eq expr="RE" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Stiff voltage-divider condition',
+                      supportEquations: [
+                        <Eq key="a" expr="(β + 1)·RE ≫ RTh" />,
+                        <span key="b" className="inline-flex items-center">
+                          <Frac compact num={<Eq expr="β" />} den={<Eq expr="β + 1" />} />
+                          <Eq expr=" ≈ 1   (for β ≫ 1)" />
+                        </span>,
+                      ],
+                    },
+                  ]}
+                  finalLabel="Final Derived Expressions"
+                  finalExpression={
+                    <>
+                      <EqBox variant="final">
+                        <span className="inline-flex items-center">
+                          <Eq expr="IC = " />
+                          <Frac num={<Eq expr="β·(VTh − VBE)" />} den={<Eq expr="RTh + (β + 1)·RE" />} />
+                        </span>
+                      </EqBox>
+                      <EqBox variant="final">
+                        <span className="inline-flex items-center">
+                          <Eq expr="IC ≈ " />
+                          <Frac num={<Eq expr="VTh − VBE" />} den={<Eq expr="RE" />} />
+                        </span>
+                      </EqBox>
+                    </>
+                  }
+                  physicalInterpretation={
+                    <p>
+                      <strong>Why Voltage-Divider Bias Is Preferred:</strong> Because <MathFormula formula="β" /> cancels out completely when <MathFormula formula="RTh ≤ 0.1·β·RE" /> (a stiff divider), <MathFormula formula="IC" /> stays rock-steady even if temperature changes or the transistor is replaced.
+                    </p>
+                  }
                 />
-                <p>
-                  Now substitute <MathFormula formula="IB" /> into the collector current equation <MathFormula formula="IC = β · IB" />:
-                </p>
-                <MathFormula
-                  display
-                  formula="IC = β · IB = [ β · (VTh − VBE) ] / [ RTh + (β + 1) · RE ]"
-                />
-                <p>
-                  If the voltage divider is designed so that <MathFormula formula="(β + 1) · RE ≫ RTh" /> (i.e., <MathFormula formula="RTh" /> is negligible in the denominator), the equation simplifies step by step:
-                </p>
-                <MathFormula
-                  display
-                  formula="IC ≈ [ β / (β + 1) ] · [ (VTh − VBE) / RE ]   ⇒   IC ≈ (VTh − VBE) / RE   (since β / (β + 1) ≈ 1)"
-                />
-                <p className="text-xs text-slate-600">
-                  <strong>Why Voltage-Divider Bias Is Preferred:</strong> Because <MathFormula formula="β" /> cancels out completely when <MathFormula formula="RTh ≤ 0.1 · β · RE" /> (a stiff divider), <MathFormula formula="IC" /> stays rock-steady even if temperature changes or the transistor is replaced.
-                </p>
               </StepBlock>
 
               <StepBlock number="Step 4" title="Output Loop KVL → Derive Collector-Emitter Voltage (VCE)" accent="slate">
                 <p>
-                  Tracing <strong>Loop 2</strong> in Stage C from <MathFormula formula="+VCC" /> down through <MathFormula formula="RC" />, across Collector-Emitter (<MathFormula formula="VCE" />), and through <MathFormula formula="RE" /> to ground (using <MathFormula formula="IE ≈ IC" /> for <MathFormula formula="β ≫ 1" />):
+                  Tracing <strong>Loop 2</strong> in Stage C from <MathFormula formula="+VCC" /> down through <MathFormula formula="RC" />, across Collector–Emitter (<MathFormula formula="VCE" />), and through <MathFormula formula="RE" /> to ground:
                 </p>
-                <MathFormula display formula="VCC − IC · RC − VCE − IE · RE = 0   ⇒   VCE ≈ VCC − IC · (RC + RE)" />
-                <p className="text-xs text-slate-600">
-                  <strong>Active-Region Verification:</strong> Confirm <MathFormula formula="VCE > VCE(sat) ≈ 0.2 V" /> (ideally near <MathFormula formula="VCC / 2" />) so both positive and negative AC swings stay unclipped.
-                </p>
+                <DerivationBoard
+                  heading="Quiescent Collector–Emitter Voltage (VCE)"
+                  subtitle="Continuous KVL derivation around the collector–emitter DC output loop"
+                  steps={[
+                    {
+                      label: 'Write KVL around Loop 2',
+                      equation: <Eq expr="VCC − IC·RC − VCE − IE·RE = 0" />,
+                      supportTitle: 'Collector–emitter DC loop',
+                      supportNote: 'Sum of DC voltage drops from +VCC to ground.',
+                    },
+                    {
+                      label: 'Substitute IE ≈ IC for large β',
+                      equation: <Eq expr="VCC − IC·RC − VCE − IC·RE = 0" />,
+                      supportTitle: 'High-β approximation',
+                      supportEquations: [<Eq key="a" expr="IE ≈ IC   (β ≫ 1)" />],
+                    },
+                    {
+                      label: 'Solve for VCE',
+                      equation: <Eq expr="VCE ≈ VCC − IC·(RC + RE)" />,
+                    },
+                  ]}
+                  finalExpression={
+                    <EqBox variant="final">
+                      <Eq expr="VCE ≈ VCC − IC·(RC + RE)" />
+                    </EqBox>
+                  }
+                  physicalInterpretation={
+                    <p>
+                      <strong>Active-Region Verification:</strong> Confirm <MathFormula formula="VCE > VCE(sat) ≈ 0.2 V" /> (ideally near <MathFormula formula="VCC / 2" />) so both positive and negative AC swings stay unclipped.
+                    </p>
+                  }
+                />
               </StepBlock>
 
               {/* Q-Point Result Summary combining Step 3 (IC) and Step 4 (VCE) */}
@@ -2921,42 +3566,45 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 <div className="text-xs font-mono font-bold text-[#102a4c] uppercase">
                   How the General Midband AC Equivalent Circuit Is Derived (Step by Step)
                 </div>
-                <MidbandCircuitDerivationSvg />
+                <MidbandCircuitDerivationSvg
+                  stage={midbandDerivationStage}
+                  onStageChange={setMidbandDerivationStage}
+                />
               </div>
 
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-                <div className="font-semibold text-slate-900">
-                  Component &amp; Symbol Definitions:
+              {midbandDerivationStage === 3 && (
+                <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
+                  <div className="font-semibold text-slate-900">
+                    Component &amp; Symbol Definitions:
+                  </div>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <MathFormula formula="vs" /> = AC signal voltage from the input source; <MathFormula formula="RS" /> = internal series resistance of the signal source.
+                    </li>
+                    <li>
+                      <MathFormula formula="RB = R1 ∥ R2" /> = equivalent AC bias network resistance connected from Base to AC ground.
+                    </li>
+                    <li>
+                      <MathFormula formula="vi" /> = AC input voltage actually appearing at the amplifier input terminals (Base to AC ground).
+                    </li>
+                    <li>
+                      <MathFormula formula="rπ = β / gm" /> = small-signal base–emitter resistance of the BJT; <MathFormula formula="vπ" /> = AC voltage across <MathFormula formula="rπ" />; <MathFormula formula="ib = vπ / rπ" /> = AC base current.
+                    </li>
+                    <li>
+                      <MathFormula formula="gm = ICQ / VT" /> = transistor transconductance (where <MathFormula formula="ICQ" /> is DC collector current and <MathFormula formula="VT ≈ 25 mV" /> is thermal voltage); <MathFormula formula="gm·vπ = β·ib" /> = controlled AC collector current.
+                    </li>
+                    <li>
+                      <MathFormula formula="RE" /> = effective AC emitter resistance (<MathFormula formula="ve" /> across <MathFormula formula="RE" />, <MathFormula formula="ie = (β + 1)·ib" />); <MathFormula formula="R'C = RC ∥ RL" /> = effective AC collector load; <MathFormula formula="ic" /> = AC collector current; <MathFormula formula="vo" /> = AC output voltage across <MathFormula formula="RL" />.
+                    </li>
+                    <li>
+                      <MathFormula formula="ii = iB + ib" /> = total AC input current (splitting into bias current <MathFormula formula="iB" /> and base current <MathFormula formula="ib" />); <MathFormula formula="Rib" /> = base input resistance; <MathFormula formula="Rin = RB ∥ Rib" /> = total amplifier input resistance; <MathFormula formula="Rout" /> = output resistance looking back from the load.
+                    </li>
+                    <li>
+                      <MathFormula formula="Av = vo / vi" /> = midband stage voltage gain; <MathFormula formula="Avs = vo / vs" /> = overall voltage gain; <MathFormula formula="vx, ix" /> = output AC test voltage and test current used to find <MathFormula formula="Rout" />.
+                    </li>
+                  </ul>
                 </div>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>
-                    <MathFormula formula="vs" /> = AC signal voltage from the input source; <MathFormula formula="RS" /> = internal series resistance of the signal source.
-                  </li>
-                  <li>
-                    <MathFormula formula="RB = R1 ∥ R2" /> = equivalent AC bias network resistance connected from Base to AC ground.
-                  </li>
-                  <li>
-                    <MathFormula formula="vi" /> = AC input voltage actually appearing at the amplifier input terminals (Base to AC ground).
-                  </li>
-                  <li>
-                    <MathFormula formula="rπ = β / gm" /> = small-signal base–emitter resistance of the BJT; <MathFormula formula="vπ" /> = AC voltage across <MathFormula formula="rπ" />; <MathFormula formula="ib = vπ / rπ" /> = AC base current.
-                  </li>
-                  <li>
-                    <MathFormula formula="gm = ICQ / VT" /> = transistor transconductance (where <MathFormula formula="ICQ" /> is DC collector current and <MathFormula formula="VT ≈ 25 mV" /> is thermal voltage); <MathFormula formula="gm·vπ = β·ib" /> = controlled AC collector current.
-                  </li>
-                  <li>
-                    <MathFormula formula="RE" /> = effective AC emitter resistance between Emitter and AC ground; <MathFormula formula="RC" /> = collector resistor; <MathFormula formula="RL" /> = external load resistor; <MathFormula formula="vo" /> = AC output voltage across <MathFormula formula="RL" />.
-                  </li>
-                </ul>
-              </div>
-
-              <div className="rounded-lg bg-white border border-indigo-200/80 px-3 py-2.5 sm:px-3.5 sm:py-2.5 shadow-xs space-y-1.5">
-                <div className="text-xs font-mono font-bold text-indigo-900 inline-flex flex-wrap items-center gap-1.5">
-                  <Cpu className="w-4 h-4 text-indigo-600 shrink-0" />
-                  <span>GENERAL MIDBAND AC EQUIVALENT CIRCUIT (HYBRID-π MODEL, <MathFormula formula="ro" className="text-indigo-900" /> NEGLECTED)</span>
-                </div>
-                <GeneralMidbandAcSvg />
-              </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <div className="rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5">
@@ -2969,25 +3617,10 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             </StepBlock>
 
             {/* Step 2: Input Resistance Derivation */}
-            <StepBlock number="Step 2" title="Input Resistance Derivation (Rib and Ri)" accent="indigo" compact>
+            <StepBlock number="Step 2" title="Input Resistance Derivation (Rib and Rin)" accent="indigo" compact>
               <p>
-                <strong>Meaning of Input Resistance:</strong> Input resistance measures how much opposition the amplifier presents to the AC input signal. Notice that we carefully distinguish two resistances at the input: the resistance looking directly into the transistor&apos;s Base (<MathFormula formula="Rib" />) and the total amplifier input resistance (<MathFormula formula="Ri" />) including the bias network <MathFormula formula="RB" />.
+                <strong>Meaning of Input Resistance:</strong> Input resistance measures how much opposition the amplifier presents to the AC input signal. Notice that we carefully distinguish two resistances at the input: the resistance looking directly into the transistor&apos;s Base (<MathFormula formula="Rib" />) and the total amplifier input resistance (<MathFormula formula="Rin" />) including the bias network <MathFormula formula="RB" />.
               </p>
-
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-                <div className="font-semibold text-slate-900">Symbols Used:</div>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1 list-disc pl-5">
-                  <li><MathFormula formula="Rib" /> = AC input resistance looking into the Base terminal (excluding <MathFormula formula="RB" />)</li>
-                  <li><MathFormula formula="Ri" /> = total AC input resistance of the amplifier (including <MathFormula formula="RB" />)</li>
-                  <li><MathFormula formula="RB = R1 ∥ R2" /> = equivalent bias resistance</li>
-                  <li><MathFormula formula="ii" /> = total AC input current entering the amplifier</li>
-                  <li><MathFormula formula="iB" /> = AC current flowing through bias resistance <MathFormula formula="RB" /></li>
-                  <li><MathFormula formula="ib" /> = AC base current</li>
-                  <li><MathFormula formula="ic = β·ib" /> = AC collector current</li>
-                  <li><MathFormula formula="ie" /> = AC emitter current</li>
-                  <li><MathFormula formula="β" /> = AC current gain of the BJT</li>
-                </ul>
-              </div>
 
               <div className="rounded-lg bg-white border border-indigo-200/80 p-2.5 shadow-xs">
                 <GeneralInputResistanceSvg />
@@ -3005,9 +3638,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <Frac num={<Eq expr="vi" />} den={<Eq expr="ib" />} />
                       </span>
                     ),
-                    supportTitle: 'Definition of input resistance',
-                    supportNote:
-                      'Base input resistance is the ratio of AC input voltage to AC base current.',
+                    supportTitle: 'Base input resistance',
+                    supportNote: 'Ratio of AC input voltage to base current.',
                   },
                   {
                     label: 'Apply KVL',
@@ -3058,12 +3690,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <Frac num={<Eq expr="ib·[ rπ + (β + 1)·RE ]" />} den={<Eq expr="ib" />} />
                       </span>
                     ),
-                    supportTitle: 'Algebraic simplification',
-                    supportNote: (
-                      <>
-                        Factor out common base current <MathFormula formula="ib" /> and cancel from numerator and denominator.
-                      </>
-                    ),
+                    supportTitle: 'Algebraic cancellation',
+                    supportNote: 'Factor and cancel base current ib.',
                   },
                 ]}
                 finalExpression={
@@ -3079,29 +3707,37 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               />
 
               <DerivationBoard
-                heading="Total Amplifier Input Resistance (Ri)"
+                heading="Total Amplifier Input Resistance (Rin)"
                 subtitle="Combining bias network RB in parallel with base input resistance Rib"
                 steps={[
                   {
                     label: 'Definition',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Ri = " />
+                        <Eq expr="Rin = " />
                         <Frac num={<Eq expr="vi" />} den={<Eq expr="ii" />} />
                       </span>
                     ),
                     supportTitle: 'Total amplifier input resistance',
-                    supportNote: (
-                      <>
-                        Ratio of input voltage <MathFormula formula="vi" /> to total AC current <MathFormula formula="ii" /> entering the amplifier (including <MathFormula formula="RB = R1 ∥ R2" />).
-                      </>
-                    ),
+                    supportNote: 'Ratio of input voltage to total input current.',
                   },
                   {
                     label: 'Apply KCL at input node',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Ri = " />
+                        <Eq expr="Rin = " />
+                        <Frac num={<Eq expr="vi" />} den={<Eq expr="iB + ib" />} />
+                      </span>
+                    ),
+                    supportTitle: 'KCL – Input node',
+                    supportEquations: [<Eq key="a" expr="ii = iB + ib" />],
+                    supportNote: 'Input current splits between bias network and base.',
+                  },
+                  {
+                    label: 'Substitute branch currents',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Rin = " />
                         <Frac
                           num={<Eq expr="vi" />}
                           den={
@@ -3114,13 +3750,14 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         />
                       </span>
                     ),
-                    supportTitle: 'KCL – Input node',
+                    supportTitle: "Ohm's law – Input branches",
                     supportEquations: [
-                      <Eq key="a" expr="ii = iB + ib" />,
-                      <span key="b" className="inline-flex items-center">
+                      <span key="a" className="inline-flex items-center">
                         <Eq expr="iB = " />
                         <Frac compact num={<Eq expr="vi" />} den={<Eq expr="RB" />} />
-                        <Eq expr="  ,   ib = " />
+                      </span>,
+                      <span key="b" className="inline-flex items-center">
+                        <Eq expr="ib = " />
                         <Frac compact num={<Eq expr="vi" />} den={<Eq expr="Rib" />} />
                       </span>,
                     ],
@@ -3129,7 +3766,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     label: 'Cancel input voltage vi',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Ri = " />
+                        <Eq expr="Rin = " />
                         <Frac
                           num={<Eq expr="1" />}
                           den={
@@ -3142,21 +3779,20 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         />
                       </span>
                     ),
+                    supportTitle: 'Algebraic simplification',
+                    supportNote: 'Divide numerator and denominator by vi.',
+                  },
+                  {
+                    label: 'Write in parallel form',
+                    equation: <Eq expr="Rin = RB ∥ Rib" />,
                     supportTitle: 'Parallel resistance identity',
-                    supportEquations: [
-                      <Eq key="a" expr="RB = R1 ∥ R2" />,
-                      <Eq key="b" expr="Ri = RB ∥ Rib" />,
-                    ],
-                    supportNote: (
-                      <>
-                        Bias network <MathFormula formula="RB" /> appears in parallel with <MathFormula formula="Rib" />.
-                      </>
-                    ),
+                    supportEquations: [<Eq key="a" expr="RB = R1 ∥ R2" />],
+                    supportNote: 'Bias resistance and base input resistance are in parallel.',
                   },
                 ]}
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="Ri = RB ∥ Rib = R1 ∥ R2 ∥ [ rπ + (β + 1)·RE ]" />
+                    <Eq expr="Rin = RB ∥ Rib = R1 ∥ R2 ∥ [ rπ + (β + 1)·RE ]" />
                   </EqBox>
                 }
                 physicalInterpretation={
@@ -3165,7 +3801,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       <strong className="text-indigo-950">Base Input Resistance (<MathFormula formula="Rib" className="text-indigo-950" />):</strong> Resistance looking <em>only into the BJT Base</em> (excluding <MathFormula formula="R1, R2" />).
                     </div>
                     <div className="rounded-md bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-                      <strong className="text-slate-900">Total Input Resistance (<MathFormula formula="Ri" className="text-slate-900" />):</strong> Resistance seen by the signal source at the amplifier input. Because <MathFormula formula="RB" /> shunts <MathFormula formula="Rib" /> in parallel, <MathFormula formula="Ri" /> is always smaller than both <MathFormula formula="RB" /> and <MathFormula formula="Rib" />.
+                      <strong className="text-slate-900">Total Input Resistance (<MathFormula formula="Rin" className="text-slate-900" />):</strong> Resistance seen by the signal source at the amplifier input. Because <MathFormula formula="RB" /> shunts <MathFormula formula="Rib" /> in parallel, <MathFormula formula="Rin" /> is always smaller than both <MathFormula formula="RB" /> and <MathFormula formula="Rib" />.
                     </div>
                   </div>
                 }
@@ -3191,8 +3827,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       </span>
                     ),
                     supportTitle: 'Overall voltage gain',
-                    supportNote:
-                      'Ratio of AC output voltage to the open-circuit AC signal source voltage.',
+                    supportNote: 'Ratio of output voltage to source voltage.',
                   },
                   {
                     label: 'Apply chain rule',
@@ -3205,45 +3840,50 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <Eq expr=")" />
                       </span>
                     ),
-                    supportTitle: 'Stage gain & input divider',
+                    supportTitle: 'Chain-rule separation',
+                    supportNote: 'Separate stage amplification from input attenuation.',
+                  },
+                  {
+                    label: 'Substitute stage voltage gain Av',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Avs = Av · (" />
+                        <Frac num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
+                        <Eq expr=")" />
+                      </span>
+                    ),
+                    supportTitle: 'Stage gain (Step 4)',
                     supportEquations: [
                       <span key="a" className="inline-flex items-center">
                         <Eq expr="Av = " />
                         <Frac compact num={<Eq expr="vo" />} den={<Eq expr="vi" />} />
                       </span>,
-                      <span key="b" className="inline-flex items-center">
-                        <Frac compact num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
-                        <Eq expr=" = " />
-                        <Frac compact num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
-                      </span>,
                     ],
-                    supportNote: (
-                      <>
-                        Next, we derive <MathFormula formula="Av" /> in Step 4 and the input voltage-divider ratio <MathFormula formula="vi / vs" /> in Step 5.
-                      </>
-                    ),
                   },
                   {
-                    label: 'Substitute Av (Step 4) and vi / vs (Step 5)',
+                    label: 'Substitute input transfer ratio vi / vs',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="Avs = Av · " />
-                        <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                        <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                       </span>
                     ),
-                    supportTitle: 'Source-loading factor',
-                    supportNote: (
-                      <>
-                        Input attenuation across <MathFormula formula="RS" /> multiplies stage gain <MathFormula formula="Av" />.
-                      </>
-                    ),
+                    supportTitle: 'Input divider (Step 5)',
+                    supportEquations: [
+                      <span key="a" className="inline-flex items-center">
+                        <Frac compact num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
+                        <Eq expr=" = " />
+                        <Frac compact num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
+                      </span>,
+                    ],
+                    supportNote: 'Source loading factor scales stage gain.',
                   },
                 ]}
                 finalExpression={
                   <EqBox variant="final">
                     <span className="inline-flex items-center">
                       <Eq expr="Avs = Av · " />
-                      <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                      <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                     </span>
                   </EqBox>
                 }
@@ -3266,19 +3906,6 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 <strong>Meaning of Amplifier (Stage) Voltage Gain:</strong> The stage voltage gain <MathFormula formula="Av" /> measures how much the amplifier itself magnifies the AC voltage actually present at its input terminals (<MathFormula formula="vi" />) to produce the output voltage (<MathFormula formula="vo" />).
               </p>
 
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-                <div className="font-semibold text-slate-900">Symbols Used:</div>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1 list-disc pl-5">
-                  <li><MathFormula formula="Av = vo / vi" /> = amplifier (stage) midband voltage gain</li>
-                  <li><MathFormula formula="R'C = RC ∥ RL" /> = effective AC collector load resistance</li>
-                  <li><MathFormula formula="ic = β·ib = gm·vπ" /> = AC collector current</li>
-                  <li><MathFormula formula="β" /> = BJT AC current gain</li>
-                  <li><MathFormula formula="rπ" /> = base–emitter resistance</li>
-                  <li><MathFormula formula="gm = β / rπ" /> = transconductance</li>
-                  <li><MathFormula formula="RE" /> = AC emitter resistance</li>
-                </ul>
-              </div>
-
               <div className="rounded-lg bg-white border border-emerald-200/80 p-2.5 shadow-xs">
                 <MidbandGainCircuitSvg />
               </div>
@@ -3296,52 +3923,87 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       </span>
                     ),
                     supportTitle: 'Stage voltage gain',
-                    supportNote:
-                      'Ratio of AC output voltage across the load to AC input voltage at the Base terminal.',
+                    supportNote: 'Ratio of AC output voltage to input voltage.',
                   },
                   {
-                    label: 'Substitute vo and vi',
+                    label: 'Substitute output voltage vo',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="Av = " />
-                        <Frac num={<Eq expr="−ic·R'C" />} den={<Eq expr="ib·[ rπ + (β + 1)·RE ]" />} />
+                        <Frac num={<Eq expr="−ic · R'C" />} den={<Eq expr="vi" />} />
                       </span>
                     ),
-                    supportTitle: "Output Ohm's law & input loop",
+                    supportTitle: "Output Ohm's law",
                     supportEquations: [
-                      <Eq key="a" expr="vo = −ic·R'C   (R'C = RC ∥ RL)" />,
-                      <Eq key="b" expr="vi = ib·[ rπ + (β + 1)·RE ]" />,
+                      <Eq key="a" expr="vo = −ic · R'C" />,
+                      <span key="b" className="inline-flex items-center gap-1.5">
+                        <span className="text-xs sm:text-[13px] font-sans text-slate-500">where</span>
+                        <Eq expr="R'C = RC ∥ RL" />
+                      </span>,
+                    ],
+                    supportNote: 'Upward collector current produces 180° output phase inversion.',
+                  },
+                  {
+                    label: 'Substitute input voltage vi',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Av = " />
+                        <Frac num={<Eq expr="−ic · R'C" />} den={<Eq expr="ib · [ rπ + (β + 1)·RE ]" />} />
+                      </span>
+                    ),
+                    supportTitle: 'Input-loop voltage (from Step 2)',
+                    supportEquations: [
+                      <Eq key="a" expr="vi = ib · Rib" />,
+                      <Eq key="b" expr="vi = ib · [ rπ + (β + 1)·RE ]" />,
                     ],
                   },
                   {
-                    label: 'Substitute collector current',
+                    label: 'Substitute collector current ic',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="Av = " />
-                        <Frac num={<Eq expr="−β·ib·R'C" />} den={<Eq expr="ib·[ rπ + (β + 1)·RE ]" />} />
+                        <Frac num={<Eq expr="−β·ib · R'C" />} den={<Eq expr="ib · [ rπ + (β + 1)·RE ]" />} />
                       </span>
                     ),
                     supportTitle: 'BJT current gain relation',
-                    supportEquations: [<Eq key="a" expr="ic = β·ib = gm·vπ" />],
+                    supportEquations: [<Eq key="a" expr="ic = β·ib" />],
                     supportNote: 'Controlled collector current expressed in terms of base current.',
                   },
                   {
-                    label: 'Cancel base current (exact β-form)',
+                    label: 'Cancel base current ib (exact β-form)',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="Av = −" />
                         <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·RE" />} />
                       </span>
                     ),
-                    supportTitle: 'Algebraic cancellation',
-                    supportNote: (
-                      <>
-                        Cancel common factor <MathFormula formula="ib" /> from numerator and denominator.
-                      </>
+                  },
+                  {
+                    label: 'Divide numerator and denominator by rπ',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Av = −" />
+                        <Frac
+                          num={
+                            <span className="inline-flex items-center">
+                              <Eq expr="(" />
+                              <Frac compact num={<Eq expr="β" />} den={<Eq expr="rπ" />} />
+                              <Eq expr=")·R'C" />
+                            </span>
+                          }
+                          den={
+                            <span className="inline-flex items-center">
+                              <Eq expr="1 + (" />
+                              <Frac compact num={<Eq expr="β + 1" />} den={<Eq expr="rπ" />} />
+                              <Eq expr=")·RE" />
+                            </span>
+                          }
+                        />
+                      </span>
                     ),
                   },
                   {
-                    label: 'Convert to transconductance form',
+                    label: 'Substitute transconductance gm',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="Av = −" />
@@ -3362,8 +4024,10 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       <span key="a" className="inline-flex items-center">
                         <Eq expr="gm = " />
                         <Frac compact num={<Eq expr="β" />} den={<Eq expr="rπ" />} />
+                        <Eq expr="   ⇒   " />
+                        <Frac compact num={<Eq expr="1" />} den={<Eq expr="rπ" />} />
                         <Eq expr=" = " />
-                        <Frac compact num={<Eq expr="ICQ" />} den={<Eq expr="VT" />} />
+                        <Frac compact num={<Eq expr="gm" />} den={<Eq expr="β" />} />
                       </span>,
                       <span key="b" className="inline-flex items-center">
                         <Frac compact num={<Eq expr="β + 1" />} den={<Eq expr="β" />} />
@@ -3372,7 +4036,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     ],
                   },
                 ]}
-                finalLabel="Final expressions (exact & gm form)"
+                finalLabel="Final Derived Expressions"
                 finalExpression={
                   <>
                     <EqBox variant="final">
@@ -3400,19 +4064,8 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             {/* Step 5: Input Voltage Calculation */}
             <StepBlock number="Step 5" title="Input Voltage Calculation (vi)" accent="sky" compact>
               <p>
-                A real signal generator is not ideal—it has an internal source resistance <MathFormula formula="RS" /> in series with the source voltage <MathFormula formula="vs" />. Looking from the source, the entire amplifier input behaves like a single equivalent resistance <MathFormula formula="Ri" /> connected to AC ground.
+                A real signal generator is not ideal—it has an internal source resistance <MathFormula formula="RS" /> in series with the source voltage <MathFormula formula="vs" />. Looking from the source, the entire amplifier input behaves like a single equivalent resistance <MathFormula formula="Rin" /> connected to AC ground.
               </p>
-
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-                <div className="font-semibold text-slate-900">Symbols Used:</div>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1 list-disc pl-5">
-                  <li><MathFormula formula="vs" /> = open-circuit AC voltage of the signal source</li>
-                  <li><MathFormula formula="RS" /> = internal resistance of the signal source</li>
-                  <li><MathFormula formula="Ri" /> = total amplifier input resistance</li>
-                  <li><MathFormula formula="ii" /> = AC current delivered by the signal source</li>
-                  <li><MathFormula formula="vi" /> = AC input voltage reaching the amplifier Base</li>
-                </ul>
-              </div>
 
               <div className="rounded-lg bg-white border border-sky-200/80 p-2.5 shadow-xs">
                 <InputVoltageDividerSvg />
@@ -3424,29 +4077,25 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 steps={[
                   {
                     label: "Apply Ohm's law",
-                    equation: <Eq expr="vi = ii · Ri" />,
+                    equation: <Eq expr="vi = ii · Rin" />,
                     supportTitle: 'Equivalent input load',
-                    supportNote: (
-                      <>
-                        The entire amplifier input appears as equivalent resistance <MathFormula formula="Ri" /> across the input terminals.
-                      </>
-                    ),
+                    supportNote: 'Amplifier input acts as equivalent resistance Rin.',
                   },
                   {
                     label: 'Substitute loop current',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="vi = (" />
-                        <Frac num={<Eq expr="vs" />} den={<Eq expr="RS + Ri" />} />
-                        <Eq expr=") · Ri" />
+                        <Frac num={<Eq expr="vs" />} den={<Eq expr="RS + Rin" />} />
+                        <Eq expr=") · Rin" />
                       </span>
                     ),
                     supportTitle: 'KVL – Source loop',
                     supportEquations: [
-                      <Eq key="a" expr="vs = ii·RS + ii·Ri" />,
+                      <Eq key="a" expr="vs = ii·RS + ii·Rin" />,
                       <span key="b" className="inline-flex items-center">
                         <Eq expr="ii = " />
-                        <Frac compact num={<Eq expr="vs" />} den={<Eq expr="RS + Ri" />} />
+                        <Frac compact num={<Eq expr="vs" />} den={<Eq expr="RS + Rin" />} />
                       </span>,
                     ],
                   },
@@ -3455,7 +4104,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                         <Eq expr="vi = vs · " />
-                        <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                        <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                       </span>
                     ),
                     supportTitle: 'Input transfer ratio',
@@ -3463,27 +4112,23 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       <span key="a" className="inline-flex items-center">
                         <Frac compact num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
                         <Eq expr=" = " />
-                        <Frac compact num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                        <Frac compact num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                       </span>,
                     ],
-                    supportNote: (
-                      <>
-                        Whenever <MathFormula formula="RS > 0" />, the transfer ratio is less than 1, so <MathFormula formula="vi < vs" />.
-                      </>
-                    ),
+                    supportNote: 'Finite source resistance RS attenuates input voltage vi.',
                   },
                 ]}
                 finalExpression={
                   <EqBox variant="final">
                     <span className="inline-flex items-center">
                       <Eq expr="vi = vs · " />
-                      <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                      <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                     </span>
                   </EqBox>
                 }
                 physicalInterpretation={
                   <p>
-                    Part of the source voltage drops across <MathFormula formula="RS" /> before reaching the amplifier, so <MathFormula formula="vi < vs" /> whenever <MathFormula formula="RS > 0" />. This signal loss is called the <strong>input loading effect</strong>. To transfer nearly all of the input signal (<MathFormula formula="vi ≈ vs" />), we design the amplifier so that <MathFormula formula="Ri ≫ RS" />.
+                    Part of the source voltage drops across <MathFormula formula="RS" /> before reaching the amplifier, so <MathFormula formula="vi < vs" /> whenever <MathFormula formula="RS > 0" />. This signal loss is called the <strong>input loading effect</strong>. To transfer nearly all of the input signal (<MathFormula formula="vi ≈ vs" />), we design the amplifier so that <MathFormula formula="Rin ≫ RS" />.
                   </p>
                 }
               />
@@ -3491,21 +4136,21 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               {/* Final Combined Overall Voltage Gain Result (Steps 3, 4 & 5) */}
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 px-4 py-3 space-y-2">
                 <div className="text-xs font-mono font-bold text-[#102a4c] uppercase">
-                  Combining Steps 3, 4 &amp; 5 — Final Overall Voltage Gain Expression
+                  Combining Steps 3, 4 &amp; 5 — Final Derived Expression (Overall Gain)
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  Substituting <MathFormula formula="Av" /> (Step 4) and <MathFormula formula="vi / vs = Ri / (RS + Ri)" /> (Step 5) into the chain-rule relation from Step 3 yields the complete overall voltage gain:
+                  Substituting <MathFormula formula="Av" /> (Step 4) and <MathFormula formula="vi / vs = Rin / (RS + Rin)" /> (Step 5) into the chain-rule relation from Step 3 yields the complete overall voltage gain:
                 </p>
                 <div className="w-full overflow-x-auto py-1">
                   <div className="w-fit mx-auto px-1">
                     <EqBox variant="final">
                       <span className="inline-flex items-center">
                         <Eq expr="Avs = Av · " />
-                        <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                        <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                         <Eq expr=" = −" />
                         <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·RE" />} />
                         <Eq expr=" · " />
-                        <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                        <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                       </span>
                     </EqBox>
                   </div>
@@ -3514,50 +4159,47 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
             </StepBlock>
 
             {/* Step 6: Output Resistance */}
-            <StepBlock number="Step 6" title="Output Resistance (Ro) — Test-Source Method" accent="indigo" compact>
+            <StepBlock number="Step 6" title="Output Resistance (Rout) — Test-Source Method" accent="indigo" compact>
               <p>
-                <strong>Meaning of Output Resistance:</strong> Output resistance (<MathFormula formula="Ro" />) is the Thévenin resistance seen looking back into the amplifier&apos;s output terminals (Collector to AC ground) with the external load <MathFormula formula="RL" /> disconnected.
+                <strong>Meaning of Output Resistance:</strong> Output resistance (<MathFormula formula="Rout" />) is the Thévenin resistance seen looking back into the amplifier&apos;s output terminals (Collector to AC ground) with the external load <MathFormula formula="RL" /> disconnected.
               </p>
-
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-1.5">
-                <div className="font-semibold text-slate-900">Symbols Used:</div>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-1 list-disc pl-5">
-                  <li><MathFormula formula="Ro" /> = AC output resistance of the amplifier</li>
-                  <li><MathFormula formula="vx" /> = AC test voltage applied at the output terminal</li>
-                  <li><MathFormula formula="ix" /> = AC test current entering the output terminal</li>
-                  <li><MathFormula formula="RC" /> = collector resistor</li>
-                  <li><MathFormula formula="ro" /> = internal BJT output resistance (neglected here)</li>
-                </ul>
-              </div>
 
               <div className="rounded-lg bg-white border border-indigo-200/80 p-2.5 shadow-xs">
                 <OutputResistanceSvg />
               </div>
 
               <DerivationBoard
-                heading="Output Resistance (Ro)"
+                heading="Output Resistance (Rout)"
                 subtitle="Applying a test voltage vx with RL removed and independent source vs = 0 V"
                 steps={[
                   {
                     label: 'Test-source definition',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Ro = " />
+                        <Eq expr="Rout = " />
                         <Frac num={<Eq expr="vx" />} den={<Eq expr="ix" />} />
                       </span>
                     ),
-                    supportTitle: 'Thévenin output test setup',
-                    supportNote: (
-                      <>
-                        Disconnect load <MathFormula formula="RL" />, set independent input <MathFormula formula="vs = 0 V" />, and apply test source <MathFormula formula="vx" /> at the Collector.
-                      </>
-                    ),
+                    supportTitle: 'Thévenin output test',
+                    supportNote: 'Remove RL, set vs = 0 V, apply test source vx.',
                   },
                   {
                     label: 'Apply KCL at Collector node',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Ro = " />
+                        <Eq expr="Rout = " />
+                        <Frac num={<Eq expr="vx" />} den={<Eq expr="iRC + ic" />} />
+                      </span>
+                    ),
+                    supportTitle: 'KCL – Collector node',
+                    supportEquations: [<Eq key="a" expr="ix = iRC + ic" />],
+                    supportNote: 'Test current splits between RC and dependent source.',
+                  },
+                  {
+                    label: 'Substitute branch currents',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Rout = " />
                         <Frac
                           num={<Eq expr="vx" />}
                           den={
@@ -3569,25 +4211,20 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         />
                       </span>
                     ),
-                    supportTitle: 'KCL – Collector node',
+                    supportTitle: 'Branch current relations',
                     supportEquations: [
                       <span key="a" className="inline-flex items-center">
-                        <Eq expr="ix = " />
+                        <Eq expr="iRC = " />
                         <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
-                        <Eq expr=" + gm·vπ" />
                       </span>,
+                      <Eq key="b" expr="ic = gm·vπ" />,
                     ],
-                    supportNote: (
-                      <>
-                        Test current splits between <MathFormula formula="RC" /> and the dependent current source.
-                      </>
-                    ),
                   },
                   {
                     label: 'Apply zero-input condition',
                     equation: (
                       <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Ro = " />
+                        <Eq expr="Rout = " />
                         <Frac
                           num={<Eq expr="vx" />}
                           den={
@@ -3606,15 +4243,21 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       <Eq key="c" expr="gm·vπ = 0 A   (open)" />,
                     ],
                   },
+                  {
+                    label: 'Simplify fraction',
+                    equation: <Eq expr="Rout = RC" />,
+                    supportTitle: 'Algebraic simplification',
+                    supportNote: 'Cancel test voltage vx from ratio.',
+                  },
                 ]}
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="Ro ≈ RC   (neglecting ro)" />
+                    <Eq expr="Rout ≈ RC   (neglecting ro)" />
                   </EqBox>
                 }
                 physicalInterpretation={
                   <p>
-                    With <MathFormula formula="vs = 0 V" /> and <MathFormula formula="ro" /> neglected, there is no feedback path from Collector back to the Base–Emitter loop, so the dependent source acts as an open circuit and all test current flows solely through <MathFormula formula="RC" />. Even when finite <MathFormula formula="ro" /> (<MathFormula formula="50 kΩ" />–<MathFormula formula="100 kΩ" />) is considered, <MathFormula formula="ro ≫ RC" />, so <MathFormula formula="Ro ≈ RC" /> holds accurately across the general case and all simplified cases.
+                    With <MathFormula formula="vs = 0 V" /> and <MathFormula formula="ro" /> neglected, there is no feedback path from Collector back to the Base–Emitter loop, so the dependent source acts as an open circuit and all test current flows solely through <MathFormula formula="RC" />. Even when finite <MathFormula formula="ro" /> (<MathFormula formula="50 kΩ" />–<MathFormula formula="100 kΩ" />) is considered, <MathFormula formula="ro ≫ RC" />, so <MathFormula formula="Rout ≈ RC" /> holds accurately across the general case and all simplified cases.
                   </p>
                 }
               />
@@ -3655,27 +4298,34 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   subtitle="Substituting RE = 0 into the general equations (while keeping RS)"
                   steps={[
                     {
-                      label: 'Set RE = 0 in base input resistance',
+                      label: 'Start from general base input resistance & set RE = 0',
                       equation: <Eq expr="Rib = rπ + (β + 1)·0 = rπ" />,
                       supportTitle: 'AC emitter bypass',
                       supportEquations: [<Eq key="a" expr="RE = 0   (via CE)" />],
                       supportNote: 'Bypass capacitor shorts emitter directly to AC ground.',
                     },
                     {
-                      label: 'Update total input resistance',
-                      equation: <Eq expr="Ri = RB ∥ Rib = RB ∥ rπ" />,
-                      supportTitle: 'Parallel bias network',
+                      label: 'Carry Rib into total input resistance',
+                      equation: <Eq expr="Rin = RB ∥ Rib = RB ∥ rπ" />,
+                      supportTitle: 'Substitute Rib = rπ',
                       supportEquations: [<Eq key="a" expr="RB = R1 ∥ R2" />],
                     },
                     {
-                      label: 'Set RE = 0 in stage voltage gain',
+                      label: 'Start from general stage gain & set RE = 0',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="Av = −" />
-                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + 0" />} />
-                          <Eq expr=" = −gm·(RC ∥ RL)" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·0" />} />
+                          <Eq expr=" = −" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ" />} />
                         </span>
                       ),
+                      supportTitle: 'Zero emitter degeneration',
+                      supportEquations: [<Eq key="a" expr="(β + 1)·RE = 0" />],
+                    },
+                    {
+                      label: 'Substitute transconductance gm & R\'C',
+                      equation: <Eq expr="Av = −gm·R'C = −gm·(RC ∥ RL)" />,
                       supportTitle: 'Transconductance identity',
                       supportEquations: [
                         <span key="a" className="inline-flex items-center">
@@ -3686,11 +4336,11 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       ],
                     },
                     {
-                      label: 'Retain RS in overall voltage gain',
+                      label: 'Carry Av and Rin into overall voltage gain',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="Avs = Av · " />
-                          <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                          <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                         </span>
                       ),
                       supportTitle: 'Source resistance retained',
@@ -3698,16 +4348,16 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       supportNote: 'Input voltage divider across RS still applies.',
                     },
                   ]}
-                  finalLabel="Final derived expressions (Case A)"
+                  finalLabel="Final Derived Expressions"
                   finalExpression={
                     <>
                       <EqBox variant="final"><Eq expr="Rib = rπ" /></EqBox>
-                      <EqBox variant="final"><Eq expr="Ri = RB ∥ rπ" /></EqBox>
+                      <EqBox variant="final"><Eq expr="Rin = RB ∥ rπ" /></EqBox>
                       <EqBox variant="final"><Eq expr="Av = −gm·(RC ∥ RL)" /></EqBox>
                       <EqBox variant="final">
                         <span className="inline-flex items-center">
                           <Eq expr="Avs = Av · " />
-                          <Frac num={<Eq expr="Ri" />} den={<Eq expr="RS + Ri" />} />
+                          <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                         </span>
                       </EqBox>
                     </>
@@ -3736,38 +4386,35 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   subtitle="Substituting RS = 0 into the general equations (keeping RE)"
                   steps={[
                     {
-                      label: 'Set RS = 0 in input voltage divider',
-                      equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="vi = vs · " />
-                          <Frac num={<Eq expr="Ri" />} den={<Eq expr="0 + Ri" />} />
-                          <Eq expr=" = vs" />
-                        </span>
-                      ),
-                      supportTitle: 'Ideal voltage source',
-                      supportEquations: [<Eq key="a" expr="RS = 0 Ω" />],
-                      supportNote: 'No voltage drops across a source resistor, so full vs reaches the Base.',
-                    },
-                    {
-                      label: 'Retain RE in input resistances',
-                      equation: <Eq expr="Rib = rπ + (β + 1)·RE  ,   Ri = RB ∥ Rib" />,
-                      supportTitle: 'Unbypassed emitter retained',
-                      supportEquations: [<Eq key="a" expr="RE ≠ 0" />],
-                      supportNote: 'Emitter degeneration still magnifies RE by (β + 1).',
-                    },
-                    {
-                      label: 'Set RS = 0 in overall voltage gain',
+                      label: 'Start from general overall voltage gain',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="Avs = Av · " />
-                          <Frac num={<Eq expr="Ri" />} den={<Eq expr="0 + Ri" />} />
-                          <Eq expr=" = Av" />
+                          <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                         </span>
                       ),
-                      supportTitle: 'Unity input transfer ratio',
+                      supportTitle: 'General overall gain',
+                      supportNote: 'General midband expression before setting RS = 0.',
+                    },
+                    {
+                      label: 'Substitute RS = 0',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="Avs = Av · " />
+                          <Frac num={<Eq expr="Rin" />} den={<Eq expr="0 + Rin" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Ideal voltage source',
+                      supportEquations: [<Eq key="a" expr="RS = 0 Ω   ⇒   vi = vs" />],
+                      supportNote: 'No source drop; full vs reaches the Base.',
+                    },
+                    {
+                      label: 'Simplify input divider ratio',
+                      equation: <Eq expr="Avs = Av · 1 = Av" />,
+                      supportTitle: 'Unity transfer ratio',
                       supportEquations: [
                         <span key="a" className="inline-flex items-center">
-                          <Frac compact num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
+                          <Frac compact num={<Eq expr="Rin" />} den={<Eq expr="Rin" />} />
                           <Eq expr=" = 1" />
                         </span>,
                       ],
@@ -3780,16 +4427,20 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                           <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·RE" />} />
                         </span>
                       ),
-                      supportTitle: 'Effective collector load',
-                      supportEquations: [<Eq key="a" expr="R'C = RC ∥ RL" />],
+                      supportTitle: 'Unbypassed emitter retained',
+                      supportEquations: [
+                        <Eq key="a" expr="RE ≠ 0   ,   R'C = RC ∥ RL" />,
+                        <Eq key="b" expr="Rib = rπ + (β + 1)·RE" />,
+                      ],
+                      supportNote: 'Input resistances remain unchanged with RE unbypassed.',
                     },
                   ]}
-                  finalLabel="Final derived expressions (Case B)"
+                  finalLabel="Final Derived Expressions"
                   finalExpression={
                     <>
                       <EqBox variant="final"><Eq expr="vi = vs" /></EqBox>
                       <EqBox variant="final"><Eq expr="Rib = rπ + (β + 1)·RE" /></EqBox>
-                      <EqBox variant="final"><Eq expr="Ri = RB ∥ Rib" /></EqBox>
+                      <EqBox variant="final"><Eq expr="Rin = RB ∥ Rib" /></EqBox>
                       <EqBox variant="final">
                         <span className="inline-flex items-center">
                           <Eq expr="Avs = Av = −" />
@@ -3822,32 +4473,66 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   subtitle="Substituting both RE = 0 and RS = 0 into the general equations"
                   steps={[
                     {
-                      label: 'Set RE = 0 in input resistances',
-                      equation: <Eq expr="Rib = rπ  ,   Ri = RB ∥ rπ" />,
-                      supportTitle: 'AC emitter bypass',
-                      supportEquations: [<Eq key="a" expr="RE = 0   (CE active)" />],
-                    },
-                    {
-                      label: 'Set RS = 0 in input voltage divider',
+                      label: 'Start from general overall voltage gain',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="vi = vs · " />
-                          <Frac num={<Eq expr="Ri" />} den={<Eq expr="0 + Ri" />} />
-                          <Eq expr=" = vs" />
+                          <Eq expr="Avs = −" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·RE" />} />
+                          <Eq expr=" · " />
+                          <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
+                        </span>
+                      ),
+                      supportTitle: 'General overall gain',
+                      supportNote: 'Complete midband gain before applying simplifications.',
+                    },
+                    {
+                      label: 'Substitute RS = 0',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="Avs = −" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·RE" />} />
+                          <Eq expr=" · " />
+                          <Frac num={<Eq expr="Rin" />} den={<Eq expr="0 + Rin" />} />
                         </span>
                       ),
                       supportTitle: 'Ideal voltage source',
-                      supportEquations: [<Eq key="a" expr="RS = 0 Ω   ⇒   vπ = vi = vs" />],
+                      supportEquations: [<Eq key="a" expr="RS = 0 Ω   ⇒   vi = vs" />],
                     },
                     {
-                      label: 'Set RE = 0 in stage voltage gain',
+                      label: 'Simplify input divider to 1',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="Av = −" />
-                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ" />} />
-                          <Eq expr=" = −gm·(RC ∥ RL)" />
+                          <Eq expr="Avs = Av = −" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + (β + 1)·RE" />} />
                         </span>
                       ),
+                      supportTitle: 'No source-loading loss',
+                      supportEquations: [
+                        <span key="a" className="inline-flex items-center">
+                          <Frac compact num={<Eq expr="Rin" />} den={<Eq expr="Rin" />} />
+                          <Eq expr=" = 1" />
+                        </span>,
+                      ],
+                    },
+                    {
+                      label: 'Substitute RE = 0',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="Avs = Av = −" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ + 0" />} />
+                          <Eq expr=" = −" />
+                          <Frac num={<Eq expr="β·R'C" />} den={<Eq expr="rπ" />} />
+                        </span>
+                      ),
+                      supportTitle: 'AC emitter bypass',
+                      supportEquations: [
+                        <Eq key="a" expr="RE = 0   (CE active)" />,
+                        <Eq key="b" expr="Rib = rπ  ,   Rin = RB ∥ rπ" />,
+                      ],
+                    },
+                    {
+                      label: 'Substitute transconductance gm & R\'C',
+                      equation: <Eq expr="Avs = Av = −gm·(RC ∥ RL)" />,
                       supportTitle: 'Classic CE gain identity',
                       supportEquations: [
                         <span key="a" className="inline-flex items-center">
@@ -3856,19 +4541,14 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         </span>,
                         <Eq key="b" expr="R'C = RC ∥ RL" />,
                       ],
-                    },
-                    {
-                      label: 'Equate overall gain to stage gain',
-                      equation: <Eq expr="Avs = Av · 1 = −gm·(RC ∥ RL)" />,
-                      supportTitle: 'No source-loading loss',
-                      supportNote: 'Maximum midband voltage gain with zero input attenuation.',
+                      supportNote: 'Maximum midband gain with zero input attenuation.',
                     },
                   ]}
-                  finalLabel="Final derived expressions (Case C)"
+                  finalLabel="Final Derived Expressions"
                   finalExpression={
                     <>
                       <EqBox variant="final"><Eq expr="Rib = rπ" /></EqBox>
-                      <EqBox variant="final"><Eq expr="Ri = RB ∥ rπ" /></EqBox>
+                      <EqBox variant="final"><Eq expr="Rin = RB ∥ rπ" /></EqBox>
                       <EqBox variant="final"><Eq expr="vi = vs" /></EqBox>
                       <EqBox variant="final"><Eq expr="Av = Avs = −gm·(RC ∥ RL)" /></EqBox>
                     </>
@@ -3888,7 +4568,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <th className="py-2 px-3 font-semibold whitespace-nowrap">Case</th>
                         <th className="py-2 px-3 font-semibold whitespace-nowrap">AC Condition</th>
                         <th className="py-2 px-3 font-semibold whitespace-nowrap"><MathFormula formula="Rib" /></th>
-                        <th className="py-2 px-3 font-semibold whitespace-nowrap"><MathFormula formula="Ri" /></th>
+                        <th className="py-2 px-3 font-semibold whitespace-nowrap"><MathFormula formula="Rin" /></th>
                         <th className="py-2 px-3 font-semibold whitespace-nowrap">Stage Gain <MathFormula formula="Av" /></th>
                         <th className="py-2 px-3 font-semibold whitespace-nowrap">Overall Gain <MathFormula formula="Avs" /></th>
                       </tr>
@@ -3900,7 +4580,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="rπ + (β+1)·RE" /></td>
                         <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="RB ∥ Rib" /></td>
                         <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="−(β·R'C) / [rπ+(β+1)·RE]" /></td>
-                        <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="Av · [Ri / (RS+Ri)]" /></td>
+                        <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="Av · [Rin / (RS+Rin)]" /></td>
                       </tr>
                       <tr>
                         <td className="py-2 px-3 font-semibold text-indigo-900 whitespace-nowrap">Case A</td>
@@ -3908,7 +4588,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="rπ" /></td>
                         <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="RB ∥ rπ" /></td>
                         <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="−gm·(RC ∥ RL)" /></td>
-                        <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="Av · [Ri / (RS+Ri)]" /></td>
+                        <td className="py-2 px-3 whitespace-nowrap"><MathFormula formula="Av · [Rin / (RS+Rin)]" /></td>
                       </tr>
                       <tr>
                         <td className="py-2 px-3 font-semibold text-amber-900 whitespace-nowrap">Case B</td>
@@ -3930,7 +4610,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   </table>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  In all four cases above (with <MathFormula formula="ro" /> neglected), the effective AC load is <MathFormula formula="R'C = RC ∥ RL" /> and the output resistance is <MathFormula formula="Ro ≈ RC" />.
+                  In all four cases above (with <MathFormula formula="ro" /> neglected), the effective AC load is <MathFormula formula="R'C = RC ∥ RL" /> and the output resistance is <MathFormula formula="Rout ≈ RC" />.
                 </p>
               </div>
             </div>
@@ -3953,196 +4633,312 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
 
             {/* Clean Classroom Low-Frequency Breakdown (A, B, C + Overall fL + Internal Caps) */}
             <div className="space-y-3">
-              <StepBlock number="A" title="Input Coupling Capacitor (CC1)" accent="sky" compact>
+              <StepBlock
+                number="A"
+                title={
+                  <>
+                    Input Coupling Capacitor (<MathFormula formula="CC1" className="text-slate-900 font-bold" />)
+                  </>
+                }
+                accent="sky"
+                compact
+              >
                 <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
                   <li>Passes the input AC signal to the transistor.</li>
                   <li>Blocks DC from the signal source.</li>
-                  <li>At low frequencies, its reactance (<MathFormula formula="XC = 1 / (2πf·CC1)" />) increases.</li>
+                  <li>At low frequencies, its capacitive reactance increases.</li>
                   <li>Therefore, less input signal reaches the transistor.</li>
                 </ul>
+                <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 sm:p-3">
+                  <LowFreqTheveninInputSvg />
+                </div>
                 <DerivationBoard
-                  heading="Input Corner Frequency (fLi)"
-                  subtitle="Applying the −3 dB reactance condition across input coupling capacitor CC1"
+                  heading={
+                    <>
+                      Input Corner Frequency (<MathFormula formula="fLi" className="text-[#102a4c] font-bold" />)
+                    </>
+                  }
+                  subtitle={
+                    <>
+                      Continuous derivation of the lower cutoff frequency due to input coupling capacitor <MathFormula formula="CC1" className="text-slate-700" />
+                    </>
+                  }
                   steps={[
                     {
-                      label: 'Corner-frequency condition',
-                      equation: <Eq expr="XCC1 = RS + Rin" />,
-                      supportTitle: 'Input-loop resistance',
-                      supportEquations: [<Eq key="a" expr="RTh = RS + Rin" />],
-                      supportNote: (
-                        <>
-                          At the <MathFormula formula="−3 dB" /> corner frequency, capacitive reactance equals the series resistance seen by <MathFormula formula="CC1" />.
-                        </>
-                      ),
-                    },
-                    {
-                      label: 'Substitute capacitive reactance',
-                      equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · fLi · CC1" />} />
-                          <Eq expr=" = RS + Rin" />
-                        </span>
-                      ),
-                      supportTitle: 'Reactance of CC1',
-                      supportEquations: [
-                        <span key="a" className="inline-flex items-center">
-                          <Eq expr="XCC1 = " />
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="2πf · CC1" />} />
-                        </span>,
-                      ],
-                    },
-                    {
-                      label: 'Solve for fLi',
+                      label: 'Initial lower cutoff-frequency expression',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="fLi = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · CC1 · (RS + Rin)" />} />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π RTh CC1" />} />
                         </span>
                       ),
-                      supportTitle: 'Algebraic rearrangement',
+                      supportTitle: 'First-order high-pass RC cutoff',
+                      supportNote: 'First-order high-pass RC cutoff frequency.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Substitute Thévenin resistance <MathFormula formula="RTh" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fLi = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (Rs + Rin) CC1" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Input-loop Thévenin resistance',
+                      supportEquations: [<Eq key="a" expr="RTh = Rs + Rin" />],
+                      supportNote: 'Source resistance and input resistance are in series.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Expand amplifier input resistance <MathFormula formula="Rin" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fLi = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π CC1 (Rs + (RB ∥ Rib))" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Parallel input combination',
                       supportEquations: [<Eq key="a" expr="Rin = RB ∥ Rib" />],
-                      supportNote: 'Larger CC1 or higher input resistance lowers the cutoff frequency fLi.',
+                      supportNote: 'Bias resistance and base input resistance are in parallel.',
                     },
                   ]}
                   finalExpression={
                     <EqBox variant="final">
                       <span className="inline-flex items-center">
                         <Eq expr="fLi = " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π · CC1 · (RS + Rin)" />} />
+                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π CC1 (Rs + (RB ∥ Rib))" />} />
                       </span>
                     </EqBox>
                   }
                 />
               </StepBlock>
 
-              <StepBlock number="B" title="Output Coupling Capacitor (CC2)" accent="emerald" compact>
+              <StepBlock
+                number="B"
+                title={
+                  <>
+                    Output Coupling Capacitor (<MathFormula formula="CC2" className="text-slate-900 font-bold" />)
+                  </>
+                }
+                accent="emerald"
+                compact
+              >
                 <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
                   <li>Transfers the amplified AC signal to the load.</li>
                   <li>Blocks DC from reaching the load.</li>
                   <li>At low frequencies, its reactance (<MathFormula formula="XC = 1 / (2πf·CC2)" />) increases.</li>
                   <li>Therefore, less output signal reaches the load.</li>
                 </ul>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 sm:p-3">
+                  <LowFreqTheveninOutputSvg />
+                </div>
                 <DerivationBoard
-                  heading="Output Corner Frequency (fLo)"
-                  subtitle="Applying the −3 dB reactance condition across output coupling capacitor CC2"
+                  heading={
+                    <>
+                      Output Corner Frequency (<MathFormula formula="fLo" className="text-[#102a4c] font-bold" />)
+                    </>
+                  }
+                  subtitle={
+                    <>
+                      Continuous derivation of the lower cutoff frequency due to output coupling capacitor <MathFormula formula="CC2" className="text-slate-700" />
+                    </>
+                  }
                   steps={[
                     {
-                      label: 'Corner-frequency condition',
-                      equation: <Eq expr="XCC2 = Rout + RL" />,
-                      supportTitle: 'Output-loop resistance',
-                      supportEquations: [<Eq key="a" expr="RTh = Rout + RL" />],
-                      supportNote: (
-                        <>
-                          At the <MathFormula formula="−3 dB" /> corner frequency, reactance of <MathFormula formula="CC2" /> equals the output series resistance.
-                        </>
-                      ),
-                    },
-                    {
-                      label: 'Substitute capacitive reactance',
-                      equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · fLo · CC2" />} />
-                          <Eq expr=" = Rout + RL" />
-                        </span>
-                      ),
-                      supportTitle: 'Reactance of CC2',
-                      supportEquations: [
-                        <span key="a" className="inline-flex items-center">
-                          <Eq expr="XCC2 = " />
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="2πf · CC2" />} />
-                        </span>,
-                      ],
-                    },
-                    {
-                      label: 'Solve for fLo',
+                      label: 'Initial lower cutoff-frequency expression',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="fLo = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · CC2 · (Rout + RL)" />} />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π RTh CC2" />} />
                         </span>
                       ),
-                      supportTitle: 'Output resistance relation',
+                      supportTitle: 'First-order high-pass RC cutoff',
+                      supportNote: 'First-order high-pass RC cutoff frequency.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Substitute output Thévenin resistance <MathFormula formula="RTh" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fLo = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (Rout + RL) CC2" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Output-loop Thévenin resistance',
+                      supportEquations: [<Eq key="a" expr="RTh = Rout + RL" />],
+                      supportNote: 'Output resistance and load resistance are in series.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Substitute stage output resistance <MathFormula formula="Rout" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fLo ≈ " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π CC2 (RC + RL)" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Collector resistance approximation',
                       supportEquations: [<Eq key="a" expr="Rout ≈ RC" />],
+                      supportNote: 'Collector resistor sets output resistance (neglecting ro).',
                     },
                   ]}
+                  finalLabel="Final Derived Expressions"
                   finalExpression={
-                    <EqBox variant="final">
-                      <span className="inline-flex items-center">
-                        <Eq expr="fLo = " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π · CC2 · (Rout + RL)" />} />
-                      </span>
-                    </EqBox>
+                    <>
+                      <EqBox variant="final">
+                        <span className="inline-flex items-center">
+                          <Eq expr="fLo = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π CC2 (Rout + RL)" />} />
+                        </span>
+                      </EqBox>
+                      <EqBox variant="final">
+                        <span className="inline-flex items-center">
+                          <Eq expr="fLo ≈ " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π CC2 (RC + RL)" />} />
+                        </span>
+                      </EqBox>
+                    </>
                   }
                 />
               </StepBlock>
 
-              <StepBlock number="C" title="Emitter Bypass Capacitor (CE)" accent="amber" compact>
+              <StepBlock
+                number="C"
+                title={
+                  <>
+                    Emitter Bypass Capacitor (<MathFormula formula="CE" className="text-slate-900 font-bold" />)
+                  </>
+                }
+                accent="amber"
+                compact
+              >
                 <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
                   <li>Provides a low-reactance path for AC signals around <MathFormula formula="RE" />.</li>
                   <li>At low frequencies, its reactance increases.</li>
                   <li>More AC signal develops across <MathFormula formula="RE" />.</li>
                   <li>Negative feedback increases and voltage gain decreases.</li>
                 </ul>
+                <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-2.5 sm:p-3 space-y-2.5">
+                  <LowFreqTheveninEmitterSvg />
+                  <div className="rounded-lg bg-white border border-amber-200/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 space-y-2">
+                    <div className="font-mono text-[11px] font-bold text-amber-900 uppercase">
+                      Emitter Reflection (<MathFormula formula="re" className="normal-case text-amber-900" />)
+                    </div>
+                    <p className="leading-relaxed">
+                      <MathFormula formula="rπ" /> represents the small-signal resistance between the base and emitter, where the current flowing through it is the base current <MathFormula formula="ib" />. When we convert this resistance to an equivalent resistance viewed from the emitter, we must use the emitter current <MathFormula formula="ie = (β + 1)·ib" />. Therefore, the emitter-referred resistance becomes:
+                    </p>
+                    <div className="font-serif text-[15px] sm:text-[16px] text-slate-900 flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <MathFormula formula="re,equivalent" />
+                      <span>=</span>
+                      <Frac compact num={<Eq expr="vbe" />} den={<Eq expr="ie" />} />
+                      <span>=</span>
+                      <Frac compact num={<Eq expr="ib · rπ" />} den={<Eq expr="(β + 1) · ib" />} />
+                      <span>=</span>
+                      <Frac compact num={<Eq expr="rπ" />} den={<Eq expr="β + 1" />} />
+                      <span>=</span>
+                      <MathFormula formula="re" className="font-bold text-indigo-900" />
+                    </div>
+                  </div>
+                </div>
                 <DerivationBoard
-                  heading="Emitter Bypass Corner Frequency (fLE)"
-                  subtitle="Applying the −3 dB reactance condition across emitter bypass capacitor CE"
+                  heading={
+                    <>
+                      Emitter Bypass Corner Frequency (<MathFormula formula="fLE" className="text-[#102a4c] font-bold" />)
+                    </>
+                  }
+                  subtitle={
+                    <>
+                      Continuous derivation of the lower cutoff frequency due to emitter bypass capacitor <MathFormula formula="CE" className="text-slate-700" />
+                    </>
+                  }
                   steps={[
                     {
-                      label: 'Corner-frequency condition',
-                      equation: <Eq expr="XCE = RCE" />,
-                      supportTitle: 'Equivalent emitter resistance',
-                      supportEquations: [
-                        <span key="a" className="inline-flex items-center">
-                          <Eq expr="RCE = RE ∥ [ re + " />
-                          <Frac compact num={<Eq expr="RS ∥ R1 ∥ R2" />} den={<Eq expr="β + 1" />} />
-                          <Eq expr=" ]" />
-                        </span>,
-                      ],
-                    },
-                    {
-                      label: 'Substitute capacitive reactance',
-                      equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · fLE · CE" />} />
-                          <Eq expr=" = RCE" />
-                        </span>
-                      ),
-                      supportTitle: 'Reactance of CE',
-                      supportEquations: [
-                        <span key="a" className="inline-flex items-center">
-                          <Eq expr="XCE = " />
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="2πf · CE" />} />
-                        </span>,
-                      ],
-                    },
-                    {
-                      label: 'Solve for fLE',
+                      label: 'Initial lower cutoff-frequency expression',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="fLE = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · CE · RCE" />} />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π RTh CE" />} />
                         </span>
                       ),
-                      supportTitle: 'Bypass capacitor sizing',
-                      supportNote: (
+                      supportTitle: 'First-order high-pass RC cutoff',
+                      supportNote: 'First-order high-pass RC cutoff frequency.',
+                    },
+                    {
+                      label: (
                         <>
-                          Because <MathFormula formula="RCE" /> is typically small, <MathFormula formula="CE" /> usually requires a larger capacitance to keep <MathFormula formula="fLE" /> low.
+                          Substitute emitter Thévenin resistance <MathFormula formula="RTh" className="text-[#102a4c] font-bold" />
                         </>
                       ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fLE = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π RCE CE" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Emitter Thévenin resistance',
+                      supportEquations: [<Eq key="a" expr="RTh = RCE" />],
+                      supportNote: 'Equivalent resistance seen across bypass capacitor CE.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Expand equivalent emitter resistance <MathFormula formula="RCE" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fLE = " />
+                          <Frac
+                            num={<Eq expr="1" />}
+                            den={
+                              <span className="inline-flex items-center">
+                                <Eq expr="2π CE · (RE ∥ [ re + " />
+                                <Frac compact num={<Eq expr="RS ∥ RB" />} den={<Eq expr="β + 1" />} />
+                                <Eq expr=" ])" />
+                              </span>
+                            }
+                          />
+                        </span>
+                      ),
+                      supportTitle: 'Reflected base-loop resistance',
+                      supportEquations: [
+                        <span key="a" className="inline-flex items-center">
+                          <Eq expr="RCE = RE ∥ [ re + " />
+                          <Frac compact num={<Eq expr="RS ∥ RB" />} den={<Eq expr="β + 1" />} />
+                          <Eq expr=" ]" />
+                        </span>,
+                        <span key="b" className="inline-flex items-center">
+                          <Eq expr="re = " />
+                          <Frac compact num={<Eq expr="rπ" />} den={<Eq expr="β + 1" />} />
+                        </span>,
+                      ],
+                      supportNote: 'Small RCE requires larger CE for low fLE.',
                     },
                   ]}
-                  finalLabel="Final approximate expression"
+                  finalLabel="Final Derived Expression"
                   finalExpression={
                     <EqBox variant="final">
                       <span className="inline-flex items-center">
                         <Eq expr="fLE = " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π · CE · RCE" />} />
+                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π CE RCE" />} />
                       </span>
                     </EqBox>
                   }
                   physicalInterpretation={
                     <p>
-                      Here, <MathFormula formula="RCE" /> is the equivalent resistance seen by the emitter bypass capacitor (<MathFormula formula="RCE = RE ∥ [ re + (RS ∥ R1 ∥ R2) / (β + 1) ]" />).
+                      Here, <MathFormula formula="RCE" /> is the equivalent resistance seen by the emitter bypass capacitor (<MathFormula formula="RCE = RE ∥ [ re + (RS ∥ RB) / (β + 1) ]" />, where <MathFormula formula="RB = R1 ∥ R2" />).
                     </p>
                   }
                 />
@@ -4157,29 +4953,26 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   subtitle="Combining the three external capacitor corner frequencies (fLi, fLo, fLE)"
                   steps={[
                     {
-                      label: 'Identify active low-frequency poles',
-                      equation: <Eq expr="fLi  ,   fLo  ,   fLE" />,
-                      supportTitle: 'External vs. internal capacitors',
+                      label: 'Root-sum-square pole combination',
+                      equation: (
+                        <KatexExpr latex="f_{\mathrm{L}} \approx \sqrt{f_{\mathrm{Li}}^{2} + f_{\mathrm{Lo}}^{2} + f_{\mathrm{LE}}^{2}}" />
+                      ),
+                      supportTitle: 'Active external-capacitor poles',
                       supportEquations: [
                         <Eq key="a" expr="CC1 → fLi  ,   CC2 → fLo  ,   CE → fLE" />,
                       ],
-                      supportNote: (
-                        <>
-                          Internal capacitances <MathFormula formula="Cπ, Cµ" /> (pF) act as open circuits at low frequencies.
-                        </>
-                      ),
+                      supportNote: 'Internal pF capacitances act as open circuits here.',
                     },
                     {
-                      label: 'Combine poles (RSS approximation)',
-                      equation: <Eq expr="fL ≈ √( fLi² + fLo² + fLE² )" />,
+                      label: 'Identify dominant lower pole',
+                      equation: <Eq expr="fL ≥ max(fLi, fLo, fLE)" />,
                       supportTitle: 'Dominant-pole behavior',
-                      supportEquations: [<Eq key="a" expr="fL ≥ max(fLi, fLo, fLE)" />],
-                      supportNote: 'Whichever individual corner frequency is highest dominates the overall lower cutoff.',
+                      supportNote: 'Highest corner frequency dominates overall lower cutoff.',
                     },
                   ]}
                   finalExpression={
                     <EqBox variant="final">
-                      <Eq expr="fL ≈ √( fLi² + fLo² + fLE² )" />
+                      <KatexExpr latex="f_{\mathrm{L}} \approx \sqrt{f_{\mathrm{Li}}^{2} + f_{\mathrm{Lo}}^{2} + f_{\mathrm{LE}}^{2}}" />
                     </EqBox>
                   }
                 />
@@ -4231,75 +5024,219 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               </StepBlock>
 
               <StepBlock number="B" title="Base–Collector Capacitance (Cµ) & Miller Effect" accent="amber" compact>
-                <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
-                  <li>Connects between the base (input) and collector (output) terminals.</li>
-                  <li>Because the Common-Emitter amplifier inverts and amplifies the signal (<MathFormula formula="Avmid = −|Avmid|" />), Miller&apos;s theorem splits <MathFormula formula="Cµ" /> into grounded input and output capacitances.</li>
-                  <li>At the input side, <MathFormula formula="Cµ" /> is magnified by <MathFormula formula="(1 + |Avmid|)" />, making the effective input capacitance very large.</li>
-                  <li>This magnified capacitance pulls the upper cutoff frequency <MathFormula formula="fH" /> downward.</li>
-                </ul>
+                <div className="space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                  <p>
+                    In a Common Emitter (CE) amplifier, the feedback capacitance <KatexExpr latex="C_\mu" className="text-[14px] sm:text-[15px]" /> connects the input and output terminals of the transistor.
+                  </p>
+                  <p>
+                    Since the CE amplifier produces a 180° phase shift, the output voltage is opposite in phase to the input voltage.
+                  </p>
+                </div>
                 <DerivationBoard
-                  heading="Miller Input & Output Capacitances (CM,in and CM,out)"
-                  subtitle="Applying Miller's theorem to feedback capacitance Cµ across an inverting CE stage"
+                  heading={
+                    <>
+                      Miller Input and Output Capacitances (<KatexExpr latex="C_{M,\mathrm{in}}" className="text-[14px] sm:text-[15px] text-[#102a4c]" /> and <KatexExpr latex="C_{M,\mathrm{out}}" className="text-[14px] sm:text-[15px] text-[#102a4c]" />)
+                    </>
+                  }
+                  subtitle={
+                    <>
+                      Applying Miller&apos;s theorem to feedback capacitance <KatexExpr latex="C_\mu" className="text-[13px] text-slate-700" /> across an inverting Common Emitter (CE) stage
+                    </>
+                  }
                   steps={[
                     {
                       label: "Apply Miller's theorem",
                       equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="CM,in = Cµ · (1 − Avmid)  ,   CM,out = Cµ · (1 − " />
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="Avmid" />} />
-                          <Eq expr=")" />
-                        </span>
+                        <div className="flex flex-col items-center gap-2 py-0.5">
+                          <KatexExpr latex="C_{M,\mathrm{in}} = C_\mu(1 - A_{v,\mathrm{mid}})" />
+                          <KatexExpr latex="C_{M,\mathrm{out}} = C_\mu\left(1 - \frac{1}{A_{v,\mathrm{mid}}}\right)" />
+                        </div>
                       ),
-                      supportTitle: 'Bridging feedback capacitance',
-                      supportEquations: [<Eq key="a" expr="vo = Avmid · vπ" />],
+                      supportTitle: "Miller's theorem equivalence",
                       supportNote: (
-                        <>
-                          Miller&apos;s theorem splits <MathFormula formula="Cµ" /> between Base and Collector into grounded input and output capacitances.
-                        </>
+                        <span className="block space-y-1">
+                          <span className="block">
+                            Miller&apos;s theorem converts the feedback capacitor <KatexExpr latex="C_\mu" className="text-[13px]" /> into two equivalent capacitors:
+                          </span>
+                          <ul className="list-disc pl-4 space-y-0.5">
+                            <li>One connected between input and ground.</li>
+                            <li>Another connected between output and ground.</li>
+                          </ul>
+                        </span>
                       ),
                     },
                     {
-                      label: 'Substitute inverting midband gain',
+                      label: 'Substitute the CE voltage gain',
                       equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="CM,in = Cµ · (1 + |Avmid|)  ,   CM,out = Cµ · (1 + " />
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="|Avmid|" />} />
-                          <Eq expr=")" />
-                        </span>
+                        <div className="flex flex-col items-center gap-2.5 py-0.5">
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-500">
+                              Input capacitance
+                            </span>
+                            <EqBox>
+                              <KatexExpr latex="C_{M,\mathrm{in}} = C_\mu(1 + |A_{v,\mathrm{mid}}|)" />
+                            </EqBox>
+                          </div>
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-500">
+                              Output capacitance
+                            </span>
+                            <EqBox>
+                              <KatexExpr latex="C_{M,\mathrm{out}} = C_\mu\left(1 + \frac{1}{|A_{v,\mathrm{mid}}|}\right)" />
+                            </EqBox>
+                          </div>
+                        </div>
                       ),
-                      supportTitle: '180° CE phase inversion',
+                      supportTitle: 'Inverting CE voltage gain',
+                      supportNote: 'For a CE amplifier, the voltage gain is negative:',
                       supportEquations: [
-                        <Eq key="a" expr="Avmid = −|Avmid|" />,
-                        <Eq key="b" expr="vπ − vo = vπ · (1 + |Avmid|)" />,
+                        <KatexExpr key="a" latex="A_{v,\mathrm{mid}} = -|A_{v,\mathrm{mid}}|" className="text-[14px] sm:text-[15px]" />,
                       ],
                     },
                     {
-                      label: 'Apply high-gain approximation',
+                      label: 'Understand the high-gain condition',
                       equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="|Avmid|" />} />
-                          <Eq expr=" ≪ 1   ⇒   CM,out ≈ Cµ" />
-                        </span>
+                        <div className="flex flex-col items-center gap-2.5 py-0.5">
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-500">
+                              Output capacitance becomes
+                            </span>
+                            <EqBox>
+                              <KatexExpr latex="C_{M,\mathrm{out}} \approx C_\mu" />
+                            </EqBox>
+                          </div>
+                          <div className="flex flex-col items-center gap-1">
+                            <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-slate-500">
+                              Input capacitance becomes
+                            </span>
+                            <EqBox>
+                              <KatexExpr latex="C_{M,\mathrm{in}} \approx C_\mu|A_{v,\mathrm{mid}}|" />
+                            </EqBox>
+                          </div>
+                        </div>
                       ),
-                      supportTitle: 'High-gain simplification',
-                      supportNote: (
-                        <>
-                          When <MathFormula formula="|Avmid| ≫ 1" />, <MathFormula formula="CM,out ≈ Cµ" /> while <MathFormula formula="CM,in" /> is magnified heavily.
-                        </>
-                      ),
+                      supportTitle: 'High-gain approximation',
+                      supportNote: 'When the voltage gain is very high:',
+                      supportEquations: [
+                        <KatexExpr key="a" latex="|A_{v,\mathrm{mid}}| \gg 1" className="text-[14px] sm:text-[15px]" />,
+                        <span key="b" className="inline-flex items-center gap-1.5 text-xs text-slate-600">
+                          <span>Therefore,</span>
+                          <KatexExpr latex="\frac{1}{|A_{v,\mathrm{mid}}|} \approx 0" className="text-[14px] sm:text-[15px]" />
+                        </span>,
+                      ],
                     },
                   ]}
-                  finalLabel="Final derived expressions"
+                  finalLabel="Final Derived Expressions"
+                  finalExpression={
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                      <EqBox variant="final">
+                        <KatexExpr latex="C_{M,\mathrm{in}} = C_\mu(1 + |A_{v,\mathrm{mid}}|) \approx C_\mu|A_{v,\mathrm{mid}}|" />
+                      </EqBox>
+                      <EqBox variant="final">
+                        <KatexExpr latex="C_{M,\mathrm{out}} = C_\mu\left(1 + \frac{1}{|A_{v,\mathrm{mid}}|}\right) \approx C_\mu" />
+                      </EqBox>
+                    </div>
+                  }
+                />
+              </StepBlock>
+
+              <StepBlock
+                number="C"
+                title={
+                  <>
+                    Input High-Frequency Corner Frequency (<MathFormula formula="fHi" className="text-slate-900 font-bold" />)
+                  </>
+                }
+                accent="sky"
+                compact
+              >
+                <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
+                  <li>At high frequencies, external capacitors <MathFormula formula="CC1" />, <MathFormula formula="CC2" />, and <MathFormula formula="CE" /> act as short circuits.</li>
+                  <li>Total input capacitance <MathFormula formula="CT,in = Cπ + CM,in" /> appears from the base node to AC ground.</li>
+                  <li>Setting <MathFormula formula="vs = 0 V" /> places <MathFormula formula="RS" /> directly in parallel with <MathFormula formula="Rin = RB ∥ Rib" /> across <MathFormula formula="CT,in" />.</li>
+                  <li>This forms a first-order low-pass RC network that rolls off gain at high frequencies.</li>
+                </ul>
+                <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 sm:p-3">
+                  <HighFreqTheveninInputSvg />
+                </div>
+                <DerivationBoard
+                  heading={
+                    <>
+                      Input Corner Frequency (<MathFormula formula="fHi" className="text-[#102a4c] font-bold" />)
+                    </>
+                  }
+                  subtitle={
+                    <>
+                      Continuous derivation of the upper cutoff frequency due to total input capacitance <MathFormula formula="CT,in = Cπ + CM,in" className="text-slate-700" />
+                    </>
+                  }
+                  steps={[
+                    {
+                      label: 'Initial upper cutoff-frequency expression',
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fHi = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π RTh CT,in" />} />
+                        </span>
+                      ),
+                      supportTitle: 'First-order low-pass RC cutoff',
+                      supportNote: 'First-order low-pass RC cutoff frequency seen across CT,in.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Substitute input Thévenin resistance <MathFormula formula="RTh" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fHi = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (RS ∥ Rin) CT,in" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Input-node Thévenin resistance',
+                      supportEquations: [
+                        <Eq key="a" expr="RTh = R'sig = RS ∥ Rin" />,
+                        <Eq key="b" expr="Rin = RB ∥ Rib = (R1 ∥ R2) ∥ rπ" />,
+                      ],
+                      supportNote: 'CC1 short and vs = 0 place RS and Rin in parallel.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Substitute total input capacitance <MathFormula formula="CT,in" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fHi = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (RS ∥ Rin) (Cπ + CM,in)" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Parallel input capacitances',
+                      supportEquations: [
+                        <Eq key="a" expr="CT,in = Cπ + CM,in" />,
+                        <Eq key="b" expr="CM,in = Cµ · (1 + |Avmid|)" />,
+                      ],
+                      supportNote: 'Miller multiplication enlarges CT,in and lowers fHi.',
+                    },
+                  ]}
+                  finalLabel="Final Derived Expressions"
                   finalExpression={
                     <>
                       <EqBox variant="final">
-                        <Eq expr="CM,in = Cµ · (1 + |Avmid|)" />
+                        <span className="inline-flex items-center">
+                          <Eq expr="fHi = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (RS ∥ Rin) (Cπ + CM,in)" />} />
+                        </span>
                       </EqBox>
                       <EqBox variant="final">
                         <span className="inline-flex items-center">
-                          <Eq expr="CM,out = Cµ · (1 + " />
-                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="|Avmid|" />} />
-                          <Eq expr=") ≈ Cµ" />
+                          <Eq expr="fHi = " />
+                          <Frac
+                            num={<Eq expr="1" />}
+                            den={<Eq expr="2π (RS ∥ Rin) [ Cπ + Cµ · (1 + |Avmid|) ]" />}
+                          />
                         </span>
                       </EqBox>
                     </>
@@ -4307,80 +5244,98 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                 />
               </StepBlock>
 
-              <StepBlock number="C" title="Input & Output High-Frequency Corner Frequencies (fHi, fHo)" accent="emerald" compact>
+              <StepBlock
+                number="D"
+                title={
+                  <>
+                    Output High-Frequency Corner Frequency (<MathFormula formula="fHo" className="text-slate-900 font-bold" />)
+                  </>
+                }
+                accent="emerald"
+                compact
+              >
                 <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
-                  <li>Total input capacitance <MathFormula formula="CT,in = Cπ + CM,in" /> appears across <MathFormula formula="R'sig = RS ∥ Rin" />.</li>
-                  <li>Total output capacitance <MathFormula formula="CT,out = CM,out + Cstray" /> appears across <MathFormula formula="R'L = RC ∥ RL" />.</li>
-                  <li>Both act as low-pass RC networks that attenuate high-frequency signals.</li>
+                  <li>Setting <MathFormula formula="vs = 0 V" /> yields <MathFormula formula="vπ = 0 V" />, so the dependent current source <MathFormula formula="gm·vπ = 0" /> acts as an open circuit.</li>
+                  <li>Output coupling capacitor <MathFormula formula="CC2" /> acts as an AC short, connecting <MathFormula formula="Rout" /> and <MathFormula formula="RL" /> directly in parallel.</li>
+                  <li>Total output capacitance <MathFormula formula="CT,out = CM,out + Cstray" /> sits from the collector node to AC ground.</li>
+                  <li>This forms a low-pass RC network at the output node with pole frequency <MathFormula formula="fHo" />.</li>
                 </ul>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 sm:p-3">
+                  <HighFreqTheveninOutputSvg />
+                </div>
                 <DerivationBoard
-                  heading="High-Frequency Corner Frequencies (fHi and fHo)"
-                  subtitle="Applying the low-pass RC corner frequency relation to the input and output nodes"
+                  heading={
+                    <>
+                      Output Corner Frequency (<MathFormula formula="fHo" className="text-[#102a4c] font-bold" />)
+                    </>
+                  }
+                  subtitle={
+                    <>
+                      Continuous derivation of the upper cutoff frequency due to total output capacitance <MathFormula formula="CT,out = CM,out + Cstray" className="text-slate-700" />
+                    </>
+                  }
                   steps={[
                     {
-                      label: 'Input low-pass RC pole',
-                      equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="fHi = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · R'sig · CT,in" />} />
-                        </span>
-                      ),
-                      supportTitle: 'Input RC pole definition',
-                      supportNote: 'Low-pass RC network formed at the Base node.',
-                    },
-                    {
-                      label: "Substitute R'sig and CT,in",
-                      equation: (
-                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                          <Eq expr="fHi = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (RS ∥ Rin) · (Cπ + CM,in)" />} />
-                        </span>
-                      ),
-                      supportTitle: 'Input network equivalents',
-                      supportEquations: [
-                        <Eq key="a" expr="R'sig = RS ∥ Rin" />,
-                        <Eq key="b" expr="CT,in = Cπ + CM,in" />,
-                      ],
-                    },
-                    {
-                      label: 'Output low-pass RC pole',
+                      label: 'Initial upper cutoff-frequency expression',
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="fHo = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · R'L · CT,out" />} />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π RTh CT,out" />} />
                         </span>
                       ),
-                      supportTitle: 'Output RC pole definition',
-                      supportNote: 'Low-pass RC network formed at the Collector node.',
+                      supportTitle: 'First-order low-pass RC cutoff',
+                      supportNote: 'First-order low-pass RC cutoff frequency seen across CT,out.',
                     },
                     {
-                      label: "Substitute R'L and CT,out",
+                      label: (
+                        <>
+                          Substitute output Thévenin resistance <MathFormula formula="RTh" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
                       equation: (
                         <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                           <Eq expr="fHo = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (RC ∥ RL) · (CM,out + Cstray)" />} />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (Rout ∥ RL) CT,out" />} />
                         </span>
                       ),
-                      supportTitle: 'Output network equivalents',
+                      supportTitle: 'Output-node Thévenin resistance',
+                      supportEquations: [<Eq key="a" expr="RTh = R'L = Rout ∥ RL" />],
+                      supportNote: 'CC2 short and gm·vπ = 0 open place Rout and RL in parallel.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Substitute <MathFormula formula="Rout ≈ RC" className="text-[#102a4c] font-bold" /> and <MathFormula formula="CT,out" className="text-[#102a4c] font-bold" />
+                        </>
+                      ),
+                      equation: (
+                        <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                          <Eq expr="fHo ≈ " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (RC ∥ RL) (CM,out + Cstray)" />} />
+                        </span>
+                      ),
+                      supportTitle: 'Collector load & output capacitances',
                       supportEquations: [
-                        <Eq key="a" expr="R'L = RC ∥ RL" />,
+                        <Eq key="a" expr="Rout = RC ∥ ro ≈ RC" />,
                         <Eq key="b" expr="CT,out = CM,out + Cstray" />,
+                        <Eq key="c" expr="CM,out ≈ Cµ" />,
                       ],
+                      supportNote: 'CT,out is small (few pF), so fHo is normally much higher than fHi.',
                     },
                   ]}
-                  finalLabel="Final derived expressions"
+                  finalLabel="Final Derived Expressions"
                   finalExpression={
                     <>
                       <EqBox variant="final">
                         <span className="inline-flex items-center">
-                          <Eq expr="fHi = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (RS ∥ Rin) · (Cπ + CM,in)" />} />
+                          <Eq expr="fHo = " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (Rout ∥ RL) (CM,out + Cstray)" />} />
                         </span>
                       </EqBox>
                       <EqBox variant="final">
                         <span className="inline-flex items-center">
-                          <Eq expr="fHo = " />
-                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (RC ∥ RL) · (CM,out + Cstray)" />} />
+                          <Eq expr="fHo ≈ " />
+                          <Frac num={<Eq expr="1" />} den={<Eq expr="2π (RC ∥ RL) (Cµ + Cstray)" />} />
                         </span>
                       </EqBox>
                     </>
@@ -4401,7 +5356,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       equation: <Eq expr="fH ≈ fHi" />,
                       supportTitle: 'Input pole dominance',
                       supportEquations: [<Eq key="a" expr="CT,in ≫ CT,out   ⇒   fHi ≪ fHo" />],
-                      supportNote: 'External caps CC1, CC2, CE act as short circuits at high frequencies.',
+                      supportNote: 'External caps act as short circuits at high frequencies.',
                     },
                     {
                       label: 'Substitute input corner frequency fHi',
@@ -4411,10 +5366,12 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                           <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (RS ∥ Rin) · (Cπ + CM,in)" />} />
                         </span>
                       ),
-                      supportTitle: 'Input RC pole expression',
+                      supportTitle: 'Input RC pole (Part C)',
                       supportEquations: [
-                        <Eq key="a" expr="R'sig = RS ∥ Rin" />,
-                        <Eq key="b" expr="CT,in = Cπ + CM,in" />,
+                        <span key="a" className="inline-flex items-center">
+                          <Eq expr="fHi = " />
+                          <Frac compact num={<Eq expr="1" />} den={<Eq expr="2π · (RS ∥ Rin) · (Cπ + CM,in)" />} />
+                        </span>,
                       ],
                     },
                     {
@@ -4430,7 +5387,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                       ),
                       supportTitle: 'Miller input capacitance',
                       supportEquations: [<Eq key="a" expr="CM,in = Cµ · (1 + |Avmid|)" />],
-                      supportNote: 'Larger midband gain magnifies Cµ and pulls fH downward.',
+                      supportNote: 'Higher midband gain magnifies Cµ and lowers fH.',
                     },
                   ]}
                   finalExpression={
@@ -4471,7 +5428,11 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
         )}
 
         {/* Bottom Sequential Navigation Strip */}
-        <div className={`${primaryMode === 'ac' ? 'pt-3' : 'pt-4'} border-t border-slate-200 flex items-center justify-between gap-3`}>
+        <div
+          className={`${
+            activeTab === 'lab' ? '' : primaryMode === 'ac' ? 'pt-3 border-t border-slate-200' : 'pt-4 border-t border-slate-200'
+          } flex items-center justify-between gap-3`}
+        >
           {prevTab ? (
             <button
               type="button"
@@ -4479,7 +5440,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Previous: {prevTab.shortLabel}</span>
+              <span>Previous: {formatProseNotation(prevTab.shortLabel, 'nav-prev')}</span>
             </button>
           ) : (
             <div />
@@ -4487,8 +5448,10 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
 
           <span className="text-[11px] font-mono text-slate-500 hidden sm:inline">
             {primaryMode === 'dc'
-              ? 'Part 1 of 2 · DC Analysis'
-              : `Part 2 of 2 · AC Analysis (${AC_SUB_TABS.findIndex((s) => s.id === acSubTab) + 1}/3)`}
+              ? 'Part 1 of 3 · DC Analysis'
+              : primaryMode === 'lab'
+              ? 'Part 3 of 3 · Laboratory Exercise'
+              : `Part 2 of 3 · AC Analysis (${AC_SUB_TABS.findIndex((s) => s.id === acSubTab) + 1}/${AC_SUB_TABS.length})`}
           </span>
 
           {nextTab ? (
@@ -4497,22 +5460,17 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               onClick={() => selectFlowStep(nextTab.id)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1e3a5f] hover:bg-[#142944] text-xs font-semibold text-white transition-colors"
             >
-              <span>Next: {nextTab.shortLabel}</span>
+              <span>
+                {primaryMode === 'dc' ? (
+                  'Go to AC Analysis'
+                ) : (
+                  <>Next: {formatProseNotation(nextTab.shortLabel, 'nav-next')}</>
+                )}
+              </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={() =>
-                document
-                  .getElementById('t15-step3')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#102a4c] hover:bg-[#1b3f73] text-xs font-semibold text-white transition-colors"
-            >
-              <span>Go to Laboratory Exercise</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <div />
           )}
         </div>
       </div>

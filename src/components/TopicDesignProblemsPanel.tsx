@@ -7,7 +7,7 @@ import {
   Lightbulb,
   RotateCcw,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
 import { Topic15NumericalProblems } from './Topic15NumericalProblems';
 
 interface DesignProblem {
@@ -1831,7 +1831,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                   PROBLEM {idx + 1} · {prob.level.toUpperCase()}
                 </div>
                 <h3 className="text-lg font-bold text-[#102a4c] mt-0.5">
-                  {prob.title}
+                  {formatProseNotation(prob.title, `dp-t-${prob.id}`)}
                 </h3>
               </div>
 
@@ -1891,7 +1891,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                         className="rounded-lg bg-white border border-slate-200 px-3 py-2"
                       >
                         <div className="text-[11px] font-mono text-slate-500">
-                          {sp.label}
+                          {formatProseNotation(sp.label, `dp-sp-${sp.label}`)}
                         </div>
                         <div className="text-xs sm:text-sm font-mono font-bold text-slate-900 tabular-nums mt-0.5">
                           <RichMathText text={sp.value} inline />
@@ -1943,7 +1943,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                         className="rounded border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5"
                       >
                         <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
-                          {st.heading}
+                          {formatProseNotation(st.heading, `dp-sh-${st.heading}`)}
                         </div>
                         <MathFormula formula={st.formula} display />
                         <p className="text-xs sm:text-sm text-slate-700 leading-snug">

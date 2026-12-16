@@ -68,20 +68,12 @@ export const AboutAuthorPage: React.FC<AboutAuthorPageProps> = ({
 
           <ul className="space-y-2.5 text-xs sm:text-sm">
             {AUTHOR_PROFILE.qualifications.map((q) => (
-              <li
-                key={q.degree}
-                className="flex items-start justify-between gap-3"
-              >
-                <div>
-                  <div className="font-semibold text-[#102a4c]">
-                    {q.degree}
-                    {q.specialization ? ` — ${q.specialization}` : ''}
-                  </div>
-                  <div className="text-xs text-slate-600">{q.institution}</div>
+              <li key={q.degree}>
+                <div className="font-semibold text-[#102a4c]">
+                  {q.degree}
+                  {q.specialization ? ` — ${q.specialization}` : ''}
                 </div>
-                <span className="font-mono text-xs font-semibold text-[#1b3f73] shrink-0">
-                  {q.year}
-                </span>
+                <div className="text-xs text-slate-600">{q.institution}</div>
               </li>
             ))}
           </ul>

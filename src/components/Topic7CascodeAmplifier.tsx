@@ -8,7 +8,8 @@ import {
   SlidersHorizontal,
   Zap,
 } from 'lucide-react';
-import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
 
 interface Topic7CascodeAmplifierProps {
   onAskTutor: (prompt: string) => void;
@@ -1227,7 +1228,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                 A <strong>Cascode amplifier</strong> is a two-transistor composite stage made of a <strong>Common-Emitter (<MathFormula formula="Q1" />) stage directly driving a Common-Base (<MathFormula formula="Q2" />) stage</strong>.
               </li>
               <li>
-                <strong>The Problem in Topics 1.5–1.6:</strong> A high-gain CE stage suffers from the <strong>Miller Effect</strong>—its internal capacitance <MathFormula formula="Cµ" /> appears multiplied by <MathFormula formula="(1 + |Av|)" /> at the input, severely limiting high-frequency bandwidth <MathFormula formula="fH" />.
+                <strong>The Problem in RC Coupled &amp; Cascaded BJT Amplifiers:</strong> A high-gain CE stage suffers from the <strong>Miller Effect</strong>—its internal capacitance <MathFormula formula="Cµ" /> appears multiplied by <MathFormula formula="(1 + |Av|)" /> at the input, severely limiting high-frequency bandwidth <MathFormula formula="fH" />.
               </li>
               <li>
                 <strong>The Cascode Solution:</strong> Stacking CB transistor <MathFormula formula="Q2" /> on top of <MathFormula formula="Q1" /> clamps <MathFormula formula="Q1" />’s voltage gain to <MathFormula formula="Av1 ≈ −1" /> (killing Miller capacitance), while <MathFormula formula="Q2" /> restores the full voltage gain <MathFormula formula="Av = −gm · R'L" />.
@@ -1258,14 +1259,14 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
             </div>
           </div>
 
-          {/* Right: Bridge Comparison (Topic 1.6 -> Topic 1.7) */}
+          {/* Right: Bridge Comparison (Cascaded RC Coupled BJT Amplifiers -> Cascode Amplifier) */}
           <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
             <div className="text-[11px] font-mono font-bold text-slate-700 uppercase">
-              From Topic 1.6 (CE–CE) → Topic 1.7 (CE–CB Cascode)
+              Cascaded RC Coupled BJT Amplifiers (CE–CE) → Cascode Amplifier (CE–CB)
             </div>
             <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-snug">
               <li>
-                <strong>Goal:</strong> Topic 1.6 cascades CE–CE for <em>maximum gain</em>; Topic 1.7 stacks CE–CB for <em>wide bandwidth &amp; high <MathFormula formula="Ro" /></em>.
+                <strong>Goal:</strong> Cascaded RC Coupled BJT Amplifiers cascade CE–CE for <em>maximum gain</em>; the Cascode Amplifier stacks CE–CB for <em>wide bandwidth &amp; high <MathFormula formula="Ro" /></em>.
               </li>
               <li>
                 <strong>Coupling:</strong> No inter-stage capacitor—<MathFormula formula="Q1" />’s collector connects <em>directly</em> to <MathFormula formula="Q2" />’s emitter.
@@ -1337,7 +1338,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                  {selectedBlockSpec.title}
+                  {formatProseNotation(selectedBlockSpec.title, 't7-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
@@ -1512,7 +1513,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                 className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
               >
                 <div className="text-sm sm:text-base font-bold text-slate-900">
-                  Step {item.step} Derivation — {item.heading}
+                  Step {item.step} Derivation — {formatProseNotation(item.heading, `t7-h-${item.step}`)}
                 </div>
                 <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
                   {item.bullets.map((pt) => (
@@ -1557,9 +1558,66 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
 
                       <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-indigo-900">6. Output Resistance:</span>
-                        <MathFormula formula="Ro(Cascode) = RC ∥ [ro2(1 + gm2·ro1)] ≈ RC ∥ (β2·ro2)" className="font-bold text-indigo-950" />
+                        <MathFormula formula="Rout(Cascode) = RC ∥ [ro2(1 + gm2·ro1)] ≈ RC ∥ (β2·ro2)" className="font-bold text-indigo-950" />
                       </div>
                     </div>
+
+                    <DerivationBoard
+                      heading="Continuous Derivation — Cascode Midband Gain & Miller Reduction"
+                      subtitle="Deriving overall Cascode gain Av and input Miller capacitance CM,in from the CE–CB stack"
+                      steps={[
+                        {
+                          label: 'Stage 1 (CE) gain into CB emitter input',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Av1 = " />
+                              <Frac num={<Eq expr="vc1" />} den={<Eq expr="vi" />} />
+                              <Eq expr=" = −gm1 · re2 = −" />
+                              <Frac num={<Eq expr="gm1" />} den={<Eq expr="gm2" />} />
+                              <Eq expr=" ≈ −1" />
+                            </span>
+                          ),
+                          supportTitle: 'Low-impedance CB load',
+                          supportEquations: [
+                            <span key="a" className="inline-flex items-center">
+                              <Eq expr="Ri2(CB) = re2 = " />
+                              <Frac compact num={<Eq expr="1" />} den={<Eq expr="gm2" />} />
+                            </span>,
+                            <Eq key="b" expr="IC1 ≈ IC2   ⇒   gm1 ≈ gm2" />,
+                          ],
+                        },
+                        {
+                          label: 'Input Miller capacitance across Q1',
+                          equation: <Eq expr="CM,in = Cµ1 · (1 − Av1) = Cµ1 · [ 1 − (−1) ] = 2·Cµ1" />,
+                          supportTitle: "Miller's theorem on Cµ1",
+                          supportNote: 'Unity CE gain limits Miller multiplication to 2×.',
+                        },
+                        {
+                          label: 'Overall Cascode gain by stage product',
+                          equation: <Eq expr="Av(Cascode) = Av1 · Av2 = (−1) · [ +gm2 · (RC ∥ RL) ]" />,
+                          supportTitle: 'Non-inverting CB Stage 2 gain',
+                          supportEquations: [<Eq key="a" expr="Av2 = +gm2 · (RC ∥ RL)" />],
+                        },
+                        {
+                          label: 'Express in terms of gm1',
+                          equation: <Eq expr="Av(Cascode) = −gm1 · (RC ∥ RL)" />,
+                          supportTitle: 'Equal bias transconductance',
+                          supportEquations: [<Eq key="a" expr="gm2 ≈ gm1" />],
+                          supportNote: 'Preserves full CE gain while removing the Miller bottleneck.',
+                        },
+                      ]}
+                      finalLabel="Final Derived Expressions"
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="Av(Cascode) = −gm1·(RC ∥ RL)" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="CM,in ≈ 2·Cµ1" />
+                          </EqBox>
+                        </>
+                      }
+                    />
                   </div>
                 )}
               </div>
@@ -1625,7 +1683,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
 
             <div className="rounded-xl bg-emerald-50/60 border border-emerald-200 px-3 py-2.5">
               <div className="text-[10px] font-mono font-bold text-emerald-800 uppercase">
-                Intrinsic Output <MathFormula formula="Ro" className="normal-case text-emerald-800" />
+                Intrinsic Output <MathFormula formula="Rout" className="normal-case text-emerald-800" />
               </div>
               <div className="mt-0.5 text-lg font-bold font-mono text-emerald-950 tabular-nums">
                 {lab.roCeKohm.toFixed(0)} kΩ → {lab.roCascodeMohm.toFixed(1)} MΩ
