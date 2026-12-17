@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CourseUnit, UnitId } from '../data/units';
 import { MathFormula, RichMathText, formatProseNotation } from './MathFormula';
+import { UnitQuizPanel } from './UnitQuizPanel';
 
 interface OtherUnitWorkspaceProps {
   unit: CourseUnit;
   onAskTutorPrompt: (prompt: string) => void;
   onOpenUnit1: () => void;
+  showQuiz?: boolean;
 }
 
 /* ---------------- Unit II: Frequency Response, fβ, fT & Miller Calculator ---------------- */
@@ -1032,6 +1034,7 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
   unit,
   onAskTutorPrompt,
   onOpenUnit1,
+  showQuiz = true,
 }) => {
   if (unit.id === 'unit-1') return null;
 
@@ -1134,6 +1137,17 @@ export const OtherUnitWorkspace: React.FC<OtherUnitWorkspaceProps> = ({
           </div>
         </aside>
       </div>
+
+      {/* End-of-Unit Overall Assessment Quiz (15 MCQs) */}
+      {showQuiz && (
+        <UnitQuizPanel
+          key={`quiz-${unit.id}`}
+          unitId={unit.id}
+          unitCode={unit.code}
+          unitTitle={unit.title}
+          onAskTutor={onAskTutorPrompt}
+        />
+      )}
     </div>
   );
 };

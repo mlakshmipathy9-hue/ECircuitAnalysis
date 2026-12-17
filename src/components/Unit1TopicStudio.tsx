@@ -13,7 +13,7 @@ import { Topic9MosDiffPair } from './Topic9MosDiffPair';
 import { Topic10MosDiffSmallSignal } from './Topic10MosDiffSmallSignal';
 import { Topic11BjtDiffPair } from './Topic11BjtDiffPair';
 import { Topic12DiffNonideal } from './Topic12DiffNonideal';
-import { TopicQuizPanel } from './TopicQuizPanel';
+import { UnitQuizPanel } from './UnitQuizPanel';
 import { TopicDesignProblemsPanel } from './TopicDesignProblemsPanel';
 
 export interface Unit1TopicItem {
@@ -22,7 +22,9 @@ export interface Unit1TopicItem {
   implemented: boolean;
 }
 
-type TopicViewMode = 'studio' | 'quiz' | 'design';
+export const UNIT_1_QUIZ_TOPIC_ID = 'unit-1-quiz';
+
+type TopicViewMode = 'studio' | 'design';
 
 const unit1Data = COURSE_UNITS[0];
 const rawTopics = unit1Data.syllabusTopicGroups[0]?.items ?? [];
@@ -46,6 +48,7 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<TopicViewMode>('studio');
 
+  const isUnitQuizSelected = activeTopicId === UNIT_1_QUIZ_TOPIC_ID;
   const currentIdx = Math.max(
     0,
     UNIT_1_TOPICS.findIndex((t) => t.id === activeTopicId)
@@ -71,7 +74,7 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
             </label>
             <select
               id="workspace-topic-select"
-              value={currentTopic.id}
+              value={isUnitQuizSelected ? UNIT_1_QUIZ_TOPIC_ID : currentTopic.id}
               onChange={(e) => onSelectTopic(e.target.value)}
               className="max-w-full sm:max-w-[340px] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-900 bg-slate-50 border border-slate-300 rounded focus:outline-none focus:border-[#102a4c] truncate"
             >
@@ -80,69 +83,63 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
                   {t.id} {t.title}
                 </option>
               ))}
+              <option value={UNIT_1_QUIZ_TOPIC_ID}>
+                Unit 1 Assessment Quiz (15 MCQs)
+              </option>
             </select>
           </div>
 
           <span className="text-xs font-mono text-slate-500 tabular-nums whitespace-nowrap">
-            Topic {currentIdx + 1} of {UNIT_1_TOPICS.length}
+            {isUnitQuizSelected
+              ? 'End-of-Unit Quiz'
+              : `Topic ${currentIdx + 1} of ${UNIT_1_TOPICS.length}`}
           </span>
         </div>
 
-        {/* Section Tabs: Course Content, Quiz, Numerical Problems */}
-        <div
-          className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 border border-slate-200 rounded self-start lg:self-auto shrink-0"
-          role="tablist"
-          aria-label="Topic section"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'studio'}
-            onClick={() => setViewMode('studio')}
-            className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors whitespace-nowrap ${
-              viewMode === 'studio'
-                ? 'bg-[#102a4c] text-white'
-                : 'text-slate-700 hover:text-[#102a4c] hover:bg-white'
-            }`}
+        {/* Section Tabs: Course Content, Numerical Problems */}
+        {!isUnitQuizSelected && (
+          <div
+            className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 border border-slate-200 rounded self-start lg:self-auto shrink-0"
+            role="tablist"
+            aria-label="Topic section"
           >
-            Course Content
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'quiz'}
-            onClick={() => setViewMode('quiz')}
-            className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors whitespace-nowrap ${
-              viewMode === 'quiz'
-                ? 'bg-[#102a4c] text-white'
-                : 'text-slate-700 hover:text-[#102a4c] hover:bg-white'
-            }`}
-          >
-            Quiz
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={viewMode === 'design'}
-            onClick={() => setViewMode('design')}
-            className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors whitespace-nowrap ${
-              viewMode === 'design'
-                ? 'bg-[#102a4c] text-white'
-                : 'text-slate-700 hover:text-[#102a4c] hover:bg-white'
-            }`}
-          >
-            Numerical Problems
-          </button>
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'studio'}
+              onClick={() => setViewMode('studio')}
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors whitespace-nowrap ${
+                viewMode === 'studio'
+                  ? 'bg-[#102a4c] text-white'
+                  : 'text-slate-700 hover:text-[#102a4c] hover:bg-white'
+              }`}
+            >
+              Course Content
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'design'}
+              onClick={() => setViewMode('design')}
+              className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors whitespace-nowrap ${
+                viewMode === 'design'
+                  ? 'bg-[#102a4c] text-white'
+                  : 'text-slate-700 hover:text-[#102a4c] hover:bg-white'
+              }`}
+            >
+              Numerical Problems
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Topic Content */}
-      {viewMode === 'quiz' ? (
-        <TopicQuizPanel
-          key={`quiz-${currentTopic.id}`}
-          topicId={currentTopic.id}
-          topicTitle={currentTopic.title}
-          isTopicImplemented={currentTopic.implemented}
+      {isUnitQuizSelected ? (
+        <UnitQuizPanel
+          key="unit-1-end-quiz"
+          unitId="unit-1"
+          unitCode={unit1Data.code}
+          unitTitle={unit1Data.title}
           onAskTutor={onAskTutor}
         />
       ) : viewMode === 'design' ? (
@@ -184,7 +181,7 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
               {currentTopic.id} {currentTopic.title}
             </h2>
             <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Use the topic selector above to open any Unit 1 topic (1.1–1.12), including Theory, Circuit &amp; Lab, Quiz, and Numerical Problems.
+              Use the topic selector above to open any Unit 1 topic (1.1–1.12), including Theory, Circuit &amp; Lab, Numerical Problems, and the End-of-Unit Quiz.
             </p>
           </div>
 

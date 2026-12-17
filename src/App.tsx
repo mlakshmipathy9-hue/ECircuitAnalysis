@@ -13,6 +13,7 @@ import { UnitSidebar } from './components/UnitSidebar';
 import { SyllabusView } from './components/SyllabusView';
 import { PrereqModuleId, PrerequisitesView } from './components/PrerequisitesView';
 import { Unit1TopicStudio } from './components/Unit1TopicStudio';
+import { Unit2TopicStudio } from './components/Unit2TopicStudio';
 import { OtherUnitWorkspace } from './components/OtherUnitWorkspace';
 import { PrerequisitesQuiz } from './components/PrerequisitesQuiz';
 import { LectureNotes } from './components/LectureNotes';
@@ -33,6 +34,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<SidebarSectionId>('syllabus');
   const [activeTab, setActiveTab] = useState<TabId>('lab');
   const [activeUnit1Topic, setActiveUnit1Topic] = useState<string | null>(null);
+  const [activeUnit2Topic, setActiveUnit2Topic] = useState<string | null>(null);
   const [activePrereqModule, setActivePrereqModule] =
     useState<PrereqModuleId>('network');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -106,6 +108,7 @@ export default function App() {
       setActiveSection('unit-1');
     }
     setActiveUnit1Topic(null);
+    setActiveUnit2Topic(null);
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -114,8 +117,13 @@ export default function App() {
     setActiveSection(section);
     if (section === 'unit-1') {
       setActiveUnit1Topic((prev) => prev ?? '1.1');
+      setActiveUnit2Topic(null);
+    } else if (section === 'unit-2') {
+      setActiveUnit2Topic((prev) => prev ?? '2.1');
+      setActiveUnit1Topic(null);
     } else {
       setActiveUnit1Topic(null);
+      setActiveUnit2Topic(null);
     }
     if (activeTab === 'tutor') {
       setActiveTab('lab');
@@ -126,6 +134,17 @@ export default function App() {
   const handleSelectUnit1Topic = (topicId: string) => {
     setActiveSection('unit-1');
     setActiveUnit1Topic(topicId);
+    setActiveUnit2Topic(null);
+    if (activeTab === 'tutor') {
+      setActiveTab('lab');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectUnit2Topic = (topicId: string) => {
+    setActiveSection('unit-2');
+    setActiveUnit2Topic(topicId);
+    setActiveUnit1Topic(null);
     if (activeTab === 'tutor') {
       setActiveTab('lab');
     }
@@ -135,6 +154,7 @@ export default function App() {
   const handleSelectPrereqModule = (moduleId: PrereqModuleId) => {
     setActiveSection('prerequisites');
     setActiveUnit1Topic(null);
+    setActiveUnit2Topic(null);
     setActivePrereqModule(moduleId);
     if (activeTab === 'tutor') {
       setActiveTab('lab');
@@ -146,9 +166,15 @@ export default function App() {
     setActiveSection(unitId);
     if (unitId === 'unit-1') {
       setActiveUnit1Topic('1.1');
+      setActiveUnit2Topic(null);
+      setActiveTab('lab');
+    } else if (unitId === 'unit-2') {
+      setActiveUnit2Topic('2.1');
+      setActiveUnit1Topic(null);
       setActiveTab('lab');
     } else {
       setActiveUnit1Topic(null);
+      setActiveUnit2Topic(null);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -156,6 +182,7 @@ export default function App() {
   const handleAskTutorPrompt = (prompt: string) => {
     setPendingTutorPrompt(prompt);
     setActiveUnit1Topic(null);
+    setActiveUnit2Topic(null);
     setActiveTab('tutor');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -182,6 +209,8 @@ export default function App() {
   const showPolicyView = isPolicySection(activeSection) && !showTutorView;
   const showUnit1TopicStudio =
     activeSection === 'unit-1' && Boolean(activeUnit1Topic) && !showTutorView;
+  const showUnit2TopicStudio =
+    activeSection === 'unit-2' && Boolean(activeUnit2Topic) && !showTutorView;
   const showUnit1LegacyTabs =
     activeSection === 'unit-1' && !activeUnit1Topic && !showTutorView;
 
@@ -311,9 +340,11 @@ export default function App() {
         <UnitSidebar
           activeSection={activeSection}
           activeUnit1Topic={activeUnit1Topic}
+          activeUnit2Topic={activeUnit2Topic}
           activePrereqModule={activePrereqModule}
           onSelectSection={handleSelectSection}
           onSelectUnit1Topic={handleSelectUnit1Topic}
+          onSelectUnit2Topic={handleSelectUnit2Topic}
           onSelectPrereqModule={handleSelectPrereqModule}
           collapsed={sidebarCollapsed}
           onToggleCollapsed={() => setSidebarCollapsed((prev) => !prev)}
@@ -367,6 +398,13 @@ export default function App() {
                 activeTopicId={activeUnit1Topic}
                 onSelectTopic={handleSelectUnit1Topic}
                 onAskTutor={handleAskTutorPrompt}
+              />
+            ) : showUnit2TopicStudio && activeUnit2Topic ? (
+              <Unit2TopicStudio
+                activeTopicId={activeUnit2Topic}
+                onSelectTopic={handleSelectUnit2Topic}
+                onAskTutor={handleAskTutorPrompt}
+                onOpenUnit1={() => handleSelectUnit1Topic('1.1')}
               />
             ) : showUnit1LegacyTabs ? (
               <>
@@ -492,7 +530,7 @@ export default function App() {
       {/* Classroom Projector Pointer & Freehand Pen Overlay */}
       <ProjectorAnnotationLayer
         active={projectorMode}
-        resetKey={`${activeSection}-${activeUnit1Topic ?? ''}-${activeTab}`}
+        resetKey={`${activeSection}-${activeUnit1Topic ?? ''}-${activeUnit2Topic ?? ''}-${activeTab}`}
       />
     </div>
   );

@@ -1005,6 +1005,552 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
         'Adding a matching `RS2 = 50 kΩ` resistor cuts total input error from `100.75 mV` (hard rail clip) down to `15.75 mV` (`VOD = 3.94 V`, inside ±5 V).',
     },
   ],
+  '2.1': [
+    {
+      id: 'dp-21-1',
+      level: 'Standard Design',
+      title: 'Find SCTC Poles (fP1, fP2, fP3) & fL of a CS MOSFET Amplifier',
+      scenario:
+        'A Common-Source MOSFET amplifier (`gm = 2 mA/V`, `ro ≈ ∞`) has `Rsig = 100 kΩ`, `RG = 4.7 MΩ`, `RD = 10 kΩ`, `RL = 10 kΩ`, `RS = 2 kΩ`, with capacitors `CC1 = 0.01 µF`, `CC2 = 0.5 µF`, and `CS = 10 µF`. Determine each pole frequency and estimate the lower `-3 dB` frequency `fL`.',
+      specs: [
+        { label: 'Source / Gate (Rsig, RG)', value: '100 kΩ / 4.7 MΩ' },
+        { label: 'Drain / Load (RD, RL)', value: '10 kΩ / 10 kΩ' },
+        { label: 'Source Degeneration (RS, gm)', value: '2.0 kΩ, gm = 2 mA/V' },
+        { label: 'Capacitors (CC1, CC2, CS)', value: '0.01 µF, 0.5 µF, 10 µF' },
+      ],
+      deliverables: [
+        'Thévenin resistance `RTh1, RTh2, RTh3` seen by `CC1`, `CC2`, and `CS`.',
+        'Individual pole frequencies `fP1`, `fP2`, `fP3`, and bypass zero `fZ`.',
+        'Estimated lower `-3 dB` cutoff frequency `fL` via SCTC.',
+      ],
+      hint: 'Find each capacitor’s resistance while shorting the other two capacitors and setting `vs = 0`. Remember `1/gm = 500 Ω` appears in parallel with `RS` for `CS`.',
+      steps: [
+        {
+          heading: '1. Input Coupling Pole fP1 (CC1)',
+          formula: 'RTh1 = Rsig + RG = 100 kΩ + 4.7 MΩ = 4.8 MΩ   ⇒   fP1 = 1 / (2π · 4.8 MΩ · 0.01 µF) = 3.32 Hz',
+          note: 'Because the MOSFET gate draws zero signal current, `RG` sets the input resistance directly.',
+        },
+        {
+          heading: '2. Output Coupling Pole fP2 (CC2)',
+          formula: 'RTh2 = RD + RL = 10 kΩ + 10 kΩ = 20 kΩ   ⇒   fP2 = 1 / (2π · 20 kΩ · 0.5 µF) = 15.9 Hz',
+          note: 'With `vs = 0`, `vgs = 0` so `gm·vgs = 0` (open circuit), leaving `RD` in series with `RL`.',
+        },
+        {
+          heading: '3. Source Bypass Pole fP3, Zero fZ, and Overall fL',
+          formula: 'RTh3 = RS ∥ (1/gm) = 2 kΩ ∥ 500 Ω = 400 Ω  ⇒  fP3 = 39.8 Hz  (fZ = 7.96 Hz)  ⇒  fL(SCTC) = 3.32 + 15.9 + 39.8 = 59.0 Hz',
+          note: 'Notice that `CS` dominates `fL` (`fP3 = 39.8 Hz`) even though `CS = 10 µF` is `20×` larger than `CC2` and `1000×` larger than `CC1`!',
+        },
+      ],
+      finalDesign:
+        '`fP1 = 3.32 Hz`, `fP2 = 15.9 Hz`, `fP3 = 39.8 Hz` (dominant), `fZ = 7.96 Hz`, giving SCTC estimate `fL ≈ 59.0 Hz` (`43.0 Hz` RSS).',
+    },
+    {
+      id: 'dp-21-2',
+      level: 'Exam / Lab Design',
+      title: 'Size CC1, CC2, and CE for Target fL = 100 Hz in a CE BJT Amplifier',
+      scenario:
+        'Design the three external capacitors (`CC1, CC2, CE`) for a Common-Emitter BJT stage (`Rsig = 1 kΩ`, `RB = R1 ∥ R2 = 20 kΩ`, `rπ = 2.5 kΩ`, `β = 100`, `RC = 5 kΩ`, `RL = 5 kΩ`, `RE = 1 kΩ`, `ro ≈ ∞`) to ensure `fL ≤ 100 Hz`.',
+      specs: [
+        { label: 'Input Network (Rsig, RB, rπ)', value: '1 kΩ, 20 kΩ, 2.5 kΩ (β = 100)' },
+        { label: 'Output Network (RC, RL)', value: '5 kΩ / 5 kΩ' },
+        { label: 'Emitter Resistor RE', value: '1.0 kΩ' },
+        { label: 'Target Cutoff fL', value: '≤ 100 Hz (80 / 10 / 10 Hz split)' },
+      ],
+      deliverables: [
+        'Thévenin resistances `RTh1, RTh2, RTh3` for the three capacitors.',
+        'Minimum capacitor values `CC1, CC2, CE` using the `80% / 10% / 10%` pole budget.',
+        'Standard commercial capacitor selections.',
+      ],
+      hint: 'Allocate `fP3 = 80 Hz` to the dominant bypass capacitor `CE`, and `fP1 = fP2 = 10 Hz` to `CC1` and `CC2`. Use `re = rπ / (β + 1)`.',
+      steps: [
+        {
+          heading: '1. Size Input Capacitor CC1 (fP1 = 10 Hz)',
+          formula: 'Ri = RB ∥ rπ = 20 kΩ ∥ 2.5 kΩ = 2.22 kΩ  ⇒  RTh1 = 1 + 2.22 = 3.22 kΩ  ⇒  CC1 = 1 / (2π · 3.22 kΩ · 10 Hz) = 4.94 µF',
+          note: 'Select standard `CC1 = 10 µF` (gives `fP1 = 4.9 Hz`).',
+        },
+        {
+          heading: '2. Size Output Capacitor CC2 (fP2 = 10 Hz)',
+          formula: 'RTh2 = RC + RL = 5 kΩ + 5 kΩ = 10 kΩ   ⇒   CC2 = 1 / (2π · 10 kΩ · 10 Hz) = 1.59 µF',
+          note: 'Select standard `CC2 = 2.2 µF` (gives `fP2 = 7.2 Hz`).',
+        },
+        {
+          heading: '3. Size Emitter Bypass Capacitor CE (fP3 = 80 Hz)',
+          formula: "R'B = 1 kΩ ∥ 20 kΩ = 952 Ω  ⇒  Rup = 24.8 Ω + 952/101 = 34.2 Ω  ⇒  RTh3 = 1 kΩ ∥ 34.2 Ω = 33.1 Ω  ⇒  CE = 60.1 µF",
+          note: 'Because `RTh3 = 33.1 Ω` is tiny, `CE` must be large: select standard `CE = 68 µF` (`fP3 = 70.7 Hz`) or `100 µF` (`fP3 = 48.1 Hz`).',
+        },
+      ],
+      finalDesign:
+        'Select `CC1 = 10 µF`, `CC2 = 2.2 µF`, and `CE = 68 µF` (or `100 µF`), giving `fL(SCTC) = 4.9 + 7.2 + 70.7 = 82.8 Hz ≤ 100 Hz`.',
+    },
+  ],
+  '2.2': [
+    {
+      id: 'dp-22-1',
+      level: 'Standard Design',
+      title: 'Compute MOSFET High-Frequency Hybrid-π Capacitances, fT & Miller CM,in',
+      scenario:
+        'An n-channel MOSFET operating in saturation at `ID = 0.5 mA` (`Vov = 0.25 V`) has `W = 20 µm`, `L = 0.5 µm`, `Lov = 0.05 µm`, `Cox = 6 fF/µm²`, and drain-body capacitance `Cdb = 40 fF` (with `Csb` shorted). It is used in a CS stage with `Rsig = 5 kΩ` and effective load `R\'L = RD ∥ RL = 10 kΩ`. Find `Cgs`, `Cgd`, `gm`, `fT`, Miller input capacitance `CM,in`, and OCTC upper cutoff `fH`.',
+      specs: [
+        { label: 'Geometry (W, L, Lov)', value: '20 µm, 0.5 µm, 0.05 µm' },
+        { label: 'Oxide Cap & Cdb', value: 'Cox = 6 fF/µm², Cdb = 40 fF' },
+        { label: 'Bias (ID, Vov)', value: '0.5 mA, 0.25 V' },
+        { label: 'Circuit (Rsig, R\'L)', value: '5 kΩ / 10 kΩ' },
+      ],
+      deliverables: [
+        'Physical overlap & channel capacitances `Cgs` and `Cgd`.',
+        'Transconductance `gm` and transition frequency `fT`.',
+        'Miller input capacitance `CM,in` and OCTC upper `-3 dB` frequency `fH`.',
+      ],
+      hint: 'In saturation, `Cgs = (2/3)·W·L·Cox + W·Lov·Cox`, `Cgd = W·Lov·Cox`, and `gm = 2·ID / Vov`.',
+      steps: [
+        {
+          heading: '1. Physical Capacitances Cgs and Cgd',
+          formula: 'WL·Cox = (20)(0.5)(6) = 60 fF  ·  Cov = W·Lov·Cox = (20)(0.05)(6) = 6 fF  ⇒  Cgs = (2/3)(60) + 6 = 46 fF,  Cgd = 6 fF',
+          note: 'Notice that `Cgs` (`46 fF`) is nearly `8×` larger than overlap capacitance `Cgd` (`6 fF`).',
+        },
+        {
+          heading: '2. Transconductance gm and Transition Frequency fT',
+          formula: 'gm = 2·ID / Vov = 2(0.5 mA) / 0.25 V = 4.0 mA/V   ⇒   fT = gm / [2π·(Cgs + Cgd)] = 4 mA/V / [2π·52 fF] = 12.24 GHz',
+          note: 'Sub-micron CMOS achieves multi-GHz intrinsic `fT` due to femtofarad-scale gate capacitances.',
+        },
+        {
+          heading: '3. Miller Multiplication & OCTC Bandwidth fH',
+          formula: 'kv = gm·R\'L = 40  ⇒  CM,in = 6 fF·(1 + 40) = 246 fF  ⇒  Στi = 5 kΩ·(46 + 246 fF) + 10 kΩ·(6 + 40 fF) = 1.46 + 0.46 = 1.92 ns  ⇒  fH = 82.9 MHz',
+          note: 'Miller magnification turns tiny `6 fF` into `246 fF`—more than `5×` larger than `Cgs`!',
+        },
+      ],
+      finalDesign:
+        '`Cgs = 46 fF`, `Cgd = 6 fF`, `gm = 4.0 mA/V`, `fT = 12.24 GHz`, `CM,in = 246 fF`, and OCTC bandwidth `fH = 82.9 MHz`.',
+    },
+    {
+      id: 'dp-22-2',
+      level: 'Exam / Lab Design',
+      title: 'Extract BJT Hybrid-π (Cπ, Cµ, rx, fT, fβ) & Estimate fH via OCTC',
+      scenario:
+        'An NPN BJT biased at `IC = 2.0 mA` (`VT = 26 mV`, `β0 = 120`, `rx = 40 Ω`, `ro ≈ ∞`) has base transit time `τF = 20 ps`, emitter-base depletion `Cje = 1.5 pF`, and collector-base capacitance `Cµ = 0.8 pF`. If it is driven by `Rsig = 600 Ω` into `R\'L = RC ∥ RL = 2.6 kΩ`, determine `gm`, `rπ`, `Cπ`, `fT`, `fβ`, and OCTC cutoff `fH`.',
+      specs: [
+        { label: 'Bias & Beta (IC, β0, rx)', value: '2.0 mA, β0 = 120, rx = 40 Ω' },
+        { label: 'Transit & Depletion (τF, Cje, Cµ)', value: '20 ps, 1.5 pF, 0.8 pF' },
+        { label: 'Source & Load (Rsig, R\'L)', value: '600 Ω / 2.6 kΩ' },
+        { label: 'Thermal Voltage VT', value: '26 mV' },
+      ],
+      deliverables: [
+        'Small-signal `gm`, `rπ`, diffusion capacitance `Cde`, and total `Cπ`.',
+        'Transition frequency `fT` and beta cutoff `fβ`.',
+        'Open-circuit time constants `τπ`, `τµ`, and upper `-3 dB` frequency `fH`.',
+      ],
+      hint: 'Compute `gm = IC / VT`, then `Cde = τF·gm`. For OCTC, remember `R\'sig0 = (Rsig + rx) ∥ rπ`.',
+      steps: [
+        {
+          heading: '1. Find gm, rπ, Diffusion Cde, and Total Cπ',
+          formula: 'gm = 2 mA / 26 mV = 76.9 mA/V  ·  rπ = 120 / 76.9 m = 1.56 kΩ  ·  Cde = 20 ps × 76.9 mS = 1.54 pF  ⇒  Cπ = 1.54 + 1.50 = 3.04 pF',
+          note: 'At `IC = 2 mA`, base diffusion charge (`1.54 pF`) slightly exceeds junction depletion (`1.50 pF`).',
+        },
+        {
+          heading: '2. Transition Frequency fT and Beta Cutoff fβ',
+          formula: 'fT = 76.9 mA/V / [2π·(3.04 + 0.80) pF] = 3.19 GHz   |   fβ = 3.19 GHz / 120 = 26.6 MHz',
+          note: 'Short-circuit current gain `|β(jω)|` drops from `120` down to `1` at `3.19 GHz`.',
+        },
+        {
+          heading: '3. OCTC Time Constants & Upper Cutoff fH',
+          formula: 'Rin0 = (600 + 40) ∥ 1560 = 454 Ω  ·  gm·R\'L = 200  ⇒  Rµ0 = 454·(201) + 2600 = 93.85 kΩ  ⇒  Στ = 454(3.04p) + 93.85k(0.8p) = 1.38 + 75.08 = 76.46 ns  ⇒  fH = 2.08 MHz',
+          note: 'Even though `Cµ = 0.8 pF` is tiny, Miller factor `201×` makes `τµ` account for `98%` of total delay!',
+        },
+      ],
+      finalDesign:
+        '`gm = 76.9 mA/V`, `rπ = 1.56 kΩ`, `Cπ = 3.04 pF`, `fT = 3.19 GHz`, `fβ = 26.6 MHz`, and OCTC upper cutoff `fH = 2.08 MHz`.',
+    },
+  ],
+  '2.3': [
+    {
+      id: 'dp-23-1',
+      level: 'Standard Design',
+      title: 'Compare Miller vs OCTC Upper Cutoff fH of a Common-Emitter Amplifier',
+      scenario:
+        'A CE BJT amplifier has `Rsig = 1.0 kΩ`, `RB = R1 ∥ R2 = 10 kΩ`, `rx = 50 Ω`, `gm = 40 mA/V`, `rπ = 2.5 kΩ` (`β0 = 100`), `Cπ = 10 pF`, `Cµ = 1.5 pF`, and effective load `R\'L = RC ∥ RL = 2.5 kΩ` (`ro ≈ ∞`). Calculate midband gain `AM`, dominant Miller cutoff `fH(Miller)`, exact quadratic poles `fP1, fP2`, RHP zero `fZ`, and OCTC bandwidth `fH(OCTC)`.',
+      specs: [
+        { label: 'Input Network (Rsig, RB, rx)', value: '1.0 kΩ, 10 kΩ, 50 Ω' },
+        { label: 'BJT Midband (gm, rπ, β0)', value: '40 mA/V, 2.5 kΩ, 100' },
+        { label: 'Internal Caps (Cπ, Cµ)', value: '10 pF, 1.5 pF' },
+        { label: 'Effective Load R\'L', value: '2.5 kΩ' },
+      ],
+      deliverables: [
+        'Input Thévenin resistance `Rin0` and midband voltage gain `AM` (V/V and dB).',
+        'Miller input capacitance `CM,in` and single-pole `fH(Miller)`.',
+        'OCTC `fH(OCTC)`, second pole `fP2`, and RHP zero `fZ`.',
+      ],
+      hint: 'First collapse `Rsig ∥ RB` and add `rx` to get `R\'sig`, then compute `Rin0 = R\'sig ∥ rπ`. For OCTC, remember `Rµ0 = Rin0·(1 + gm·R\'L) + R\'L`.',
+      steps: [
+        {
+          heading: '1. Midband Input Resistance Rin0 & Overall Gain AM',
+          formula: "R'sig = (1 kΩ ∥ 10 kΩ) + 50 Ω = 909 + 50 = 959 Ω  ·  Rin0 = 959 ∥ 2500 = 693 Ω  ⇒  AM = −(0.909)·(2500/3459)·(40 mA/V·2.5 kΩ) = −65.7 V/V (36.4 dB)",
+          note: 'The stage gain from internal base `B\'` to collector `C` is `gm·R\'L = 100`.',
+        },
+        {
+          heading: '2. Miller Approximation fH(Miller)',
+          formula: 'CM,in = 1.5 pF·(1 + 100) = 151.5 pF  ⇒  Cin = 10 + 151.5 = 161.5 pF  ⇒  fH(Miller) = 1 / (2π · 693 Ω · 161.5 pF) = 1.42 MHz',
+          note: 'Miller magnification raises `1.5 pF` to `151.5 pF`, setting the single-pole corner at `1.42 MHz`.',
+        },
+        {
+          heading: '3. OCTC Cutoff fH(OCTC), Second Pole fP2 & Zero fZ',
+          formula: 'b1 = 693(161.5 p) + 2500(1.5 p) = 111.9 + 3.75 = 115.7 ns  ⇒  fH(OCTC) = 1.38 MHz  |  fP2 ≈ b1/(2π·b2) = 708 MHz,  fZ = 4.24 GHz',
+          note: 'Because `fP2 = 708 MHz ≫ fP1`, pole splitting is extreme and `fH(OCTC) = 1.38 MHz` matches the exact `-3 dB` bandwidth (`1.38 MHz`).',
+        },
+      ],
+      finalDesign:
+        '`AM = −65.7 V/V` (`36.4 dB`), `Rin0 = 693 Ω`, `CM,in = 151.5 pF`, `fH(Miller) = 1.42 MHz`, `fH(OCTC) = 1.38 MHz`, `fP2 = 708 MHz`, `fZ = 4.24 GHz`.',
+    },
+    {
+      id: 'dp-23-2',
+      level: 'Exam / Lab Design',
+      title: 'Redesign CE Bias & Source Resistance to Achieve fH ≥ 10 MHz',
+      scenario:
+        'A CE amplifier (`Cπ = 4 pF`, `Cµ = 1 pF`, `rx = 20 Ω`, `β0 = 100`, `R\'L = 2 kΩ`) driven by `Rsig = 1 kΩ` and biased with `IC = 1 mA` (`gm = 38.5 mA/V`, `rπ = 2.6 kΩ`, `RB ≫ Rsig`) currently has `fH ≈ 2.68 MHz`. Determine the maximum allowed source resistance `Rsig(max)` (keeping `IC = 1 mA`, `R\'L = 2 kΩ`) or minimum reduction in `R\'L` needed to reach `fH = 10 MHz`.',
+      specs: [
+        { label: 'BJT Parameters (gm, rπ, rx)', value: '38.5 mA/V, 2.6 kΩ, 20 Ω' },
+        { label: 'Internal Caps (Cπ, Cµ)', value: '4 pF, 1 pF' },
+        { label: 'Original Rsig / R\'L', value: '1.0 kΩ / 2.0 kΩ (fH = 2.68 MHz)' },
+        { label: 'Target Bandwidth fH', value: '≥ 10 MHz' },
+      ],
+      deliverables: [
+        'Total permissible OCTC time constant `b1(max)` for `fH = 10 MHz`.',
+        'Required input resistance `Rin0(max)` and maximum source resistance `Rsig(max)` (Option A).',
+        'Alternative required `R\'L` if `Rsig` stays `1 kΩ` (Option B), and resulting gain trade-off.',
+      ],
+      hint: 'Set `b1(max) = 1 / (2π · 10 MHz) = 15.92 ns`, then solve `b1 = Rin0·[Cπ + Cµ(1 + gm·R\'L)] + R\'L·Cµ` for `Rin0` (Option A) or `R\'L` (Option B).',
+      steps: [
+        {
+          heading: '1. Compute Target OCTC Sum b1(max)',
+          formula: 'b1(max) = 1 / (2π · 10 MHz) = 15.92 ns   (vs. baseline b1 = 59.4 ns)',
+          note: 'Bandwidth must widen by `3.73×`, so total OCTC delay `b1` must drop from `59.4 ns` to `15.92 ns`.',
+        },
+        {
+          heading: '2. Option A: Solve for Maximum Source Resistance Rsig(max)',
+          formula: 'Cin = 4 + 1·(1 + 77) = 82 pF  ·  15.92 ns = Rin0(82 pF) + 2 ns  ⇒  Rin0 ≤ 169.8 Ω  ⇒  R\'sig ≤ 181.7 Ω  ⇒  Rsig(max) = 161.7 Ω',
+          note: 'Preceding the CE stage with an Emitter Follower (CC buffer, `Ro ≈ 50–100 Ω`) easily lowers effective `Rsig` below `162 Ω` without sacrificing stage gain!',
+        },
+        {
+          heading: '3. Option B: Solve for Reduced Load R\'L (Gain-Bandwidth Tradeoff)',
+          formula: 'Rin0 = 729 Ω  ⇒  15.92 ns = 729·[4p + 1p(1 + 38.5m·R\'L)] + R\'L·(1p)  ⇒  29.07p·R\'L + 2.92 ns = 15.92 ns  ⇒  R\'L ≤ 447 Ω',
+          note: 'Cutting `R\'L` from `2 kΩ` to `447 Ω` achieves `10 MHz`, but drops stage gain `|AM|` from `55.3` down to `12.4` (constant GBW tradeoff).',
+        },
+      ],
+      finalDesign:
+        'To reach `fH = 10 MHz`: either buffer the input so `Rsig ≤ 161.7 Ω` (preserving full gain), or lower `R\'L` from `2 kΩ` to `447 Ω` (`−13 dB` gain loss).',
+    },
+  ],
+  '2.4': [
+    {
+      id: 'dp-24-1',
+      level: 'Standard Design',
+      title: 'Compute Midband Gain & OCTC Upper Cutoff fH of an Emitter Follower (CC)',
+      scenario:
+        'An Emitter Follower BJT buffer biased at `IC = 2.0 mA` (`VT = 26 mV`, `β0 = 100`, `rx = 30 Ω`, `ro ≈ ∞`) has `Cπ = 8.0 pF`, `Cµ = 1.5 pF`, source resistance `Rsig = 1.0 kΩ`, bias `RB = R1 ∥ R2 = 15 kΩ`, and effective emitter load `R\'L = RE ∥ RL = 1.0 kΩ`. Find midband gain `AM`, OCTC resistances `Rµ0` and `Rπ0`, upper `-3 dB` frequency `fH(OCTC)`, and LHP zero `fZ`.',
+      specs: [
+        { label: 'Source & Bias (Rsig, RB, rx)', value: '1.0 kΩ, 15 kΩ, 30 Ω' },
+        { label: 'BJT Bias (IC, β0)', value: '2.0 mA (gm = 76.9 mA/V, rπ = 1.30 kΩ), 100' },
+        { label: 'Internal Caps (Cπ, Cµ)', value: '8.0 pF, 1.5 pF' },
+        { label: 'Emitter Load R\'L', value: '1.0 kΩ' },
+      ],
+      deliverables: [
+        'Input resistance `Rib` and overall midband follower gain `AM`.',
+        'OCTC resistances `Rµ0` and `Rπ0`, and time constants `τµ0, τπ0`.',
+        'Upper cutoff frequency `fH(OCTC)` and left-half-plane zero `fZ`.',
+      ],
+      hint: 'Use `Rµ0 = R\'sig ∥ [rπ + (β0 + 1)·R\'L]` and `Rπ0 = [rπ · (R\'sig + R\'L)] / [rπ + R\'sig + (β0 + 1)·R\'L]`.',
+      steps: [
+        {
+          heading: '1. Input Resistance Rib & Midband Gain AM',
+          formula: "R'sig = (1 kΩ ∥ 15 kΩ) + 30 = 967.5 Ω  ·  Rib = 1.3 kΩ + 101(1 kΩ) = 102.3 kΩ  ⇒  AM = (15/16) · (101k / 103.27k) = +0.917 V/V",
+          note: 'Notice high input resistance (`Rib = 102.3 kΩ`) prevents significant loading loss from `Rsig = 1 kΩ`.',
+        },
+        {
+          heading: '2. OCTC Resistances Rµ0 and Rπ0',
+          formula: 'Rµ0 = 967.5 ∥ 102.3 kΩ = 958.4 Ω  ⇒  τµ0 = 958.4(1.5 pF) = 1.44 ns   |   Rπ0 = [1.3 kΩ·(1967.5)] / 103.27 kΩ = 24.77 Ω  ⇒  τπ0 = 24.77(8.0 pF) = 0.20 ns',
+          note: '`Cπ` sees only `24.8 Ω` due to emitter bootstrapping, so `τπ0` is just `0.20 ns`!',
+        },
+        {
+          heading: '3. Upper Cutoff fH(OCTC) & LHP Zero fZ',
+          formula: 'Στ = 1.44 + 0.20 = 1.64 ns  ⇒  fH(OCTC) = 1 / (2π · 1.64 ns) = 97.1 MHz   |   fZ = 1 / (2π · 12.87 Ω · 8.0 pF) = 1.55 GHz',
+          note: 'An identical BJT in CE configuration with `R\'L = 1 kΩ` would have `fH ≈ 1.4 MHz`—nearly `70×` slower!',
+        },
+      ],
+      finalDesign:
+        '`AM = +0.917 V/V`, `Rµ0 = 958 Ω`, `Rπ0 = 24.8 Ω`, `fH(OCTC) = 97.1 MHz` (dominated by `Cµ`), and LHP zero `fZ = 1.55 GHz`.',
+    },
+    {
+      id: 'dp-24-2',
+      level: 'Exam / Lab Design',
+      title: 'Determine Maximum Source Resistance Rsig for a 50 MHz Emitter Follower',
+      scenario:
+        'A wideband instrumentation buffer uses an Emitter Follower (`IC = 1 mA`, `gm = 38.5 mA/V`, `β0 = 120`, `rπ = 3.12 kΩ`, `rx = 20 Ω`, `Cπ = 4 pF`, `Cµ = 1.2 pF`, `RB ≫ Rsig`) driving a `R\'L = 500 Ω` coaxial termination. Find the maximum permissible `Rsig` so that the upper `-3 dB` cutoff meets `fH ≥ 50 MHz`.',
+      specs: [
+        { label: 'BJT Midband (gm, rπ, β0, rx)', value: '38.5 mA/V, 3.12 kΩ, 120, 20 Ω' },
+        { label: 'Internal Caps (Cπ, Cµ)', value: '4.0 pF, 1.2 pF' },
+        { label: 'Coaxial Load R\'L', value: '500 Ω' },
+        { label: 'Target Bandwidth fH', value: '≥ 50 MHz (Στ ≤ 3.18 ns)' },
+      ],
+      deliverables: [
+        'Total allowed OCTC delay `Στ(max)` and base input resistance `Rib`.',
+        'Expression for `Στ` as a function of `R\'sig = Rsig + rx`.',
+        'Maximum allowed source resistance `Rsig(max)`.',
+      ],
+      hint: 'Write `Rµ0 ≈ R\'sig` (or exact `R\'sig ∥ Rib`) and `Rπ0 ≈ (R\'sig + R\'L) / (1 + gm·R\'L)` and solve `Rµ0·Cµ + Rπ0·Cπ ≤ 3.183 ns`.',
+      steps: [
+        {
+          heading: '1. Allowed Time-Constant Budget Στ(max)',
+          formula: 'Στ(max) = 1 / (2π · 50 MHz) = 3.183 ns   |   Rib = 3.12 kΩ + 121(500 Ω) = 63.62 kΩ',
+          note: 'Because `Rib = 63.6 kΩ ≫ R\'sig`, `Rµ0 ≈ R\'sig` is an excellent starting approximation.',
+        },
+        {
+          heading: '2. Express Στ in Terms of R\'sig',
+          formula: "Rπ0 ≈ [R'sig + 500] / (1 + 19.25) = 0.0494·R'sig + 24.7 Ω  ⇒  Στ ≈ R'sig·(1.2 pF + 0.0494·4 pF) + 24.7(4 pF) = 1.398p·R'sig + 0.099 ns",
+          note: 'Notice that `Cπ` contributes an effective input cap of only `0.20 pF` plus `0.10 ns` offset!',
+        },
+        {
+          heading: '3. Solve for Maximum Rsig(max)',
+          formula: "1.398 pF · R'sig ≤ 3.084 ns  ⇒  R'sig(max) = 2.206 kΩ  (exact with Rib parallel: 2.28 kΩ)  ⇒  Rsig(max) = 2.26 kΩ",
+          note: 'Even driven from a `2.2 kΩ` source, the Emitter Follower easily achieves `50 MHz` bandwidth.',
+        },
+      ],
+      finalDesign:
+        '`Στ(max) = 3.18 ns`, `Rib = 63.6 kΩ`, yielding maximum source resistance `Rsig(max) ≈ 2.26 kΩ` to maintain `fH ≥ 50 MHz`.',
+    },
+  ],
+  '2.5': [
+    {
+      id: 'dp-25-1',
+      level: 'Standard Design',
+      title: 'Compute Miller vs OCTC vs Exact Poles of a CS MOSFET Amplifier',
+      scenario:
+        'A Common-Source MOSFET amplifier (`gm = 4.0 mA/V`, `ro ≈ ∞`) with `Rsig = 10 kΩ`, `RG = 4.7 MΩ`, `RD = 10 kΩ`, and `RL = 10 kΩ` has internal capacitances `Cgs = 2.0 pF`, `Cgd = 0.5 pF`, and `Cdb = 1.0 pF`. Find midband gain `AM`, Miller cutoff `fH(Miller)`, all three OCTC terms (`τgs0, τgd0, τdb0`), `fH(OCTC)`, second pole `fP2`, and RHP zero `fZ`.',
+      specs: [
+        { label: 'Input Network (Rsig, RG)', value: '10 kΩ / 4.7 MΩ' },
+        { label: 'Drain & Load (RD, RL, gm)', value: '10 kΩ, 10 kΩ, gm = 4.0 mA/V' },
+        { label: 'MOSFET Caps (Cgs, Cgd, Cdb)', value: '2.0 pF, 0.5 pF, 1.0 pF' },
+        { label: 'Midband Output Resistance ro', value: '∞ (idealized)' },
+      ],
+      deliverables: [
+        'Effective resistance `R\'sig`, effective load `R\'L`, and midband gain `AM`.',
+        'Miller input capacitance `CM,in` and single-pole `fH(Miller)`.',
+        'OCTC delay sum `b1`, `fH(OCTC)`, second pole `fP2`, and RHP zero `fZ`.',
+      ],
+      hint: 'Compute `R\'L = RD ∥ RL = 5 kΩ` and `R\'sig = Rsig ∥ RG ≈ 10 kΩ`. Remember `Cdb` contributes `R\'L·Cdb` in OCTC!',
+      steps: [
+        {
+          heading: '1. Midband Parameters & Gain AM',
+          formula: "R'sig = 10 kΩ ∥ 4.7 MΩ = 9.98 kΩ  ·  R'L = 10 kΩ ∥ 10 kΩ = 5.0 kΩ  ⇒  AM = −(0.998)·(4 mA/V · 5 kΩ) = −19.96 V/V (26.0 dB)",
+          note: 'Because `RG = 4.7 MΩ ≫ Rsig`, `99.8%` of `vs` reaches the gate.',
+        },
+        {
+          heading: '2. Miller Input Capacitance CM,in & fH(Miller)',
+          formula: 'CM,in = 0.5 pF·(1 + 20) = 10.5 pF  ⇒  Cin = 2.0 + 10.5 = 12.5 pF  ⇒  fH(Miller) = 1 / (2π · 9.98 kΩ · 12.5 pF) = 1.28 MHz',
+          note: 'Miller magnification turns `0.5 pF` into `10.5 pF`, over `5×` larger than `Cgs`.',
+        },
+        {
+          heading: '3. Exact OCTC Delays, fH(OCTC), fP2 & fZ',
+          formula: 'τgs0 = 19.96 ns  ·  τgd0 = [9.98k·(21) + 5k]·0.5p = 107.3 ns  ·  τdb0 = 5.0 ns  ⇒  b1 = 132.3 ns  ⇒  fH(OCTC) = 1.20 MHz,  fP2 = 41.7 MHz,  fZ = 1.27 GHz',
+          note: 'Notice that `τgd0` (`107.3 ns`) accounts for `81%` of total delay `b1`, so `fH(OCTC) = 1.20 MHz` closely matches `fH(Miller) = 1.28 MHz`.',
+        },
+      ],
+      finalDesign:
+        '`AM = −19.96 V/V` (`26.0 dB`), `CM,in = 10.5 pF`, `fH(Miller) = 1.28 MHz`, `b1 = 132.3 ns`, `fH(OCTC) = 1.20 MHz`, `fP2 = 41.7 MHz`, `fZ = 1.27 GHz`.',
+    },
+    {
+      id: 'dp-25-2',
+      level: 'Exam / Lab Design',
+      title: 'When Output Drain Capacitance Cdb Limits CS Bandwidth (Low-Rsig Case)',
+      scenario:
+        'A wideband CS MOSFET video stage (`gm = 10 mA/V`, `Cgs = 1.5 pF`, `Cgd = 0.25 pF`, `Cdb = 1.5 pF`, `CL(load) = 2.0 pF`) is driven by a `50 Ω` coaxial cable (`Rsig = 50 Ω`, `RG = 1 MΩ`) into `R\'L = 2.0 kΩ`. Compare `fH(Miller)` against `fH(OCTC)` and explain why Miller alone fails badly here.',
+      specs: [
+        { label: 'Low Source Rsig / RG', value: '50 Ω / 1.0 MΩ' },
+        { label: 'MOSFET (gm, Cgs, Cgd)', value: '10 mA/V, 1.5 pF, 0.25 pF' },
+        { label: 'Output Caps (Cdb + CL)', value: '1.5 pF + 2.0 pF = 3.5 pF total' },
+        { label: 'Effective Load R\'L', value: '2.0 kΩ (|AM| = 20 V/V)' },
+      ],
+      deliverables: [
+        'Naive `fH(Miller)` prediction ignoring output capacitance.',
+        'Input vs output OCTC time constants (`τgs0, τgd0, τout0`).',
+        'Accurate OCTC cutoff `fH(OCTC)` and percentage error of the Miller approximation.',
+      ],
+      hint: 'Combine `Cdb + CL = 3.5 pF` at the drain node (`τout0 = R\'L · (Cgd + Cdb + CL)`). Watch how tiny `Rsig = 50 Ω` shrinks the input time constant!',
+      steps: [
+        {
+          heading: '1. Naive Miller Prediction fH(Miller)',
+          formula: 'CM,in = 0.25 pF·(1 + 20) = 5.25 pF  ⇒  Cin = 1.5 + 5.25 = 6.75 pF  ⇒  fH(Miller) = 1 / (2π · 50 Ω · 6.75 pF) = 471.6 MHz',
+          note: 'Miller assumes the input pole at `50 Ω × 6.75 pF = 0.34 ns` sets the bandwidth—way too optimistic!',
+        },
+        {
+          heading: '2. Evaluate All OCTC Time Constants',
+          formula: 'τin = 50 Ω · 6.75 pF = 0.338 ns   |   τout = R\'L · (Cgd + Cdb + CL) = 2 kΩ · (0.25 + 3.5 pF) = 7.50 ns',
+          note: 'Notice the output drain pole (`7.50 ns`) is `22×` slower than the input Miller pole (`0.34 ns`)!',
+        },
+        {
+          heading: '3. Accurate OCTC Bandwidth fH(OCTC)',
+          formula: 'b1 = 0.338 + 7.50 = 7.838 ns   ⇒   fH(OCTC) = 1 / (2π · 7.838 ns) = 20.3 MHz',
+          note: 'Because `Rsig = 50 Ω` is small, `fH` is set by `R\'L` and `Cdb + CL` at `20.3 MHz`—`23×` lower than naive Miller!',
+        },
+      ],
+      finalDesign:
+        '`fH(Miller) = 471.6 MHz` fails severely because low `Rsig = 50 Ω` shifts the dominant pole to the drain (`τout = 7.50 ns`), giving true bandwidth `fH ≈ 20.3 MHz`.',
+    },
+  ],
+  '2.6': [
+    {
+      id: 'dp-26-1',
+      level: 'Standard Design',
+      title: 'Analyze High-Frequency Bandwidth of a MOSFET Source Follower (CD)',
+      scenario:
+        'A Common-Drain (Source Follower) MOSFET buffer (`gm = 5.0 mA/V`, `ro ≈ ∞`) is driven by `Rsig = 10 kΩ` (`RG = 2.0 MΩ`) and feeds `R\'L = RS ∥ RL = 2.0 kΩ`. Internal and load capacitances are `Cgd = 0.5 pF`, `Cgs = 2.0 pF`, and `Cs = Csb + CL = 1.5 pF`. Determine midband gain `AM`, output resistance `Ro`, OCTC resistances `Rgd0, Rgs0, Rs0`, upper `-3 dB` cutoff `fH(OCTC)`, and LHP zero `fZ`.',
+      specs: [
+        { label: 'Input Network (Rsig, RG)', value: '10 kΩ / 2.0 MΩ' },
+        { label: 'MOSFET & Load (gm, R\'L)', value: '5.0 mA/V, 2.0 kΩ' },
+        { label: 'Capacitances (Cgd, Cgs, Cs)', value: '0.5 pF, 2.0 pF, 1.5 pF' },
+        { label: 'Output Resistance ro', value: '∞ (idealized)' },
+      ],
+      deliverables: [
+        'Midband voltage gain `AM` and output resistance `Ro`.',
+        'All three OCTC resistances (`Rgd0, Rgs0, Rs0`) and time constants (`τgd0, τgs0, τs0`).',
+        'Estimated bandwidth `fH(OCTC)` and LHP zero `fZ`.',
+      ],
+      hint: 'Use `Rgd0 = R\'sig`, `Rgs0 = (R\'sig + R\'L) / (1 + gm·R\'L)`, and `Rs0 = R\'L / (1 + gm·R\'L)`. Note `gm·R\'L = 10`.',
+      steps: [
+        {
+          heading: '1. Midband Gain AM & Output Resistance Ro',
+          formula: "R'sig = 10 kΩ ∥ 2 MΩ = 9.95 kΩ  ·  AM = (2000/2010)·[10 / (1 + 10)] = +0.905 V/V  |  Ro = 1 / gm = 200 Ω",
+          note: 'With `gm·R\'L = 10`, the source follower delivers `+90.5%` of the input signal with `Ro = 200 Ω`.',
+        },
+        {
+          heading: '2. Evaluate All Three OCTC Delays',
+          formula: 'Rgd0 = 9.95 kΩ ⇒ τgd0 = 4.98 ns  |  Rgs0 = (9.95k + 2k)/11 = 1.086 kΩ ⇒ τgs0 = 2.17 ns  |  Rs0 = 2k/11 = 181.8 Ω ⇒ τs0 = 0.27 ns',
+          note: 'Bootstrapping shrinks `Rgs0` by `11×`, and `1/gm ∥ R\'L = 181.8 Ω` keeps `τs0` negligible (`0.27 ns`)!',
+        },
+        {
+          heading: '3. OCTC Cutoff Frequency fH(OCTC) & LHP Zero fZ',
+          formula: 'b1 = 4.98 + 2.17 + 0.27 = 7.42 ns  ⇒  fH(OCTC) = 1 / (2π · 7.42 ns) = 21.4 MHz   |   fZ = gm / (2π·Cgs) = 398 MHz',
+          note: 'Notice that an identical MOSFET in CS configuration (`Rsig = 10 kΩ`) would have `fH ≈ 2.0 MHz`—more than `10×` slower!',
+        },
+      ],
+      finalDesign:
+        '`AM = +0.905 V/V`, `Ro = 200 Ω`, `b1 = 7.42 ns`, `fH(OCTC) = 21.4 MHz` (vs `2.0 MHz` in CS), and LHP zero `fZ = 398 MHz`.',
+    },
+    {
+      id: 'dp-26-2',
+      level: 'Exam / Lab Design',
+      title: 'Size Source Follower Bias Current ID to Drive a 10 pF Capacitive Load at 100 MHz',
+      scenario:
+        'An on-chip Source Follower (`Rsig = 500 Ω`, `RG = ∞`, `Cgd = 0.2 pF`, `Cgs = 1.0 pF`, `R\'L = 2.0 kΩ`) must drive a total source capacitance `Cs = Csb + CL = 10 pF` with `-3 dB` bandwidth `fH ≥ 100 MHz`. Find the minimum transconductance `gm` required, and the minimum bias current `ID` assuming overdrive `Vov = 0.25 V`.',
+      specs: [
+        { label: 'Driver Rsig / Load R\'L', value: '500 Ω / 2.0 kΩ' },
+        { label: 'Device Caps (Cgd, Cgs)', value: '0.2 pF, 1.0 pF' },
+        { label: 'Capacitive Load Cs = Csb+CL', value: '10 pF' },
+        { label: 'Target Bandwidth & Vov', value: 'fH ≥ 100 MHz, Vov = 0.25 V' },
+      ],
+      deliverables: [
+        'Total permissible OCTC time constant `b1(max)`.',
+        'Minimum required transconductance `gm(min)` to keep `τgs0 + τs0` within budget.',
+        'Minimum drain bias current `ID(min) = gm·Vov / 2`.',
+      ],
+      hint: 'Set `b1(max) = 1 / (2π · 100 MHz) = 1.592 ns`. Subtract fixed `τgd0 = Rsig·Cgd = 0.10 ns`, then solve `[(Rsig + R\'L)·Cgs + R\'L·Cs] / (1 + gm·R\'L) ≤ 1.492 ns`.',
+      steps: [
+        {
+          heading: '1. Total Time-Constant Budget & Fixed Gate-Drain Delay',
+          formula: 'b1(max) = 1 / (2π · 100 MHz) = 1.592 ns   |   τgd0 = 500 Ω · 0.2 pF = 0.100 ns   ⇒   τgs0 + τs0 ≤ 1.492 ns',
+          note: 'Because `Cgd` sees only `500 Ω`, it consumes just `0.10 ns` of the `1.59 ns` budget.',
+        },
+        {
+          heading: '2. Solve for Minimum Transconductance gm(min)',
+          formula: 'Numerator = (2500)(1.0 pF) + (2000)(10 pF) = 22.5 ns  ⇒  1 + gm·R\'L ≥ 22.5 / 1.492 = 15.08  ⇒  gm ≥ 14.08 / 2 kΩ = 7.04 mA/V',
+          note: 'Notice `gm ≥ 7.04 mA/V` gives `1/gm ≤ 142 Ω`, fast enough to charge `10 pF` at `100 MHz`!',
+        },
+        {
+          heading: '3. Calculate Minimum Drain Current ID(min)',
+          formula: 'ID(min) = gm · Vov / 2 = (7.04 mA/V) · (0.25 V) / 2 = 0.88 mA   (choose ID = 1.0 mA for margin)',
+          note: 'At `ID = 1.0 mA` (`gm = 8 mA/V`), `b1 = 0.10 + 22.5/17 = 1.42 ns`, yielding `fH = 112 MHz ≥ 100 MHz`.',
+        },
+      ],
+      finalDesign:
+        'Minimum `gm = 7.04 mA/V` (`ID ≥ 0.88 mA` at `Vov = 0.25 V`). Choosing `ID = 1.0 mA` achieves `fH = 112 MHz` across `10 pF`.',
+    },
+  ],
+  '2.7': [
+    {
+      id: 'dp-27-1',
+      level: 'Standard Design',
+      title: 'Extract Hybrid-π Capacitances, fβ, and fT from BJT Measurement Data',
+      scenario:
+        'An NPN silicon BJT biased at `IC = 2.6 mA` (`VT = 26 mV`) has low-frequency current gain `β0 = 150`, collector-base capacitance `Cµ = 0.5 pF`, and forward base transit time `τF = 20 ps` with emitter-base depletion capacitance `Cje = 1.5 pF`. Find `gm`, `rπ`, `Cπ`, `fT`, `fβ`, and the magnitude of short-circuit current gain `|hfe|` at `f = 200 MHz`.',
+      specs: [
+        { label: 'Bias Current IC & β0', value: '2.6 mA, β0 = 150' },
+        { label: 'Transit Time τF & Cje', value: '20 ps, 1.5 pF' },
+        { label: 'Collector-Base Cap Cµ', value: '0.5 pF' },
+        { label: 'Test Frequency f', value: '200 MHz' },
+      ],
+      deliverables: [
+        'Small-signal parameters `gm`, `rπ`, and total `Cπ = τF·gm + Cje`.',
+        'Transition frequency `fT` and beta-cutoff frequency `fβ`.',
+        'Short-circuit current gain `|hfe|` at `200 MHz` (both linear and dB).',
+      ],
+      hint: 'Compute `gm = IC / VT = 100 mA/V`, then `Cπ = (20 ps)(0.1 A/V) + 1.5 pF`. Use `fT = gm / [2π(Cπ + Cµ)]` and `fβ = fT / β0`.',
+      steps: [
+        {
+          heading: '1. Find gm, rπ, and Diffusion + Junction Capacitance Cπ',
+          formula: 'gm = 2.6 mA / 26 mV = 100 mA/V  |  rπ = β0 / gm = 1.5 kΩ  |  Cπ = (20 ps)(0.1) + 1.5 pF = 3.5 pF',
+          note: 'Notice diffusion capacitance `Cde = τF·gm = 2.0 pF` exceeds `Cje = 1.5 pF` at `2.6 mA`.',
+        },
+        {
+          heading: '2. Compute Transition Frequency fT and Beta Cutoff fβ',
+          formula: 'fT = 100 mA/V / [2π · (3.5 + 0.5 pF)] = 3.98 GHz   |   fβ = fT / β0 = 3.98 GHz / 150 = 26.5 MHz',
+          note: 'Above `26.5 MHz`, short-circuit current gain drops at `−20 dB/dec` until crossing `0 dB` at `3.98 GHz`.',
+        },
+        {
+          heading: '3. Evaluate |hfe| at f = 200 MHz',
+          formula: '|hfe(j200 MHz)| = 150 / √[1 + (200 / 26.5)²] = 19.75 V/V (25.9 dB) ≈ fT / f = 3.98 G / 0.2 G = 19.9',
+          note: 'In the `−20 dB/dec` rolloff region (`f ≫ fβ`), the fast estimate `|hfe| ≈ fT / f` is accurate within `1%`!',
+        },
+      ],
+      finalDesign:
+        '`gm = 100 mA/V`, `rπ = 1.5 kΩ`, `Cπ = 3.5 pF`, `fT = 3.98 GHz`, `fβ = 26.5 MHz`, and `|hfe(200 MHz)| = 19.75` (`25.9 dB`).',
+    },
+    {
+      id: 'dp-27-2',
+      level: 'Exam / Lab Design',
+      title: 'Apply Gain-Bandwidth Product (GBW) to Size a Single-Stage MOSFET Video Amplifier',
+      scenario:
+        'An NMOS transistor (`gm = 8.0 mA/V`, `Cgs = 2.0 pF`, `Cgd = 0.25 pF`, `Cdb = 0.75 pF`) is used in a Common-Source stage driven by a `Rsig = 1.0 kΩ` source (`RG = ∞`) and feeding a `CL = 1.0 pF` capacitive load. Find the device `fT`, compute the maximum load resistance `R\'L` that still meets `fH ≥ 25 MHz`, and verify the resulting midband gain `|AM|` and `GBW`.',
+      specs: [
+        { label: 'MOSFET gm / fT Caps', value: '8.0 mA/V, Cgs = 2.0 pF, Cgd = 0.25 pF' },
+        { label: 'Output Caps (Cdb + CL)', value: '0.75 pF + 1.0 pF = 1.75 pF' },
+        { label: 'Source Resistance Rsig', value: '1.0 kΩ' },
+        { label: 'Bandwidth Spec', value: 'fH ≥ 25 MHz' },
+      ],
+      deliverables: [
+        'Intrinsic MOSFET transition frequency `fT`.',
+        'Maximum effective drain load `R\'L(max)` using the OCTC expression `b1(max) = 1/(2π·25 MHz)`.',
+        'Midband voltage gain `|AM|` and stage `GBW = |AM|·fH`.',
+      ],
+      hint: 'Write `b1 = Rsig·Cgs + [Rsig·(1 + gm·R\'L) + R\'L]·Cgd + R\'L·(Cdb + CL) ≤ 6.366 ns` and solve linearly for `R\'L`.',
+      steps: [
+        {
+          heading: '1. Intrinsic MOSFET Transition Frequency fT',
+          formula: 'fT = gm / [2π · (Cgs + Cgd)] = 8.0 mA/V / [2π · 2.25 pF] = 566 MHz',
+          note: 'Device `fT = 566 MHz` sets an upper physical speed limit far above the `25 MHz` stage target.',
+        },
+        {
+          heading: '2. Solve OCTC Budget b1(max) = 6.366 ns for R\'L(max)',
+          formula: '6.366 ns = (1k)(2p) + (1k)(0.25p) + R\'L · [1k·8m·0.25p + 0.25p + 1.75p] = 2.25 ns + R\'L · (4.0 pF/Ω·kΩ)  ⇒  R\'L(max) = 4.116 ns / 4.0 pF = 1.03 kΩ',
+          note: 'Notice that Miller capacitance (`Rsig·gm·Cgd = 2.0 pF`) contributes half of the `R\'L` sensitivity (`4.0 pF` total)!',
+        },
+        {
+          heading: '3. Verify Midband Gain |AM| & Stage GBW',
+          formula: 'Choose R\'L = 1.0 kΩ  ⇒  |AM| = gm·R\'L = 8.0 V/V (18.1 dB)   |   b1 = 6.25 ns ⇒ fH = 25.5 MHz   |   GBW = 8.0 × 25.5 MHz = 204 MHz',
+          note: 'Stage `GBW = 204 MHz` is less than `fT = 566 MHz` because `Rsig = 1 kΩ` and `Cdb + CL` share the bandwidth budget.',
+        },
+      ],
+      finalDesign:
+        'MOSFET `fT = 566 MHz`; setting `R\'L = 1.0 kΩ` (`≤ 1.03 kΩ`) yields `|AM| = 8.0 V/V`, `fH = 25.5 MHz` (`≥ 25 MHz`), and `GBW = 204 MHz`.',
+    },
+  ],
 };
 
 const BjtDcTheveninCircuitSvg: React.FC = () => {
@@ -1774,7 +2320,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
           type="button"
           onClick={() =>
             onAskTutor(
-              `Give me a realistic undergraduate engineering design problem with step-by-step calculations for Unit 1 Topic ${topicId}: ${topicTitle}.`
+              `Give me a realistic undergraduate engineering design problem with step-by-step calculations for Topic ${topicId}: ${topicTitle}.`
             )
           }
           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#102a4c] hover:bg-[#1b3f73] rounded transition-colors whitespace-nowrap"

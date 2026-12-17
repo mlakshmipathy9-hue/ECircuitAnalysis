@@ -13,16 +13,19 @@ import {
   X,
 } from 'lucide-react';
 import { COURSE_UNITS, CourseUnit, InfoPageId, SidebarSectionId } from '../data/units';
-import { UNIT_1_TOPICS } from './Unit1TopicStudio';
+import { UNIT_1_QUIZ_TOPIC_ID, UNIT_1_TOPICS } from './Unit1TopicStudio';
+import { UNIT_2_QUIZ_TOPIC_ID, UNIT_2_TOPICS } from './Unit2TopicStudio';
 import { PREREQ_MODULES, PrereqModuleId } from './PrerequisitesView';
 import { MathFormula } from './MathFormula';
 
 interface UnitSidebarProps {
   activeSection: SidebarSectionId;
   activeUnit1Topic: string | null;
+  activeUnit2Topic: string | null;
   activePrereqModule: PrereqModuleId;
   onSelectSection: (section: SidebarSectionId) => void;
   onSelectUnit1Topic: (topicId: string) => void;
+  onSelectUnit2Topic: (topicId: string) => void;
   onSelectPrereqModule: (moduleId: PrereqModuleId) => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
@@ -34,9 +37,11 @@ interface UnitSidebarProps {
 export const UnitSidebar: React.FC<UnitSidebarProps> = ({
   activeSection,
   activeUnit1Topic,
+  activeUnit2Topic,
   activePrereqModule,
   onSelectSection,
   onSelectUnit1Topic,
+  onSelectUnit2Topic,
   onSelectPrereqModule,
   collapsed,
   onToggleCollapsed,
@@ -46,11 +51,14 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
 }) => {
   const [prereqTopicsOpen, setPrereqTopicsOpen] = useState(true);
   const [unit1TopicsOpen, setUnit1TopicsOpen] = useState(true);
+  const [unit2TopicsOpen, setUnit2TopicsOpen] = useState(true);
 
   const handlePickSection = (section: SidebarSectionId) => {
     onSelectSection(section);
     if (section === 'unit-1') {
       setUnit1TopicsOpen(true);
+    } else if (section === 'unit-2') {
+      setUnit2TopicsOpen(true);
     } else if (section === 'prerequisites') {
       setPrereqTopicsOpen(true);
     }
@@ -64,6 +72,11 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
 
   const handlePickTopic = (topicId: string) => {
     onSelectUnit1Topic(topicId);
+    onCloseMobile();
+  };
+
+  const handlePickUnit2Topic = (topicId: string) => {
+    onSelectUnit2Topic(topicId);
     onCloseMobile();
   };
 
@@ -207,6 +220,7 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
       {COURSE_UNITS.map((unit: CourseUnit) => {
         const isActive = unit.id === activeSection;
         const isUnit1 = unit.id === 'unit-1';
+        const isUnit2 = unit.id === 'unit-2';
 
         if (compact) {
           return (
@@ -241,7 +255,11 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePickSection(unit.id)}
-                  aria-current={isActive && !activeUnit1Topic ? 'page' : undefined}
+                  aria-current={
+                    isActive && !(isUnit1 ? activeUnit1Topic : isUnit2 ? activeUnit2Topic : false)
+                      ? 'page'
+                      : undefined
+                  }
                   className="flex-1 text-left px-3.5 py-2.5 focus-visible:outline-2 focus-visible:outline-[#102a4c]"
                 >
                   <div
@@ -275,6 +293,26 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                     className="mt-2 mr-2 p-1.5 rounded text-slate-500 hover:text-[#102a4c] hover:bg-slate-200/70 transition-colors shrink-0"
                   >
                     {unit1TopicsOpen ? (
+                      <ChevronDown className="w-4 h-4" />
+                    ) : (
+                      <ChevronRight className="w-4 h-4" />
+                    )}
+                  </button>
+                )}
+
+                {isUnit2 && (
+                  <button
+                    type="button"
+                    onClick={() => setUnit2TopicsOpen((prev) => !prev)}
+                    aria-expanded={unit2TopicsOpen}
+                    aria-label={
+                      unit2TopicsOpen
+                        ? 'Collapse Unit 2 topics'
+                        : 'Expand Unit 2 topics'
+                    }
+                    className="mt-2 mr-2 p-1.5 rounded text-slate-500 hover:text-[#102a4c] hover:bg-slate-200/70 transition-colors shrink-0"
+                  >
+                    {unit2TopicsOpen ? (
                       <ChevronDown className="w-4 h-4" />
                     ) : (
                       <ChevronRight className="w-4 h-4" />
@@ -326,6 +364,115 @@ export const UnitSidebar: React.FC<UnitSidebarProps> = ({
                     </li>
                   );
                 })}
+                <li className="pt-1 mt-1 border-t border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => handlePickTopic(UNIT_1_QUIZ_TOPIC_ID)}
+                    aria-current={
+                      activeSection === 'unit-1' &&
+                      activeUnit1Topic === UNIT_1_QUIZ_TOPIC_ID
+                        ? 'page'
+                        : undefined
+                    }
+                    className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
+                      activeSection === 'unit-1' &&
+                      activeUnit1Topic === UNIT_1_QUIZ_TOPIC_ID
+                        ? 'bg-[#102a4c] text-white font-semibold'
+                        : 'text-[#1b3f73] hover:bg-[#eef3f9] hover:text-[#102a4c] font-semibold'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono shrink-0 w-7 ${
+                        activeSection === 'unit-1' &&
+                        activeUnit1Topic === UNIT_1_QUIZ_TOPIC_ID
+                          ? 'text-blue-200'
+                          : 'text-[#1b3f73]'
+                      }`}
+                    >
+                      Quiz
+                    </span>
+                    <span className="leading-snug flex-1 truncate">
+                      Unit 1 Assessment (15 MCQs)
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            )}
+
+            {/* Expandable Unit 2 Topic-Wise Sub-List */}
+            {isUnit2 && unit2TopicsOpen && (
+              <ul
+                aria-label="Unit 2 Topics"
+                className="pl-2 pr-0.5 py-1 space-y-0.5"
+              >
+                {UNIT_2_TOPICS.map((topic) => {
+                  const isTopicActive =
+                    activeSection === 'unit-2' && activeUnit2Topic === topic.id;
+
+                  return (
+                    <li key={topic.id}>
+                      <button
+                        type="button"
+                        onClick={() => handlePickUnit2Topic(topic.id)}
+                        aria-current={isTopicActive ? 'page' : undefined}
+                        className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors flex items-start gap-2 focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
+                          isTopicActive
+                            ? 'bg-[#102a4c] text-white font-semibold'
+                            : topic.implemented
+                            ? 'text-slate-800 hover:bg-slate-100 hover:text-[#102a4c] font-medium'
+                            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+                        }`}
+                      >
+                        <span
+                          className={`font-mono tabular-nums shrink-0 w-7 ${
+                            isTopicActive
+                              ? 'text-blue-200'
+                              : topic.implemented
+                              ? 'text-[#1b3f73] font-semibold'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          {topic.id}
+                        </span>
+                        <span className="leading-snug flex-1 line-clamp-2">
+                          {topic.title}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+                <li className="pt-1 mt-1 border-t border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => handlePickUnit2Topic(UNIT_2_QUIZ_TOPIC_ID)}
+                    aria-current={
+                      activeSection === 'unit-2' &&
+                      activeUnit2Topic === UNIT_2_QUIZ_TOPIC_ID
+                        ? 'page'
+                        : undefined
+                    }
+                    className={`w-full text-left px-2.5 py-1.5 rounded text-xs transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-[#102a4c] ${
+                      activeSection === 'unit-2' &&
+                      activeUnit2Topic === UNIT_2_QUIZ_TOPIC_ID
+                        ? 'bg-[#102a4c] text-white font-semibold'
+                        : 'text-[#1b3f73] hover:bg-[#eef3f9] hover:text-[#102a4c] font-semibold'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono shrink-0 w-7 ${
+                        activeSection === 'unit-2' &&
+                        activeUnit2Topic === UNIT_2_QUIZ_TOPIC_ID
+                          ? 'text-blue-200'
+                          : 'text-[#1b3f73]'
+                      }`}
+                    >
+                      Quiz
+                    </span>
+                    <span className="leading-snug flex-1 truncate">
+                      Unit 2 Assessment (15 MCQs)
+                    </span>
+                  </button>
+                </li>
               </ul>
             )}
           </li>

@@ -132,7 +132,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'High-Frequency CE, Emitter Follower, CS & CD',
       'fβ, fT and Gain-Bandwidth Product (GBW)',
     ],
-    hasFullStudio: false,
+    hasFullStudio: true,
     keyFormulas: [
       'fT = gm / [2π(Cπ + Cµ)]   |   fβ = fT / β0',
       "CM,in = Cµ(1 − Av) = Cµ(1 + gm · R'L)   |   GBW = |Av0| · fH",
