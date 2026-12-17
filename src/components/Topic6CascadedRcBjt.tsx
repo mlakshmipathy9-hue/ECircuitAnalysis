@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
-  AlertTriangle,
   ArrowRight,
   Cpu,
   Layers,
@@ -222,9 +221,9 @@ const AC_DERIVATION_STEPS: AcDerivStepInfo[] = [
     shortTitle: '1. Full Circuit',
     heading: 'Start With the Full 2-Stage RC-Coupled Circuit (From Step 01)',
     bullets: [
-      'Contains DC supply `+VCC`, bias dividers (`R11, R12` and `R21, R22`), collector loads (`RC1, RC2`), and emitter resistors (`RE1, RE2`).',
-      'Has five external capacitors: coupling caps `CC1, CC2, CC3` and emitter bypass caps `CE1, CE2`.',
-      'Goal: convert this full DC + AC schematic into a clean midband AC small-signal model.',
+      'Includes AC source `vs` (`RS`), DC supply `+VCC`, bias dividers (`R11, R12` and `R21, R22`), collector resistors (`RC1, RC2`), and emitter resistors (`RE1, RE2`).',
+      'Uses coupling capacitors (`CC1, CC2, CC3`) and emitter bypass capacitors (`CE1, CE2`).',
+      'Goal: reduce this full schematic into a simple midband AC model.',
     ],
   },
   {
@@ -232,9 +231,9 @@ const AC_DERIVATION_STEPS: AcDerivStepInfo[] = [
     shortTitle: '2. Short Caps & +VCC',
     heading: 'Apply Midband AC Superposition: Short Capacitors & Ground +VCC',
     bullets: [
-      '**Rule 1 (Ground DC Supply):** Set `+VCC = 0 V` for AC → top ends of `R11, RC1, R21, RC2` all connect to **AC ground**.',
-      '**Rule 2 (Short Coupling Caps):** At midband, `XC ≈ 0 Ω` → `CC1, CC2, CC3` become plain wires.',
-      '**Rule 3 (Short Bypass Caps):** `CE1` and `CE2` short across `RE1` and `RE2`, connecting emitters `E1` and `E2` directly to **AC ground**.',
+      '**Ground DC Supply:** Set `+VCC = 0 V` so the tops of `R11, RC1, R21, RC2` connect to AC ground.',
+      '**Short Coupling Caps:** At midband, `CC1, CC2, CC3` act like plain wires (`XC ≈ 0 Ω`).',
+      '**Short Bypass Caps:** `CE1` and `CE2` short `RE1` and `RE2`, grounding emitters `E1` and `E2`.',
     ],
   },
   {
@@ -242,9 +241,9 @@ const AC_DERIVATION_STEPS: AcDerivStepInfo[] = [
     shortTitle: '3. Hybrid-π (All R)',
     heading: 'Fold +VCC to AC Ground & Replace Q1, Q2 With Hybrid-π Models',
     bullets: [
-      'Replace each transistor (`Q1, Q2`) with its small-signal Hybrid-π model: base-emitter resistance `rπ` and current source `gm · vπ`.',
-      '**Stage 1 Input Node:** `R11`, `R12`, and `rπ1` all stand in parallel to AC ground → `Ri1 = R11 ∥ R12 ∥ rπ1`.',
-      '**Inter-Stage Node (C1 = B2):** Because `CC2` is a short, `RC1`, `R21`, `R22`, and `rπ2` all sit in parallel to AC ground → `Ri2 = R21 ∥ R22 ∥ rπ2`.',
+      'Replace `Q1` and `Q2` with their Hybrid-π models (`rπ` and `gm · vπ`).',
+      '**Stage 1 Input:** `R11`, `R12`, and `rπ1` sit in parallel to AC ground (`Ri1 = R11 ∥ R12 ∥ rπ1`).',
+      '**Inter-Stage Node:** Shorted `CC2` connects Collector 1 to Base 2, placing `RC1` in parallel with `Ri2 = R21 ∥ R22 ∥ rπ2`.',
     ],
   },
   {
@@ -252,9 +251,9 @@ const AC_DERIVATION_STEPS: AcDerivStepInfo[] = [
     shortTitle: '4. Final AC Model & Gain',
     heading: 'Group Parallel Resistors Into Ri1 & Ri2 and Compute 2-Stage Gain',
     bullets: [
-      'Combine `Ri1 = R11 ∥ R12 ∥ rπ1` at Stage 1 input and `Ri2 = R21 ∥ R22 ∥ rπ2` at Stage 2 input.',
-      'Stage 1 now drives the combined load `R\'L1 = RC1 ∥ Ri2`, giving `vπ2 = −gm1 · vπ1 · R\'L1`.',
-      'Stage 2 drives `RC2 ∥ RL`, so overall midband gain multiplies: `Av(total) = Av1(loaded) × Av2`.',
+      '**Input Divider:** `RS` and `Ri1` divide `vs`, giving `vπ1 = vi = vs · [Ri1 / (RS + Ri1)]`.',
+      '**Stage 1 Output:** Current `gm1 · vπ1` flows through `R\'L1 = RC1 ∥ Ri2`, producing `vπ2 = −gm1 · vπ1 · R\'L1`.',
+      '**Stage 2 & Total Gain:** Stage 2 amplifies `vπ2` across `RC2 ∥ RL`, giving `Av(total) = Av1(loaded) × Av2` and `Avs = [Ri1 / (RS + Ri1)] · Av(total)`.',
     ],
   },
 ];
@@ -265,13 +264,13 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
     const isShorted = step === 2;
     return (
       <svg
-        viewBox="0 0 820 265"
+        viewBox="-95 0 915 265"
         className="w-full h-auto block"
         role="img"
         aria-label={
           step === 1
-            ? 'Full 2-stage RC-coupled BJT circuit with DC supply VCC and five capacitors'
-            : 'Midband AC step showing all capacitors replaced by short wires, emitter resistors bypassed, and VCC connected to AC ground'
+            ? 'Full 2-stage RC-coupled BJT circuit with AC source vs, source resistance RS, DC supply VCC, and five capacitors'
+            : 'Midband AC step showing AC source vs, source resistance RS, all capacitors replaced by short wires, emitter resistors bypassed, and VCC connected to AC ground'
         }
       >
         {/* Top +VCC Rail */}
@@ -297,9 +296,9 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
         </text>
 
         {/* Bottom Ground Rail */}
-        <line x1="20" y1="232" x2="800" y2="232" stroke="#1e293b" strokeWidth="3" />
+        <line x1="-80" y1="232" x2="800" y2="232" stroke="#1e293b" strokeWidth="3" />
         <text
-          x="410"
+          x="360"
           y="252"
           textAnchor="middle"
           fill="#1e293b"
@@ -309,6 +308,25 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
         >
           {isShorted ? 'COMMON AC GROUND (E1 = E2 = +VCC)' : 'GROUND (0 V)'}
         </text>
+
+        {/* AC Source Voltage vs & Source Resistance RS -> vi */}
+        <line x1="-54" y1="134" x2="-54" y2="158" stroke="#4338ca" strokeWidth="2.4" />
+        <circle cx="-54" cy="174" r="16" fill="#eef2ff" stroke="#4338ca" strokeWidth="2.4" />
+        <path d="M -63 174 Q -58.5 166 -54 174 T -45 174" fill="none" stroke="#4338ca" strokeWidth="2" />
+        <line x1="-54" y1="190" x2="-54" y2="232" stroke="#1e293b" strokeWidth="2.4" />
+        <circle cx="-54" cy="232" r="3.4" fill="#1e293b" />
+        <text x="-66" y="150" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="-74" y="178" textAnchor="end" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vs', 13.5)}
+        </text>
+        <text x="-66" y="204" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+
+        <line x1="-54" y1="134" x2="-26" y2="134" stroke="#4338ca" strokeWidth="2.4" />
+        <rect x="-26" y="125" width="36" height="18" rx="3" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
+        <text x="-8" y="117" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RS', 12.5)}
+        </text>
+        <line x1="10" y1="134" x2="34" y2="134" stroke="#4338ca" strokeWidth="2.6" />
 
         {/* Input vi -> CC1 -> Base 1 */}
         <circle cx="34" cy="134" r="4.8" fill="#4338ca" />
@@ -609,14 +627,14 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
   if (step === 3) {
     return (
       <svg
-        viewBox="0 0 820 265"
+        viewBox="-95 0 915 265"
         className="w-full h-auto block"
         role="img"
-        aria-label="Expanded 2-stage Hybrid-pi AC equivalent circuit showing R11, R12, rpi1 in parallel at Stage 1 input and RC1, R21, R22, rpi2 in parallel between Stage 1 and Stage 2"
+        aria-label="Expanded 2-stage Hybrid-pi AC equivalent circuit with AC source vs, source resistance RS, R11, R12, rpi1 in parallel at Stage 1 input and RC1, R21, R22, rpi2 in parallel between Stage 1 and Stage 2"
       >
         {/* Common AC Ground */}
-        <line x1="20" y1="222" x2="800" y2="222" stroke="#1e293b" strokeWidth="3" />
-        <text x="410" y="246" textAnchor="middle" fill="#1e293b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <line x1="-80" y1="222" x2="800" y2="222" stroke="#1e293b" strokeWidth="3" />
+        <text x="360" y="246" textAnchor="middle" fill="#1e293b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           COMMON AC GROUND (E1 = E2 = +VCC FOLDED DOWN)
         </text>
 
@@ -625,6 +643,25 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
         <text x="133" y="54" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('Ri1 = R11 ∥ R12 ∥ rπ1', 11.5)}
         </text>
+
+        {/* AC Source Voltage vs & Source Resistance RS -> vi */}
+        <line x1="-54" y1="96" x2="-54" y2="144" stroke="#4338ca" strokeWidth="2.6" />
+        <circle cx="-54" cy="160" r="16" fill="#eef2ff" stroke="#4338ca" strokeWidth="2.4" />
+        <path d="M -63 160 Q -58.5 152 -54 160 T -45 160" fill="none" stroke="#4338ca" strokeWidth="2" />
+        <line x1="-54" y1="176" x2="-54" y2="222" stroke="#1e293b" strokeWidth="2.4" />
+        <circle cx="-54" cy="222" r="3.4" fill="#1e293b" />
+        <text x="-66" y="136" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="-74" y="164" textAnchor="end" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vs', 13.5)}
+        </text>
+        <text x="-66" y="190" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+
+        <line x1="-54" y1="96" x2="-28" y2="96" stroke="#4338ca" strokeWidth="2.6" />
+        <rect x="-28" y="87" width="34" height="18" rx="3" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
+        <text x="-11" y="78" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RS', 12.5)}
+        </text>
+        <line x1="6" y1="96" x2="28" y2="96" stroke="#4338ca" strokeWidth="2.8" />
 
         {/* vi -> bus */}
         <circle cx="28" cy="96" r="4.8" fill="#4338ca" />
@@ -648,9 +685,11 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
             </text>
           </g>
         ))}
-        <text x="216" y="154" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="224" y="119" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="224" y="155" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vπ1', 12.5)}
         </text>
+        <text x="224" y="201" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
 
         {/* Stage 1 Dependent Source gm1·vπ1 */}
         <line x1="274" y1="96" x2="274" y2="122" stroke="#be123c" strokeWidth="2.6" />
@@ -691,9 +730,14 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
             </text>
           </g>
         ))}
-        <text x="554" y="154" fill="#9f1239" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <line x1="520" y1="96" x2="564" y2="96" stroke="#be123c" strokeWidth="2.6" />
+        <circle cx="564" cy="96" r="4.2" fill="#be123c" />
+        <text x="564" y="119" textAnchor="middle" fill="#9f1239" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="564" y="155" textAnchor="middle" fill="#9f1239" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vπ2', 12.5)}
         </text>
+        <text x="564" y="201" textAnchor="middle" fill="#9f1239" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+        <circle cx="564" cy="222" r="3" fill="#1e293b" />
 
         {/* Stage 2 Dependent Source gm2·vπ2 */}
         <line x1="612" y1="96" x2="612" y2="122" stroke="#047857" strokeWidth="2.6" />
@@ -731,16 +775,35 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
   /* Step 4: Final Clean Grouped 2-Stage AC Equivalent Circuit (Ri1 & Ri2) */
   return (
     <svg
-      viewBox="0 0 820 265"
+      viewBox="-95 0 915 265"
       className="w-full h-auto block"
       role="img"
-      aria-label="Final grouped 2-stage midband AC equivalent circuit showing RC1 in parallel with Ri2 between Stage 1 and Stage 2"
+      aria-label="Final grouped 2-stage midband AC equivalent circuit showing AC source vs, source resistance RS, Stage 1 input resistance Ri1, and RC1 in parallel with Ri2 between Stage 1 and Stage 2"
     >
       {/* Common AC Ground */}
-      <line x1="24" y1="222" x2="796" y2="222" stroke="#1e293b" strokeWidth="3" />
-      <text x="410" y="246" textAnchor="middle" fill="#1e293b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      <line x1="-80" y1="222" x2="796" y2="222" stroke="#1e293b" strokeWidth="3" />
+      <text x="360" y="246" textAnchor="middle" fill="#1e293b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         COMMON AC GROUND (E1 = E2 = {renderSvgNotation('VCC', 12.5)})
       </text>
+
+      {/* AC Source Voltage vs & Source Resistance RS -> vi */}
+      <line x1="-54" y1="96" x2="-54" y2="144" stroke="#4338ca" strokeWidth="2.6" />
+      <circle cx="-54" cy="160" r="16" fill="#eef2ff" stroke="#4338ca" strokeWidth="2.4" />
+      <path d="M -63 160 Q -58.5 152 -54 160 T -45 160" fill="none" stroke="#4338ca" strokeWidth="2" />
+      <line x1="-54" y1="176" x2="-54" y2="222" stroke="#1e293b" strokeWidth="2.4" />
+      <circle cx="-54" cy="222" r="3.4" fill="#1e293b" />
+      <text x="-66" y="136" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+      <text x="-74" y="164" textAnchor="end" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vs', 13.5)}
+      </text>
+      <text x="-66" y="190" textAnchor="end" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+
+      <line x1="-54" y1="96" x2="-24" y2="96" stroke="#4338ca" strokeWidth="2.6" />
+      <rect x="-24" y="87" width="38" height="18" rx="3" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
+      <text x="-5" y="76" textAnchor="middle" fill="#b45309" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RS', 13)}
+      </text>
+      <line x1="14" y1="96" x2="42" y2="96" stroke="#4338ca" strokeWidth="2.8" />
 
       {/* Stage 1 Input: vi -> Ri1 */}
       <circle cx="42" cy="96" r="5" fill="#4338ca" />
@@ -754,9 +817,11 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
       <text x="136" y="72" textAnchor="middle" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         {renderSvgNotation('Ri1', 13.5)}
       </text>
-      <text x="160" y="156" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      <text x="176" y="120" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+      <text x="176" y="156" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         {renderSvgNotation('vπ1', 13)}
       </text>
+      <text x="176" y="200" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
 
       {/* Stage 1 Dependent Source gm1·vπ1 */}
       <line x1="260" y1="96" x2="260" y2="120" stroke="#be123c" strokeWidth="2.6" />
@@ -790,9 +855,15 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
       <text x="462" y="201" textAnchor="middle" fill="#881337" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         {renderSvgNotation('Ri2', 12.5)}
       </text>
-      <text x="514" y="156" fill="#9f1239" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vπ2', 13)}
+      {/* Inter-stage node voltage vπ2 across Ri2 */}
+      <line x1="462" y1="96" x2="524" y2="96" stroke="#be123c" strokeWidth="2.8" />
+      <circle cx="524" cy="96" r="4.8" fill="#be123c" />
+      <text x="524" y="120" textAnchor="middle" fill="#9f1239" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+      <text x="524" y="156" textAnchor="middle" fill="#9f1239" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vπ2', 13.5)}
       </text>
+      <text x="524" y="200" textAnchor="middle" fill="#9f1239" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+      <circle cx="524" cy="222" r="3.2" fill="#1e293b" />
 
       {/* Stage 2 Dependent Source gm2·vπ2 */}
       <line x1="586" y1="96" x2="586" y2="120" stroke="#047857" strokeWidth="2.6" />
@@ -1040,60 +1111,22 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
             <TwoStageRcCascadeSvg />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-rose-800 inline-flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5" />
-                LAW 1 · INTER-STAGE LOADING
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  At midband AC, <MathFormula formula="CC2" /> acts like a short circuit.
-                </li>
-                <li>
-                  Stage 2’s input (<MathFormula formula="Ri2" />) comes in parallel with <MathFormula formula="RC1" />.
-                </li>
-                <li>
-                  Effective load drops to <MathFormula formula="R'L1 = RC1 ∥ Ri2" />.
-                </li>
-              </ul>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+            <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-indigo-600" />
+              KEY CASCADE PRINCIPLES
             </div>
-
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                LAW 2 · GAIN &amp; PHASE CASCADE
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  Linear gains multiply: <MathFormula formula="Av(total) = Av1 · Av2" />.
-                </li>
-                <li>
-                  Decibel gains add: <MathFormula formula="Av(dB) = Av1(dB) + Av2(dB)" />.
-                </li>
-                <li>
-                  Two inverting stages give an <strong>in-phase (<MathFormula formula="0°" />)</strong> output.
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-amber-800 inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" />
-                LAW 3 · BANDWIDTH SHRINKAGE
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  Cascading <MathFormula formula="n" /> identical stages narrows the bandwidth.
-                </li>
-                <li>
-                  <MathFormula formula="fL(n)" /> increases while <MathFormula formula="fH(n)" /> decreases.
-                </li>
-                <li>
-                  Both shift by the factor <MathFormula formula="√(2^(1/n) − 1)" />.
-                </li>
-              </ul>
-            </div>
+            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <li>
+                <strong>Inter-stage loading:</strong> Stage 2’s input (<MathFormula formula="Ri2" />) loads Stage 1, reducing its load to <MathFormula formula="R'L1 = RC1 ∥ Ri2" />.
+              </li>
+              <li>
+                <strong>Gain &amp; phase:</strong> Linear gains multiply (<MathFormula formula="Av = Av1 · Av2" />), dB gains add, and two inversions give an in-phase (<MathFormula formula="0°" />) output.
+              </li>
+              <li>
+                <strong>Bandwidth shrinkage:</strong> Cascading stages narrows the bandwidth (<MathFormula formula="fL" /> rises and <MathFormula formula="fH" /> drops).
+              </li>
+            </ul>
           </div>
         </div>
       </section>
@@ -1212,14 +1245,19 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                       ))}
                     </ul>
 
-                    {/* When Final AC Model (Step 4) Is Shown, Display Only the Symbolic 5-Step Gain Equations */}
+                    {/* When Final AC Model (Step 4) Is Shown, Display the Gain Equations Including RS */}
                     {section2Tab === 4 && (
                       <div className="pt-3 border-t border-slate-200 space-y-2.5">
                         <div className="text-sm font-bold text-slate-900">
-                          2-Stage Midband Gain Equations (From This Final AC Circuit)
+                          2-Stage Midband Gain Equations (From This Final AC Circuit, Including <MathFormula formula="RS" />)
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                          <div className="lg:col-span-2 rounded-lg bg-amber-50/70 border border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-amber-950">0. Input Source Attenuation (<MathFormula formula="RS" /> Divider):</span>
+                            <MathFormula formula="vi / vs = Ri1 / (RS + Ri1)" className="font-bold text-amber-950" />
+                          </div>
+
                           <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                             <span className="font-semibold text-slate-800">1. Effective Stage 1 Load:</span>
                             <MathFormula formula="R'L1 = RC1 ∥ Ri2" className="font-bold text-rose-700" />
@@ -1241,10 +1279,10 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                           </div>
 
                           <div className="lg:col-span-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 space-y-1.5">
-                            <div className="font-bold text-emerald-950">5. Overall 2-Stage Gain:</div>
-                            <div className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs sm:text-sm text-emerald-950">
+                            <div className="font-bold text-emerald-950">5. Overall 2-Stage Gain (With &amp; Without <MathFormula formula="RS" />):</div>
+                            <div className="space-y-1.5 text-xs sm:text-sm text-emerald-950">
                               <div>
-                                <span className="font-semibold">Linear: </span>
+                                <span className="font-semibold">Stage Gain (<MathFormula formula="vo / vi" />): </span>
                                 <MathFormula
                                   formula="Av(total) = Av1(loaded) · Av2 = +gm1 · gm2 · (RC1 ∥ Ri2) · (RC2 ∥ RL)"
                                   className="font-bold text-emerald-950"
@@ -1252,9 +1290,16 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                                 <span className="text-xs text-emerald-800">(− × − = + → 0° in-phase)</span>
                               </div>
                               <div>
+                                <span className="font-semibold">Overall Source Gain (<MathFormula formula="vo / vs" />): </span>
+                                <MathFormula
+                                  formula="Avs = [ Ri1 / (RS + Ri1) ] · Av(total) = +[ Ri1 / (RS + Ri1) ] · gm1 · gm2 · (RC1 ∥ Ri2) · (RC2 ∥ RL)"
+                                  className="font-bold text-emerald-950"
+                                />
+                              </div>
+                              <div>
                                 <span className="font-semibold">In dB: </span>
                                 <MathFormula
-                                  formula="Av(total, dB) = Av1(dB) + Av2(dB)"
+                                  formula="Av(total, dB) = Av1(dB) + Av2(dB)   |   Avs(dB) = 20·log10[Ri1/(RS + Ri1)] + Av1(dB) + Av2(dB)"
                                   className="font-bold text-emerald-950"
                                 />
                               </div>
@@ -1263,33 +1308,41 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                         </div>
 
                         <DerivationBoard
-                          heading="Continuous Derivation — Two-Stage Midband Voltage Gain"
-                          subtitle="Deriving overall gain Av(total) = vo / vi with interstage loading R'L1 = RC1 ∥ Ri2"
+                          heading="Derivation — Two-Stage Midband Voltage Gain (Including RS)"
+                          subtitle="Deriving terminal gain Av(total) = vo / vi and overall source gain Avs = vo / vs with source resistance RS"
                           steps={[
                             {
-                              label: 'Definition of overall gain',
+                              label: 'Definition of overall source gain',
                               equation: (
                                 <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                                  <Eq expr="Av(total) = " />
-                                  <Frac num={<Eq expr="vo" />} den={<Eq expr="vi" />} />
+                                  <Eq expr="Avs = " />
+                                  <Frac num={<Eq expr="vo" />} den={<Eq expr="vs" />} />
                                 </span>
                               ),
-                              supportTitle: 'Overall two-stage ratio',
-                              supportNote: 'Ratio of Stage 2 output to Stage 1 input.',
+                              supportTitle: 'Overall source-to-load ratio',
+                              supportNote: 'Includes input voltage divider loss across RS and Ri1.',
                             },
                             {
-                              label: 'Apply chain rule through interstage node vπ2',
+                              label: 'Apply chain rule across input vi and interstage node vπ2',
                               equation: (
-                                <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                                  <Eq expr="Av(total) = (" />
+                                <span className="inline-flex items-center flex-wrap gap-y-1 font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                  <Eq expr="Avs = (" />
+                                  <Frac num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
+                                  <Eq expr=") · (" />
                                   <Frac num={<Eq expr="vπ2" />} den={<Eq expr="vi" />} />
                                   <Eq expr=") · (" />
                                   <Frac num={<Eq expr="vo" />} den={<Eq expr="vπ2" />} />
-                                  <Eq expr=") = Av1(loaded) · Av2" />
+                                  <Eq expr=") = (" />
+                                  <Frac num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
+                                  <Eq expr=") · Av1(loaded) · Av2" />
                                 </span>
                               ),
-                              supportTitle: 'Cascaded stage definitions',
+                              supportTitle: 'Three-part cascaded chain',
                               supportEquations: [
+                                <span key="s" className="inline-flex items-center">
+                                  <Eq expr="vi / vs = " />
+                                  <Frac compact num={<Eq expr="Ri1" />} den={<Eq expr="RS + Ri1" />} />
+                                </span>,
                                 <span key="a" className="inline-flex items-center">
                                   <Eq expr="Av1(loaded) = " />
                                   <Frac compact num={<Eq expr="vπ2" />} den={<Eq expr="vi" />} />
@@ -1299,38 +1352,58 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
                                   <Frac compact num={<Eq expr="vo" />} den={<Eq expr="vπ2" />} />
                                 </span>,
                               ],
+                              supportNote: 'Here vπ1 = vi across Ri1, and vπ2 is the inter-stage AC voltage across Ri2 (Base 2 to ground).',
                             },
                             {
-                              label: 'Substitute loaded Stage 1 gain',
-                              equation: <Eq expr="Av(total) = [ −gm1 · (RC1 ∥ Ri2) ] · Av2" />,
-                              supportTitle: 'Interstage loading at Collector 1',
+                              label: 'Substitute input divider and loaded Stage 1 gain',
+                              equation: (
+                                <span className="inline-flex items-center flex-wrap gap-y-1 font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                  <Eq expr="Avs = (" />
+                                  <Frac num={<Eq expr="Ri1" />} den={<Eq expr="RS + Ri1" />} />
+                                  <Eq expr=") · [ −gm1 · (RC1 ∥ Ri2) ] · Av2" />
+                                </span>
+                              ),
+                              supportTitle: 'Input divider & interstage loading',
                               supportEquations: [
+                                <Eq key="r" expr="Ri1 = R11 ∥ R12 ∥ rπ1" />,
                                 <Eq key="a" expr="R'L1 = RC1 ∥ Ri2" />,
                                 <Eq key="b" expr="Ri2 = R21 ∥ R22 ∥ rπ2" />,
                               ],
-                              supportNote: 'Stage 2 input resistance loads Collector 1 across AC ground.',
+                              supportNote: 'RS divides vs with Ri1; Stage 2 input resistance loads Collector 1.',
                             },
                             {
                               label: 'Substitute Stage 2 gain',
-                              equation: <Eq expr="Av(total) = [ −gm1 · (RC1 ∥ Ri2) ] · [ −gm2 · (RC2 ∥ RL) ]" />,
+                              equation: (
+                                <span className="inline-flex items-center flex-wrap gap-y-1 font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                  <Eq expr="Avs = (" />
+                                  <Frac num={<Eq expr="Ri1" />} den={<Eq expr="RS + Ri1" />} />
+                                  <Eq expr=") · [ −gm1 · (RC1 ∥ Ri2) ] · [ −gm2 · (RC2 ∥ RL) ]" />
+                                </span>
+                              ),
                               supportTitle: 'Stage 2 CE midband gain',
                               supportEquations: [<Eq key="a" expr="Av2 = −gm2 · (RC2 ∥ RL)" />],
                             },
                             {
                               label: 'Multiply negative signs for net phase',
-                              equation: <Eq expr="Av(total) = +gm1 · gm2 · (RC1 ∥ Ri2) · (RC2 ∥ RL)" />,
+                              equation: (
+                                <span className="inline-flex items-center flex-wrap gap-y-1 font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                  <Eq expr="Avs = +(" />
+                                  <Frac num={<Eq expr="Ri1" />} den={<Eq expr="RS + Ri1" />} />
+                                  <Eq expr=") · gm1 · gm2 · (RC1 ∥ Ri2) · (RC2 ∥ RL)" />
+                                </span>
+                              ),
                               supportTitle: 'Double 180° phase inversion',
-                              supportNote: 'Two inverting stages yield a 0° in-phase output.',
+                              supportNote: 'Two inverting stages yield a 0° in-phase output; if RS = 0, Avs = Av(total).',
                             },
                           ]}
                           finalLabel="Final Derived Expressions"
                           finalExpression={
                             <>
                               <EqBox variant="final">
-                                <Eq expr="Av(total) = +gm1·gm2·(RC1 ∥ Ri2)·(RC2 ∥ RL)" />
+                                <Eq expr="Av(total) = vo/vi = +gm1·gm2·(RC1 ∥ Ri2)·(RC2 ∥ RL)" />
                               </EqBox>
                               <EqBox variant="final">
-                                <Eq expr="Av(total, dB) = Av1(dB) + Av2(dB)" />
+                                <Eq expr="Avs = vo/vs = [Ri1/(RS + Ri1)] · Av(total)" />
                               </EqBox>
                             </>
                           }

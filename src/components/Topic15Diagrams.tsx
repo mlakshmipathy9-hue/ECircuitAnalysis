@@ -802,6 +802,15 @@ export const DcEquivalentCircuitSvg: React.FC<{ circuit: CircuitConfig }> = ({
 
     {/* BJT */}
     <NpnBjtSymbol bx={336} by={164} cx={380} cyTop={130} cyBot={198} />
+    <text x={322} y={153} textAnchor="end" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+      B
+    </text>
+    <text x={392} y={122} textAnchor="start" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+      C
+    </text>
+    <text x={392} y={204} textAnchor="start" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+      E
+    </text>
     <text x={410} y={168} fill="#334155" fontSize={10.5} fontWeight={700}>
       Q1 (β = {circuit.beta ?? 100})
     </text>
@@ -948,6 +957,15 @@ export const TheveninEquivalentCircuitSvg: React.FC<{
 
       {/* BJT */}
       <NpnBjtSymbol bx={346} by={160} cx={390} cyTop={126} cyBot={194} />
+      <text x={332} y={176} textAnchor="end" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+        B
+      </text>
+      <text x={402} y={124} textAnchor="start" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+        C
+      </text>
+      <text x={402} y={199} textAnchor="start" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+        E
+      </text>
       <text x={422} y={154} fill="#334155" fontSize={10.5} fontWeight={700}>
         Q1 (β = {circuit.beta ?? 100})
       </text>
@@ -1049,6 +1067,17 @@ export const AcEquivalentCircuitSvg: React.FC<{ circuit: CircuitConfig }> = ({
 
       {/* BJT */}
       <NpnBjtSymbol bx={324} by={122} cx={368} cyTop={84} cyBot={156} />
+      <circle cx={368} cy={84} r={3.2} fill="#1e3a5f" />
+      <circle cx={368} cy={156} r={3.2} fill="#1e3a5f" />
+      <text x={312} y={138} textAnchor="end" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+        B
+      </text>
+      <text x={378} y={76} textAnchor="start" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+        C
+      </text>
+      <text x={356} y={162} textAnchor="end" fill="#1e3a5f" fontSize={10.5} fontWeight={700}>
+        E
+      </text>
 
       {/* Emitter: directly to ground or through unbypassed RE */}
       {reUnb === 0 ? (

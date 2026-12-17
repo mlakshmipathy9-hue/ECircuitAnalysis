@@ -193,8 +193,17 @@ const BasicCircuitDcRulesSvg: React.FC = () => (
     <line x1="201" y1="112" x2="232" y2="100" stroke="#0f172a" strokeWidth="1.9" />
     <line x1="201" y1="124" x2="232" y2="136" stroke="#0f172a" strokeWidth="1.9" />
     <polygon points="223,131 230,136 221,137" fill="#0f172a" />
-    <text x="188" y="98" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="188" y="96" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('Q1', 10)}
+    </text>
+    <text x="188" y="114" textAnchor="end" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      B
+    </text>
+    <text x="240" y="103" textAnchor="start" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      C
+    </text>
+    <text x="240" y="136" textAnchor="start" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      E
     </text>
 
     {/* Active RC */}
@@ -332,6 +341,15 @@ const VoltageDividerDcSvg: React.FC = () => (
     <text x="206" y="92" textAnchor="end" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('Q1', 10)}
     </text>
+    <text x="203" y="127" textAnchor="end" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      B
+    </text>
+    <text x="244" y="92" textAnchor="end" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      C
+    </text>
+    <text x="244" y="143" textAnchor="end" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      E
+    </text>
 
     {/* RC */}
     <line x1="252" y1="22" x2="252" y2="40" stroke="#0f172a" strokeWidth="1.9" />
@@ -447,6 +465,15 @@ const TheveninDcEquivalentSvg: React.FC = () => (
     <line x1="199" y1="103" x2="230" y2="92" stroke="#0f172a" strokeWidth="1.8" />
     <line x1="199" y1="117" x2="230" y2="128" stroke="#0f172a" strokeWidth="1.8" />
     <polygon points="221,123 228,128 219,129" fill="#0f172a" />
+    <text x="184" y="122" textAnchor="end" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      B
+    </text>
+    <text x="222" y="88" textAnchor="end" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      C
+    </text>
+    <text x="222" y="140" textAnchor="end" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      E
+    </text>
 
     {/* VBE & VCE */}
     <text x="200" y="142" textAnchor="end" fill="#b45309" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -663,9 +690,9 @@ const MidbandCircuitDerivationSvg: React.FC<{
             <line x1="333" y1="123" x2="386" y2="102" stroke="#1e293b" strokeWidth="2.2" />
             <line x1="333" y1="141" x2="386" y2="162" stroke="#1e293b" strokeWidth="2.2" />
             <polygon points="374,154 383,161 372,162" fill="#1e293b" />
-            <text x="314" y="122" textAnchor="end" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">B</text>
-            <text x="372" y="96" textAnchor="end" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">C</text>
-            <text x="370" y="174" textAnchor="end" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">E</text>
+            <text x="314" y="122" textAnchor="end" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">B</text>
+            <text x="372" y="96" textAnchor="end" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">C</text>
+            <text x="370" y="174" textAnchor="end" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">E</text>
             <text x="312" y="164" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               {renderSvgNotation('Q1', 11.5)}
             </text>
@@ -792,6 +819,9 @@ const MidbandCircuitDerivationSvg: React.FC<{
             <line x1="315" y1="103" x2="368" y2="86" stroke="#1e293b" strokeWidth="2.2" />
             <line x1="315" y1="121" x2="368" y2="142" stroke="#1e293b" strokeWidth="2.2" />
             <polygon points="356,134 365,141 354,142" fill="#1e293b" />
+            <text x="295" y="102" textAnchor="end" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">B</text>
+            <text x="362" y="78" textAnchor="end" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">C</text>
+            <text x="358" y="154" textAnchor="end" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">E</text>
             <text x="294" y="140" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               {renderSvgNotation('Q1', 11.5)}
             </text>
@@ -1392,6 +1422,10 @@ const MidbandGainCircuitSvg: React.FC = () => (
 
     {/* Collector Top Bus */}
     <line x1="114" y1="74" x2="352" y2="74" stroke="#059669" strokeWidth="2.5" />
+    <circle cx="114" cy="74" r="3.8" fill="#059669" />
+    <text x="114" y="61" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
     <circle cx="352" cy="74" r="4.6" fill="#ffffff" stroke="#e11d48" strokeWidth="2.3" />
     <text x="364" y="79" fill="#be123c" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('vo', 13)}
@@ -1467,7 +1501,7 @@ const OutputResistanceSvg: React.FC = () => (
     viewBox="0 0 600 264"
     className="w-full max-w-2xl mx-auto h-auto block"
     role="img"
-    aria-label="Output resistance test-source circuit showing independent source vs set to zero volts, making ib and v-pi zero so gm v-pi is an open circuit, load RL disconnected, ro neglected, and test source vx driving RC to yield Rout approximately equal to RC"
+    aria-label="Output resistance test-source circuit showing test current ix entering the Collector node and splitting into ic flowing into the gm v-pi branch (zero when vs equals zero) and iRC flowing through RC"
   >
     <rect x="0" y="0" width="600" height="264" rx="8" fill="#ffffff" />
 
@@ -1479,56 +1513,90 @@ const OutputResistanceSvg: React.FC = () => (
     {/* AC Ground Rail */}
     <line x1="20" y1="208" x2="572" y2="208" stroke="#1e293b" strokeWidth="2.5" />
 
-    {/* Left sub-box: vs = 0 => ib = 0 => gm·vπ = 0 (OPEN CIRCUIT) */}
-    <rect x="20" y="48" width="196" height="146" rx="8" fill="#fff1f2" fillOpacity="0.72" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
-    <text x="118" y="66" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    {/* Left sub-box: vs = 0 => ib = 0 => vπ = 0 => gm·vπ = 0 (OPEN) */}
+    <rect x="20" y="54" width="166" height="136" rx="8" fill="#fff1f2" fillOpacity="0.72" stroke="#fda4af" strokeWidth="1.4" strokeDasharray="4 3" />
+    <text x="103" y="78" textAnchor="middle" fill="#be123c" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       Set {acSvgSym('vs = 0 V', 10)} (Shorted)
     </text>
-    <text x="118" y="82" textAnchor="middle" fill="#9f1239" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      ⇒ {acSvgSym('ib = 0 A', 9.5)}, {acSvgSym('vπ = 0 V', 9.5)}
+    <text x="103" y="100" textAnchor="middle" fill="#9f1239" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ⇒ {acSvgSym('ib = 0 A', 9.8)}
     </text>
-    <polygon points="118,96 139,118 118,140 97,118" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" strokeDasharray="4 3" />
-    <line x1="99" y1="100" x2="137" y2="136" stroke="#e11d48" strokeWidth="2" />
-    <text x="118" y="160" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('gm·vπ = 0 A', 9.8)} (OPEN)
+    <text x="103" y="118" textAnchor="middle" fill="#9f1239" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ⇒ {acSvgSym('vπ = 0 V', 9.8)}
     </text>
-    <text x="118" y="178" textAnchor="middle" fill="#64748b" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
-      ({acSvgSym('ro', 9)} neglected ⇒ isolated)
+    <line x1="36" y1="130" x2="170" y2="130" stroke="#fda4af" strokeWidth="1" />
+    <text x="103" y="148" textAnchor="middle" fill="#be123c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ic = gm·vπ = 0 A', 9.8)}
+    </text>
+    <text x="103" y="164" textAnchor="middle" fill="#9f1239" fontSize="9" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      (Acts as open circuit)
+    </text>
+    <text x="103" y="180" textAnchor="middle" fill="#64748b" fontSize="8.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      ({acSvgSym('ro', 8.8)} neglected)
     </text>
 
-    {/* Collector Test Bus */}
-    <line x1="272" y1="88" x2="532" y2="88" stroke="#059669" strokeWidth="2.5" />
-    <circle cx="272" cy="88" r="3.6" fill="#059669" />
-    <text x="272" y="72" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      Collector (C)
+    {/* Collector Test Bus (Node C) */}
+    <line x1="250" y1="88" x2="532" y2="88" stroke="#059669" strokeWidth="2.5" />
+    <circle cx="250" cy="88" r="3.4" fill="#059669" />
+    <circle cx="378" cy="88" r="3.8" fill="#059669" />
+    <text x="314" y="66" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector Node (C)
+    </text>
+
+    {/* Dependent Current Source Branch (ic = gm·vπ) connected from C to Ground */}
+    <line x1="250" y1="88" x2="250" y2="122" stroke="#e11d48" strokeWidth="2.1" strokeDasharray="4 3" />
+    <polygon points="250,122 271,145 250,168 229,145" fill="#fff1f2" stroke="#e11d48" strokeWidth="2" strokeDasharray="4 3" />
+    <line x1="250" y1="133" x2="250" y2="152" stroke="#e11d48" strokeWidth="1.9" />
+    <polygon points="245,150 255,150 250,158" fill="#e11d48" />
+    <line x1="250" y1="168" x2="250" y2="208" stroke="#e11d48" strokeWidth="2.1" strokeDasharray="4 3" />
+    <circle cx="250" cy="208" r="3.2" fill="#1e293b" />
+
+    {/* Downward branch current arrow: ic */}
+    <line x1="234" y1="95" x2="234" y2="115" stroke="#be123c" strokeWidth="2.1" />
+    <polygon points="229,112 239,112 234,120" fill="#be123c" />
+    <text x="225" y="110" textAnchor="end" fill="#be123c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('ic', 11.5)}
+    </text>
+    <text x="276" y="142" textAnchor="start" fill="#be123c" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('gm·vπ', 10.2)}
+    </text>
+    <text x="276" y="156" textAnchor="start" fill="#9f1239" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      (= 0 A)
     </text>
 
     {/* RC (zig-zag) */}
-    <line x1="362" y1="88" x2="362" y2="124" stroke="#1e293b" strokeWidth="2.3" />
+    <line x1="378" y1="88" x2="378" y2="124" stroke="#1e293b" strokeWidth="2.3" />
     <path
-      d="M 362 124 L 354 128 L 370 136 L 354 144 L 370 152 L 354 160 L 370 168 L 362 172"
+      d="M 378 124 L 370 128 L 386 136 L 370 144 L 386 152 L 370 160 L 386 168 L 378 172"
       fill="none"
       stroke="#1e293b"
       strokeWidth="2.3"
       strokeLinejoin="round"
     />
-    <line x1="362" y1="172" x2="362" y2="208" stroke="#1e293b" strokeWidth="2.3" />
-    <circle cx="362" cy="208" r="3.4" fill="#1e293b" />
-    <text x="342" y="152" textAnchor="end" fill="#0f172a" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('RC', 13)}
+    <line x1="378" y1="172" x2="378" y2="208" stroke="#1e293b" strokeWidth="2.3" />
+    <circle cx="378" cy="208" r="3.4" fill="#1e293b" />
+    <text x="362" y="152" textAnchor="end" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('RC', 12.5)}
+    </text>
+
+    {/* Downward branch current arrow: iRC */}
+    <line x1="362" y1="95" x2="362" y2="115" stroke="#1d4ed8" strokeWidth="2.1" />
+    <polygon points="357,112 367,112 362,120" fill="#1d4ed8" />
+    <text x="353" y="110" textAnchor="end" fill="#1d4ed8" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {acSvgSym('iRC', 11.5)}
     </text>
 
     {/* Look-back indicator <- Rout */}
-    <line x1="404" y1="128" x2="450" y2="128" stroke="#0f766e" strokeWidth="2.4" />
-    <polygon points="408,122 396,128 408,134" fill="#0f766e" />
-    <text x="427" y="150" textAnchor="middle" fill="#0f766e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="418" y1="128" x2="462" y2="128" stroke="#0f766e" strokeWidth="2.4" />
+    <polygon points="422,122 410,128 422,134" fill="#0f766e" />
+    <text x="440" y="150" textAnchor="middle" fill="#0f766e" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       ← {acSvgSym('Rout', 12)}
     </text>
 
     {/* Test current <- ix */}
-    <line x1="426" y1="74" x2="472" y2="74" stroke="#059669" strokeWidth="2.1" />
-    <polygon points="430,69 420,74 430,79" fill="#059669" />
-    <text x="449" y="63" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <line x1="436" y1="74" x2="482" y2="74" stroke="#059669" strokeWidth="2.1" />
+    <polygon points="440,69 430,74 440,79" fill="#059669" />
+    <text x="459" y="63" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('ix', 11.5)}
     </text>
     <text x="532" y="60" textAnchor="middle" fill="#64748b" fontSize="9.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -1545,8 +1613,8 @@ const OutputResistanceSvg: React.FC = () => (
       {acSvgSym('vx', 13)}
     </text>
 
-    <text x="300" y="238" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      {acSvgSym('Rout = vx / ix ≈ RC', 11.5)}   (for simplified model neglecting {acSvgSym('ro', 11.5)})
+    <text x="300" y="238" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      KCL at C: {acSvgSym('ix = iRC + ic', 11)}   ·   {acSvgSym('Rout = vx / ix ≈ RC', 11)}   ({acSvgSym('ro', 11)} neglected)
     </text>
   </svg>
 );
@@ -1607,6 +1675,9 @@ const CaseASimplifiedSvg: React.FC = () => (
 
     {/* rπ straight to AC Ground */}
     <circle cx="324" cy="68" r="4" fill="#4f46e5" />
+    <text x="324" y="56" textAnchor="middle" fill="#312e81" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Base (B)
+    </text>
     <line x1="324" y1="68" x2="324" y2="104" stroke="#4f46e5" strokeWidth="2.3" />
     <path d="M 324 104 L 316 108 L 332 116 L 316 124 L 332 132 L 316 140 L 332 148 L 324 152" fill="none" stroke="#4f46e5" strokeWidth="2.3" strokeLinejoin="round" />
     <line x1="324" y1="152" x2="324" y2="196" stroke="#059669" strokeWidth="2.8" />
@@ -1619,6 +1690,9 @@ const CaseASimplifiedSvg: React.FC = () => (
 
     {/* gm·vπ straight to AC Ground */}
     <circle cx="466" cy="68" r="4" fill="#059669" />
+    <text x="466" y="56" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
     <line x1="466" y1="68" x2="466" y2="100" stroke="#059669" strokeWidth="2.2" />
     <polygon points="466,100 488,126 466,152 444,126" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
     <line x1="466" y1="112" x2="466" y2="138" stroke="#059669" strokeWidth="2.2" />
@@ -1629,9 +1703,9 @@ const CaseASimplifiedSvg: React.FC = () => (
     </text>
 
     {/* Emerald badge at Emitter (E) = AC GND */}
-    <rect x="336" y="170" width="116" height="19" rx="4" fill="#d1fae5" stroke="#10b981" strokeWidth="1.2" />
+    <rect x="326" y="170" width="136" height="19" rx="4" fill="#d1fae5" stroke="#10b981" strokeWidth="1.2" />
     <text x="394" y="183" textAnchor="middle" fill="#065f46" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      E → AC GND ({acSvgSym('CE', 9)})
+      Emitter (E) → AC GND
     </text>
 
     {/* Output Bus -> R'C = RC || RL -> vo */}
@@ -1703,6 +1777,9 @@ const CaseBSimplifiedSvg: React.FC = () => (
 
     {/* rπ to shared Emitter bus (y=154) */}
     <circle cx="324" cy="68" r="4" fill="#4f46e5" />
+    <text x="324" y="56" textAnchor="middle" fill="#312e81" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Base (B)
+    </text>
     <line x1="324" y1="68" x2="324" y2="90" stroke="#4f46e5" strokeWidth="2.3" />
     <path d="M 324 90 L 316 94 L 332 101 L 316 108 L 332 115 L 316 122 L 332 129 L 324 133" fill="none" stroke="#4f46e5" strokeWidth="2.3" strokeLinejoin="round" />
     <line x1="324" y1="133" x2="324" y2="154" stroke="#4f46e5" strokeWidth="2.3" />
@@ -1712,6 +1789,9 @@ const CaseBSimplifiedSvg: React.FC = () => (
 
     {/* gm·vπ to shared Emitter bus (y=154) */}
     <circle cx="466" cy="68" r="4" fill="#059669" />
+    <text x="466" y="56" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
     <line x1="466" y1="68" x2="466" y2="88" stroke="#059669" strokeWidth="2.2" />
     <polygon points="466,88 486,112 466,136 446,112" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
     <line x1="466" y1="98" x2="466" y2="124" stroke="#059669" strokeWidth="2.2" />
@@ -1724,6 +1804,9 @@ const CaseBSimplifiedSvg: React.FC = () => (
     {/* Shared Emitter Bus + Retained RE (amber highlight) */}
     <line x1="324" y1="154" x2="466" y2="154" stroke="#d97706" strokeWidth="2.6" />
     <circle cx="395" cy="154" r="4" fill="#d97706" />
+    <text x="395" y="145" textAnchor="middle" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Emitter (E)
+    </text>
     <line x1="395" y1="154" x2="395" y2="172" stroke="#d97706" strokeWidth="2.6" />
     <path d="M 395 172 L 387 176 L 403 183 L 387 190 L 403 197 L 387 204 L 403 211 L 395 215" fill="none" stroke="#d97706" strokeWidth="2.6" strokeLinejoin="round" />
     <line x1="395" y1="215" x2="395" y2="228" stroke="#d97706" strokeWidth="2.6" />
@@ -1798,6 +1881,9 @@ const CaseCSimplifiedSvg: React.FC = () => (
 
     {/* rπ straight to AC Ground */}
     <circle cx="324" cy="68" r="4" fill="#4f46e5" />
+    <text x="324" y="56" textAnchor="middle" fill="#312e81" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Base (B)
+    </text>
     <line x1="324" y1="68" x2="324" y2="104" stroke="#4f46e5" strokeWidth="2.3" />
     <path d="M 324 104 L 316 108 L 332 116 L 316 124 L 332 132 L 316 140 L 332 148 L 324 152" fill="none" stroke="#4f46e5" strokeWidth="2.3" strokeLinejoin="round" />
     <line x1="324" y1="152" x2="324" y2="196" stroke="#059669" strokeWidth="2.8" />
@@ -1810,6 +1896,9 @@ const CaseCSimplifiedSvg: React.FC = () => (
 
     {/* gm·vπ straight to AC Ground */}
     <circle cx="466" cy="68" r="4" fill="#059669" />
+    <text x="466" y="56" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
     <line x1="466" y1="68" x2="466" y2="100" stroke="#059669" strokeWidth="2.2" />
     <polygon points="466,100 488,126 466,152 444,126" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
     <line x1="466" y1="112" x2="466" y2="138" stroke="#059669" strokeWidth="2.2" />
@@ -1820,9 +1909,9 @@ const CaseCSimplifiedSvg: React.FC = () => (
     </text>
 
     {/* Emitter Grounded Badge */}
-    <rect x="336" y="170" width="116" height="19" rx="4" fill="#d1fae5" stroke="#10b981" strokeWidth="1.2" />
+    <rect x="326" y="170" width="136" height="19" rx="4" fill="#d1fae5" stroke="#10b981" strokeWidth="1.2" />
     <text x="394" y="183" textAnchor="middle" fill="#065f46" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      E → AC GND ({acSvgSym('CE', 9)})
+      Emitter (E) → AC GND
     </text>
 
     {/* Output Bus -> R'C -> vo */}
@@ -1911,6 +2000,10 @@ const LowFreqEquivalentSvg: React.FC = () => (
     </text>
 
     {/* rπ */}
+    <circle cx="318" cy="88" r="4" fill="#4f46e5" />
+    <text x="318" y="75" textAnchor="middle" fill="#312e81" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Base (B)
+    </text>
     <line x1="318" y1="88" x2="318" y2="106" stroke="#4f46e5" strokeWidth="2.2" />
     <rect x="307" y="106" width="22" height="44" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
     <text x="337" y="132" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -1919,6 +2012,7 @@ const LowFreqEquivalentSvg: React.FC = () => (
     <line x1="318" y1="150" x2="318" y2="170" stroke="#4f46e5" strokeWidth="2.2" />
 
     {/* gm·vπ */}
+    <circle cx="444" cy="88" r="4" fill="#059669" />
     <line x1="444" y1="88" x2="444" y2="100" stroke="#059669" strokeWidth="2.2" />
     <polygon points="444,100 466,126 444,152 422,126" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
     <line x1="444" y1="112" x2="444" y2="138" stroke="#059669" strokeWidth="2.2" />
@@ -1930,6 +2024,10 @@ const LowFreqEquivalentSvg: React.FC = () => (
 
     {/* Shared Emitter Bus -> RE || CE */}
     <line x1="318" y1="170" x2="444" y2="170" stroke="#d97706" strokeWidth="2.6" />
+    <circle cx="382" cy="170" r="3.6" fill="#d97706" />
+    <text x="382" y="162" textAnchor="middle" fill="#92400e" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Emitter (E)
+    </text>
     {/* RE */}
     <line x1="348" y1="170" x2="348" y2="188" stroke="#1e293b" strokeWidth="2.2" />
     <rect x="337" y="188" width="22" height="44" rx="4" fill="#ffffff" stroke="#1e293b" strokeWidth="2.2" />
@@ -1949,6 +2047,9 @@ const LowFreqEquivalentSvg: React.FC = () => (
 
     {/* Collector Bus to RC, CC2, RL */}
     <line x1="444" y1="88" x2="600" y2="88" stroke="#059669" strokeWidth="2.4" />
+    <text x="498" y="77" textAnchor="middle" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
 
     {/* RC (label placed cleanly to the right of resistor body) */}
     <line x1="544" y1="88" x2="544" y2="132" stroke="#1e293b" strokeWidth="2.2" />
@@ -2042,8 +2143,8 @@ const LowFreqTheveninInputSvg: React.FC = () => (
       {acSvgSym('CC1', 10)} (open port)
     </text>
     <circle cx="286" cy="90" r="4.2" fill="#ffffff" stroke="#0284c7" strokeWidth="2.4" />
-    <text x="286" y="76" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-      b
+    <text x="290" y="76" textAnchor="middle" fill="#0369a1" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      b (Base)
     </text>
 
     {/* Look-in arrows for RTh across a-b */}
@@ -2179,6 +2280,9 @@ const LowFreqTheveninOutputSvg: React.FC = () => (
     <circle cx="404" cy="90" r="4.2" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
     <text x="404" y="76" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       a
+    </text>
+    <text x="402" y="107" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
     </text>
     <line x1="428" y1="74" x2="428" y2="106" stroke="#059669" strokeWidth="2.6" strokeDasharray="3 2" />
     <line x1="440" y1="74" x2="440" y2="106" stroke="#059669" strokeWidth="2.6" strokeDasharray="3 2" />
@@ -2450,7 +2554,10 @@ const HighFreqMillerSvg: React.FC = () => (
 
     {/* Base node */}
     <circle cx="94" cy="116" r="4.8" fill="#4f46e5" />
-    <text x="80" y="108" textAnchor="end" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+    <text x="94" y="95" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Base (B)
+    </text>
+    <text x="80" y="114" textAnchor="end" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('vπ', 12.5)}
     </text>
 
@@ -2480,6 +2587,9 @@ const HighFreqMillerSvg: React.FC = () => (
 
     {/* Collector node & stacked vo = -|Avmid|·vπ annotation cleanly above */}
     <circle cx="268" cy="116" r="4.8" fill="#059669" />
+    <text x="268" y="56" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Collector (C)
+    </text>
     <text x="268" y="75" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('vo', 12.5)}
     </text>
@@ -2493,6 +2603,9 @@ const HighFreqMillerSvg: React.FC = () => (
     <line x1="268" y1="157" x2="268" y2="181" stroke="#059669" strokeWidth="2.2" />
     <polygon points="263,177 273,177 268,186" fill="#059669" />
     <line x1="268" y1="194" x2="268" y2="248" stroke="#059669" strokeWidth="2.2" />
+    <text x="177" y="238" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Emitter (E) = AC GND
+    </text>
 
     <text x="177" y="276" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
       {acSvgSym('CC1, CC2, CE', 11)} = AC Shorts
@@ -2840,6 +2953,11 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
   const [acSubTab, setAcSubTab] = useState<AcSubTabId>('midband');
   const [revealedDcStages, setRevealedDcStages] = useState<number>(1);
   const [midbandDerivationStage, setMidbandDerivationStage] = useState<1 | 2 | 3>(1);
+  const [lowFreqInputImageTab, setLowFreqInputImageTab] = useState<'thevenin' | 'equivalent'>('thevenin');
+  const [lowFreqOutputImageTab, setLowFreqOutputImageTab] = useState<'thevenin' | 'equivalent'>('thevenin');
+  const [lowFreqEmitterImageTab, setLowFreqEmitterImageTab] = useState<'thevenin' | 'equivalent'>('thevenin');
+  const [highFreqInputImageTab, setHighFreqInputImageTab] = useState<'thevenin' | 'equivalent'>('thevenin');
+  const [highFreqOutputImageTab, setHighFreqOutputImageTab] = useState<'thevenin' | 'equivalent'>('thevenin');
 
   React.useEffect(() => {
     if (!requestedMode) return;
@@ -3808,8 +3926,113 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               />
             </StepBlock>
 
-            {/* Step 3: Overall Voltage Gain */}
-            <StepBlock number="Step 3" title="Overall Voltage Gain (Avs = vo / vs)" accent="emerald" compact>
+            {/* Step 3: Output Resistance */}
+            <StepBlock number="Step 3" title="Output Resistance (Rout) — Test-Source Method" accent="indigo" compact>
+              <p>
+                <strong>Meaning of Output Resistance:</strong> Output resistance (<MathFormula formula="Rout" />) is the Thévenin resistance seen looking back into the amplifier&apos;s output terminals (Collector to AC ground) with the external load <MathFormula formula="RL" /> disconnected.
+              </p>
+
+              <div className="rounded-lg bg-white border border-indigo-200/80 p-2.5 shadow-xs">
+                <OutputResistanceSvg />
+              </div>
+
+              <DerivationBoard
+                heading="Output Resistance (Rout)"
+                subtitle="Applying a test voltage vx with RL removed and independent source vs = 0 V"
+                steps={[
+                  {
+                    label: 'Test-source definition',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Rout = " />
+                        <Frac num={<Eq expr="vx" />} den={<Eq expr="ix" />} />
+                      </span>
+                    ),
+                    supportTitle: 'Thévenin output test',
+                    supportNote: 'Remove RL, set vs = 0 V, apply test source vx.',
+                  },
+                  {
+                    label: 'Apply KCL at Collector node',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Rout = " />
+                        <Frac num={<Eq expr="vx" />} den={<Eq expr="iRC + ic" />} />
+                      </span>
+                    ),
+                    supportTitle: 'KCL – Collector node',
+                    supportEquations: [<Eq key="a" expr="ix = iRC + ic" />],
+                    supportNote: 'Test current splits between RC and dependent source.',
+                  },
+                  {
+                    label: 'Substitute branch currents',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Rout = " />
+                        <Frac
+                          num={<Eq expr="vx" />}
+                          den={
+                            <span className="inline-flex items-center">
+                              <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
+                              <Eq expr=" + gm·vπ" />
+                            </span>
+                          }
+                        />
+                      </span>
+                    ),
+                    supportTitle: 'Branch current relations',
+                    supportEquations: [
+                      <span key="a" className="inline-flex items-center">
+                        <Eq expr="iRC = " />
+                        <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
+                      </span>,
+                      <Eq key="b" expr="ic = gm·vπ" />,
+                    ],
+                  },
+                  {
+                    label: 'Apply zero-input condition',
+                    equation: (
+                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                        <Eq expr="Rout = " />
+                        <Frac
+                          num={<Eq expr="vx" />}
+                          den={
+                            <span className="inline-flex items-center">
+                              <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
+                              <Eq expr=" + 0" />
+                            </span>
+                          }
+                        />
+                      </span>
+                    ),
+                    supportTitle: 'Dependent source turns off',
+                    supportEquations: [
+                      <Eq key="a" expr="vs = 0 V   ⇒   ib = 0 A" />,
+                      <Eq key="b" expr="vπ = ib·rπ = 0 V" />,
+                      <Eq key="c" expr="gm·vπ = 0 A   (open)" />,
+                    ],
+                  },
+                  {
+                    label: 'Simplify fraction',
+                    equation: <Eq expr="Rout = RC" />,
+                    supportTitle: 'Algebraic simplification',
+                    supportNote: 'Cancel test voltage vx from ratio.',
+                  },
+                ]}
+                finalExpression={
+                  <EqBox variant="final">
+                    <Eq expr="Rout ≈ RC   (neglecting ro)" />
+                  </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    With <MathFormula formula="vs = 0 V" /> and <MathFormula formula="ro" /> neglected, there is no feedback path from Collector back to the Base–Emitter loop, so the dependent source acts as an open circuit and all test current flows solely through <MathFormula formula="RC" />. Even when finite <MathFormula formula="ro" /> (<MathFormula formula="50 kΩ" />–<MathFormula formula="100 kΩ" />) is considered, <MathFormula formula="ro ≫ RC" />, so <MathFormula formula="Rout ≈ RC" /> holds accurately across the general case and all simplified cases.
+                  </p>
+                }
+              />
+            </StepBlock>
+
+            {/* Step 4: Overall Voltage Gain */}
+            <StepBlock number="Step 4" title="Overall Voltage Gain (Avs = vo / vs)" accent="emerald" compact>
               <p>
                 While <MathFormula formula="Av" /> measures gain from the amplifier&apos;s own input terminal (<MathFormula formula="vi" />) to the output (<MathFormula formula="vo" />), in practice we care about how much the amplifier magnifies the original signal source voltage (<MathFormula formula="vs" />). This is the <strong>overall voltage gain</strong> <MathFormula formula="Avs" />.
               </p>
@@ -3852,7 +4075,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <Eq expr=")" />
                       </span>
                     ),
-                    supportTitle: 'Stage gain (Step 4)',
+                    supportTitle: 'Stage gain (Step 5A)',
                     supportEquations: [
                       <span key="a" className="inline-flex items-center">
                         <Eq expr="Av = " />
@@ -3868,7 +4091,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                         <Frac num={<Eq expr="Rin" />} den={<Eq expr="RS + Rin" />} />
                       </span>
                     ),
-                    supportTitle: 'Input divider (Step 5)',
+                    supportTitle: 'Input divider (Step 5B)',
                     supportEquations: [
                       <span key="a" className="inline-flex items-center">
                         <Frac compact num={<Eq expr="vi" />} den={<Eq expr="vs" />} />
@@ -3900,19 +4123,38 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               />
             </StepBlock>
 
-            {/* Step 4: Midband Voltage Gain */}
-            <StepBlock number="Step 4" title="Midband Voltage Gain (Av = vo / vi)" accent="emerald" compact>
+            {/* Step 5: Midband Stage Voltage Gain (Av) & Input Voltage Calculation (vi) */}
+            <StepBlock
+              number="Step 5"
+              title="Midband Stage Voltage Gain (Av = vo / vi) & Input Voltage (vi)"
+              accent="emerald"
+              compact
+            >
               <p>
-                <strong>Meaning of Amplifier (Stage) Voltage Gain:</strong> The stage voltage gain <MathFormula formula="Av" /> measures how much the amplifier itself magnifies the AC voltage actually present at its input terminals (<MathFormula formula="vi" />) to produce the output voltage (<MathFormula formula="vo" />).
+                To evaluate the chain-rule expression from Step 4 (<MathFormula formula="Avs = Av · (vi / vs)" />), we derive its two building blocks below—<strong>Part 5A</strong> for the stage voltage gain (<MathFormula formula="Av" />) and <strong>Part 5B</strong> for the input divider ratio (<MathFormula formula="vi / vs" />)—and then combine them into the final overall gain.
               </p>
 
-              <div className="rounded-lg bg-white border border-emerald-200/80 p-2.5 shadow-xs">
-                <MidbandGainCircuitSvg />
-              </div>
+              {/* Part 5A: Midband Stage Voltage Gain */}
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/25 p-3 sm:p-4 space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-emerald-700 text-white text-[11px] font-mono font-bold">
+                    5A
+                  </span>
+                  <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">
+                    Midband Stage Voltage Gain (<MathFormula formula="Av = vo / vi" />)
+                  </h4>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <strong>Meaning of Amplifier (Stage) Voltage Gain:</strong> The stage voltage gain <MathFormula formula="Av" /> measures how much the amplifier itself magnifies the AC voltage actually present at its input terminals (<MathFormula formula="vi" />) to produce the output voltage (<MathFormula formula="vo" />).
+                </p>
 
-              <DerivationBoard
-                heading="Midband Stage Voltage Gain (Av)"
-                subtitle="Starting from the stage voltage gain definition (ro neglected)"
+                <div className="rounded-lg bg-white border border-emerald-200/80 p-2.5 shadow-xs">
+                  <MidbandGainCircuitSvg />
+                </div>
+
+                <DerivationBoard
+                  heading="5A. Midband Stage Voltage Gain (Av)"
+                  subtitle="Starting from the stage voltage gain definition (ro neglected)"
                 steps={[
                   {
                     label: 'Definition',
@@ -4058,22 +4300,30 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     <strong>180° Phase Reversal:</strong> The negative sign shows that <MathFormula formula="vo" /> is inverted relative to <MathFormula formula="vi" />. During the positive half-cycle of <MathFormula formula="vi" />, collector current <MathFormula formula="iC" /> rises, increasing the drop <MathFormula formula="iC·RC" /> across <MathFormula formula="RC" />; because <MathFormula formula="vC = VCC − iC·RC" />, the output voltage <MathFormula formula="vo" /> swings negative. Meanwhile, the <MathFormula formula="(β + 1)·RE" /> term in the denominator (emitter degeneration) reduces gain magnitude but makes the gain much less sensitive to variations in <MathFormula formula="β" />.
                   </p>
                 }
-              />
-            </StepBlock>
-
-            {/* Step 5: Input Voltage Calculation */}
-            <StepBlock number="Step 5" title="Input Voltage Calculation (vi)" accent="sky" compact>
-              <p>
-                A real signal generator is not ideal—it has an internal source resistance <MathFormula formula="RS" /> in series with the source voltage <MathFormula formula="vs" />. Looking from the source, the entire amplifier input behaves like a single equivalent resistance <MathFormula formula="Rin" /> connected to AC ground.
-              </p>
-
-              <div className="rounded-lg bg-white border border-sky-200/80 p-2.5 shadow-xs">
-                <InputVoltageDividerSvg />
+                />
               </div>
 
-              <DerivationBoard
-                heading="Amplifier Input Voltage (vi)"
-                subtitle="Applying Ohm's law and the voltage-divider principle at the input loop"
+              {/* Part 5B: Input Voltage Calculation */}
+              <div className="rounded-xl border border-sky-200 bg-sky-50/25 p-3 sm:p-4 space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-sky-700 text-white text-[11px] font-mono font-bold">
+                    5B
+                  </span>
+                  <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">
+                    Input Voltage Calculation (<MathFormula formula="vi" />) &amp; Transfer Ratio (<MathFormula formula="vi / vs" />)
+                  </h4>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  A real signal generator is not ideal—it has an internal source resistance <MathFormula formula="RS" /> in series with the source voltage <MathFormula formula="vs" />. Looking from the source, the entire amplifier input behaves like a single equivalent resistance <MathFormula formula="Rin" /> connected to AC ground.
+                </p>
+
+                <div className="rounded-lg bg-white border border-sky-200/80 p-2.5 shadow-xs">
+                  <InputVoltageDividerSvg />
+                </div>
+
+                <DerivationBoard
+                  heading="5B. Amplifier Input Voltage (vi)"
+                  subtitle="Applying Ohm's law and the voltage-divider principle at the input loop"
                 steps={[
                   {
                     label: "Apply Ohm's law",
@@ -4131,15 +4381,16 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                     Part of the source voltage drops across <MathFormula formula="RS" /> before reaching the amplifier, so <MathFormula formula="vi < vs" /> whenever <MathFormula formula="RS > 0" />. This signal loss is called the <strong>input loading effect</strong>. To transfer nearly all of the input signal (<MathFormula formula="vi ≈ vs" />), we design the amplifier so that <MathFormula formula="Rin ≫ RS" />.
                   </p>
                 }
-              />
+                />
+              </div>
 
-              {/* Final Combined Overall Voltage Gain Result (Steps 3, 4 & 5) */}
+              {/* Final Combined Overall Voltage Gain Result (Step 4 + Parts 5A & 5B) */}
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 px-4 py-3 space-y-2">
                 <div className="text-xs font-mono font-bold text-[#102a4c] uppercase">
-                  Combining Steps 3, 4 &amp; 5 — Final Derived Expression (Overall Gain)
+                  Combining Step 4 with Parts 5A &amp; 5B — Final Derived Expression (Overall Gain)
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  Substituting <MathFormula formula="Av" /> (Step 4) and <MathFormula formula="vi / vs = Rin / (RS + Rin)" /> (Step 5) into the chain-rule relation from Step 3 yields the complete overall voltage gain:
+                  Substituting <MathFormula formula="Av" /> (Part 5A) and <MathFormula formula="vi / vs = Rin / (RS + Rin)" /> (Part 5B) into the chain-rule relation from Step 4 yields the complete overall voltage gain:
                 </p>
                 <div className="w-full overflow-x-auto py-1">
                   <div className="w-fit mx-auto px-1">
@@ -4158,111 +4409,6 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
               </div>
             </StepBlock>
 
-            {/* Step 6: Output Resistance */}
-            <StepBlock number="Step 6" title="Output Resistance (Rout) — Test-Source Method" accent="indigo" compact>
-              <p>
-                <strong>Meaning of Output Resistance:</strong> Output resistance (<MathFormula formula="Rout" />) is the Thévenin resistance seen looking back into the amplifier&apos;s output terminals (Collector to AC ground) with the external load <MathFormula formula="RL" /> disconnected.
-              </p>
-
-              <div className="rounded-lg bg-white border border-indigo-200/80 p-2.5 shadow-xs">
-                <OutputResistanceSvg />
-              </div>
-
-              <DerivationBoard
-                heading="Output Resistance (Rout)"
-                subtitle="Applying a test voltage vx with RL removed and independent source vs = 0 V"
-                steps={[
-                  {
-                    label: 'Test-source definition',
-                    equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Rout = " />
-                        <Frac num={<Eq expr="vx" />} den={<Eq expr="ix" />} />
-                      </span>
-                    ),
-                    supportTitle: 'Thévenin output test',
-                    supportNote: 'Remove RL, set vs = 0 V, apply test source vx.',
-                  },
-                  {
-                    label: 'Apply KCL at Collector node',
-                    equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Rout = " />
-                        <Frac num={<Eq expr="vx" />} den={<Eq expr="iRC + ic" />} />
-                      </span>
-                    ),
-                    supportTitle: 'KCL – Collector node',
-                    supportEquations: [<Eq key="a" expr="ix = iRC + ic" />],
-                    supportNote: 'Test current splits between RC and dependent source.',
-                  },
-                  {
-                    label: 'Substitute branch currents',
-                    equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Rout = " />
-                        <Frac
-                          num={<Eq expr="vx" />}
-                          den={
-                            <span className="inline-flex items-center">
-                              <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
-                              <Eq expr=" + gm·vπ" />
-                            </span>
-                          }
-                        />
-                      </span>
-                    ),
-                    supportTitle: 'Branch current relations',
-                    supportEquations: [
-                      <span key="a" className="inline-flex items-center">
-                        <Eq expr="iRC = " />
-                        <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
-                      </span>,
-                      <Eq key="b" expr="ic = gm·vπ" />,
-                    ],
-                  },
-                  {
-                    label: 'Apply zero-input condition',
-                    equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="Rout = " />
-                        <Frac
-                          num={<Eq expr="vx" />}
-                          den={
-                            <span className="inline-flex items-center">
-                              <Frac compact num={<Eq expr="vx" />} den={<Eq expr="RC" />} />
-                              <Eq expr=" + 0" />
-                            </span>
-                          }
-                        />
-                      </span>
-                    ),
-                    supportTitle: 'Dependent source turns off',
-                    supportEquations: [
-                      <Eq key="a" expr="vs = 0 V   ⇒   ib = 0 A" />,
-                      <Eq key="b" expr="vπ = ib·rπ = 0 V" />,
-                      <Eq key="c" expr="gm·vπ = 0 A   (open)" />,
-                    ],
-                  },
-                  {
-                    label: 'Simplify fraction',
-                    equation: <Eq expr="Rout = RC" />,
-                    supportTitle: 'Algebraic simplification',
-                    supportNote: 'Cancel test voltage vx from ratio.',
-                  },
-                ]}
-                finalExpression={
-                  <EqBox variant="final">
-                    <Eq expr="Rout ≈ RC   (neglecting ro)" />
-                  </EqBox>
-                }
-                physicalInterpretation={
-                  <p>
-                    With <MathFormula formula="vs = 0 V" /> and <MathFormula formula="ro" /> neglected, there is no feedback path from Collector back to the Base–Emitter loop, so the dependent source acts as an open circuit and all test current flows solely through <MathFormula formula="RC" />. Even when finite <MathFormula formula="ro" /> (<MathFormula formula="50 kΩ" />–<MathFormula formula="100 kΩ" />) is considered, <MathFormula formula="ro ≫ RC" />, so <MathFormula formula="Rout ≈ RC" /> holds accurately across the general case and all simplified cases.
-                  </p>
-                }
-              />
-            </StepBlock>
-
             {/* ==================== SEPARATE SECTION: SIMPLIFIED CASES ==================== */}
             <div className="rounded-xl border-2 border-[#1e3a5f]/25 bg-slate-50/70 px-3.5 py-3 sm:px-4 sm:py-3.5 space-y-3">
               <div className="border-b border-slate-200 pb-2">
@@ -4273,7 +4419,7 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   Simplified Cases
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
-                  Every standard textbook common-emitter formula comes directly from the general equations derived in Steps 1–6 by setting <MathFormula formula="RE = 0" /> (bypassed emitter), <MathFormula formula="RS = 0" /> (ideal voltage source), or both equal to zero.
+                  Every standard textbook common-emitter formula comes directly from the general equations derived in Steps 1–5 by setting <MathFormula formula="RE = 0" /> (bypassed emitter), <MathFormula formula="RS = 0" /> (ideal voltage source), or both equal to zero.
                 </p>
               </div>
 
@@ -4649,8 +4795,51 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   <li>At low frequencies, its capacitive reactance increases.</li>
                   <li>Therefore, less input signal reaches the transistor.</li>
                 </ul>
-                <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 sm:p-3">
-                  <LowFreqTheveninInputSvg />
+                <div className="space-y-2">
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    role="tablist"
+                    aria-label="Input coupling capacitor circuit view"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={lowFreqInputImageTab === 'thevenin'}
+                      onClick={() => setLowFreqInputImageTab('thevenin')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        lowFreqInputImageTab === 'thevenin'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'
+                      }`}
+                    >
+                      Thévenin Circuit Seen by{' '}
+                      <MathFormula
+                        formula="CC1"
+                        className={lowFreqInputImageTab === 'thevenin' ? 'text-white' : 'text-slate-800'}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={lowFreqInputImageTab === 'equivalent'}
+                      onClick={() => setLowFreqInputImageTab('equivalent')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        lowFreqInputImageTab === 'equivalent'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'
+                      }`}
+                    >
+                      Reference Circuit
+                    </button>
+                  </div>
+
+                  <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 sm:p-3">
+                    {lowFreqInputImageTab === 'thevenin' ? (
+                      <LowFreqTheveninInputSvg />
+                    ) : (
+                      <LowFreqEquivalentSvg />
+                    )}
+                  </div>
                 </div>
                 <DerivationBoard
                   heading={
@@ -4735,8 +4924,51 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   <li>At low frequencies, its reactance (<MathFormula formula="XC = 1 / (2πf·CC2)" />) increases.</li>
                   <li>Therefore, less output signal reaches the load.</li>
                 </ul>
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 sm:p-3">
-                  <LowFreqTheveninOutputSvg />
+                <div className="space-y-2">
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    role="tablist"
+                    aria-label="Output coupling capacitor circuit view"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={lowFreqOutputImageTab === 'thevenin'}
+                      onClick={() => setLowFreqOutputImageTab('thevenin')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        lowFreqOutputImageTab === 'thevenin'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50'
+                      }`}
+                    >
+                      Thévenin Circuit Seen by{' '}
+                      <MathFormula
+                        formula="CC2"
+                        className={lowFreqOutputImageTab === 'thevenin' ? 'text-white' : 'text-slate-800'}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={lowFreqOutputImageTab === 'equivalent'}
+                      onClick={() => setLowFreqOutputImageTab('equivalent')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        lowFreqOutputImageTab === 'equivalent'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50'
+                      }`}
+                    >
+                      Reference Circuit
+                    </button>
+                  </div>
+
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 sm:p-3">
+                    {lowFreqOutputImageTab === 'thevenin' ? (
+                      <LowFreqTheveninOutputSvg />
+                    ) : (
+                      <LowFreqEquivalentSvg />
+                    )}
+                  </div>
                 </div>
                 <DerivationBoard
                   heading={
@@ -4830,26 +5062,71 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   <li>More AC signal develops across <MathFormula formula="RE" />.</li>
                   <li>Negative feedback increases and voltage gain decreases.</li>
                 </ul>
-                <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-2.5 sm:p-3 space-y-2.5">
-                  <LowFreqTheveninEmitterSvg />
-                  <div className="rounded-lg bg-white border border-amber-200/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 space-y-2">
-                    <div className="font-mono text-[11px] font-bold text-amber-900 uppercase">
-                      Emitter Reflection (<MathFormula formula="re" className="normal-case text-amber-900" />)
-                    </div>
-                    <p className="leading-relaxed">
-                      <MathFormula formula="rπ" /> represents the small-signal resistance between the base and emitter, where the current flowing through it is the base current <MathFormula formula="ib" />. When we convert this resistance to an equivalent resistance viewed from the emitter, we must use the emitter current <MathFormula formula="ie = (β + 1)·ib" />. Therefore, the emitter-referred resistance becomes:
-                    </p>
-                    <div className="font-serif text-[15px] sm:text-[16px] text-slate-900 flex flex-wrap items-center gap-1.5 pt-0.5">
-                      <MathFormula formula="re,equivalent" />
-                      <span>=</span>
-                      <Frac compact num={<Eq expr="vbe" />} den={<Eq expr="ie" />} />
-                      <span>=</span>
-                      <Frac compact num={<Eq expr="ib · rπ" />} den={<Eq expr="(β + 1) · ib" />} />
-                      <span>=</span>
-                      <Frac compact num={<Eq expr="rπ" />} den={<Eq expr="β + 1" />} />
-                      <span>=</span>
-                      <MathFormula formula="re" className="font-bold text-indigo-900" />
-                    </div>
+                <div className="space-y-2">
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    role="tablist"
+                    aria-label="Emitter bypass capacitor circuit view"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={lowFreqEmitterImageTab === 'thevenin'}
+                      onClick={() => setLowFreqEmitterImageTab('thevenin')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        lowFreqEmitterImageTab === 'thevenin'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'
+                      }`}
+                    >
+                      Thévenin Circuit Seen by{' '}
+                      <MathFormula
+                        formula="CE"
+                        className={lowFreqEmitterImageTab === 'thevenin' ? 'text-white' : 'text-slate-800'}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={lowFreqEmitterImageTab === 'equivalent'}
+                      onClick={() => setLowFreqEmitterImageTab('equivalent')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        lowFreqEmitterImageTab === 'equivalent'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-amber-200 hover:bg-amber-50'
+                      }`}
+                    >
+                      Reference Circuit
+                    </button>
+                  </div>
+
+                  <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-2.5 sm:p-3 space-y-2.5">
+                    {lowFreqEmitterImageTab === 'thevenin' ? (
+                      <>
+                        <LowFreqTheveninEmitterSvg />
+                        <div className="rounded-lg bg-white border border-amber-200/80 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 space-y-2">
+                          <div className="font-mono text-[11px] font-bold text-amber-900 uppercase">
+                            Emitter Reflection (<MathFormula formula="re" className="normal-case text-amber-900" />)
+                          </div>
+                          <p className="leading-relaxed">
+                            <MathFormula formula="rπ" /> represents the small-signal resistance between the base and emitter, where the current flowing through it is the base current <MathFormula formula="ib" />. When we convert this resistance to an equivalent resistance viewed from the emitter, we must use the emitter current <MathFormula formula="ie = (β + 1)·ib" />. Therefore, the emitter-referred resistance becomes:
+                          </p>
+                          <div className="font-serif text-[15px] sm:text-[16px] text-slate-900 flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <MathFormula formula="re,equivalent" />
+                            <span>=</span>
+                            <Frac compact num={<Eq expr="vbe" />} den={<Eq expr="ie" />} />
+                            <span>=</span>
+                            <Frac compact num={<Eq expr="ib · rπ" />} den={<Eq expr="(β + 1) · ib" />} />
+                            <span>=</span>
+                            <Frac compact num={<Eq expr="rπ" />} den={<Eq expr="β + 1" />} />
+                            <span>=</span>
+                            <MathFormula formula="re" className="font-bold text-indigo-900" />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <LowFreqEquivalentSvg />
+                    )}
                   </div>
                 </div>
                 <DerivationBoard
@@ -5156,8 +5433,51 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   <li>Setting <MathFormula formula="vs = 0 V" /> places <MathFormula formula="RS" /> directly in parallel with <MathFormula formula="Rin = RB ∥ Rib" /> across <MathFormula formula="CT,in" />.</li>
                   <li>This forms a first-order low-pass RC network that rolls off gain at high frequencies.</li>
                 </ul>
-                <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 sm:p-3">
-                  <HighFreqTheveninInputSvg />
+                <div className="space-y-2">
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    role="tablist"
+                    aria-label="Input high-frequency corner frequency circuit view"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={highFreqInputImageTab === 'thevenin'}
+                      onClick={() => setHighFreqInputImageTab('thevenin')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        highFreqInputImageTab === 'thevenin'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'
+                      }`}
+                    >
+                      Thévenin Circuit Seen by{' '}
+                      <MathFormula
+                        formula="CT,in"
+                        className={highFreqInputImageTab === 'thevenin' ? 'text-white' : 'text-slate-800'}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={highFreqInputImageTab === 'equivalent'}
+                      onClick={() => setHighFreqInputImageTab('equivalent')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        highFreqInputImageTab === 'equivalent'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-sky-200 hover:bg-sky-50'
+                      }`}
+                    >
+                      Reference Circuit
+                    </button>
+                  </div>
+
+                  <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-2.5 sm:p-3">
+                    {highFreqInputImageTab === 'thevenin' ? (
+                      <HighFreqTheveninInputSvg />
+                    ) : (
+                      <HighFreqMillerSvg />
+                    )}
+                  </div>
                 </div>
                 <DerivationBoard
                   heading={
@@ -5260,8 +5580,51 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   <li>Total output capacitance <MathFormula formula="CT,out = CM,out + Cstray" /> sits from the collector node to AC ground.</li>
                   <li>This forms a low-pass RC network at the output node with pole frequency <MathFormula formula="fHo" />.</li>
                 </ul>
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 sm:p-3">
-                  <HighFreqTheveninOutputSvg />
+                <div className="space-y-2">
+                  <div
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    role="tablist"
+                    aria-label="Output high-frequency corner frequency circuit view"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={highFreqOutputImageTab === 'thevenin'}
+                      onClick={() => setHighFreqOutputImageTab('thevenin')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        highFreqOutputImageTab === 'thevenin'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50'
+                      }`}
+                    >
+                      Thévenin Circuit Seen by{' '}
+                      <MathFormula
+                        formula="CT,out"
+                        className={highFreqOutputImageTab === 'thevenin' ? 'text-white' : 'text-slate-800'}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={highFreqOutputImageTab === 'equivalent'}
+                      onClick={() => setHighFreqOutputImageTab('equivalent')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors text-left cursor-pointer ${
+                        highFreqOutputImageTab === 'equivalent'
+                          ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                          : 'bg-white text-slate-700 border-emerald-200 hover:bg-emerald-50'
+                      }`}
+                    >
+                      Reference Circuit
+                    </button>
+                  </div>
+
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-2.5 sm:p-3">
+                    {highFreqOutputImageTab === 'thevenin' ? (
+                      <HighFreqTheveninOutputSvg />
+                    ) : (
+                      <HighFreqMillerSvg />
+                    )}
+                  </div>
                 </div>
                 <DerivationBoard
                   heading={

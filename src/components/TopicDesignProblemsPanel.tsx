@@ -1735,6 +1735,15 @@ const BjtDcTheveninCircuitSvg: React.FC = () => {
         <text x="179" y="146" textAnchor="end" fontSize="9.5" fontWeight="700" fill="#334155">
           {renderSvgNotation('Q1', 9.5)}
         </text>
+        <text x="179" y="160" textAnchor="end" fontSize="9" fontWeight="700" fill="#312e81">
+          B
+        </text>
+        <text x="220" y="146" textAnchor="start" fontSize="9" fontWeight="700" fill="#065f46">
+          C
+        </text>
+        <text x="220" y="191" textAnchor="start" fontSize="9" fontWeight="700" fill="#b45309">
+          E
+        </text>
 
         {/* Emitter Resistor RE */}
         <line x1="212" y1="188" x2="212" y2="198" stroke="#0f172a" strokeWidth="1.8" />
@@ -1899,8 +1908,8 @@ const BjtDcTheveninCircuitSvg: React.FC = () => {
           {renderSvgNotation('IBQ', 9)}
         </text>
         <circle cx="566" cy="166" r="2.8" fill="#4338ca" />
-        <text x="562" y="180" textAnchor="end" fontSize="9" fontWeight="700" fill="#4338ca">
-          {renderSvgNotation('VB', 9)}
+        <text x="562" y="180" textAnchor="end" fontSize="9" fontWeight="700" fill="#312e81">
+          B ({renderSvgNotation('VB', 9)})
         </text>
 
         {/* RC vertical at x=594 */}
@@ -1923,8 +1932,8 @@ const BjtDcTheveninCircuitSvg: React.FC = () => {
           {renderSvgNotation('ICQ', 9)}
         </text>
         <circle cx="594" cy="134" r="3" fill="#4338ca" />
-        <text x="606" y="137" fontSize="9.5" fontWeight="700" fill="#4338ca">
-          {renderSvgNotation('VC', 9.5)}
+        <text x="606" y="137" fontSize="9.5" fontWeight="700" fill="#065f46">
+          C ({renderSvgNotation('VC', 9.5)})
         </text>
 
         {/* BJT Q1 in Panel 2 */}
@@ -1933,8 +1942,8 @@ const BjtDcTheveninCircuitSvg: React.FC = () => {
         {/* Emitter & RE */}
         <line x1="594" y1="188" x2="594" y2="198" stroke="#0f172a" strokeWidth="1.8" />
         <circle cx="594" cy="198" r="3" fill="#4338ca" />
-        <text x="606" y="201" fontSize="9.5" fontWeight="700" fill="#4338ca">
-          {renderSvgNotation('VE', 9.5)}
+        <text x="606" y="201" fontSize="9.5" fontWeight="700" fill="#b45309">
+          E ({renderSvgNotation('VE', 9.5)})
         </text>
         {vResistor(594, 198, 268)}
         <text x="606" y="230" fontSize="10" fontWeight="700" fill="#1e293b">

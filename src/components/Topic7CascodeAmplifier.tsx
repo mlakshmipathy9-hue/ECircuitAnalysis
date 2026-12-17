@@ -22,8 +22,8 @@ interface BlockSpec {
   id: CascodeBlockId;
   tabLabel: string;
   title: string;
-  dcRole: string[];
-  acRole: string[];
+  dcRole: string;
+  acRole: string;
   keyEquation: string;
 }
 
@@ -32,56 +32,32 @@ const CASCODE_BLOCKS: BlockSpec[] = [
     id: 'q1',
     tabLabel: 'Q1 · CE Input',
     title: 'Bottom Transistor Q1 (Common-Emitter Stage)',
-    dcRole: [
-      'Sets the shared DC bias current `IC1 ≈ IC2` together with `RE` and the lower divider (`R2, R3`).',
-      'Operates in the forward-active region with a modest `VCE1` (~`2–3 V`).',
-    ],
-    acRole: [
-      'Receives `vi` at its base and converts it into collector AC current `ic1 = gm1 · vπ1`.',
-      'Loaded by `Q2`’s tiny emitter input resistance `re2 = 1/gm2`, clamping `Av1 ≈ −1` and killing the Miller Effect.',
-    ],
+    dcRole: 'Shares DC current `IC1 ≈ IC2` and operates in the active region (`VCE1 ≈ 2–3 V`).',
+    acRole: 'Converts `vi` to `ic1 = gm1 · vπ1`; `Q2`’s small load `re2` clamps `Av1 ≈ −1` and prevents Miller effect.',
     keyEquation: 'Av1 = −gm1 · re2 ≈ −1   |   CM,in(Cascode) ≈ 2 · Cµ1',
   },
   {
     id: 'q2',
     tabLabel: 'Q2 · CB Output',
     title: 'Top Transistor Q2 (Common-Base Stage)',
-    dcRole: [
-      'Stacked directly above `Q1`, carrying the same DC current (`IE2 ≈ IC1 ≈ IC2`).',
-      'Divides total supply voltage `VCC` with `Q1` and `RC` (`VCC = VRC + VCE2 + VCE1 + VRE`).',
-    ],
-    acRole: [
-      'Acts as a current buffer (`Ai2 = α2 ≈ 1`) passing `ic1` straight up to `RC ∥ RL` without phase inversion.',
-      'Shields `Q1` from large output voltage swings and multiplies transistor output resistance to `β2 · ro2`.',
-    ],
+    dcRole: 'Stacks above `Q1` with the same DC current (`IE2 ≈ IC1`) and shares `VCC`.',
+    acRole: 'Passes `ic1` to `RC ∥ RL` without phase inversion and boosts output resistance to `β2 · ro2`.',
     keyEquation: "Av2 = +gm2 · (RC ∥ RL)   |   Ro(Cascode) ≈ RC ∥ (β2 · ro2)",
   },
   {
     id: 'cb',
     tabLabel: 'CB · Base Bypass',
     title: 'Base Bypass Capacitor CB (Why Q2 Is Common-Base)',
-    dcRole: [
-      'Acts as a DC open circuit so the resistor divider (`R1, R2, R3`) holds `VB2` at a steady DC voltage.',
-      'Prevents `VB2` from shorting to DC ground.',
-    ],
-    acRole: [
-      'Acts as an AC short circuit at midband and high frequencies, locking `Q2`’s base to AC ground (`vb2 = 0`).',
-      'Without `CB`, `Q2` is no longer a true Common-Base stage and the Miller isolation breaks down.',
-    ],
+    dcRole: 'Blocks DC so `R1, R2, R3` keep `VB2` steady and isolated from DC ground.',
+    acRole: 'Shorts `Q2`’s base to AC ground (`vb2 = 0`) to keep it in Common-Base mode.',
     keyEquation: 'vb2 = 0 V (AC Ground)   ⇒   Q2 operates in Common-Base mode',
   },
   {
     id: 'bias',
     tabLabel: 'R1–R3 · Bias Chain',
     title: '3-Resistor Voltage Divider (R1, R2, R3) & Emitter Stabilization',
-    dcRole: [
-      'Sets two stacked DC base voltages (`VB2 > VB1`) from a single `+VCC` rail so both `Q1` and `Q2` stay in active mode.',
-      'Emitter resistor `RE` provides DC thermal stability (`IE ≈ (VB1 − 0.7) / RE`).',
-    ],
-    acRole: [
-      '`CE` bypasses `RE` to AC ground so `Q1` achieves full transconductance `gm1`.',
-      '`R2 ∥ R3` appears in parallel with `rπ1` at the input: `Ri(Cascode) = R2 ∥ R3 ∥ rπ1`.',
-    ],
+    dcRole: 'Sets `VB2 > VB1` for active operation while `RE` stabilizes the DC bias current.',
+    acRole: '`CE` shorts `RE` to AC ground, giving `Ri(Cascode) = R2 ∥ R3 ∥ rπ1`.',
     keyEquation: 'Ri(Cascode) = R2 ∥ R3 ∥ rπ1   (Same as single CE stage)',
   },
 ];
@@ -1346,32 +1322,17 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-amber-800 uppercase">
-                    DC Biasing Role
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.dcRole.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-indigo-800 uppercase">
-                    AC Signal Role
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.acRole.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <div className="rounded-lg bg-white border border-slate-200 p-3.5 text-xs sm:text-sm">
+                <ul className="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
+                  <li>
+                    <strong className="text-amber-800">DC Role:</strong>{' '}
+                    <RichMathText text={selectedBlockSpec.dcRole} inline />
+                  </li>
+                  <li>
+                    <strong className="text-indigo-800">AC Role:</strong>{' '}
+                    <RichMathText text={selectedBlockSpec.acRole} inline />
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

@@ -235,7 +235,7 @@ const FullRcBjtSchematicSvg: React.FC<{
 
       {/* Wire from Base node to Q1 */}
       <line x1="196" y1="156" x2="312" y2="156" stroke="#334155" strokeWidth="1.8" />
-      <text x="255" y="149" textAnchor="middle" fill="#475569" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+      <text x="255" y="149" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         Base (B)
       </text>
 
@@ -272,6 +272,9 @@ const FullRcBjtSchematicSvg: React.FC<{
       {/* Emitter Node */}
       <line x1="366" y1="180" x2="366" y2="202" stroke="#334155" strokeWidth="1.8" />
       <circle cx="366" cy="196" r="3.8" fill="#0f172a" />
+      <text x="376" y="189" textAnchor="start" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Emitter (E)
+      </text>
 
       {/* Emitter Resistor RE (Clickable) */}
       <g className="cursor-pointer" onClick={() => onSelectPart('re')}>
@@ -302,6 +305,9 @@ const FullRcBjtSchematicSvg: React.FC<{
 
       {/* Collector Node & Output Coupling Capacitor CC2 (Clickable) */}
       <circle cx="366" cy="122" r="4" fill="#0f172a" />
+      <text x="376" y="114" textAnchor="start" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Collector (C)
+      </text>
       <g className="cursor-pointer" onClick={() => onSelectPart('cc')}>
         {isHi('cc') && (
           <rect x="444" y="96" width="56" height="52" rx="8" fill="#eef2ff" stroke="#6366f1" strokeWidth="1.4" strokeDasharray="4 3" />
