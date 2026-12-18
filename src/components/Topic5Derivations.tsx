@@ -5786,6 +5786,19 @@ export const Topic5Derivations: React.FC<Topic5DerivationsProps> = ({
                   These capacitors are generally in the <strong>microfarad (µF)</strong> range. At high frequencies, their reactances (<MathFormula formula="XC = 1 / (2πf·C)" />) are <strong>very small (near 0 Ω)</strong>, so they behave as <strong>short circuits</strong> and do not cause high-frequency roll-off.
                 </p>
               </StepBlock>
+
+              <StepBlock number="Summary" title="RC-Coupled Amplifier" accent="indigo" compact>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  An RC-coupled amplifier is an electronic circuit used to amplify weak AC signals, particularly in audio applications.
+                </p>
+                <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 leading-relaxed">
+                  <li>It uses a transistor to amplify the input signal.</li>
+                  <li>A coupling capacitor transfers the amplified AC signal to the next circuit while blocking DC.</li>
+                  <li>It provides good voltage gain and a reasonably flat frequency response in the mid-frequency range.</li>
+                  <li>It is simple, economical and widely used for voltage amplification.</li>
+                  <li>However, a single stage provides limited voltage gain and cannot drive low-impedance loads effectively.</li>
+                </ul>
+              </StepBlock>
             </div>
           </div>
         )}
