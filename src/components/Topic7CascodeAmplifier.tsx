@@ -1033,7 +1033,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
   onAskTutor,
 }) => {
   const [activeBlock, setActiveBlock] = useState<CascodeBlockId>('q1');
-  const [acDerivStep, setAcDerivStep] = useState<CascodeDerivStep>(1);
+  const [acDerivStep, setAcDerivStep] = useState<CascodeDerivStep | 'lab'>(1);
 
   // Step 03 Interactive Lab State (CE vs. Cascode Miller & Bandwidth Comparison)
   const [rLPrimeKohm, setRLPrimeKohm] = useState<number>(4.0);
@@ -1408,7 +1408,8 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
             2. Small-Signal AC Equivalent Circuit and Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through the transformation from the full stacked circuit to the Hybrid-π + Common-Base T-model to derive every symbolic Cascode equation.
+            Step through the transformation from the full stacked circuit to the Hybrid-π + Common-Base T-model to derive every symbolic Cascode equation, or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
@@ -1416,35 +1417,39 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-indigo-600" />
-                STEP {acDerivStep} OF 4 · {CASCODE_DERIV_STEPS[acDerivStep - 1].shortTitle.toUpperCase()}
+                {acDerivStep === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · CE VS. CASCODE BANDWIDTH &amp; MILLER CAPACITANCE
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {acDerivStep} OF 4 · {CASCODE_DERIV_STEPS[acDerivStep - 1].shortTitle.toUpperCase()}
+                  </>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setAcDerivStep((prev) =>
-                    prev === 4 ? 1 : ((prev + 1) as CascodeDerivStep)
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
-              >
-                {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {acDerivStep !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAcDerivStep((prev) =>
+                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as CascodeDerivStep)
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Full-Width Projector-Clear Circuit Canvas */}
-            <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-              <div className="max-w-5xl mx-auto">
-                <CascodeAcDerivationDiagram step={acDerivStep} />
-              </div>
-            </div>
-
-            {/* 4-Step Switcher Directly Below the Circuit */}
+            {/* 5-Tab Switcher (4 AC Model Steps + Laboratory Exercise) */}
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="Derive Cascode AC equivalent circuit step by step"
+              aria-label="Derive Cascode AC equivalent circuit step by step or open Laboratory Exercise"
             >
               {CASCODE_DERIV_STEPS.map((item) => {
                 const isActive = acDerivStep === item.step;
@@ -1465,9 +1470,33 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={acDerivStep === 'lab'}
+                onClick={() => setAcDerivStep('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  acDerivStep === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
-            {/* Active Step's Matching Derivation Card */}
+            {acDerivStep !== 'lab' ? (
+              <>
+                {/* Full-Width Projector-Clear Circuit Canvas */}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <CascodeAcDerivationDiagram step={acDerivStep} />
+                  </div>
+                </div>
+
+                {/* Active Step's Matching Derivation Card */}
             {CASCODE_DERIV_STEPS.filter((item) => item.step === acDerivStep).map((item) => (
               <div
                 key={item.step}
@@ -1583,27 +1612,22 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                 )}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+              </>
+            ) : (
+              <div
+                id="t17-step3"
+                className="rounded-xl bg-white border border-slate-200 overflow-hidden scroll-mt-20"
+              >
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: CE vs. Cascode Bandwidth (<MathFormula formula="fH" />) and Miller Capacitance
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Adjust <MathFormula formula="R'L" />, <MathFormula formula="gm" />, <MathFormula formula="Rsig" />, and <MathFormula formula="Cµ" /> directly below the Bode plot to compare midband gain and upper cutoff frequency <MathFormula formula="fH" />.
+                  </p>
+                </div>
 
-      {/* ====================================================================
-       * STEP 03: INTERACTIVE MILLER EFFECT & BANDWIDTH EXTENSION LAB
-       * ==================================================================*/}
-      <section
-        id="t17-step3"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: CE vs. Cascode Bandwidth (<MathFormula formula="fH" />) and Miller Capacitance
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Adjust <MathFormula formula="R'L" />, <MathFormula formula="gm" />, <MathFormula formula="Rsig" />, and <MathFormula formula="Cµ" /> directly below the Bode plot to compare midband gain and upper cutoff frequency <MathFormula formula="fH" />.
-          </p>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-4">
+                <div className="p-4 sm:p-5 space-y-4">
           {/* 4-Card KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">
@@ -1965,8 +1989,21 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
               </div>
             </div>
           </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
-          {/* Crisp Comparison Table: Single CE vs. Cascode */}
+      {/* Comparison Table: Single CE vs. Cascode */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Summary Comparison: Single CE vs. Cascode Amplifier
+          </h3>
+        </div>
+        <div className="p-5 sm:p-6">
           <div className="overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>

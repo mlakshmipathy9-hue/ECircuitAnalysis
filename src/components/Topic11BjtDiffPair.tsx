@@ -710,7 +710,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
   onAskTutor,
 }) => {
   const [activeBlock, setActiveBlock] = useState<BjtDiffBlockId>('pair');
-  const [derivStep, setDerivStep] = useState<BjtDiffStep>(1);
+  const [derivStep, setDerivStep] = useState<BjtDiffStep | 'lab'>(1);
 
   // Interactive BJT Transfer & Degeneration Lab State
   const [vidMv, setVidMv] = useState<number>(20); // mV (-200 to +200 mV)
@@ -1139,7 +1139,8 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             2. Large-Signal and Small-Signal Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through the complete analytical flow from large-signal current steering to differential/common-mode half-circuits and emitter degeneration.
+            Step through the complete analytical flow from large-signal current steering to differential/common-mode half-circuits and emitter degeneration, or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
@@ -1147,35 +1148,39 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-indigo-600" />
-                STEP {derivStep} OF 4 · {BJT_DIFF_STEPS[derivStep - 1].shortTitle.toUpperCase()}
+                {derivStep === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · EXPONENTIAL STEERING &amp; EMITTER DEGENERATION
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {derivStep} OF 4 · {BJT_DIFF_STEPS[derivStep - 1].shortTitle.toUpperCase()}
+                  </>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setDerivStep((prev) =>
-                    prev === 4 ? 1 : ((prev + 1) as BjtDiffStep)
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
-              >
-                {derivStep === 4 ? 'Replay 1 → 4' : `Next Step (${derivStep + 1}/4)`}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {derivStep !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDerivStep((prev) =>
+                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as BjtDiffStep)
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivStep === 4 ? 'Replay 1 → 4' : `Next Step (${derivStep + 1}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Full-Width Projector-Clear Diagram */}
-            <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-              <div className="max-w-5xl mx-auto">
-                <BjtDiffDerivationSvg step={derivStep} />
-              </div>
-            </div>
-
-            {/* 4-Step Switcher Directly Below Diagram */}
+            {/* 5-Tab Switcher (4 Derivation Steps + Laboratory Exercise) */}
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="Step through BJT differential pair derivations"
+              aria-label="Step through BJT differential pair derivations or open Laboratory Exercise"
             >
               {BJT_DIFF_STEPS.map((item) => {
                 const isActive = derivStep === item.step;
@@ -1196,9 +1201,33 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivStep === 'lab'}
+                onClick={() => setDerivStep('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivStep === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
-            {/* Active Step's Matching Explanation Card */}
+            {derivStep !== 'lab' ? (
+              <>
+                {/* Full-Width Projector-Clear Diagram */}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <BjtDiffDerivationSvg step={derivStep} />
+                  </div>
+                </div>
+
+                {/* Active Step's Matching Explanation Card */}
             {BJT_DIFF_STEPS.filter((item) => item.step === derivStep).map((item) => (
               <div
                 key={item.step}
@@ -1358,27 +1387,22 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                 )}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+              </>
+            ) : (
+              <div
+                id="t111-step3"
+                className="rounded-xl bg-white border border-slate-200 overflow-hidden scroll-mt-20"
+              >
+                <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Exponential Steering and Emitter Degeneration
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Sweep differential input <MathFormula formula="vid" /> across <MathFormula formula="±200 mV" /> and add emitter degeneration <MathFormula formula="Re" /> to observe the BJT <MathFormula formula="tanh" /> transfer curve broaden with higher <MathFormula formula="Rid" />.
+                  </p>
+                </div>
 
-      {/* ====================================================================
-       * STEP 03: INTERACTIVE BJT TANH STEERING & DEGENERATION LAB
-       * ==================================================================*/}
-      <section
-        id="t111-step3"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
-        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: Exponential Steering and Emitter Degeneration
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Sweep differential input <MathFormula formula="vid" /> across <MathFormula formula="±200 mV" /> and add emitter degeneration <MathFormula formula="Re" /> to observe the BJT <MathFormula formula="tanh" /> transfer curve broaden with higher <MathFormula formula="Rid" />.
-          </p>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-5">
+                <div className="p-4 sm:p-5 space-y-5">
           {/* Live Telemetry Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5">
@@ -1755,6 +1779,10 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
               </span>
               {lab.observeNote}
             </div>
+          </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -478,7 +478,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
   onAskTutor,
 }) => {
   const [activeBlock, setActiveBlock] = useState<MosDiffBlockId>('pair');
-  const [modeStep, setModeStep] = useState<MosDiffStep>(1);
+  const [modeStep, setModeStep] = useState<MosDiffStep | 'lab'>(1);
 
   // Step 03 Interactive Current Steering & Common-Mode Lab
   const [vidV, setVidV] = useState<number>(0.14);
@@ -859,7 +859,8 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
             2. Operating Modes and Large-Signal Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through all four operating modes to see how current splits between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> and derive the exact large-signal equations.
+            Step through all four operating modes to see how current splits between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> and derive the exact large-signal equations, or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
@@ -867,35 +868,39 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-indigo-600" />
-                STEP {modeStep} OF 4 · {MOS_DIFF_STEPS[modeStep - 1].shortTitle.toUpperCase()}
+                {modeStep === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · CURRENT STEERING &amp; COMMON-MODE RANGE
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {modeStep} OF 4 · {MOS_DIFF_STEPS[modeStep - 1].shortTitle.toUpperCase()}
+                  </>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setModeStep((prev) =>
-                    prev === 4 ? 1 : ((prev + 1) as MosDiffStep)
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
-              >
-                {modeStep === 4 ? 'Replay 1 → 4' : `Next Mode (${modeStep + 1}/4)`}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {modeStep !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setModeStep((prev) =>
+                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as MosDiffStep)
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {modeStep === 4 ? 'Replay 1 → 4' : `Next Mode (${modeStep + 1}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Full-Width Projector-Clear Mode Visual */}
-            <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-              <div className="max-w-5xl mx-auto">
-                <MosDiffModeDiagram step={modeStep} />
-              </div>
-            </div>
-
-            {/* 4-Step Switcher Directly Below Diagram */}
+            {/* 5-Tab Switcher (4 Operating Modes + Laboratory Exercise) */}
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="Step through MOS differential pair operating modes"
+              aria-label="Step through MOS differential pair operating modes or open Laboratory Exercise"
             >
               {MOS_DIFF_STEPS.map((item) => {
                 const isActive = modeStep === item.step;
@@ -916,9 +921,33 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modeStep === 'lab'}
+                onClick={() => setModeStep('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  modeStep === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
-            {/* Active Step's Matching Derivation Card */}
+            {modeStep !== 'lab' ? (
+              <>
+                {/* Full-Width Projector-Clear Mode Visual */}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <MosDiffModeDiagram step={modeStep} />
+                  </div>
+                </div>
+
+                {/* Active Step's Matching Derivation Card */}
             {MOS_DIFF_STEPS.filter((item) => item.step === modeStep).map((item) => (
               <div
                 key={item.step}
@@ -1072,27 +1101,22 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                 )}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
+              </>
+            ) : (
+              <div
+                id="t19-step3"
+                className="rounded-xl bg-white border border-slate-200 overflow-hidden scroll-mt-20"
+              >
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Current Steering (<MathFormula formula="iD1, iD2" />) and Common-Mode Range (<MathFormula formula="VCM" />)
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Sweep <MathFormula formula="vid" /> to observe <MathFormula formula="ISS" /> steering between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> up to <MathFormula formula="±√2·VOV" />, then sweep <MathFormula formula="VCM" /> to verify common-mode rejection and ICMR limits (<MathFormula formula="VDD = +2.5 V, VSS = −2.5 V, RD = 2 kΩ" />).
+                  </p>
+                </div>
 
-      {/* ====================================================================
-       * STEP 03: INTERACTIVE CURRENT STEERING & COMMON-MODE LAB
-       * ==================================================================*/}
-      <section
-        id="t19-step3"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: Current Steering (<MathFormula formula="iD1, iD2" />) and Common-Mode Range (<MathFormula formula="VCM" />)
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Sweep <MathFormula formula="vid" /> to observe <MathFormula formula="ISS" /> steering between <MathFormula formula="M1" /> and <MathFormula formula="M2" /> up to <MathFormula formula="±√2·VOV" />, then sweep <MathFormula formula="VCM" /> to verify common-mode rejection and ICMR limits (<MathFormula formula="VDD = +2.5 V, VSS = −2.5 V, RD = 2 kΩ" />).
-          </p>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-4">
+                <div className="p-4 sm:p-5 space-y-4">
           {/* 4-Card KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 px-3 py-2.5">
@@ -1425,6 +1449,10 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                 />
               </div>
             </div>
+          </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

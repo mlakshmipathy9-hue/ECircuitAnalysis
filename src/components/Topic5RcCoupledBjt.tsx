@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Activity,
-  Layers,
-  SlidersHorizontal,
-} from 'lucide-react';
 import { MathFormula, RichMathText, formatEngineeringNotation, renderSvgNotation } from './MathFormula';
 import { Topic5Derivations, PrimaryAnalysisId } from './Topic5Derivations';
 import { GuidedLabHost } from './guided-lab/GuidedLabHost';
+import { Topic5DcBiasLab } from './Topic5DcBiasLab';
+import { AcLabComputed, Topic5AcFreqLab } from './Topic5AcFreqLab';
 
 interface Topic5RcCoupledBjtProps {
   onAskTutor: (prompt: string) => void;
@@ -474,27 +471,34 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
   // Active primary tab in Step 02 (1. DC Analysis | 2. AC Analysis | 3. Laboratory Exercise)
   const [analysisMode, setAnalysisMode] = useState<PrimaryAnalysisId>('dc');
 
-  // Step 03: Interactive RC-Coupled BJT Design & Frequency Response Lab
+  // Step 03: Two-tab Laboratory Exercise ('dc' = DC Analysis, 'ac' = AC Analysis)
+  const [labSubTab, setLabSubTab] = useState<'dc' | 'ac'>('dc');
+
+  // Step 03B: Interactive RC-Coupled BJT Frequency Response Lab
   const [icqMa, setIcqMa] = useState<number>(1.3); // mA -> gm = 50 mA/V at VT = 26 mV
   const [rcKohm, setRcKohm] = useState<number>(4.7); // kΩ
   const [rlKohm, setRlKohm] = useState<number>(4.7); // kΩ
   const [cc1Uf, setCc1Uf] = useState<number>(4.7); // µF
+  const [cc2Uf, setCc2Uf] = useState<number>(4.7); // µF
+  const [ceUf, setCeUf] = useState<number>(100); // µF
+  const [acReKohm, setAcReKohm] = useState<number>(1.0); // kΩ
+  const [acBeta, setAcBeta] = useState<number>(100);
+  const [vinMv, setVinMv] = useState<number>(10); // mV peak
+  const [freqLog, setFreqLog] = useState<number>(3.0); // 10^3 = 1 kHz midband
   const [ceBypassed, setCeBypassed] = useState<boolean>(true); // CE connected vs removed
 
   const activeComponent =
     COMPONENT_SPECS.find((c) => c.id === selectedPart) ?? COMPONENT_SPECS[0];
 
-  // Live BJT small-signal & frequency-response physics
-  const lab = useMemo(() => {
-    const beta = 100;
+  // Live BJT small-signal & frequency-response physics (exact RC pole/zero transfer model)
+  const lab: AcLabComputed = useMemo(() => {
     const vtMv = 26;
     const r1Kohm = 47;
     const r2Kohm = 10;
-    const reKohm = 1.0;
     const rbKohm = (r1Kohm * r2Kohm) / (r1Kohm + r2Kohm); // 8.25 kΩ
 
     const gmMaPerV = icqMa / (vtMv / 1000); // mA/V
-    const rpiKohm = beta / gmMaPerV; // kΩ
+    const rpiKohm = acBeta / gmMaPerV; // kΩ
 
     const rlEffKohm = (rcKohm * rlKohm) / (rcKohm + rlKohm); // R'L = RC || RL
 
@@ -502,27 +506,83 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
     let riBaseKohm = rpiKohm;
     let avMag = gmMaPerV * rlEffKohm;
     if (!ceBypassed) {
-      riBaseKohm = rpiKohm + (beta + 1) * reKohm;
-      avMag = (gmMaPerV * rlEffKohm) / (1 + gmMaPerV * reKohm);
+      riBaseKohm = rpiKohm + (acBeta + 1) * acReKohm;
+      avMag = (gmMaPerV * rlEffKohm) / (1 + gmMaPerV * acReKohm);
     }
     const riKohm = (rbKohm * riBaseKohm) / (rbKohm + riBaseKohm);
     const avDb = 20 * Math.log10(Math.max(avMag, 1e-4));
 
-    // Lower cutoff fL dominated by input coupling network (Rs=600 Ω + Ri) with CC1
+    // Low-frequency poles: CC1, CC2, and CE
     const rsOhm = 600;
     const rInLoopOhm = rsOhm + riKohm * 1000;
-    const fLInputHz = 1 / (2 * Math.PI * rInLoopOhm * (cc1Uf * 1e-6));
-    // Output coupling cap CC2 = 4.7 µF with (RC + RL)
-    const fLOutHz = 1 / (2 * Math.PI * (rcKohm + rlKohm) * 1000 * 4.7e-6);
-    const fLHz = Math.sqrt(fLInputHz * fLInputHz + fLOutHz * fLOutHz);
+    const fLiHz = 1 / (2 * Math.PI * rInLoopOhm * (cc1Uf * 1e-6));
+    const fLoHz = 1 / (2 * Math.PI * (rcKohm + rlKohm) * 1000 * (cc2Uf * 1e-6));
 
-    // High-frequency Miller cutoff fH (typical BJT Cπ = 12 pF, Cµ = 2 pF, Rsig' = Rs || Ri)
+    const rbOhm = rbKohm * 1000;
+    const rSigBaseParallel = (rsOhm * rbOhm) / (rsOhm + rbOhm);
+    const reOhm = acReKohm * 1000;
+    const rpiOhm = rpiKohm * 1000;
+    const rEmitterLookingIn = (rpiOhm + rSigBaseParallel) / (acBeta + 1);
+    const rThEOhm = (reOhm * rEmitterLookingIn) / (reOhm + rEmitterLookingIn);
+    const fLeHz = ceBypassed ? 1 / (2 * Math.PI * rThEOhm * (ceUf * 1e-6)) : 0;
+    const fZeHz = ceBypassed ? 1 / (2 * Math.PI * reOhm * (ceUf * 1e-6)) : 0;
+
+    // High-frequency poles: Miller input capacitance & output capacitance
     const cPiPf = 12;
     const cMuPf = 2;
+    const cStrayPf = 4;
     const cMillerPf = cMuPf * (1 + avMag);
     const cTotalInPf = cPiPf + cMillerPf;
     const rSigEffOhm = (rsOhm * (riKohm * 1000)) / (rsOhm + riKohm * 1000);
-    const fHHz = 1 / (2 * Math.PI * rSigEffOhm * (cTotalInPf * 1e-12));
+    const fHiHz = 1 / (2 * Math.PI * rSigEffOhm * (cTotalInPf * 1e-12));
+    const cOutPf = cMuPf * (1 + 1 / Math.max(avMag, 0.1)) + cStrayPf;
+    const fHoHz = 1 / (2 * Math.PI * (rlEffKohm * 1000) * (cOutPf * 1e-12));
+
+    const evalLowMag = (f: number) => {
+      const h1 = f / Math.sqrt(f * f + fLiHz * fLiHz);
+      const h2 = f / Math.sqrt(f * f + fLoHz * fLoHz);
+      const hE =
+        ceBypassed && fLeHz > 0 && fZeHz > 0
+          ? (fZeHz / fLeHz) * Math.sqrt((1 + Math.pow(f / fZeHz, 2)) / (1 + Math.pow(f / fLeHz, 2)))
+          : 1;
+      return h1 * h2 * hE;
+    };
+
+    const evalHighMag = (f: number) => {
+      const hIn = 1 / Math.sqrt(1 + Math.pow(f / fHiHz, 2));
+      const hOut = 1 / Math.sqrt(1 + Math.pow(f / fHoHz, 2));
+      return hIn * hOut;
+    };
+
+    // Exact -3 dB lower cutoff fL by binary search on log10(f)
+    let loL = -1;
+    let hiL = 4.5;
+    const target = 1 / Math.SQRT2;
+    for (let iter = 0; iter < 32; iter++) {
+      const mid = (loL + hiL) / 2;
+      if (evalLowMag(Math.pow(10, mid)) < target) loL = mid;
+      else hiL = mid;
+    }
+    const fLHz = Math.pow(10, (loL + hiL) / 2);
+
+    // Exact -3 dB upper cutoff fH by binary search on log10(f)
+    let loH = 3.5;
+    let hiH = 8.5;
+    for (let iter = 0; iter < 32; iter++) {
+      const mid = (loH + hiH) / 2;
+      if (evalHighMag(Math.pow(10, mid)) > target) loH = mid;
+      else hiH = mid;
+    }
+    const fHHz = Math.pow(10, (loH + hiH) / 2);
+    const bwHz = Math.max(0, fHHz - fLHz);
+
+    // Live evaluated response at user's chosen frequency
+    const currentFreqHz = Math.pow(10, freqLog);
+    const currentRel = evalLowMag(currentFreqHz) * evalHighMag(currentFreqHz);
+    const currentAvMag = avMag * currentRel;
+    const currentAvDb = avDb + 20 * Math.log10(Math.max(currentRel, 1e-4));
+    const voPeakMv = vinMv * currentAvMag;
+    const isClipped = voPeakMv > 4600; // VCEQ ≈ 4.6 V swing limit on 12 V supply
 
     // Bode magnitude path (1 Hz [0] to 10 MHz [7])
     const x0 = 54;
@@ -538,20 +598,22 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
     };
 
     const pts: string[] = [];
+    const points: { x: number; y: number }[] = [];
     for (let i = 0; i <= steps; i++) {
       const frac = i / steps;
       const logF = 0 + frac * 7; // 1 Hz to 10 MHz
       const f = Math.pow(10, logF);
-      const low = 1 / Math.sqrt(1 + Math.pow(fLHz / f, 2));
-      const high = 1 / Math.sqrt(1 + Math.pow(f / fHHz, 2));
-      const db = avDb + 20 * Math.log10(Math.max(low * high, 1e-4));
+      const db = avDb + 20 * Math.log10(Math.max(evalLowMag(f) * evalHighMag(f), 1e-4));
       const x = x0 + frac * w;
       const y = dbToY(db);
       pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+      points.push({ x, y });
     }
 
     const fLX = Math.max(x0 + 4, Math.min(x0 + w - 4, x0 + (Math.log10(Math.max(1, fLHz)) / 7) * w));
     const fHX = Math.max(x0 + 4, Math.min(x0 + w - 4, x0 + (Math.log10(Math.max(1, fHHz)) / 7) * w));
+    const fCursorX = Math.max(x0, Math.min(x0 + w, x0 + (freqLog / 7) * w));
+    const fCursorY = dbToY(currentAvDb);
     const midY = dbToY(avDb);
     const minus3Y = dbToY(avDb - 3);
 
@@ -565,21 +627,28 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
       avDb,
       fLHz,
       fHHz,
+      fLiHz,
+      fLoHz,
+      fLeHz,
+      fHiHz,
+      fHoHz,
+      bwHz,
       cMillerPf,
+      currentFreqHz,
+      currentAvMag,
+      currentAvDb,
+      voPeakMv,
+      isClipped,
       bodePath: pts.join(' '),
       fLX,
       fHX,
+      fCursorX,
+      fCursorY,
       midY,
       minus3Y,
+      points,
     };
-  }, [icqMa, rcKohm, rlKohm, cc1Uf, ceBypassed]);
-
-  const fmtFreq = (hz: number) =>
-    hz >= 1e6
-      ? `${(hz / 1e6).toFixed(2)} MHz`
-      : hz >= 1e3
-      ? `${(hz / 1e3).toFixed(1)} kHz`
-      : `${hz.toFixed(1)} Hz`;
+  }, [icqMa, rcKohm, rlKohm, cc1Uf, cc2Uf, ceUf, acReKohm, acBeta, vinMv, freqLog, ceBypassed]);
 
   return (
     <div className="space-y-8">
@@ -819,6 +888,12 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
           setRcKohm(4.7);
           setRlKohm(4.7);
           setCc1Uf(4.7);
+          setCc2Uf(4.7);
+          setCeUf(100);
+          setAcReKohm(1.0);
+          setAcBeta(100);
+          setVinMv(10);
+          setFreqLog(3.0);
           setCeBypassed(true);
         }}
       >
@@ -826,304 +901,91 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
         <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-              3. Laboratory Exercise: Frequency Response and Bias Parameters
+              3. Laboratory Exercise: RC-Coupled Common-Emitter Amplifier
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              Use the <MathFormula formula="CE" /> toggle and sliders directly below the frequency response plot to observe midband gain, input resistance, lower cutoff <MathFormula formula="fL" />, and Miller-limited upper cutoff <MathFormula formula="fH" />.
+              Investigate <strong>DC Analysis</strong> (Fixed Bias &amp; Voltage Divider Q-point, DC load line, stability) and <strong>AC Analysis</strong> (coupling/bypass capacitors, logarithmic frequency sweep, and interstage loading).
             </p>
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-4">
-          {/* Compact Live Readout KPI Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-5 gap-2.5">
-            <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 px-3 py-2.5">
-              <div className="text-[10px] font-mono font-bold text-indigo-700 uppercase">
-                Midband Gain <MathFormula formula="|Avmid|" className="normal-case text-indigo-700" />
-              </div>
-              <div className="mt-0.5 text-lg font-bold font-mono text-indigo-950 tabular-nums">
-                {lab.avMag.toFixed(1)} V/V
-              </div>
-              <div className="text-[11px] font-mono text-indigo-700">
-                {lab.avDb.toFixed(1)} dB · 180° Inv.
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">
-                Hybrid-π (<MathFormula formula="gm, rπ" className="normal-case text-slate-600" />)
-              </div>
-              <div className="mt-0.5 text-base font-bold font-mono text-slate-900 tabular-nums">
-                {lab.gmMaPerV.toFixed(0)} mA/V
-              </div>
-              <div className="text-[11px] font-mono text-slate-600">
-                <MathFormula formula="rπ" /> = {lab.rpiKohm.toFixed(2)} kΩ
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">
-                Impedances (<MathFormula formula="Rin, Rout" className="normal-case text-slate-600" />)
-              </div>
-              <div className="mt-0.5 text-base font-bold font-mono text-slate-900 tabular-nums">
-                {lab.riKohm.toFixed(2)} kΩ
-              </div>
-              <div className="text-[11px] font-mono text-slate-600">
-                <MathFormula formula="Rout" /> ≈ {lab.roKohm.toFixed(1)} kΩ
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-sky-50/60 border border-sky-200 px-3 py-2.5">
-              <div className="text-[10px] font-mono font-bold text-sky-800 uppercase">
-                Lower Cutoff <MathFormula formula="fL" className="normal-case text-sky-800" />
-              </div>
-              <div className="mt-0.5 text-lg font-bold font-mono text-sky-950 tabular-nums">
-                {fmtFreq(lab.fLHz)}
-              </div>
-              <div className="text-[11px] font-mono text-sky-700">
-                Set by <MathFormula formula="CC1, CC2" className="text-sky-700" />
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-amber-50/60 border border-amber-200 px-3 py-2.5">
-              <div className="text-[10px] font-mono font-bold text-amber-800 uppercase">
-                Upper Cutoff <MathFormula formula="fH" className="normal-case text-amber-800" />
-              </div>
-              <div className="mt-0.5 text-lg font-bold font-mono text-amber-950 tabular-nums">
-                {fmtFreq(lab.fHHz)}
-              </div>
-              <div className="text-[11px] font-mono text-amber-800">
-                <MathFormula formula="CM,in" className="text-amber-800" /> = {lab.cMillerPf.toFixed(0)} pF
-              </div>
-            </div>
-          </div>
-
-          {/* Live 3-Region Frequency Response Bode Plot (Full Width Above Controls) */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-indigo-600" />
-                3-REGION FREQUENCY RESPONSE (1 Hz TO 10 MHz)
-              </span>
-              <span className="font-mono text-indigo-700 font-semibold">
-                BW ≈ {fmtFreq(Math.max(0, lab.fHHz - lab.fLHz))}
-              </span>
-            </div>
-
-            <svg
-              viewBox="0 0 600 218"
-              className="w-full max-h-[250px] h-auto block mx-auto"
-              role="img"
-              aria-label="Live Bode frequency response plot of the single-stage RC-coupled BJT amplifier showing low-frequency roll-off, flat midband, and high-frequency Miller roll-off"
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Two-Tab Laboratory Switcher: DC Analysis | AC Analysis */}
+          <div
+            className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200"
+            role="tablist"
+            aria-label="Laboratory Exercise Analysis Tabs"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={labSubTab === 'dc'}
+              onClick={() => setLabSubTab('dc')}
+              className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                labSubTab === 'dc'
+                  ? 'bg-[#1e3a5f] text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-white hover:text-slate-900'
+              }`}
             >
-              {/* Midband highlight zone between fL and fH */}
-              <rect
-                x={lab.fLX}
-                y="24"
-                width={Math.max(4, lab.fHX - lab.fLX)}
-                height="154"
-                fill="#eef2ff"
-                opacity="0.7"
-              />
-
-              {/* Horizontal dB gridlines */}
-              {[0, 15, 30, 45].map((db) => {
-                const y = 178 - (db / 55) * (178 - 30);
-                return (
-                  <g key={db}>
-                    <line x1="54" y1={y} x2="578" y2={y} stroke="#e2e8f0" strokeWidth="1" />
-                    <text x="46" y={y + 3.5} textAnchor="end" fill="#64748b" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                      {db} dB
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* -3 dB line */}
-              <line x1="54" y1={lab.minus3Y} x2="578" y2={lab.minus3Y} stroke="#dc2626" strokeWidth="1.2" strokeDasharray="4 3" />
-
-              {/* Frequency ticks */}
-              {[
-                { log: 0, label: '1 Hz' },
-                { log: 1, label: '10 Hz' },
-                { log: 2, label: '100 Hz' },
-                { log: 3, label: '1 kHz' },
-                { log: 4, label: '10 kHz' },
-                { log: 5, label: '100 kHz' },
-                { log: 6, label: '1 MHz' },
-                { log: 7, label: '10 MHz' },
-              ].map((t) => {
-                const x = 54 + (t.log / 7) * 524;
-                return (
-                  <g key={t.label}>
-                    <line x1={x} y1="24" x2={x} y2="178" stroke="#f1f5f9" strokeWidth="1" />
-                    <text x={x} y="194" textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="IBM Plex Mono, monospace">
-                      {t.label}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* Axes */}
-              <line x1="54" y1="178" x2="578" y2="178" stroke="#334155" strokeWidth="1.8" />
-              <line x1="54" y1="22" x2="54" y2="178" stroke="#334155" strokeWidth="1.8" />
-
-              {/* Vertical drop lines at fL and fH */}
-              <line x1={lab.fLX} y1={lab.minus3Y} x2={lab.fLX} y2="178" stroke="#0284c7" strokeWidth="1.4" strokeDasharray="3 3" />
-              <line x1={lab.fHX} y1={lab.minus3Y} x2={lab.fHX} y2="178" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 3" />
-
-              {/* Bode magnitude curve */}
-              <path d={lab.bodePath} fill="none" stroke="#4f46e5" strokeWidth="3.2" strokeLinejoin="round" />
-
-              {/* Cutoff dots */}
-              <circle cx={lab.fLX} cy={lab.minus3Y} r="4.5" fill="#0284c7" />
-              <circle cx={lab.fHX} cy={lab.minus3Y} r="4.5" fill="#d97706" />
-
-              {/* Midband region label */}
-              <text
-                x={(lab.fLX + lab.fHX) / 2}
-                y={Math.max(38, lab.midY - 8)}
-                textAnchor="middle"
-                fill="#312e81"
-                fontSize="10.5"
-                fontWeight="700"
-                fontFamily="IBM Plex Mono, monospace"
-              >
-                MIDBAND ({lab.avDb.toFixed(1)} dB)
-              </text>
-
-              <text x={lab.fLX + 6} y="168" fill="#0369a1" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('fL', 9.5)}
-              </text>
-              <text x={lab.fHX - 6} y="168" textAnchor="end" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {renderSvgNotation('fH', 9.5)}
-              </text>
-
-              <text x="578" y="211" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                Frequency f (Logarithmic Scale) →
-              </text>
-            </svg>
+              DC Analysis — Biasing &amp; Q-Point
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={labSubTab === 'ac'}
+              onClick={() => setLabSubTab('ac')}
+              className={`px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                labSubTab === 'ac'
+                  ? 'bg-[#1e3a5f] text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-white hover:text-slate-900'
+              }`}
+            >
+              AC Analysis — Frequency Response
+            </button>
           </div>
 
-          {/* Unified Interactive Controls Bar — Directly Below Frequency Response */}
-          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/30 p-3.5 sm:p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-indigo-200/60">
-              <div className="text-xs font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
-                CIRCUIT PARAMETERS (<MathFormula formula="β = 100" />, <MathFormula formula="RE = 1.0 kΩ" />)
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setCeBypassed((prev) => !prev)}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap ${
-                  ceBypassed
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100'
-                    : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                Bypass Cap <MathFormula formula="CE" className={ceBypassed ? 'text-emerald-900' : 'text-amber-900'} />:{' '}
-                <strong>{ceBypassed ? 'CONNECTED' : 'REMOVED (UNBYPASSED)'}</strong>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t15-icq">DC Bias Current <MathFormula formula="IC" /></label>
-                  <span className="font-mono font-bold text-indigo-700 tabular-nums">{icqMa.toFixed(1)} mA</span>
-                </div>
-                <input
-                  id="t15-icq"
-                  type="range"
-                  min={0.5}
-                  max={4.0}
-                  step={0.1}
-                  value={icqMa}
-                  onChange={(e) => setIcqMa(parseFloat(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t15-rc">Collector Resistor <MathFormula formula="RC" /></label>
-                  <span className="font-mono font-bold text-slate-800 tabular-nums">{rcKohm.toFixed(1)} kΩ</span>
-                </div>
-                <input
-                  id="t15-rc"
-                  type="range"
-                  min={1.0}
-                  max={10.0}
-                  step={0.1}
-                  value={rcKohm}
-                  onChange={(e) => setRcKohm(parseFloat(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t15-rl">External Load <MathFormula formula="RL" /></label>
-                  <span className="font-mono font-bold text-emerald-700 tabular-nums">{rlKohm.toFixed(1)} kΩ</span>
-                </div>
-                <input
-                  id="t15-rl"
-                  type="range"
-                  min={1.0}
-                  max={20.0}
-                  step={0.5}
-                  value={rlKohm}
-                  onChange={(e) => setRlKohm(parseFloat(e.target.value))}
-                  className="w-full accent-emerald-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t15-cc1">Input Coupling Cap <MathFormula formula="CC1" /></label>
-                  <span className="font-mono font-bold text-sky-700 tabular-nums">{cc1Uf.toFixed(1)} µF</span>
-                </div>
-                <input
-                  id="t15-cc1"
-                  type="range"
-                  min={0.5}
-                  max={22}
-                  step={0.5}
-                  value={cc1Uf}
-                  onChange={(e) => setCc1Uf(parseFloat(e.target.value))}
-                  className="w-full accent-sky-600"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* 3-Region Dominant Physics Strip & Gain–Bandwidth Trade-Off Note */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-            <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2">
-              <div className="font-mono font-bold text-sky-800">1. LOW FREQ (<MathFormula formula="f < fL" className="text-sky-800" />)</div>
-              <p className="text-slate-700 mt-0.5 leading-snug">
-                External <MathFormula formula="CC1, CC2, CE" /> reactance rises → gain rolls off.
-              </p>
-            </div>
-            <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2">
-              <div className="font-mono font-bold text-indigo-800">2. MIDBAND (<MathFormula formula="fL < f < fH" className="text-indigo-800" />)</div>
-              <p className="text-slate-700 mt-0.5 leading-snug">
-                External caps short, internal caps open → flat gain <MathFormula formula="Avmid" />.
-              </p>
-            </div>
-            <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3 py-2">
-              <div className="font-mono font-bold text-amber-800">3. HIGH FREQ (<MathFormula formula="f > fH" className="text-amber-800" />)</div>
-              <p className="text-slate-700 mt-0.5 leading-snug">
-                Internal <MathFormula formula="Cπ" /> &amp; Miller <MathFormula formula="Cµ" /> shunt signal → gain rolls off.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
-            <strong>Notice Gain–Bandwidth Trade-Off:</strong> Increasing <MathFormula formula="IC" /> or <MathFormula formula="RC" /> raises midband gain <MathFormula formula="|Avmid|" />, which enlarges Miller capacitance <MathFormula formula="CM,in = Cµ(1 + |Avmid|)" /> and pulls <MathFormula formula="fH" /> lower!
-          </div>
+          {labSubTab === 'dc' ? (
+            <Topic5DcBiasLab />
+          ) : (
+            <Topic5AcFreqLab
+              icqMa={icqMa}
+              setIcqMa={setIcqMa}
+              rcKohm={rcKohm}
+              setRcKohm={setRcKohm}
+              rlKohm={rlKohm}
+              setRlKohm={setRlKohm}
+              cc1Uf={cc1Uf}
+              setCc1Uf={setCc1Uf}
+              cc2Uf={cc2Uf}
+              setCc2Uf={setCc2Uf}
+              ceUf={ceUf}
+              setCeUf={setCeUf}
+              reKohm={acReKohm}
+              setReKohm={setAcReKohm}
+              beta={acBeta}
+              setBeta={setAcBeta}
+              vinMv={vinMv}
+              setVinMv={setVinMv}
+              freqLog={freqLog}
+              setFreqLog={setFreqLog}
+              ceBypassed={ceBypassed}
+              setCeBypassed={setCeBypassed}
+              lab={lab}
+              onResetDefaults={() => {
+                setIcqMa(1.3);
+                setRcKohm(4.7);
+                setRlKohm(4.7);
+                setCc1Uf(4.7);
+                setCc2Uf(4.7);
+                setCeUf(100);
+                setAcReKohm(1.0);
+                setAcBeta(100);
+                setVinMv(10);
+                setFreqLog(3.0);
+                setCeBypassed(true);
+              }}
+            />
+          )}
         </div>
       </section>
       </GuidedLabHost>

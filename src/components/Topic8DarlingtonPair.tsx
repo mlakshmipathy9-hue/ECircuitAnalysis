@@ -840,7 +840,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
   onAskTutor,
 }) => {
   const [activeBlock, setActiveBlock] = useState<DarlingtonBlockId>('q1');
-  const [acDerivStep, setAcDerivStep] = useState<DarlingtonDerivStep>(1);
+  const [acDerivStep, setAcDerivStep] = useState<DarlingtonDerivStep | 'lab'>(1);
 
   // Step 03 Interactive Lab State (Single Emitter Follower vs. Darlington Buffer)
   const [beta1, setBeta1] = useState<number>(100);
@@ -1187,7 +1187,8 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
             2. Small-Signal AC Model and Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Follow the 4 visual steps from the full circuit through double impedance reflection to the clean symbolic Super-BJT equations.
+            Follow the 4 visual steps from the full circuit through double impedance reflection to the clean symbolic Super-BJT equations, or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
@@ -1195,35 +1196,39 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-indigo-600" />
-                STEP {acDerivStep} OF 4 · {DARLINGTON_DERIV_STEPS[acDerivStep - 1].shortTitle.toUpperCase()}
+                {acDerivStep === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · SINGLE EMITTER FOLLOWER VS. DARLINGTON PAIR
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {acDerivStep} OF 4 · {DARLINGTON_DERIV_STEPS[acDerivStep - 1].shortTitle.toUpperCase()}
+                  </>
+                )}
               </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setAcDerivStep((prev) =>
-                    prev === 4 ? 1 : ((prev + 1) as DarlingtonDerivStep)
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
-              >
-                {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {acDerivStep !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAcDerivStep((prev) =>
+                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as DarlingtonDerivStep)
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {acDerivStep === 4 ? 'Replay 1 → 4' : `Next Step (${acDerivStep + 1}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Full-Width Projector-Clear Diagram */}
-            <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-              <div className="max-w-5xl mx-auto">
-                <DarlingtonAcDerivationDiagram step={acDerivStep} />
-              </div>
-            </div>
-
-            {/* 4-Step Switcher Directly Below the Circuit */}
+            {/* 5-Tab Switcher (4 AC Model Steps + Laboratory Exercise) */}
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="Derive Darlington AC model step by step"
+              aria-label="Derive Darlington AC model step by step or open Laboratory Exercise"
             >
               {DARLINGTON_DERIV_STEPS.map((item) => {
                 const isActive = acDerivStep === item.step;
@@ -1244,9 +1249,33 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={acDerivStep === 'lab'}
+                onClick={() => setAcDerivStep('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  acDerivStep === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
-            {/* Active Step's Matching Derivation Card */}
+            {acDerivStep !== 'lab' ? (
+              <>
+                {/* Full-Width Projector-Clear Diagram */}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <DarlingtonAcDerivationDiagram step={acDerivStep} />
+                  </div>
+                </div>
+
+                {/* Active Step's Matching Derivation Card */}
             {DARLINGTON_DERIV_STEPS.filter((item) => item.step === acDerivStep).map(
               (item) => (
                 <div
@@ -1388,27 +1417,22 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                 </div>
               )
             )}
-          </div>
-        </div>
-      </section>
+              </>
+            ) : (
+              <div
+                id="t18-step3"
+                className="rounded-xl bg-white border border-slate-200 overflow-hidden scroll-mt-20"
+              >
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Single Emitter Follower vs. Darlington Pair
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Adjust source resistance <MathFormula formula="Rsig" /> or load resistance <MathFormula formula="R'E" /> below to compare voltage transfer of a Single Emitter Follower and a Darlington Pair.
+                  </p>
+                </div>
 
-      {/* ====================================================================
-       * STEP 03: INTERACTIVE SINGLE CC vs. DARLINGTON BUFFER LAB
-       * ==================================================================*/}
-      <section
-        id="t18-step3"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: Single Emitter Follower vs. Darlington Pair
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Adjust source resistance <MathFormula formula="Rsig" /> or load resistance <MathFormula formula="R'E" /> below to compare voltage transfer of a Single Emitter Follower and a Darlington Pair.
-          </p>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-4">
+                <div className="p-4 sm:p-5 space-y-4">
           {/* 4-Card KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div className="rounded-xl bg-amber-50/60 border border-amber-200 px-3 py-2.5">
@@ -1701,8 +1725,21 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
               </div>
             </div>
           </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
-          {/* Comparison Table: Single Emitter Follower vs. Darlington Pair */}
+      {/* Comparison Table: Single Emitter Follower vs. Darlington Pair */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Summary Comparison: Single Emitter Follower vs. Darlington Pair
+          </h3>
+        </div>
+        <div className="p-5 sm:p-6">
           <div className="overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>

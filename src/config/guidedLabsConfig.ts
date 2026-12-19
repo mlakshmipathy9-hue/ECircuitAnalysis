@@ -32,7 +32,7 @@ export const GUIDED_LAB_ACTIVATION: Record<string, GuidedLabActivationEntry> = {
   '1.5': {
     topicId: '1.5',
     topicTitle: 'RC Coupled Amplifier using BJT',
-    enabled: true,
+    enabled: false,
     experimentId: 'exp-1-5-ce-freq-response',
   },
   '1.6': { topicId: '1.6', topicTitle: 'Cascaded RC Coupled BJT Amplifiers', enabled: false },
