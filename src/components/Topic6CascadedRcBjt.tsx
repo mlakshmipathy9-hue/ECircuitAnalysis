@@ -202,6 +202,22 @@ const TwoStageRcCascadeSvg: React.FC = () => (
     <text x="716" y="183" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
       {renderSvgNotation('RL', 10.5)}
     </text>
+
+    {/* Connection Junction Dots */}
+    <circle cx="128" cy="22" r="3.4" fill="#b91c1c" />
+    <circle cx="234" cy="22" r="3.4" fill="#b91c1c" />
+    <circle cx="460" cy="22" r="3.4" fill="#b91c1c" />
+    <circle cx="566" cy="22" r="3.4" fill="#b91c1c" />
+    <circle cx="234" cy="176" r="3.4" fill="#059669" />
+    <circle cx="566" cy="176" r="3.4" fill="#059669" />
+    <circle cx="38" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="128" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="234" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="282" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="460" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="566" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="614" cy="252" r="3.4" fill="#0f172a" />
+    <circle cx="702" cy="252" r="3.4" fill="#0f172a" />
   </svg>
 );
 
@@ -461,7 +477,7 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
         {isShorted ? (
           <>
             <polyline
-              points="248,102 428,102 428,134"
+              points="248,102 400,102 400,134 428,134"
               fill="none"
               stroke="#047857"
               strokeWidth="3.4"
@@ -476,7 +492,7 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
             <line x1="248" y1="102" x2="342" y2="102" stroke="#be123c" strokeWidth="2.6" />
             <line x1="342" y1="88" x2="342" y2="116" stroke="#be123c" strokeWidth="3.2" />
             <line x1="352" y1="88" x2="352" y2="116" stroke="#be123c" strokeWidth="3.2" />
-            <polyline points="352,102 428,102 428,134" fill="none" stroke="#be123c" strokeWidth="2.6" />
+            <polyline points="352,102 400,102 400,134 428,134" fill="none" stroke="#be123c" strokeWidth="2.6" />
             <text x="347" y="80" textAnchor="middle" fill="#9f1239" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
               {renderSvgNotation('CC2', 13)}
             </text>
@@ -619,6 +635,26 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
         <text x="780" y="84" textAnchor="middle" fill="#065f46" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vo', 14)}
         </text>
+
+        {/* Connection Junction Dots */}
+        <circle cx="144" cy="34" r="3.6" fill={isShorted ? '#4338ca' : '#b91c1c'} />
+        <circle cx="248" cy="34" r="3.6" fill={isShorted ? '#4338ca' : '#b91c1c'} />
+        <circle cx="428" cy="34" r="3.6" fill={isShorted ? '#4338ca' : '#b91c1c'} />
+        <circle cx="532" cy="34" r="3.6" fill={isShorted ? '#4338ca' : '#b91c1c'} />
+        <circle cx="144" cy="134" r="3.8" fill="#1e293b" />
+        <circle cx="248" cy="102" r="3.8" fill={isShorted ? '#047857' : '#be123c'} />
+        <circle cx="248" cy="162" r="3.6" fill="#047857" />
+        <circle cx="428" cy="134" r="3.8" fill={isShorted ? '#047857' : '#be123c'} />
+        <circle cx="532" cy="102" r="3.8" fill="#047857" />
+        <circle cx="532" cy="162" r="3.6" fill="#047857" />
+        <circle cx="722" cy="102" r="3.8" fill="#047857" />
+        <circle cx="144" cy="232" r="3.6" fill="#1e293b" />
+        <circle cx="248" cy="232" r="3.6" fill={isShorted ? '#94a3b8' : '#1e293b'} />
+        <circle cx="296" cy="232" r="3.6" fill="#1e293b" />
+        <circle cx="428" cy="232" r="3.6" fill="#1e293b" />
+        <circle cx="532" cy="232" r="3.6" fill={isShorted ? '#94a3b8' : '#1e293b'} />
+        <circle cx="580" cy="232" r="3.6" fill="#1e293b" />
+        <circle cx="722" cy="232" r="3.6" fill="#1e293b" />
       </svg>
     );
   }
@@ -768,6 +804,27 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
         <text x="786" y="78" textAnchor="middle" fill="#065f46" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vo', 14)}
         </text>
+
+        {/* Connection Junction Dots */}
+        <circle cx="82" cy="96" r="3.6" fill="#1e293b" />
+        <circle cx="133" cy="96" r="3.6" fill="#1e293b" />
+        <circle cx="350" cy="96" r="3.6" fill="#1e293b" />
+        <circle cx="408" cy="96" r="3.6" fill="#9f1239" />
+        <circle cx="464" cy="96" r="3.6" fill="#9f1239" />
+        <circle cx="520" cy="96" r="3.6" fill="#be123c" />
+        <circle cx="686" cy="96" r="3.6" fill="#1e293b" />
+        <circle cx="742" cy="96" r="3.6" fill="#047857" />
+        <circle cx="82" cy="222" r="3.6" fill="#1e293b" />
+        <circle cx="133" cy="222" r="3.6" fill="#1e293b" />
+        <circle cx="184" cy="222" r="3.6" fill="#4338ca" />
+        <circle cx="274" cy="222" r="3.6" fill="#be123c" />
+        <circle cx="350" cy="222" r="3.6" fill="#1e293b" />
+        <circle cx="408" cy="222" r="3.6" fill="#9f1239" />
+        <circle cx="464" cy="222" r="3.6" fill="#9f1239" />
+        <circle cx="520" cy="222" r="3.6" fill="#be123c" />
+        <circle cx="612" cy="222" r="3.6" fill="#047857" />
+        <circle cx="686" cy="222" r="3.6" fill="#1e293b" />
+        <circle cx="742" cy="222" r="3.6" fill="#047857" />
       </svg>
     );
   }
@@ -895,6 +952,19 @@ const CascadeAcDerivationDiagram: React.FC<{ step: AcDerivStep }> = ({ step }) =
       <text x="780" y="76" textAnchor="middle" fill="#065f46" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         {renderSvgNotation('vo', 14.5)}
       </text>
+
+      {/* Connection Junction Dots */}
+      <circle cx="358" cy="96" r="3.6" fill="#1e293b" />
+      <circle cx="462" cy="96" r="3.6" fill="#be123c" />
+      <circle cx="670" cy="96" r="3.6" fill="#1e293b" />
+      <circle cx="734" cy="96" r="3.6" fill="#047857" />
+      <circle cx="136" cy="222" r="3.6" fill="#4338ca" />
+      <circle cx="260" cy="222" r="3.6" fill="#be123c" />
+      <circle cx="358" cy="222" r="3.6" fill="#1e293b" />
+      <circle cx="462" cy="222" r="3.6" fill="#be123c" />
+      <circle cx="586" cy="222" r="3.6" fill="#047857" />
+      <circle cx="670" cy="222" r="3.6" fill="#1e293b" />
+      <circle cx="734" cy="222" r="3.6" fill="#047857" />
     </svg>
   );
 };

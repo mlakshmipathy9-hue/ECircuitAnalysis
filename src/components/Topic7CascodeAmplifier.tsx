@@ -603,6 +603,16 @@ const CascodeSchematicSvg: React.FC<{ activeBlock: CascodeBlockId }> = ({
       >
         {renderSvgNotation('IC1 ≈ IC2  ⇒  gm1 ≈ gm2', 12.5)}
       </text>
+
+      {/* Connection Junction Dots (+VCC rail & GND rail) */}
+      <circle cx="244" cy="24" r="3.8" fill="#b91c1c" />
+      <circle cx="512" cy="24" r="3.8" fill="#b91c1c" />
+      <circle cx="64" cy="312" r="3.8" fill="#0f172a" />
+      <circle cx="244" cy="312" r="3.8" fill="#0f172a" />
+      <circle cx="348" cy="312" r="3.8" fill="#0f172a" />
+      <circle cx="512" cy="312" r="3.8" fill="#0f172a" />
+      <circle cx="574" cy="312" r="3.8" fill="#0f172a" />
+      <circle cx="716" cy="312" r="3.8" fill="#0f172a" />
     </svg>
   );
 };
@@ -729,6 +739,21 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
         <text x="734" y="79" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vo', 14)}
         </text>
+
+        {/* Connection Junction Dots */}
+        <circle cx="210" cy="22" r="3.6" fill="#b91c1c" />
+        <circle cx="468" cy="22" r="3.6" fill="#b91c1c" />
+        <circle cx="210" cy="98" r="3.6" fill="#0284c7" />
+        <circle cx="210" cy="176" r="3.6" fill="#4f46e5" />
+        <circle cx="468" cy="74" r="3.6" fill="#059669" />
+        <circle cx="468" cy="198" r="3.6" fill="#059669" />
+        <circle cx="696" cy="74" r="3.6" fill="#059669" />
+        <circle cx="72" cy="248" r="3.6" fill="#0f172a" />
+        <circle cx="210" cy="248" r="3.6" fill="#0f172a" />
+        <circle cx="316" cy="248" r="3.6" fill="#0f172a" />
+        <circle cx="468" cy="248" r="3.6" fill="#0f172a" />
+        <circle cx="528" cy="248" r="3.6" fill="#0f172a" />
+        <circle cx="696" cy="248" r="3.6" fill="#0f172a" />
       </svg>
     );
   }
@@ -880,6 +905,14 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
         <text x="772" y="73" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vo', 14)}
         </text>
+
+        {/* Connection Junction Dots (AC GND rail) */}
+        <circle cx="68" cy="246" r="3.8" fill="#0f172a" />
+        <circle cx="218" cy="246" r="3.8" fill="#0f172a" />
+        <circle cx="330" cy="246" r="3.8" fill="#0f172a" />
+        <circle cx="468" cy="246" r="3.8" fill="#0f172a" />
+        <circle cx="628" cy="246" r="3.8" fill="#0f172a" />
+        <circle cx="700" cy="246" r="3.8" fill="#0f172a" />
       </svg>
     );
   }
@@ -995,6 +1028,15 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
         <text x="778" y="109" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vo', 14.5)}
         </text>
+
+        {/* Connection Junction Dots (AC GND rail) */}
+        <circle cx="64" cy="234" r="3.8" fill="#0f172a" />
+        <circle cx="176" cy="234" r="3.8" fill="#0f172a" />
+        <circle cx="246" cy="234" r="3.8" fill="#0f172a" />
+        <circle cx="348" cy="234" r="3.8" fill="#0f172a" />
+        <circle cx="474" cy="234" r="3.8" fill="#0f172a" />
+        <circle cx="590" cy="234" r="3.8" fill="#0f172a" />
+        <circle cx="694" cy="234" r="3.8" fill="#0f172a" />
       </svg>
     );
   }
@@ -1570,6 +1612,16 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
       >
         {renderSvgNotation("Av = Av1·Av2 = −gm1·(RC∥RL)   |   CM,in ≈ 2·Cµ1   |   Ro ≈ RC∥(β2·ro2)", 11.5)}
       </text>
+
+      {/* Connection Junction Dots (AC GND rail) */}
+      <circle cx="50" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="154" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="214" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="326" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="424" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="544" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="634" cy="222" r="3.8" fill="#0f172a" />
+      <circle cx="716" cy="222" r="3.8" fill="#0f172a" />
     </svg>
   );
 };
