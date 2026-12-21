@@ -1278,95 +1278,106 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                   ))}
                 </ul>
 
-                {/* Step 4: Pure Symbolic Equations Only */}
+                {/* Step 4: Dedicated Per-Parameter Derivations (Topic 1.5 AC Analysis Style) */}
                 {derivStep === 4 && (
-                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                    <div className="text-sm font-bold text-slate-900">
-                      Small-Signal MOS Differential Pair Equations (Symbolic Summary)
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Transconductance</span>
-                        <MathFormula
-                          formula="gm = 2·ID / VOV = ISS / VOV"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Diff Voltage Gain (Diff Out)</span>
-                        <MathFormula
-                          formula="Ad = vod / vid = gm · (RD ∥ ro)"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Diff Gain (Single-Ended Out)</span>
-                        <MathFormula
-                          formula="Ad(SE) = ± ½ · gm · (RD ∥ ro)"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">CM Gain (Single-Ended Out)</span>
-                        <MathFormula
-                          formula="Acm(SE) = −RD / (1/gm + 2·RSS)"
-                          className="font-bold text-rose-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">CMRR (Single-Ended Out)</span>
-                        <MathFormula
-                          formula="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS"
-                          className="font-bold text-amber-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">CMRR (Diff Out, ΔRD Mismatch)</span>
-                        <MathFormula
-                          formula="CMRR(diff) ≈ (1 + 2·gm·RSS) / (ΔRD/RD)"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Diff Output Resistance</span>
-                        <MathFormula
-                          formula="Rod = 2 · (RD ∥ ro)"
-                          className="font-bold text-slate-800"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Input Resistance (MOS Gates)</span>
-                        <MathFormula
-                          formula="Rid = ∞   |   Ricm = ∞"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="pt-3 border-t border-slate-200 space-y-4">
+                    {/* Derivation 1: Differential Gain */}
                     <DerivationBoard
-                      heading="Continuous Derivation — Differential Gain (Ad), Common-Mode Gain, and CMRR"
-                      subtitle="Using differential and common-mode half-circuits around the symmetrical source node"
+                      heading="1. Differential Voltage Gain Derivation — Ad and Ad(SE)"
+                      subtitle="Applying the differential half-circuit around the virtual ground at the common source node"
                       steps={[
                         {
-                          label: 'Differential gain from half-circuit',
+                          label: 'Apply anti-symmetric inputs',
+                          equation: <Eq expr="vg1 = +vid / 2   ,   vg2 = −vid / 2" />,
+                          supportTitle: 'Why the source node S is a virtual ground',
+                          supportNote: 'Equal and opposite current changes (+id and −id) cancel at node S, so vs = 0.',
+                        },
+                        {
+                          label: 'Find drain voltages of M1 and M2',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Ad = " />
-                              <Frac num={<Eq expr="vod" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="vd2 − vd1" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = gm · (RD ∥ ro)" />
-                            </span>
+                            <Eq expr="vd1 = −gm·(RD ∥ ro)·(+vid/2)   ,   vd2 = +gm·(RD ∥ ro)·(vid/2)" />
                           ),
-                          supportTitle: 'Differential virtual ground',
+                          supportTitle: 'Each half is a simple CS amplifier',
                           supportEquations: [
-                            <Eq key="a" expr="vgs1 = +vid/2   ,   vgs2 = −vid/2" />,
-                            <Eq key="b" expr="vd1 = −gm·(RD ∥ ro)·(vid/2)" />,
+                            <span key="a" className="inline-flex items-center">
+                              <Eq expr="gm = " />
+                              <Frac compact num={<Eq expr="2·ID" />} den={<Eq expr="VOV" />} />
+                              <Eq expr=" = " />
+                              <Frac compact num={<Eq expr="ISS" />} den={<Eq expr="VOV" />} />
+                            </span>,
                           ],
                         },
                         {
-                          label: 'Single-ended common-mode gain',
+                          label: 'Single-ended differential gain Ad(SE)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Ad(SE) = " />
+                              <Frac num={<Eq expr="vd1" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = −½·gm·(RD ∥ ro)   ,   " />
+                              <Frac num={<Eq expr="vd2" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = +½·gm·(RD ∥ ro)" />
+                            </span>
+                          ),
+                          supportTitle: 'Half-gain penalty',
+                          supportNote: 'Taking output from only one drain discards half of the differential swing.',
+                        },
+                        {
+                          label: 'Differential output gain Ad = vod / vid',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Ad = " />
+                              <Frac num={<Eq expr="vd2 − vd1" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="gm·(RD ∥ ro)·vid" />} den={<Eq expr="vid" />} />
+                              <Eq expr=" = gm·(RD ∥ ro)" />
+                            </span>
+                          ),
+                          supportTitle: 'Full CS gain magnitude',
+                          supportNote: 'Subtracting vd2 − vd1 doubles the signal back to full gm·(RD ∥ ro).',
+                        },
+                      ]}
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="Ad = gm·(RD ∥ ro)" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="Ad(SE) = ±½·gm·(RD ∥ ro)" />
+                          </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Taking a balanced differential output gives the exact same voltage gain as a single common-source stage, while automatically suppressing common-mode supply and interference noise.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 2: Common-Mode Gain */}
+                    <DerivationBoard
+                      heading="2. Common-Mode Gain Derivation — Acm(SE)"
+                      subtitle="Splitting tail resistance RSS symmetrically into two parallel 2·RSS half-circuits"
+                      steps={[
+                        {
+                          label: 'Apply equal inputs vg1 = vg2 = vicm',
+                          equation: <Eq expr="vs = 2·id·RSS = id·(2·RSS)" />,
+                          supportTitle: 'Why RSS doubles in each half-circuit',
+                          supportNote: 'Two identical parallel resistors of 2·RSS combine back to RSS.',
+                        },
+                        {
+                          label: 'Analyze one source-degenerated CS half-circuit',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="vicm = vgs + id·(2·RSS) = id·(" />
+                              <Frac num={<Eq expr="1" />} den={<Eq expr="gm" />} />
+                              <Eq expr=" + 2·RSS)" />
+                            </span>
+                          ),
+                          supportTitle: 'Using vgs = id / gm',
+                          supportNote: 'Negative feedback through 2·RSS strongly suppresses common-mode current id.',
+                        },
+                        {
+                          label: 'Solve for single-ended output vd1 = −id·RD',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <Eq expr="Acm(SE) = " />
@@ -1375,11 +1386,32 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                               <Frac num={<Eq expr="RD" />} den={<Eq expr="1/gm + 2·RSS" />} />
                             </span>
                           ),
-                          supportTitle: 'Tail resistance splits into 2·RSS',
-                          supportNote: 'Each symmetrical half-circuit sees twice the tail resistance.',
+                          supportTitle: 'Ideal differential output',
+                          supportNote: 'If RD1 = RD2 exactly, vd2 − vd1 = 0 so Acm(diff) = 0.',
                         },
+                      ]}
+                      finalExpression={
+                        <EqBox variant="final">
+                          <span className="inline-flex items-center">
+                            <Eq expr="Acm(SE) = −" />
+                            <Frac num={<Eq expr="RD" />} den={<Eq expr="1/gm + 2·RSS" />} />
+                          </span>
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          A large tail resistance <MathFormula formula="RSS" /> keeps the common-mode current tiny. An ideal current source (<MathFormula formula="RSS → ∞" />) drives <MathFormula formula="Acm(SE) → 0" />.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 3: CMRR */}
+                    <DerivationBoard
+                      heading="3. Common-Mode Rejection Ratio Derivation — CMRR"
+                      subtitle="Comparing desired differential gain to unwanted common-mode gain"
+                      steps={[
                         {
-                          label: 'Compute CMRR ratio',
+                          label: 'Single-ended CMRR definition (ro neglected)',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <Eq expr="CMRR(SE) = " />
@@ -1388,26 +1420,124 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                               <Frac num={<Eq expr="½·gm·RD" />} den={<Eq expr="RD / (1/gm + 2·RSS)" />} />
                             </span>
                           ),
-                          supportTitle: 'Single-ended differential gain',
-                          supportEquations: [<Eq key="a" expr="|Ad(SE)| = ½·gm·RD   (ro neglected)" />],
+                          supportTitle: 'Substitute Ad(SE) and Acm(SE)',
+                          supportNote: 'RD cancels from numerator and denominator.',
                         },
                         {
-                          label: 'Simplify to tail-resistance form',
-                          equation: <Eq expr="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" />,
+                          label: 'Simplify single-ended CMRR',
+                          equation: <Eq expr="CMRR(SE) = ½·(1 + 2·gm·RSS) = ½ + gm·RSS ≈ gm·RSS" />,
+                          supportTitle: 'Strong tail scaling',
+                          supportNote: 'Higher gm and larger RSS both improve rejection linearly.',
+                        },
+                        {
+                          label: 'Differential output CMRR with load mismatch ΔRD',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Acm(diff) = " />
+                              <Frac num={<Eq expr="ΔRD" />} den={<Eq expr="1/gm + 2·RSS" />} />
+                              <Eq expr="  ⇒  CMRR(diff) ≈ " />
+                              <Frac num={<Eq expr="1 + 2·gm·RSS" />} den={<Eq expr="ΔRD / RD" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Real-world finite rejection',
+                          supportNote: 'A small resistor mismatch ΔRD converts common-mode current into a differential error.',
                         },
                       ]}
-                      finalLabel="Final Derived Expressions"
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <Eq expr="Ad = gm·(RD ∥ ro)" />
+                            <Eq expr="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" />
                           </EqBox>
                           <EqBox variant="final">
-                            <Eq expr="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" />
+                            <span className="inline-flex items-center">
+                              <Eq expr="CMRR(diff) ≈ " />
+                              <Frac num={<Eq expr="1 + 2·gm·RSS" />} den={<Eq expr="ΔRD / RD" />} />
+                            </span>
                           </EqBox>
                         </>
                       }
+                      physicalInterpretation={
+                        <p>
+                          Taking a differential output boosts CMRR dramatically—typically by <MathFormula formula="RD / ΔRD" /> (e.g., <MathFormula formula="100×" /> or <MathFormula formula="+40 dB" /> for 1% matched loads)—turning tiny 60 Hz hum rejection into true precision performance.
+                        </p>
+                      }
                     />
+
+                    {/* Derivation 4: Input and Differential Output Resistances */}
+                    <DerivationBoard
+                      heading="4. Input & Output Resistance — Rid, Ricm, and Rod"
+                      subtitle="Evaluating terminal impedances of the symmetrical MOS differential pair"
+                      steps={[
+                        {
+                          label: 'Differential and common-mode input resistances',
+                          equation: <Eq expr="Rid = ∞   ,   Ricm = ∞" />,
+                          supportTitle: 'Insulated MOS gates',
+                          supportNote: 'Zero low-frequency gate current means no loading on the driving source.',
+                        },
+                        {
+                          label: 'Differential output resistance Rod across drains',
+                          equation: <Eq expr="Rod = Ro1 + Ro2 = (RD ∥ ro) + (RD ∥ ro) = 2·(RD ∥ ro)" />,
+                          supportTitle: 'Series combination across D1–D2',
+                          supportNote: 'With vid = 0, each drain looks to AC ground through RD ∥ ro.',
+                        },
+                      ]}
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="Rid = Ricm = ∞" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="Rod = 2·(RD ∥ ro)" />
+                          </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Infinite input resistance makes MOSFET differential pairs ideal front-ends for high-impedance sensors and op-amp inputs, while the two drain nodes add in series for differential output impedance.
+                        </p>
+                      }
+                    />
+
+                    {/* Quick Formula Summary */}
+                    <div className="space-y-2 pt-1">
+                      <div className="text-sm font-bold text-slate-900">
+                        Quick Formula Summary (Derived Above)
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Transconductance</span>
+                          <MathFormula formula="gm = 2·ID / VOV = ISS / VOV" className="font-bold text-indigo-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Diff Voltage Gain (Diff Out)</span>
+                          <MathFormula formula="Ad = vod / vid = gm · (RD ∥ ro)" className="font-bold text-emerald-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Diff Gain (Single-Ended Out)</span>
+                          <MathFormula formula="Ad(SE) = ± ½ · gm · (RD ∥ ro)" className="font-bold text-indigo-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">CM Gain (Single-Ended Out)</span>
+                          <MathFormula formula="Acm(SE) = −RD / (1/gm + 2·RSS)" className="font-bold text-rose-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">CMRR (Single-Ended Out)</span>
+                          <MathFormula formula="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" className="font-bold text-amber-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">CMRR (Diff Out, ΔRD Mismatch)</span>
+                          <MathFormula formula="CMRR(diff) ≈ (1 + 2·gm·RSS) / (ΔRD/RD)" className="font-bold text-emerald-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Diff Output Resistance</span>
+                          <MathFormula formula="Rod = 2 · (RD ∥ ro)" className="font-bold text-slate-800" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Input Resistance (MOS Gates)</span>
+                          <MathFormula formula="Rid = ∞   |   Ricm = ∞" className="font-bold text-indigo-700" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

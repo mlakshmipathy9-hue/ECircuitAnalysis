@@ -1293,125 +1293,269 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                     ))}
                   </ul>
 
-                  {/* Step 4: Pure Symbolic Equations Only */}
+                  {/* Step 4: Dedicated Per-Parameter Derivations (Topic 1.5 AC Analysis Style) */}
                   {acDerivStep === 4 && (
-                    <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                      <div className="text-sm font-bold text-slate-900">
-                        Darlington Pair Small-Signal &amp; DC Equations (Symbolic Summary)
-                      </div>
-
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                        <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-amber-900">1. Composite Current Gain:</span>
-                          <MathFormula
-                            formula="β(Darlington) = β1·β2 + β1 + β2 ≈ β1·β2"
-                            className="font-bold text-amber-950"
-                          />
-                        </div>
-
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-800">2. DC Turn-On Voltage:</span>
-                          <MathFormula
-                            formula="VBE(total) = VBE1 + VBE2 ≈ 1.4 V"
-                            className="font-bold text-slate-900"
-                          />
-                        </div>
-
-                        <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-indigo-900">3. Base Input Resistance:</span>
-                          <MathFormula
-                            formula="Rib ≈ (β1 + 1)(β2 + 1) · (re2 + R'E) ≈ β1·β2·R'E"
-                            className="font-bold text-indigo-950"
-                          />
-                        </div>
-
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-800">4. Overall Input Resistance:</span>
-                          <MathFormula
-                            formula="Ri(Darlington) = RB ∥ Rib"
-                            className="font-bold text-slate-900"
-                          />
-                        </div>
-
-                        <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-emerald-900">5. Midband Voltage Gain:</span>
-                          <MathFormula
-                            formula="Av(Darlington) = R'E / (2·re2 + R'E) ≈ +1  (0°)"
-                            className="font-bold text-emerald-950"
-                          />
-                        </div>
-
-                        <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-sky-900">6. Output Resistance:</span>
-                          <MathFormula
-                            formula="Rout(Darlington) ≈ re2 + [re1 + Rsig/(β1+1)] / (β2+1)"
-                            className="font-bold text-sky-950"
-                          />
-                        </div>
-                      </div>
-
+                    <div className="pt-3 border-t border-slate-200 space-y-4">
+                      {/* Derivation 1: Composite Current Gain */}
                       <DerivationBoard
-                        heading="Continuous Derivation — Composite β and Base Input Resistance (Rib)"
-                        subtitle="Tracing current multiplication from Q1 base through Q2 emitter load R'E = RE ∥ RL"
+                        heading="1. Composite Current Gain Derivation — β(Darlington)"
+                        subtitle="Deriving overall current gain of the tied-collector Q1–Q2 Super-BJT pair"
                         steps={[
                           {
                             label: 'Definition of composite current gain',
                             equation: (
                               <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                                 <Eq expr="βD = " />
+                                <Frac num={<Eq expr="ic(total)" />} den={<Eq expr="ib1" />} />
+                                <Eq expr=" = " />
                                 <Frac num={<Eq expr="ic1 + ic2" />} den={<Eq expr="ib1" />} />
                               </span>
                             ),
-                            supportTitle: 'Shared collector terminal',
-                            supportNote: 'Shared collectors sum both transistor collector currents.',
+                            supportTitle: 'Tied collector nodes',
+                            supportNote: 'Collectors of Q1 and Q2 share the same node, so their currents add.',
                           },
                           {
-                            label: 'Substitute Q1 and Q2 collector currents',
+                            label: 'Express Q2 base current using Q1 emitter current',
+                            equation: <Eq expr="ib2 = ie1 = (β1 + 1)·ib1" />,
+                            supportTitle: 'Direct emitter-to-base coupling',
+                            supportNote: 'All of Q1’s emitter current flows straight into Q2’s base.',
+                          },
+                          {
+                            label: 'Substitute ic1 and ic2 into βD',
                             equation: (
                               <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                                 <Eq expr="βD = " />
                                 <Frac num={<Eq expr="β1·ib1 + β2·(β1 + 1)·ib1" />} den={<Eq expr="ib1" />} />
                               </span>
                             ),
-                            supportTitle: 'Emitter-to-base link (ie1 = ib2)',
+                            supportTitle: 'Transistor current laws',
                             supportEquations: [
-                              <Eq key="a" expr="ic1 = β1·ib1   ,   ib2 = ie1 = (β1 + 1)·ib1" />,
-                              <Eq key="b" expr="ic2 = β2·ib2 = β2·(β1 + 1)·ib1" />,
+                              <Eq key="a" expr="ic1 = β1·ib1   ,   ic2 = β2·ib2" />,
                             ],
                           },
                           {
-                            label: 'Cancel ib1 to obtain composite current gain',
-                            equation: <Eq expr="βD = β1·β2 + β1 + β2 ≈ β1·β2" />,
-                          },
-                          {
-                            label: 'Reflect emitter load R\'E twice to Base 1',
-                            equation: <Eq expr="Rib = rπ1 + (β1 + 1)·[ rπ2 + (β2 + 1)·R'E ]" />,
-                            supportTitle: 'Two-stage emitter reflection',
-                            supportEquations: [
-                              <Eq key="a" expr="Rib2 = rπ2 + (β2 + 1)·R'E" />,
-                              <Eq key="b" expr="R'E = RE ∥ RL" />,
-                            ],
-                            supportNote: 'Emitter load reflects through Q2 and Q1 sequentially.',
-                          },
-                          {
-                            label: 'Apply high-β approximation',
-                            equation: <Eq expr="Rib ≈ (β1 + 1)·(β2 + 1)·(re2 + R'E) ≈ β1·β2·R'E" />,
-                            supportTitle: 'Dominant reflected load term',
-                            supportEquations: [<Eq key="a" expr="rπ2 = (β2 + 1)·re2" />],
+                            label: 'Cancel ib1 and expand',
+                            equation: <Eq expr="βD = β1 + β2·β1 + β2 = β1·β2 + β1 + β2" />,
+                            supportTitle: 'High-β approximation',
+                            supportNote: 'Since β1·β2 ≫ β1 + β2, the product term dominates.',
                           },
                         ]}
-                        finalLabel="Final Derived Expressions"
+                        finalExpression={
+                          <EqBox variant="final">
+                            <Eq expr="β(Darlington) = β1·β2 + β1 + β2 ≈ β1·β2" />
+                          </EqBox>
+                        }
+                        physicalInterpretation={
+                          <p>
+                            A tiny base current <MathFormula formula="ib1" /> is amplified first by <MathFormula formula="Q1" /> and then again by <MathFormula formula="Q2" />. Two standard BJTs with <MathFormula formula="β = 100" /> behave like a single Super-BJT with <MathFormula formula="βD ≈ 10,000" />, at the cost of a doubled DC turn-on voltage <MathFormula formula="VBE(total) = VBE1 + VBE2 ≈ 1.4 V" />.
+                          </p>
+                        }
+                      />
+
+                      {/* Derivation 2: Input Resistance */}
+                      <DerivationBoard
+                        heading="2. Input Resistance Derivation — Rib and Ri(Darlington)"
+                        subtitle="Reflecting the emitter load R'E = RE ∥ RL sequentially through Q2 and Q1"
+                        steps={[
+                          {
+                            label: 'Input resistance looking into Q2 base (B2)',
+                            equation: <Eq expr="Rib2 = rπ2 + (β2 + 1)·R'E" />,
+                            supportTitle: 'Single emitter reflection',
+                            supportEquations: [
+                              <Eq key="a" expr="R'E = RE ∥ RL" />,
+                              <Eq key="b" expr="rπ2 = (β2 + 1)·re2" />,
+                            ],
+                          },
+                          {
+                            label: 'Factor (β2 + 1) inside Q2',
+                            equation: <Eq expr="Rib2 = (β2 + 1)·(re2 + R'E)" />,
+                            supportTitle: 'Emitter-side form',
+                            supportNote: 'Rib2 acts as the effective emitter load on Q1.',
+                          },
+                          {
+                            label: 'Reflect Rib2 through Q1 to Base 1 (B1)',
+                            equation: <Eq expr="Rib = rπ1 + (β1 + 1)·Rib2" />,
+                            supportTitle: 'KVL around Q1 input loop',
+                            supportEquations: [<Eq key="a" expr="vi = ib1·rπ1 + ie1·Rib2" />],
+                          },
+                          {
+                            label: 'Substitute Rib2 and simplify for high β',
+                            equation: (
+                              <Eq expr="Rib = rπ1 + (β1 + 1)(β2 + 1)·(re2 + R'E) ≈ β1·β2·R'E" />
+                            ),
+                            supportTitle: 'Double β multiplication',
+                            supportNote: "Valid when R'E ≫ re2 and rπ1 is small compared to the reflected term.",
+                          },
+                          {
+                            label: 'Include bias resistor RB in parallel',
+                            equation: <Eq expr="Ri(Darlington) = RB ∥ Rib" />,
+                            supportTitle: 'Total amplifier input port',
+                            supportNote: 'Often RB sets the practical upper limit on Ri.',
+                          },
+                        ]}
                         finalExpression={
                           <>
                             <EqBox variant="final">
-                              <Eq expr="βD = β1·β2 + β1 + β2 ≈ β1·β2" />
+                              <Eq expr="Rib ≈ (β1 + 1)(β2 + 1)·(re2 + R'E) ≈ β1·β2·R'E" />
                             </EqBox>
                             <EqBox variant="final">
-                              <Eq expr="Rib ≈ β1·β2·R'E" />
+                              <Eq expr="Ri = RB ∥ Rib" />
                             </EqBox>
                           </>
                         }
+                        physicalInterpretation={
+                          <p>
+                            Because the load <MathFormula formula="R'E" /> is reflected across two base–emitter junctions in series, it scales up by roughly <MathFormula formula="β^2" /> instead of <MathFormula formula="β" />. This prevents the amplifier from loading high-impedance signal sources.
+                          </p>
+                        }
                       />
+
+                      {/* Derivation 3: Midband Voltage Gain */}
+                      <DerivationBoard
+                        heading="3. Midband Voltage Gain Derivation — Av(Darlington)"
+                        subtitle="Voltage divider from Base 1 (vi) through both base–emitter junctions to R'E (vo)"
+                        steps={[
+                          {
+                            label: 'Apply KVL from Q1 base to AC ground',
+                            equation: <Eq expr="vi = ie1·re1 + ie2·re2 + ie2·R'E" />,
+                            supportTitle: 'Two junctions in series',
+                            supportEquations: [<Eq key="a" expr="vo = ie2·R'E" />],
+                            supportNote: 'vbe1 = ie1·re1 and vbe2 = ie2·re2.',
+                          },
+                          {
+                            label: 'Relate re1 and re2 via bias currents',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="IE1 = " />
+                                <Frac num={<Eq expr="IE2" />} den={<Eq expr="β2 + 1" />} />
+                                <Eq expr="  ⇒  re1 = (β2 + 1)·re2" />
+                              </span>
+                            ),
+                            supportTitle: 'Key Darlington identity',
+                            supportNote: 'Since ie1 = ie2/(β2+1), the drop ie1·re1 equals ie2·re2!',
+                          },
+                          {
+                            label: 'Substitute ie1·re1 = ie2·re2 into vi',
+                            equation: <Eq expr="vi = ie2·(re2 + re2 + R'E) = ie2·(2·re2 + R'E)" />,
+                            supportTitle: 'Equal AC junction drops',
+                            supportNote: 'Both transistors share identical AC small-signal voltage drop ie2·re2.',
+                          },
+                          {
+                            label: 'Take ratio vo / vi',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="Av = " />
+                                <Frac num={<Eq expr="vo" />} den={<Eq expr="vi" />} />
+                                <Eq expr=" = " />
+                                <Frac num={<Eq expr="ie2·R'E" />} den={<Eq expr="ie2·(2·re2 + R'E)" />} />
+                                <Eq expr=" = " />
+                                <Frac num={<Eq expr="R'E" />} den={<Eq expr="2·re2 + R'E" />} />
+                              </span>
+                            ),
+                            supportTitle: 'Non-inverting unity follower',
+                            supportNote: "When R'E ≫ 2·re2, Av approaches +1 (0° phase shift).",
+                          },
+                        ]}
+                        finalExpression={
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="Av(Darlington) = " />
+                              <Frac num={<Eq expr="R'E" />} den={<Eq expr="2·re2 + R'E" />} />
+                              <Eq expr=" ≈ +1  (0°)" />
+                            </span>
+                          </EqBox>
+                        }
+                        physicalInterpretation={
+                          <p>
+                            A Darlington follower sacrifices a slightly higher internal drop (<MathFormula formula="2·re2" /> instead of <MathFormula formula="re" />) to achieve massive current gain and input impedance. Its voltage gain remains just below <MathFormula formula="+1" /> with zero phase inversion.
+                          </p>
+                        }
+                      />
+
+                      {/* Derivation 4: Output Resistance */}
+                      <DerivationBoard
+                        heading="4. Output Resistance Derivation — Rout(Darlington)"
+                        subtitle="Reflecting source resistance Rsig downward through Q1 and Q2 to the output emitter E2"
+                        steps={[
+                          {
+                            label: 'Resistance seen looking back into Q1 emitter (E1)',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="Ro1 = re1 + " />
+                                <Frac num={<Eq expr="Rsig ∥ RB" />} den={<Eq expr="β1 + 1" />} />
+                              </span>
+                            ),
+                            supportTitle: 'Impedance steps DOWN going base→emitter',
+                            supportNote: 'Set vs = 0 so Rsig ∥ RB appears in series with Q1 base.',
+                          },
+                          {
+                            label: 'Reflect Ro1 downward through Q2 to Emitter 2 (E2)',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="Ro(Q2) = re2 + " />
+                                <Frac num={<Eq expr="Ro1" />} den={<Eq expr="β2 + 1" />} />
+                                <Eq expr=" = re2 + " />
+                                <Frac
+                                  num={<Eq expr="re1 + Rsig/(β1 + 1)" />}
+                                  den={<Eq expr="β2 + 1" />}
+                                />
+                              </span>
+                            ),
+                            supportTitle: 'Double division by (β+1)',
+                            supportEquations: [<Eq key="a" expr="Assumes RB ≫ Rsig; substitute re1/(β2+1) = re2" />],
+                            supportNote: 'With RE in parallel, total output resistance is RE ∥ Ro(Q2) ≈ 2·re2 + Rsig/(β1·β2).',
+                          },
+                        ]}
+                        finalExpression={
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="Rout(Darlington) ≈ re2 + " />
+                              <Frac
+                                num={<Eq expr="re1 + Rsig/(β1 + 1)" />}
+                                den={<Eq expr="β2 + 1" />}
+                              />
+                            </span>
+                          </EqBox>
+                        }
+                        physicalInterpretation={
+                          <p>
+                            Going from input to output divides <MathFormula formula="Rsig" /> by roughly <MathFormula formula="β1·β2" />, turning even a large source resistance into a very low output impedance capable of driving heavy low-resistance loads.
+                          </p>
+                        }
+                      />
+
+                      {/* Quick Formula Summary */}
+                      <div className="space-y-2 pt-1">
+                        <div className="text-sm font-bold text-slate-900">
+                          Quick Formula Summary (Derived Above)
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                          <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-amber-900">1. Composite Current Gain:</span>
+                            <MathFormula formula="β(Darlington) = β1·β2 + β1 + β2 ≈ β1·β2" className="font-bold text-amber-950" />
+                          </div>
+                          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-800">2. DC Turn-On Voltage:</span>
+                            <MathFormula formula="VBE(total) = VBE1 + VBE2 ≈ 1.4 V" className="font-bold text-slate-900" />
+                          </div>
+                          <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-indigo-900">3. Base Input Resistance:</span>
+                            <MathFormula formula="Rib ≈ (β1 + 1)(β2 + 1) · (re2 + R'E) ≈ β1·β2·R'E" className="font-bold text-indigo-950" />
+                          </div>
+                          <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-800">4. Overall Input Resistance:</span>
+                            <MathFormula formula="Ri(Darlington) = RB ∥ Rib" className="font-bold text-slate-900" />
+                          </div>
+                          <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-emerald-900">5. Midband Voltage Gain:</span>
+                            <MathFormula formula="Av(Darlington) = R'E / (2·re2 + R'E) ≈ +1  (0°)" className="font-bold text-emerald-950" />
+                          </div>
+                          <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-semibold text-sky-900">6. Output Resistance:</span>
+                            <MathFormula formula="Rout(Darlington) ≈ re2 + [re1 + Rsig/(β1+1)] / (β2+1)" className="font-bold text-sky-950" />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

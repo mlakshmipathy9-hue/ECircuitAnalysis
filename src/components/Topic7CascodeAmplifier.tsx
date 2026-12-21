@@ -105,9 +105,9 @@ const CASCODE_DERIV_STEPS: DerivStepInfo[] = [
     shortTitle: '4. Final AC Model & Equations',
     heading: 'Extract Stage Gains, Miller Capacitance, and Output Resistance',
     bullets: [
-      'Stage 1 (`Q1` CE) drives load `re2 = 1/gm2`, so its voltage gain clamps to **`Av1 ≈ −1`**—preventing Miller multiplication of `Cµ1`.',
-      'Stage 2 (`Q2` CB) passes current `α2 · ie2 ≈ gm1 · vπ1` into `R\'L = RC ∥ RL`, producing the full voltage gain **`Av(Cascode) = −gm1 · R\'L`**.',
-      'All key symbolic equations derived directly from this final model are listed below.',
+      '**Input Port (`Q1` Base):** `CB` shorts `B2` to AC ground (bypassing `R1`), while `CE` bypasses `RE`, so `vi = vπ1` sees **`Ri = R2 ∥ R3 ∥ rπ1`**.',
+      '**Why Miller Disappears:** `Q1` drives `Q2`’s tiny emitter resistance `re2 = 1/gm2`, clamping **`Av1 ≈ −1`** so `Cµ1` sees only **`2·Cµ1`** instead of `(1 + |Av|)·Cµ1`.',
+      '**Full Gain & High `Rout`:** `Q2` acts as a non-inverting current buffer (`Av2 = +gm2·R\'L`), restoring full CE gain **`Av = −gm1·R\'L`** while `Q1`’s `ro1` boosts `Q2`’s collector resistance toward `β2·ro2`.',
     ],
   },
 ];
@@ -736,100 +736,149 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
   if (step === 2) {
     return (
       <svg
-        viewBox="0 0 820 270"
+        viewBox="0 0 820 278"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 2: Midband AC reduction where all capacitors become AC shorts and +VCC connects to AC ground"
+        aria-label="Step 2: Midband AC reduced Cascode schematic with NPN transistors Q1 and Q2, shorted CC1, CC2, CE, and CB capacitors, R2 parallel R3 at Q1 base, and RC parallel RL at Q2 collector"
       >
         {/* Top Banner */}
         <rect x="18" y="10" width="784" height="28" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AC RULES:  {renderSvgNotation('CC1, CC2, CE, CB = SHORT', 12.5)}   |   +{renderSvgNotation('VCC', 12.5)} = AC GND   ⇒   {renderSvgNotation('vb2 = 0', 12.5)} &amp; {renderSvgNotation('ve1 = 0', 12.5)}
+        <text x="410" y="29" textAnchor="middle" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          AC RULES:  {renderSvgNotation('CC1, CC2, CE, CB = SHORT', 12)}   |   +{renderSvgNotation('VCC', 12)} = AC GND   ⇒   {renderSvgNotation('vb2 = 0', 12)} &amp; {renderSvgNotation('ve1 = 0', 12)}
         </text>
 
         {/* Bottom AC Ground Rail */}
-        <line x1="40" y1="242" x2="778" y2="242" stroke="#0f172a" strokeWidth="3" />
-        <text x="742" y="261" textAnchor="end" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <line x1="36" y1="246" x2="782" y2="246" stroke="#0f172a" strokeWidth="2.8" />
+        {/* Schematic Earth Symbol */}
+        <line x1="68" y1="246" x2="68" y2="253" stroke="#0f172a" strokeWidth="2.4" />
+        <line x1="58" y1="253" x2="78" y2="253" stroke="#0f172a" strokeWidth="2.4" />
+        <line x1="62" y1="258" x2="74" y2="258" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="65" y1="263" x2="71" y2="263" stroke="#0f172a" strokeWidth="2" />
+        <text x="780" y="264" textAnchor="end" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           AC GROUND (0 V)
         </text>
 
-        {/* Input vi -> R2 || R3 -> Q1 Base */}
-        <circle cx="72" cy="144" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="72" y="149" textAnchor="middle" fill="#4f46e5" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vi', 13.5)}
+        {/* Input vi -> CC1 SHORT -> Q1 Base (B1) */}
+        <text x="68" y="152" textAnchor="middle" fill="#4f46e5" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +
         </text>
-        <line x1="72" y1="162" x2="72" y2="242" stroke="#0f172a" strokeWidth="2.4" />
-        <line x1="90" y1="144" x2="294" y2="144" stroke="#4f46e5" strokeWidth="2.8" />
-        <text x="148" y="135" textAnchor="middle" fill="#0284c7" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('CC1', 11)} SHORT
+        <circle cx="68" cy="174" r="17" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
+        <text x="68" y="179" textAnchor="middle" fill="#4f46e5" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vi', 13)}
         </text>
-
-        {/* R2 || R3 to AC GND (since VB2 is shorted to AC GND via CB!) */}
-        <circle cx="206" cy="144" r="4.5" fill="#0f172a" />
-        <line x1="206" y1="144" x2="206" y2="170" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="176" y="170" width="60" height="44" rx="5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="206" y="197" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('R2 ∥ R3', 12.5)}
+        <text x="68" y="203" textAnchor="middle" fill="#4f46e5" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          −
         </text>
-        <line x1="206" y1="214" x2="206" y2="242" stroke="#0f172a" strokeWidth="2.2" />
-
-        {/* Q1 (CE, E1 directly grounded by CE) */}
-        <rect x="294" y="88" width="118" height="106" rx="10" fill="#fef2f2" stroke="#e11d48" strokeWidth="2.4" />
-        <text x="353" y="114" textAnchor="middle" fill="#be123c" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Q1', 13.5)} (CE)
-        </text>
-        <text x="353" y="136" textAnchor="middle" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Base: {renderSvgNotation('vi', 11.5)}
-        </text>
-        <text x="353" y="156" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Emitter: GND
-        </text>
-        <text x="353" y="176" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Out: {renderSvgNotation('C1', 11.5)}
-        </text>
-        <line x1="353" y1="194" x2="353" y2="242" stroke="#059669" strokeWidth="2.8" />
-        <text x="362" y="224" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('CE', 10.5)} SHORT
+        <line x1="68" y1="191" x2="68" y2="246" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="85" y1="174" x2="438" y2="174" stroke="#4f46e5" strokeWidth="2.6" />
+        <text x="148" y="164" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('CC1', 10.5)} SHORT
         </text>
 
-        {/* C1 -> E2 direct wire */}
-        <line x1="412" y1="144" x2="478" y2="144" stroke="#d97706" strokeWidth="3.2" />
-        <polygon points="468,138 468,150 480,144" fill="#d97706" />
-        <text x="445" y="132" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic1 = ie2', 11.5)}
+        {/* R2 || R3 to AC GND (since B2 is shorted to AC GND via CB) */}
+        <circle cx="218" cy="174" r="4" fill="#0f172a" />
+        <line x1="218" y1="174" x2="218" y2="192" stroke="#0f172a" strokeWidth="2.2" />
+        <rect x="188" y="192" width="60" height="34" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="218" y="213" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('R2 ∥ R3', 11.5)}
         </text>
+        <line x1="218" y1="226" x2="218" y2="246" stroke="#0f172a" strokeWidth="2.2" />
 
-        {/* Q2 (CB, B2 directly grounded by CB) */}
-        <rect x="480" y="88" width="122" height="106" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="541" y="114" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Q2', 13.5)} (CB)
+        {/* CB SHORT: Q2 Base (B2) straight to AC GND (hopping over vi wire) */}
+        <line x1="438" y1="102" x2="330" y2="102" stroke="#0284c7" strokeWidth="2.6" />
+        <circle cx="408" cy="102" r="3.5" fill="#0284c7" />
+        <text x="378" y="92" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vb2 = 0', 10.5)}
         </text>
-        <text x="541" y="136" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          In: {renderSvgNotation('E2', 11.5)}
-        </text>
-        <text x="541" y="156" textAnchor="middle" fill="#0284c7" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Base: AC GND
-        </text>
-        <text x="541" y="176" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Out: {renderSvgNotation('C2', 11.5)}
-        </text>
-        <line x1="541" y1="194" x2="541" y2="242" stroke="#0284c7" strokeWidth="2.8" />
-        <text x="550" y="224" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <line x1="330" y1="102" x2="330" y2="166" stroke="#0284c7" strokeWidth="2.6" />
+        <path d="M 330 166 A 8 8 0 0 1 330 182" fill="none" stroke="#0284c7" strokeWidth="2.6" />
+        <line x1="330" y1="182" x2="330" y2="246" stroke="#0284c7" strokeWidth="2.6" />
+        <text x="320" y="132" textAnchor="end" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('CB', 10.5)} SHORT
         </text>
-
-        {/* Output C2 -> RC || RL -> vo */}
-        <line x1="602" y1="144" x2="742" y2="144" stroke="#059669" strokeWidth="2.8" />
-        <circle cx="678" cy="144" r="4.5" fill="#059669" />
-        <line x1="678" y1="144" x2="678" y2="170" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="646" y="170" width="64" height="44" rx="5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="678" y="197" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RC ∥ RL', 12.5)}
+        <text x="320" y="146" textAnchor="end" fill="#64748b" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          ({renderSvgNotation('R1', 9.5)} bypassed)
         </text>
-        <line x1="678" y1="214" x2="678" y2="242" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="748" cy="144" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.6" />
-        <text x="762" y="149" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vo', 14.5)}
+
+        {/* Q2 NPN Transistor (CB Stage - Top) */}
+        <circle cx="448" cy="102" r="21" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
+        <line x1="438" y1="89" x2="438" y2="115" stroke="#0f172a" strokeWidth="2.8" />
+        <line x1="438" y1="96" x2="468" y2="84" stroke="#0f172a" strokeWidth="2.1" />
+        <line x1="438" y1="108" x2="468" y2="120" stroke="#0f172a" strokeWidth="2.1" />
+        <polygon points="464,118 455,119 458,111" fill="#0f172a" />
+        <text x="479" y="106" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q2', 12.5)} (CB)
+        </text>
+
+        {/* Interstage Stacked Wire: C1 -> E2 */}
+        <line x1="468" y1="120" x2="468" y2="156" stroke="#d97706" strokeWidth="3" />
+        <circle cx="468" cy="138" r="3.6" fill="#d97706" />
+        <text x="458" y="142" textAnchor="end" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('C1=E2', 10)}
+        </text>
+        <text x="479" y="142" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ic1 ≈ ie2', 10.5)}
+        </text>
+
+        {/* Q1 NPN Transistor (CE Stage - Bottom) */}
+        <text x="404" y="165" textAnchor="middle" fill="#312e81" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('B1', 10)}
+        </text>
+        <circle cx="448" cy="174" r="21" fill="#fef2f2" stroke="#e11d48" strokeWidth="2.4" />
+        <line x1="438" y1="161" x2="438" y2="187" stroke="#0f172a" strokeWidth="2.8" />
+        <line x1="438" y1="168" x2="468" y2="156" stroke="#0f172a" strokeWidth="2.1" />
+        <line x1="438" y1="180" x2="468" y2="192" stroke="#0f172a" strokeWidth="2.1" />
+        <polygon points="464,190 455,191 458,183" fill="#0f172a" />
+        <text x="479" y="179" fill="#be123c" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q1', 12.5)} (CE)
+        </text>
+
+        {/* CE SHORT: Q1 Emitter (E1) straight to AC GND */}
+        <line x1="468" y1="192" x2="468" y2="246" stroke="#059669" strokeWidth="2.8" />
+        <text x="479" y="220" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('CE', 10.5)} SHORT
+        </text>
+        <text x="479" y="234" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          ({renderSvgNotation('ve1 = 0, RE', 9.5)} bypassed)
+        </text>
+
+        {/* Collector C2 -> CC2 SHORT -> RC || RL -> vo */}
+        <line x1="468" y1="84" x2="468" y2="68" stroke="#059669" strokeWidth="2.6" />
+        <line x1="468" y1="68" x2="754" y2="68" stroke="#059669" strokeWidth="2.6" />
+        <text x="478" y="60" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('C2', 10)}
+        </text>
+        <text x="562" y="59" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('CC2', 10.5)} SHORT
+        </text>
+
+        {/* RC folded down from +VCC (AC GND) in parallel with RL */}
+        <text x="664" y="96" textAnchor="middle" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation("R'L = RC ∥ RL", 10)}
+        </text>
+        <circle cx="628" cy="68" r="4" fill="#0f172a" />
+        <line x1="628" y1="68" x2="628" y2="128" stroke="#0f172a" strokeWidth="2.2" />
+        <rect x="614" y="128" width="28" height="48" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="606" y="150" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC', 11.5)}
+        </text>
+        <text x="606" y="164" textAnchor="end" fill="#64748b" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          (to +VCC=0)
+        </text>
+        <line x1="628" y1="176" x2="628" y2="246" stroke="#0f172a" strokeWidth="2.2" />
+
+        <circle cx="700" cy="68" r="4" fill="#0f172a" />
+        <line x1="700" y1="68" x2="700" y2="128" stroke="#0f172a" strokeWidth="2.2" />
+        <rect x="686" y="128" width="28" height="48" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="722" y="156" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RL', 11.5)}
+        </text>
+        <line x1="700" y1="176" x2="700" y2="246" stroke="#0f172a" strokeWidth="2.2" />
+
+        {/* Output Terminal vo */}
+        <circle cx="760" cy="68" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.5" />
+        <text x="772" y="73" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vo', 14)}
         </text>
       </svg>
     );
@@ -950,77 +999,576 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
     );
   }
 
-  // Step 4: Final Simplified AC Model & Signal Flow Summary
+  // Step 4: Final Simplified Cascode Small-Signal AC Equivalent Schematic
   return (
     <svg
-      viewBox="0 0 820 265"
+      viewBox="0 0 820 284"
       className="w-full h-auto block"
       role="img"
-      aria-label="Step 4: Final simplified Cascode AC equivalent highlighting Av1 equals minus 1, Miller suppression, and full output gain Av equals minus gm times R prime L"
+      aria-label="Step 4: Final simplified Cascode small-signal AC equivalent schematic showing Ri, Miller capacitance CM,in, Stage 1 gm1 vpi1 into re2, Stage 2 alpha2 ie2 into beta2 ro2 parallel R prime L, and output resistance Ro"
     >
-      {/* Clean 3-Block Flow Diagram + Miller Callout */}
-      {/* Input Block */}
-      <rect x="24" y="64" width="160" height="128" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-      <text x="104" y="92" textAnchor="middle" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      <defs>
+        <marker
+          id="t7-s4-arrow-amber"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+        </marker>
+        <marker
+          id="t7-s4-arrow-ro"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="5.5"
+          markerHeight="5.5"
+          orient="auto"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca" />
+        </marker>
+      </defs>
+
+      {/* Subtle Stage Region Frames */}
+      <rect
+        x="84"
+        y="16"
+        width="180"
+        height="196"
+        rx="10"
+        fill="#eef2ff"
+        fillOpacity="0.45"
+        stroke="#a5b4fc"
+        strokeWidth="1.6"
+        strokeDasharray="5 3"
+      />
+      <text
+        x="174"
+        y="34"
+        textAnchor="middle"
+        fill="#312e81"
+        fontSize="11.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
         INPUT PORT
       </text>
-      <text x="104" y="122" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Ri = R2∥R3∥rπ1', 13)}
+      <text
+        x="174"
+        y="52"
+        textAnchor="middle"
+        fill="#4338ca"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('Ri = R2∥R3∥rπ1', 10.5)}
       </text>
-      <text x="104" y="150" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vπ1 = vi', 12)}
-      </text>
-      <text x="104" y="174" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('CM,in ≈ 2·Cµ1', 11.5)}
-      </text>
-
-      {/* Arrow 1 */}
-      <line x1="184" y1="128" x2="234" y2="128" stroke="#4f46e5" strokeWidth="3" />
-      <polygon points="224,121 224,135 238,128" fill="#4f46e5" />
-
-      {/* Stage 1 (CE Q1) */}
-      <rect x="240" y="54" width="218" height="148" rx="12" fill="#fef2f2" stroke="#e11d48" strokeWidth="2.6" />
-      <text x="349" y="82" textAnchor="middle" fill="#9f1239" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        STAGE 1 · {renderSvgNotation('Q1', 13.5)} (CE)
-      </text>
-      <text x="349" y="110" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Load = {renderSvgNotation('re2 = 1/gm2', 12.5)}
-      </text>
-      <rect x="266" y="124" width="166" height="32" rx="6" fill="#ffffff" stroke="#fda4af" strokeWidth="1.8" />
-      <text x="349" y="145" textAnchor="middle" fill="#be123c" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Av1 = −gm1·re2 ≈ −1', 13.5)}
-      </text>
-      <text x="349" y="182" textAnchor="middle" fill="#9f1239" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Miller Effect Eliminated!
+      <text
+        x="174"
+        y="69"
+        textAnchor="middle"
+        fill="#475569"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('vπ1 = vi', 10)}
       </text>
 
-      {/* Arrow 2 */}
-      <line x1="458" y1="128" x2="516" y2="128" stroke="#d97706" strokeWidth="3" />
-      <polygon points="506,121 506,135 520,128" fill="#d97706" />
-      <text x="488" y="114" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('ic1 ≈ ie2', 12)}
+      <rect
+        x="276"
+        y="16"
+        width="192"
+        height="196"
+        rx="10"
+        fill="#fef2f2"
+        fillOpacity="0.45"
+        stroke="#fda4af"
+        strokeWidth="1.6"
+      />
+      <text
+        x="372"
+        y="34"
+        textAnchor="middle"
+        fill="#9f1239"
+        fontSize="11.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        STAGE 1 · {renderSvgNotation('Q1', 11.5)} (CE)
+      </text>
+      <text
+        x="372"
+        y="52"
+        textAnchor="middle"
+        fill="#be123c"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('Av1 = −gm1·re2 ≈ −1', 10.5)}
       </text>
 
-      {/* Stage 2 (CB Q2) */}
-      <rect x="522" y="54" width="274" height="148" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.6" />
-      <text x="659" y="82" textAnchor="middle" fill="#065f46" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        STAGE 2 · {renderSvgNotation('Q2', 13.5)} (CB) → OUTPUT
+      <rect
+        x="488"
+        y="16"
+        width="274"
+        height="196"
+        rx="10"
+        fill="#ecfdf5"
+        fillOpacity="0.5"
+        stroke="#6ee7b7"
+        strokeWidth="1.6"
+      />
+      <text
+        x="625"
+        y="34"
+        textAnchor="middle"
+        fill="#065f46"
+        fontSize="11.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        STAGE 2 · {renderSvgNotation('Q2', 11.5)} (CB) → OUTPUT
       </text>
-      <text x="659" y="110" textAnchor="middle" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation("Av2 = +gm2·(RC∥RL)", 12.5)}
-      </text>
-      <rect x="542" y="124" width="234" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.8" />
-      <text x="659" y="145" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation("Av(Cascode) = −gm1·(RC∥RL)", 13.5)}
-      </text>
-      <text x="659" y="182" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Ro(Cascode) ≈ RC ∥ (β2·ro2)', 11.5)}
+      <text
+        x="625"
+        y="52"
+        textAnchor="middle"
+        fill="#047857"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('Av2 = +gm2·(RC∥RL)', 10.5)}
       </text>
 
-      {/* Bottom Takeaway Strip */}
-      <rect x="24" y="218" width="772" height="34" rx="8" fill="#0f172a" />
-      <text x="410" y="240" textAnchor="middle" fill="#f8fafc" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        OVERALL RESULT:  Same High Gain as CE ({renderSvgNotation('−gm·R\'L', 12.5)})  +  No Miller Penalty  +  Ultra-High {renderSvgNotation('Ro', 12.5)}
+      {/* Common AC Ground Rail */}
+      <line x1="28" y1="222" x2="792" y2="222" stroke="#0f172a" strokeWidth="2.8" />
+      {/* Schematic Earth Symbol */}
+      <line x1="50" y1="222" x2="50" y2="229" stroke="#0f172a" strokeWidth="2.4" />
+      <line x1="40" y1="229" x2="60" y2="229" stroke="#0f172a" strokeWidth="2.4" />
+      <line x1="44" y1="234" x2="56" y2="234" stroke="#0f172a" strokeWidth="2.2" />
+      <line x1="47" y1="239" x2="53" y2="239" stroke="#0f172a" strokeWidth="2" />
+      <text
+        x="790"
+        y="237"
+        textAnchor="end"
+        fill="#334155"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        COMMON AC GROUND ({renderSvgNotation('E1 = B2 = 0 V', 10)})
+      </text>
+
+      {/* ==================== INPUT PORT SCHEMATIC ==================== */}
+      {/* AC Signal Source vi */}
+      <text
+        x="50"
+        y="108"
+        textAnchor="middle"
+        fill="#4f46e5"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        +
+      </text>
+      <circle cx="50" cy="130" r="17" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
+      <text
+        x="50"
+        y="135"
+        textAnchor="middle"
+        fill="#4f46e5"
+        fontSize="13"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('vi', 13)}
+      </text>
+      <text
+        x="50"
+        y="159"
+        textAnchor="middle"
+        fill="#4f46e5"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        −
+      </text>
+      <line x1="50" y1="147" x2="50" y2="222" stroke="#0f172a" strokeWidth="2.2" />
+      <line x1="50" y1="113" x2="50" y2="94" stroke="#4f46e5" strokeWidth="2.4" />
+      <line x1="50" y1="94" x2="214" y2="94" stroke="#4f46e5" strokeWidth="2.4" />
+
+      {/* Miller Input Capacitance CM,in ≈ 2·Cµ1 */}
+      <circle cx="154" cy="94" r="3.8" fill="#0284c7" />
+      <line x1="154" y1="94" x2="154" y2="134" stroke="#0284c7" strokeWidth="2.2" />
+      <line x1="140" y1="134" x2="168" y2="134" stroke="#0284c7" strokeWidth="3.2" />
+      <line x1="140" y1="144" x2="168" y2="144" stroke="#0284c7" strokeWidth="3.2" />
+      <line x1="154" y1="144" x2="154" y2="222" stroke="#0284c7" strokeWidth="2.2" />
+      <text
+        x="134"
+        y="135"
+        textAnchor="end"
+        fill="#0369a1"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('CM,in', 11)}
+      </text>
+      <text
+        x="134"
+        y="150"
+        textAnchor="end"
+        fill="#047857"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('≈2·Cµ1', 10)}
+      </text>
+
+      {/* Combined Input Resistance Ri */}
+      <circle cx="214" cy="94" r="3.8" fill="#4f46e5" />
+      <line x1="214" y1="94" x2="214" y2="116" stroke="#4f46e5" strokeWidth="2.3" />
+      <rect
+        x="196"
+        y="116"
+        width="36"
+        height="50"
+        rx="4"
+        fill="#ffffff"
+        stroke="#4f46e5"
+        strokeWidth="2.2"
+      />
+      <text
+        x="214"
+        y="145"
+        textAnchor="middle"
+        fill="#4338ca"
+        fontSize="12.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('Ri', 12.5)}
+      </text>
+      <line x1="214" y1="166" x2="214" y2="222" stroke="#4f46e5" strokeWidth="2.3" />
+      <text
+        x="236"
+        y="124"
+        fill="#4338ca"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        +
+      </text>
+      <text
+        x="236"
+        y="144"
+        fill="#4338ca"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('vπ1', 10.5)}
+      </text>
+      <text
+        x="236"
+        y="165"
+        fill="#4338ca"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        −
+      </text>
+      <text
+        x="214"
+        y="83"
+        textAnchor="middle"
+        fill="#312e81"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('B1', 10)}
+      </text>
+
+      {/* ==================== STAGE 1: Q1 (CE) ==================== */}
+      {/* Dependent Current Source gm1·vπ1 */}
+      <line x1="326" y1="94" x2="326" y2="114" stroke="#e11d48" strokeWidth="2.4" />
+      <polygon
+        points="326,114 351,142 326,170 301,142"
+        fill="#ffffff"
+        stroke="#e11d48"
+        strokeWidth="2.3"
+      />
+      <line x1="326" y1="126" x2="326" y2="155" stroke="#e11d48" strokeWidth="2.3" />
+      <polygon points="320,149 332,149 326,160" fill="#e11d48" />
+      <line x1="326" y1="170" x2="326" y2="222" stroke="#e11d48" strokeWidth="2.4" />
+      <text
+        x="326"
+        y="82"
+        textAnchor="middle"
+        fill="#be123c"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('gm1·vπ1', 11)}
+      </text>
+
+      {/* Interstage Wire vc1 -> re2 */}
+      <line x1="326" y1="94" x2="424" y2="94" stroke="#d97706" strokeWidth="2.8" />
+      <circle cx="375" cy="94" r="3.8" fill="#d97706" />
+      <text
+        x="375"
+        y="82"
+        textAnchor="middle"
+        fill="#b45309"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('vc1', 10.5)}
+      </text>
+
+      {/* Q2 Emitter Input Resistance re2 = 1/gm2 */}
+      <line x1="424" y1="94" x2="424" y2="116" stroke="#d97706" strokeWidth="2.4" />
+      <rect
+        x="396"
+        y="116"
+        width="56"
+        height="50"
+        rx="4"
+        fill="#fffbeb"
+        stroke="#d97706"
+        strokeWidth="2.2"
+      />
+      <text
+        x="424"
+        y="137"
+        textAnchor="middle"
+        fill="#92400e"
+        fontSize="12"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('re2', 12)}
+      </text>
+      <text
+        x="424"
+        y="153"
+        textAnchor="middle"
+        fill="#b45309"
+        fontSize="9.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('=1/gm2', 9.5)}
+      </text>
+      <line x1="424" y1="166" x2="424" y2="222" stroke="#d97706" strokeWidth="2.4" />
+      <text
+        x="372"
+        y="196"
+        textAnchor="middle"
+        fill="#9f1239"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        Miller Suppressed
+      </text>
+
+      {/* Dashed Current Transfer Coupling: ic1 ≈ ie2 */}
+      <line
+        x1="452"
+        y1="142"
+        x2="517"
+        y2="142"
+        stroke="#d97706"
+        strokeWidth="2"
+        strokeDasharray="4 3"
+        markerEnd="url(#t7-s4-arrow-amber)"
+      />
+      <rect
+        x="453"
+        y="115"
+        width="58"
+        height="17"
+        rx="4"
+        fill="#fffbeb"
+        stroke="#f59e0b"
+        strokeWidth="1.2"
+      />
+      <text
+        x="482"
+        y="127"
+        textAnchor="middle"
+        fill="#92400e"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('ic1≈ie2', 10)}
+      </text>
+
+      {/* ==================== STAGE 2: Q2 (CB) → OUTPUT ==================== */}
+      {/* Dependent Current Source α2·ie2 ≈ gm1·vπ1 */}
+      <line x1="544" y1="94" x2="544" y2="114" stroke="#059669" strokeWidth="2.4" />
+      <polygon
+        points="544,114 569,142 544,170 519,142"
+        fill="#ffffff"
+        stroke="#059669"
+        strokeWidth="2.3"
+      />
+      <line x1="544" y1="126" x2="544" y2="155" stroke="#059669" strokeWidth="2.3" />
+      <polygon points="538,149 550,149 544,160" fill="#059669" />
+      <line x1="544" y1="170" x2="544" y2="222" stroke="#059669" strokeWidth="2.4" />
+      <text
+        x="552"
+        y="82"
+        textAnchor="middle"
+        fill="#047857"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('α2·ie2 ≈ gm1·vπ1', 10.5)}
+      </text>
+
+      {/* Output Collector Bus -> vo */}
+      <line x1="544" y1="94" x2="778" y2="94" stroke="#059669" strokeWidth="2.8" />
+
+      {/* Q2 Intrinsic Output Resistance β2·ro2 */}
+      <circle cx="634" cy="94" r="3.8" fill="#4f46e5" />
+      <line x1="634" y1="94" x2="634" y2="116" stroke="#4f46e5" strokeWidth="2.1" strokeDasharray="4 2" />
+      <rect
+        x="607"
+        y="116"
+        width="54"
+        height="50"
+        rx="4"
+        fill="#eef2ff"
+        stroke="#4f46e5"
+        strokeWidth="2"
+        strokeDasharray="4 2"
+      />
+      <text
+        x="634"
+        y="137"
+        textAnchor="middle"
+        fill="#312e81"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('β2·ro2', 11)}
+      </text>
+      <text
+        x="634"
+        y="153"
+        textAnchor="middle"
+        fill="#4338ca"
+        fontSize="9"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('ro(CB)', 9)}
+      </text>
+      <line x1="634" y1="166" x2="634" y2="222" stroke="#4f46e5" strokeWidth="2.1" strokeDasharray="4 2" />
+
+      {/* Effective Load Resistance R'L = RC ∥ RL */}
+      <circle cx="716" cy="94" r="3.8" fill="#0f172a" />
+      <line x1="716" y1="94" x2="716" y2="116" stroke="#0f172a" strokeWidth="2.2" />
+      <rect
+        x="687"
+        y="116"
+        width="58"
+        height="50"
+        rx="4"
+        fill="#ffffff"
+        stroke="#0f172a"
+        strokeWidth="2.2"
+      />
+      <text
+        x="716"
+        y="137"
+        textAnchor="middle"
+        fill="#0f172a"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation("R'L =", 11)}
+      </text>
+      <text
+        x="716"
+        y="153"
+        textAnchor="middle"
+        fill="#0f172a"
+        fontSize="10.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('RC∥RL', 10.5)}
+      </text>
+      <line x1="716" y1="166" x2="716" y2="222" stroke="#0f172a" strokeWidth="2.2" />
+
+      {/* Output Terminal vo */}
+      <circle cx="783" cy="94" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.5" />
+      <text
+        x="795"
+        y="99"
+        fill="#047857"
+        fontSize="14"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('vo', 14)}
+      </text>
+
+      {/* Output Resistance Look-back Arrow */}
+      <line
+        x1="780"
+        y1="126"
+        x2="750"
+        y2="126"
+        stroke="#4338ca"
+        strokeWidth="1.8"
+        markerEnd="url(#t7-s4-arrow-ro)"
+      />
+      <text
+        x="784"
+        y="130"
+        fill="#4338ca"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation('Ro', 11)}
+      </text>
+
+      {/* Bottom Formula Strip */}
+      <rect x="28" y="248" width="764" height="28" rx="6" fill="#0f172a" />
+      <text
+        x="410"
+        y="266"
+        textAnchor="middle"
+        fill="#f8fafc"
+        fontSize="11.5"
+        fontWeight="700"
+        fontFamily="IBM Plex Mono, monospace"
+      >
+        {renderSvgNotation("Av = Av1·Av2 = −gm1·(RC∥RL)   |   CM,in ≈ 2·Cµ1   |   Ro ≈ RC∥(β2·ro2)", 11.5)}
       </text>
     </svg>
   );
@@ -1513,101 +2061,290 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                   ))}
                 </ul>
 
-                {/* Step 4: Pure Symbolic Equations Only */}
+                {/* Step 4: Dedicated Per-Parameter Derivations (Topic 1.5 AC Analysis Style) */}
                 {acDerivStep === 4 && (
-                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                    <div className="text-sm font-bold text-slate-900">
-                      Cascode Small-Signal Equations (Symbolic Summary)
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-800">1. Input Resistance:</span>
-                        <MathFormula formula="Ri(Cascode) = R2 ∥ R3 ∥ rπ1" className="font-bold text-slate-900" />
-                      </div>
-
-                      <div className="rounded-lg bg-rose-50/70 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-rose-900">2. Stage 1 (CE) Gain:</span>
-                        <MathFormula formula="Av1 = −gm1 · re2 = −gm1 / gm2 ≈ −1" className="font-bold text-rose-950" />
-                      </div>
-
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-800">3. Stage 2 (CB) Gain:</span>
-                        <MathFormula formula="Av2 = +gm2 · (RC ∥ RL)" className="font-bold text-slate-900" />
-                      </div>
-
-                      <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-emerald-900">4. Overall Midband Gain:</span>
-                        <MathFormula formula="Av(Cascode) = Av1 · Av2 = −gm1 · (RC ∥ RL)" className="font-bold text-emerald-950" />
-                      </div>
-
-                      <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-sky-900">5. Input Miller Capacitance:</span>
-                        <MathFormula formula="CM,in(Cascode) = Cµ1(1 − Av1) ≈ 2 · Cµ1" className="font-bold text-sky-950" />
-                      </div>
-
-                      <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-indigo-900">6. Output Resistance:</span>
-                        <MathFormula formula="Rout(Cascode) = RC ∥ [ro2(1 + gm2·ro1)] ≈ RC ∥ (β2·ro2)" className="font-bold text-indigo-950" />
-                      </div>
-                    </div>
-
+                  <div className="pt-3 border-t border-slate-200 space-y-4">
+                    {/* Derivation 1: Input Resistance */}
                     <DerivationBoard
-                      heading="Continuous Derivation — Cascode Midband Gain & Miller Reduction"
-                      subtitle="Deriving overall Cascode gain Av and input Miller capacitance CM,in from the CE–CB stack"
+                      heading="1. Input Resistance Derivation — Ri(Cascode)"
+                      subtitle="Finding the total AC resistance seen by the input signal source vi at Q1's base"
                       steps={[
                         {
-                          label: 'Stage 1 (CE) gain into CB emitter input',
+                          label: 'Definition at Q1 base',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Av1 = " />
-                              <Frac num={<Eq expr="vc1" />} den={<Eq expr="vi" />} />
-                              <Eq expr=" = −gm1 · re2 = −" />
-                              <Frac num={<Eq expr="gm1" />} den={<Eq expr="gm2" />} />
-                              <Eq expr=" ≈ −1" />
+                              <Eq expr="Ri = " />
+                              <Frac num={<Eq expr="vi" />} den={<Eq expr="ii" />} />
                             </span>
                           ),
-                          supportTitle: 'Low-impedance CB load',
+                          supportTitle: 'Input port test',
+                          supportNote: 'Total AC input current splits between bias resistors and Q1 base.',
+                        },
+                        {
+                          label: 'Apply KCL at input node B1',
+                          equation: <Eq expr="ii = iR2 + iR3 + ib1" />,
+                          supportTitle: 'Why R1 and RE vanish',
+                          supportEquations: [
+                            <Eq key="a" expr="R1: shorted (+VCC = 0 and vb2 = 0 via CB)" />,
+                            <Eq key="b" expr="RE: bypassed by CE  ⇒  ve1 = 0, vπ1 = vi" />,
+                          ],
+                        },
+                        {
+                          label: 'Substitute Ohm’s law for each branch',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="ii = " />
+                              <Frac num={<Eq expr="vi" />} den={<Eq expr="R2" />} />
+                              <Eq expr=" + " />
+                              <Frac num={<Eq expr="vi" />} den={<Eq expr="R3" />} />
+                              <Eq expr=" + " />
+                              <Frac num={<Eq expr="vi" />} den={<Eq expr="rπ1" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Active AC shunt paths',
+                          supportNote: 'Top of R2 connects to AC ground through CB; bottom of R3 and E1 connect to AC ground.',
+                        },
+                        {
+                          label: 'Factor vi and invert to obtain Ri',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Frac num={<Eq expr="1" />} den={<Eq expr="Ri" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="1" />} den={<Eq expr="R2" />} />
+                              <Eq expr=" + " />
+                              <Frac num={<Eq expr="1" />} den={<Eq expr="R3" />} />
+                              <Eq expr=" + " />
+                              <Frac num={<Eq expr="1" />} den={<Eq expr="rπ1" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Parallel combination',
+                          supportNote: 'All three resistors share nodes B1 and AC ground.',
+                        },
+                      ]}
+                      finalExpression={
+                        <EqBox variant="final">
+                          <Eq expr="Ri(Cascode) = R2 ∥ R3 ∥ rπ1" />
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Stacking <MathFormula formula="Q2" /> above <MathFormula formula="Q1" /> does not change the input resistance compared to a standard Common-Emitter amplifier. The signal source still sees the parallel combination of the base bias network and <MathFormula formula="rπ1" />.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 2: Stage Gains & Overall Voltage Gain */}
+                    <DerivationBoard
+                      heading="2. Midband Voltage Gain Derivation — Av1, Av2, and Av(Cascode)"
+                      subtitle="Using the Hybrid-π model for Q1 (CE) and Common-Base T-model for Q2 (CB)"
+                      steps={[
+                        {
+                          label: 'Stage 1 (Q1, CE) voltage at collector node C1 = E2',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="vc1 = −(gm1·vπ1)·re2" />
+                            </span>
+                          ),
+                          supportTitle: 'Low-impedance load on Q1',
                           supportEquations: [
                             <span key="a" className="inline-flex items-center">
                               <Eq expr="Ri2(CB) = re2 = " />
                               <Frac compact num={<Eq expr="1" />} den={<Eq expr="gm2" />} />
                             </span>,
-                            <Eq key="b" expr="IC1 ≈ IC2   ⇒   gm1 ≈ gm2" />,
+                            <Eq key="b" expr="vπ1 = vi" />,
                           ],
+                          supportNote: 'Minus sign because gm1·vπ1 pulls current down out of node C1 = E2.',
                         },
                         {
-                          label: 'Input Miller capacitance across Q1',
-                          equation: <Eq expr="CM,in = Cµ1 · (1 − Av1) = Cµ1 · [ 1 − (−1) ] = 2·Cµ1" />,
-                          supportTitle: "Miller's theorem on Cµ1",
-                          supportNote: 'Unity CE gain limits Miller multiplication to 2×.',
+                          label: 'Compute Stage 1 voltage gain Av1',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Av1 = " />
+                              <Frac num={<Eq expr="vc1" />} den={<Eq expr="vi" />} />
+                              <Eq expr=" = −gm1·" />
+                              <Frac num={<Eq expr="1" />} den={<Eq expr="gm2" />} />
+                              <Eq expr=" = −" />
+                              <Frac num={<Eq expr="gm1" />} den={<Eq expr="gm2" />} />
+                              <Eq expr=" ≈ −1" />
+                            </span>
+                          ),
+                          supportTitle: 'Equal DC bias current',
+                          supportEquations: [<Eq key="a" expr="IC1 ≈ IC2  ⇒  gm1 = IC1/VT ≈ IC2/VT = gm2" />],
+                          supportNote: 'Unity inverting gain prevents Miller multiplication across Q1.',
                         },
                         {
-                          label: 'Overall Cascode gain by stage product',
-                          equation: <Eq expr="Av(Cascode) = Av1 · Av2 = (−1) · [ +gm2 · (RC ∥ RL) ]" />,
-                          supportTitle: 'Non-inverting CB Stage 2 gain',
-                          supportEquations: [<Eq key="a" expr="Av2 = +gm2 · (RC ∥ RL)" />],
+                          label: 'Stage 2 (Q2, CB) collector current and output voltage',
+                          equation: <Eq expr="vo = −ic2·(RC ∥ RL) = −(−gm2·vc1)·R'L = +gm2·R'L·vc1" />,
+                          supportTitle: 'Why Stage 2 is non-inverting',
+                          supportEquations: [
+                            <Eq key="a" expr="vb2 = 0  ⇒  vbe2 = vb2 − vc1 = −vc1" />,
+                            <Eq key="b" expr="ic2 = gm2·vbe2 = −gm2·vc1" />,
+                          ],
+                          supportNote: 'The two minus signs cancel, so Q2 passes current without phase inversion.',
                         },
                         {
-                          label: 'Express in terms of gm1',
-                          equation: <Eq expr="Av(Cascode) = −gm1 · (RC ∥ RL)" />,
-                          supportTitle: 'Equal bias transconductance',
-                          supportEquations: [<Eq key="a" expr="gm2 ≈ gm1" />],
-                          supportNote: 'Preserves full CE gain while removing the Miller bottleneck.',
+                          label: 'Compute Stage 2 voltage gain Av2',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Av2 = " />
+                              <Frac num={<Eq expr="vo" />} den={<Eq expr="vc1" />} />
+                              <Eq expr=" = +gm2·(RC ∥ RL)" />
+                            </span>
+                          ),
+                          supportTitle: 'Effective AC load',
+                          supportEquations: [<Eq key="a" expr="R'L = RC ∥ RL" />],
+                        },
+                        {
+                          label: 'Multiply stage gains for overall Av(Cascode)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Av = Av1·Av2 = (−" />
+                              <Frac num={<Eq expr="gm1" />} den={<Eq expr="gm2" />} />
+                              <Eq expr=")·[+gm2·(RC ∥ RL)] = −gm1·(RC ∥ RL)" />
+                            </span>
+                          ),
+                          supportTitle: 'Algebraic cancellation',
+                          supportNote: 'gm2 cancels directly, leaving Q1’s transconductance driving R\'L.',
                         },
                       ]}
-                      finalLabel="Final Derived Expressions"
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <Eq expr="Av(Cascode) = −gm1·(RC ∥ RL)" />
+                            <Eq expr="Av1 ≈ −1" />
                           </EqBox>
                           <EqBox variant="final">
-                            <Eq expr="CM,in ≈ 2·Cµ1" />
+                            <Eq expr="Av2 = +gm2·(RC ∥ RL)" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="Av(Cascode) = −gm1·(RC ∥ RL)" />
                           </EqBox>
                         </>
                       }
+                      physicalInterpretation={
+                        <p>
+                          <MathFormula formula="Q1" /> converts the input voltage <MathFormula formula="vi" /> into a signal current <MathFormula formula="gm1·vi" /> while holding its collector voltage swing tiny (<MathFormula formula="Av1 ≈ −1" />). <MathFormula formula="Q2" /> then forwards that same current into <MathFormula formula="RC ∥ RL" />, preserving the exact high inverting gain of a single CE stage.
+                        </p>
+                      }
                     />
+
+                    {/* Derivation 3: Miller Input Capacitance */}
+                    <DerivationBoard
+                      heading="3. Miller Input Capacitance Derivation — CM,in(Cascode)"
+                      subtitle="Applying Miller’s theorem to Q1’s base–collector capacitance Cµ1"
+                      steps={[
+                        {
+                          label: 'Apply Miller’s theorem to feedback capacitor Cµ1',
+                          equation: <Eq expr="CM,in = Cµ1·(1 − Av1)" />,
+                          supportTitle: 'Feedback path across Q1',
+                          supportNote: 'Cµ1 bridges Q1 base (vi) and Q1 collector (vc1 = Av1·vi).',
+                        },
+                        {
+                          label: 'Substitute Cascode Stage 1 gain Av1 ≈ −1',
+                          equation: <Eq expr="CM,in(Cascode) = Cµ1·[1 − (−1)] = 2·Cµ1" />,
+                          supportTitle: 'Small voltage swing across Cµ1',
+                          supportNote: 'Voltage across Cµ1 is only 2·vi instead of (1 + |Av|)·vi.',
+                        },
+                        {
+                          label: 'Compare against a Single CE amplifier',
+                          equation: <Eq expr="CM,in(CE) = Cµ·(1 + gm·R'L)   ≫   2·Cµ1" />,
+                          supportTitle: 'Why upper cutoff fH jumps higher',
+                          supportNote: "With gm·R'L = 100, single CE multiplies Cµ by 101× vs. only 2× in Cascode.",
+                        },
+                      ]}
+                      finalExpression={
+                        <EqBox variant="final">
+                          <Eq expr="CM,in(Cascode) ≈ 2·Cµ1" />
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Eliminating the Miller multiplication of <MathFormula formula="Cµ1" /> is the main reason Cascode amplifiers are used in wideband and RF designs. Lower input capacitance shifts the dominant input high-frequency pole far higher, extending bandwidth <MathFormula formula="fH" /> without sacrificing gain.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 4: Output Resistance */}
+                    <DerivationBoard
+                      heading="4. Output Resistance Derivation — Rout(Cascode)"
+                      subtitle="Applying emitter degeneration to Q2’s collector resistance (vi = 0)"
+                      steps={[
+                        {
+                          label: 'Resistance looking down into Q2 collector (with vi = 0)',
+                          equation: <Eq expr="Ro,Q2 = ro2·[1 + gm2·(ro1 ∥ rπ2)] + (ro1 ∥ rπ2)" />,
+                          supportTitle: 'Degenerated CB stage',
+                          supportEquations: [<Eq key="a" expr="Emitter resistance seen by Q2 = ro1" />],
+                          supportNote: 'With vi = 0, Q1 acts as a high-value emitter resistor ro1 for Q2.',
+                        },
+                        {
+                          label: 'Evaluate the moderate-ro1 and high-ro1 limits',
+                          equation: <Eq expr="Ro,Q2 ≈ ro2·(1 + gm2·ro1)   (capped at ≈ β2·ro2)" />,
+                          supportTitle: 'BJT β limit',
+                          supportEquations: [
+                            <span key="a" className="inline-flex items-center">
+                              <Eq expr="Since rπ2 = " />
+                              <Frac compact num={<Eq expr="β2" />} den={<Eq expr="gm2" />} />
+                              <Eq expr=",  max gm2·(ro1 ∥ rπ2) → β2" />
+                            </span>,
+                          ],
+                          supportNote: 'Intrinsic output resistance rises by roughly β2 compared to a single CE stage.',
+                        },
+                        {
+                          label: 'Combine in parallel with external collector resistor RC',
+                          equation: <Eq expr="Rout(Cascode) = RC ∥ Ro,Q2 ≈ RC ∥ (β2·ro2)" />,
+                          supportTitle: 'Output port parallel paths',
+                          supportNote: 'RC connects between C2 and AC ground (+VCC = 0).',
+                        },
+                      ]}
+                      finalExpression={
+                        <EqBox variant="final">
+                          <Eq expr="Rout(Cascode) = RC ∥ [ro2(1 + gm2·ro1)] ≈ RC ∥ (β2·ro2)" />
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Looking into <MathFormula formula="Q2" />’s collector yields an ultra-high intrinsic resistance approaching <MathFormula formula="β2·ro2" /> (ideal for active-loaded IC amplifiers and current mirrors). When a discrete resistor <MathFormula formula="RC" /> is used, <MathFormula formula="RC" /> dominates the parallel combination.
+                        </p>
+                      }
+                    />
+
+                    {/* Quick Formula Summary */}
+                    <div className="space-y-2 pt-1">
+                      <div className="text-sm font-bold text-slate-900">
+                        Quick Formula Summary (Derived Above)
+                      </div>
+
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-800">1. Input Resistance:</span>
+                          <MathFormula formula="Ri(Cascode) = R2 ∥ R3 ∥ rπ1" className="font-bold text-slate-900" />
+                        </div>
+
+                        <div className="rounded-lg bg-rose-50/70 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-rose-900">2. Stage 1 (CE) Gain:</span>
+                          <MathFormula formula="Av1 = −gm1 · re2 = −gm1 / gm2 ≈ −1" className="font-bold text-rose-950" />
+                        </div>
+
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-800">3. Stage 2 (CB) Gain:</span>
+                          <MathFormula formula="Av2 = +gm2 · (RC ∥ RL)" className="font-bold text-slate-900" />
+                        </div>
+
+                        <div className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-emerald-900">4. Overall Midband Gain:</span>
+                          <MathFormula formula="Av(Cascode) = Av1 · Av2 = −gm1 · (RC ∥ RL)" className="font-bold text-emerald-950" />
+                        </div>
+
+                        <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-sky-900">5. Input Miller Capacitance:</span>
+                          <MathFormula formula="CM,in(Cascode) = Cµ1(1 − Av1) ≈ 2 · Cµ1" className="font-bold text-sky-950" />
+                        </div>
+
+                        <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-indigo-900">6. Output Resistance:</span>
+                          <MathFormula formula="Rout(Cascode) = RC ∥ [ro2(1 + gm2·ro1)] ≈ RC ∥ (β2·ro2)" className="font-bold text-indigo-950" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

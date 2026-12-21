@@ -1131,73 +1131,11 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
 
                 {/* Step 4: Pure Symbolic Equations Only */}
                 {derivStep === 4 && (
-                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                    <div className="text-sm font-bold text-slate-900">
-                      Nonideal Differential Amplifier Equations (Pure Symbolic Summary)
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">MOS Offset Voltage</span>
-                        <MathFormula
-                          formula="VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">BJT Offset Voltage</span>
-                        <MathFormula
-                          formula="VOS = VT · (ΔRC/RC + ΔIS/IS)"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Statistical RMS Offset</span>
-                        <MathFormula
-                          formula="VOS(rms) = √(VOS1² + VOS2² + VOS3²)"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Input Bias Current (BJT)</span>
-                        <MathFormula
-                          formula="IB = ½(IB1 + IB2) ≈ IEE / [2(β + 1)]"
-                          className="font-bold text-rose-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Input Offset Current (BJT)</span>
-                        <MathFormula
-                          formula="IOS = |IB1 − IB2| ≈ IB · (Δβ / β)"
-                          className="font-bold text-rose-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Bias-Induced Offset</span>
-                        <MathFormula
-                          formula="ΔV(bias) = IB1·RS1 − IB2·RS2  →  IOS·RS"
-                          className="font-bold text-amber-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Amplified DC Output Error</span>
-                        <MathFormula
-                          formula="VOD = Ad · VOS(total)"
-                          className="font-bold text-slate-800"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">BJT Thermal Drift</span>
-                        <MathFormula
-                          formula="dVOS / dT = VOS / T"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="pt-3 border-t border-slate-200 space-y-4">
+                    {/* Derivation 1: MOS Input-Referred Offset Voltage */}
                     <DerivationBoard
-                      heading="Continuous Derivation — Input-Referred Offset Voltage (VOS) from Load Mismatch"
-                      subtitle="Referring the grounded-input DC output error VOD back to the differential input"
+                      heading="1. MOS Input-Referred Offset Voltage — VOS and RMS Combination"
+                      subtitle="Referring grounded-input mismatch errors back to the differential gate input"
                       steps={[
                         {
                           label: 'Definition of input-referred offset voltage',
@@ -1207,36 +1145,22 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                               <Frac num={<Eq expr="VOD" />} den={<Eq expr="Ad" />} />
                             </span>
                           ),
-                          supportTitle: 'Grounded-input test',
-                          supportNote: 'DC input required to zero the differential output error.',
+                          supportTitle: 'Zero-input test',
+                          supportNote: 'DC differential input needed to cancel the output error VOD.',
                         },
                         {
-                          label: 'Substitute load-mismatch DC output error (MOS pair)',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS(RD) = " />
-                              <Frac num={<Eq expr="(ISS/2)·ΔRD" />} den={<Eq expr="gm·RD" />} />
-                            </span>
-                          ),
-                          supportTitle: 'Drain-resistor mismatch',
-                          supportEquations: [
-                            <Eq key="a" expr="VOD = (ISS/2)·(RD + ΔRD) − (ISS/2)·RD" />,
-                            <Eq key="b" expr="Ad = gm·RD" />,
-                          ],
-                        },
-                        {
-                          label: 'Substitute MOS transconductance gm = ISS / VOV',
+                          label: 'Contribution from drain-resistor mismatch ΔRD',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <Eq expr="VOS(RD) = " />
                               <Frac num={<Eq expr="(ISS/2)·ΔRD" />} den={<Eq expr="(ISS/VOV)·RD" />} />
                               <Eq expr=" = " />
                               <Frac num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
-                              <Eq expr=" · " />
+                              <Eq expr="·" />
                               <Frac num={<Eq expr="ΔRD" />} den={<Eq expr="RD" />} />
                             </span>
                           ),
-                          supportTitle: 'MOS overdrive identity',
+                          supportTitle: 'Using VOD = (ISS/2)·ΔRD and Ad = gm·RD',
                           supportEquations: [
                             <span key="a" className="inline-flex items-center">
                               <Eq expr="gm = " />
@@ -1245,41 +1169,224 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                           ],
                         },
                         {
-                          label: 'Compare with BJT load-mismatch offset (gm = IC / VT)',
+                          label: 'Contribution from W/L geometry & threshold Vt mismatch',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS(RC) = " />
-                              <Frac num={<Eq expr="IC·ΔRC" />} den={<Eq expr="(IC/VT)·RC" />} />
-                              <Eq expr=" = VT · " />
-                              <Frac num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
+                              <Eq expr="VOS(W/L) = " />
+                              <Frac num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
+                              <Eq expr="·" />
+                              <Frac num={<Eq expr="Δ(W/L)" />} den={<Eq expr="W/L" />} />
+                              <Eq expr="   ,   VOS(Vt) = ΔVt" />
                             </span>
                           ),
-                          supportTitle: 'Why BJT offset is much smaller',
-                          supportNote: 'Smaller thermal voltage VT gives BJTs lower offset than MOSFETs.',
+                          supportTitle: 'Independent fabrication errors',
+                          supportNote: 'ΔVt adds directly to the gate input without dividing by gain.',
+                        },
+                        {
+                          label: 'Worst-case sum vs. statistical RMS total',
+                          equation: (
+                            <Eq expr="VOS(rms) = √(VOS1^2 + VOS2^2 + VOS3^2)" />
+                          ),
+                          supportTitle: 'Uncorrelated random mismatches',
+                          supportNote: 'Random errors rarely peak in the same direction simultaneously.',
                         },
                       ]}
-                      finalLabel="Final Derived Expressions"
                       finalExpression={
                         <>
                           <EqBox variant="final">
                             <span className="inline-flex items-center">
-                              <Eq expr="VOS(MOS, RD) = (" />
+                              <Eq expr="VOS(MOS) = (" />
                               <Frac compact num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
-                              <Eq expr=")·(" />
+                              <Eq expr=")·[" />
                               <Frac compact num={<Eq expr="ΔRD" />} den={<Eq expr="RD" />} />
+                              <Eq expr=" + " />
+                              <Frac compact num={<Eq expr="Δ(W/L)" />} den={<Eq expr="W/L" />} />
+                              <Eq expr="] + ΔVt" />
+                            </span>
+                          </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Lowering overdrive voltage <MathFormula formula="VOV" /> reduces MOS resistor and <MathFormula formula="W/L" /> offset errors proportionally—yet <MathFormula formula="ΔVt" /> remains a hard floor set by silicon matching.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 2: BJT Offset Voltage & Thermal Drift */}
+                    <DerivationBoard
+                      heading="2. BJT Offset Voltage (VOS) and Thermal Drift (dVOS / dT)"
+                      subtitle="Using the BJT exponential relation gm = IC / VT to refer load and area mismatches"
+                      steps={[
+                        {
+                          label: 'Collector-resistor mismatch offset VOS(RC)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="VOS(RC) = " />
+                              <Frac num={<Eq expr="IC·ΔRC" />} den={<Eq expr="(IC/VT)·RC" />} />
+                              <Eq expr=" = VT·" />
+                              <Frac num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Using IC = IEE/2 and Ad = gm·RC',
+                          supportNote: 'Note the smaller coefficient VT ≈ 25 mV compared to VOV/2 ≈ 100–150 mV in MOSFETs!',
+                        },
+                        {
+                          label: 'Emitter-area / saturation current mismatch VOS(IS)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="VOS(IS) = VT·ln(" />
+                              <Frac num={<Eq expr="IS1" />} den={<Eq expr="IS2" />} />
+                              <Eq expr=") ≈ VT·" />
+                              <Frac num={<Eq expr="ΔIS" />} den={<Eq expr="IS" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Since ln(1 + x) ≈ x for small x',
+                          supportNote: 'Area mismatch shifts VBE between Q1 and Q2 by VT·(ΔIS/IS).',
+                        },
+                        {
+                          label: 'Temperature drift of BJT offset voltage',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Frac num={<Eq expr="dVOS" />} den={<Eq expr="dT" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="d(kT/q)" />} den={<Eq expr="dT" />} />
+                              <Eq expr="·(" />
+                              <Frac num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
+                              <Eq expr=" + " />
+                              <Frac num={<Eq expr="ΔIS" />} den={<Eq expr="IS" />} />
+                              <Eq expr=") = " />
+                              <Frac num={<Eq expr="VOS" />} den={<Eq expr="T" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Linear in Kelvin temperature T',
+                          supportNote: 'For VOS = 1 mV at T = 300 K, drift is ≈ 3.3 µV/°C.',
+                        },
+                      ]}
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="VOS(BJT) = VT·(" />
+                              <Frac compact num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
+                              <Eq expr=" + " />
+                              <Frac compact num={<Eq expr="ΔIS" />} den={<Eq expr="IS" />} />
                               <Eq expr=")" />
                             </span>
                           </EqBox>
                           <EqBox variant="final">
                             <span className="inline-flex items-center">
-                              <Eq expr="VOS(BJT, RC) = VT·(" />
-                              <Frac compact num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
-                              <Eq expr=")" />
+                              <Frac compact num={<Eq expr="dVOS" />} den={<Eq expr="dT" />} />
+                              <Eq expr=" = " />
+                              <Frac compact num={<Eq expr="VOS" />} den={<Eq expr="T" />} />
                             </span>
                           </EqBox>
                         </>
                       }
+                      physicalInterpretation={
+                        <p>
+                          BJTs naturally achieve much lower input offset voltage than MOSFETs because thermal voltage <MathFormula formula="VT" /> is small and there is no random <MathFormula formula="ΔVt" /> threshold term—plus trimming <MathFormula formula="VOS" /> to zero also minimizes thermal drift.
+                        </p>
+                      }
                     />
+
+                    {/* Derivation 3: Input Bias & Offset Currents & Output Error */}
+                    <DerivationBoard
+                      heading="3. Input Bias Currents (IB, IOS) and Amplified Output Error (VOD)"
+                      subtitle="Computing base-current voltage drops and total DC output headroom loss"
+                      steps={[
+                        {
+                          label: 'Average input bias current IB (BJT pair)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="IB = ½(IB1 + IB2) ≈ " />
+                              <Frac num={<Eq expr="IEE" />} den={<Eq expr="2·(β + 1)" />} />
+                            </span>
+                          ),
+                          supportTitle: 'MOS pairs have IB = 0',
+                          supportNote: 'Each BJT base draws quiescent DC current IE / (β + 1).',
+                        },
+                        {
+                          label: 'Input offset current IOS from β mismatch',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="IOS = |IB1 − IB2| ≈ IB·" />
+                              <Frac num={<Eq expr="Δβ" />} den={<Eq expr="β" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Typical mismatch 5–20%',
+                          supportNote: 'Even when Q1 and Q2 share identical currents, unequal β values cause unequal base currents.',
+                        },
+                        {
+                          label: 'Bias-induced differential input error ΔV(bias)',
+                          equation: <Eq expr="ΔV(bias) = IB1·RS1 − IB2·RS2  →  IOS·RS  (if RS1 = RS2 = RS)" />,
+                          supportTitle: 'Compensation trick',
+                          supportNote: 'Matching source resistances converts the large IB·RS drop into the much smaller IOS·RS error.',
+                        },
+                        {
+                          label: 'Amplified DC output error VOD',
+                          equation: <Eq expr="VOD = Ad · VOS(total)" />,
+                          supportTitle: 'Headroom penalty',
+                          supportNote: 'High differential gain magnifies millivolt offsets into volts at the output, risking saturation.',
+                        },
+                      ]}
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="ΔV(bias) = IOS·RS" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="VOD = Ad·VOS(total)" />
+                          </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Always match the DC resistances seen by both inputs of a BJT differential amplifier or op-amp: this cancels the large <MathFormula formula="IB·RS" /> drop so only the far smaller <MathFormula formula="IOS·RS" /> error reaches the output.
+                        </p>
+                      }
+                    />
+
+                    {/* Quick Formula Summary */}
+                    <div className="space-y-2 pt-1">
+                      <div className="text-sm font-bold text-slate-900">
+                        Quick Formula Summary (Derived Above)
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">MOS Offset Voltage</span>
+                          <MathFormula formula="VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt" className="font-bold text-indigo-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">BJT Offset Voltage</span>
+                          <MathFormula formula="VOS = VT · (ΔRC/RC + ΔIS/IS)" className="font-bold text-emerald-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Statistical RMS Offset</span>
+                          <MathFormula formula="VOS(rms) = √(VOS1² + VOS2² + VOS3²)" className="font-bold text-indigo-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Input Bias Current (BJT)</span>
+                          <MathFormula formula="IB = ½(IB1 + IB2) ≈ IEE / [2(β + 1)]" className="font-bold text-rose-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Input Offset Current (BJT)</span>
+                          <MathFormula formula="IOS = |IB1 − IB2| ≈ IB · (Δβ / β)" className="font-bold text-rose-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Bias-Induced Offset</span>
+                          <MathFormula formula="ΔV(bias) = IB1·RS1 − IB2·RS2  →  IOS·RS" className="font-bold text-amber-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Amplified DC Output Error</span>
+                          <MathFormula formula="VOD = Ad · VOS(total)" className="font-bold text-slate-800" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">BJT Thermal Drift</span>
+                          <MathFormula formula="dVOS / dT = VOS / T" className="font-bold text-emerald-700" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

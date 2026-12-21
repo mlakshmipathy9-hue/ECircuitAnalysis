@@ -1246,118 +1246,123 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
 
                 {/* Step 4: Pure Symbolic Equations Only */}
                 {derivStep === 4 && (
-                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                    <div className="text-sm font-bold text-slate-900">
-                      BJT Differential Pair Equations (Pure Symbolic Summary)
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Large-Signal Diff Current</span>
-                        <MathFormula
-                          formula="iC1 − iC2 = α·IEE · tanh(vid / 2VT)"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Transconductance</span>
-                        <MathFormula
-                          formula="gm = IC / VT = α·IEE / (2·VT)"
-                          className="font-bold text-indigo-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Diff Gain (Plain Pair)</span>
-                        <MathFormula
-                          formula="Ad = gm · (RC ∥ ro)   |   |Ad(SE)| = ½·Ad"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Diff Gain (With Re)</span>
-                        <MathFormula
-                          formula="Ad = α·RC / (re + Re)"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">Diff Input Resistance</span>
-                        <MathFormula
-                          formula="Rid = 2·rπ = 2(β + 1)(re + Re)"
-                          className="font-bold text-amber-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">CM Input Resistance</span>
-                        <MathFormula
-                          formula="Ricm ≈ (β + 1)(re + 2·REE)"
-                          className="font-bold text-amber-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">CM Gain (Single-Ended)</span>
-                        <MathFormula
-                          formula="Acm(SE) = −α·RC / (re + Re + 2·REE)"
-                          className="font-bold text-rose-700"
-                        />
-                      </div>
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-700">CMRR (Diff + ΔRC Mismatch)</span>
-                        <MathFormula
-                          formula="CMRR ≈ (2·gm·REE) / (ΔRC / RC)"
-                          className="font-bold text-emerald-700"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="pt-3 border-t border-slate-200 space-y-4">
+                    {/* Derivation 1: Large-Signal Exponential Current Steering */}
                     <DerivationBoard
-                      heading="Continuous Derivation — BJT Differential Gain (Ad) and Input Resistance (Rid)"
-                      subtitle="Linearizing the symmetrical BJT differential pair with emitter degeneration Re"
+                      heading="1. Large-Signal Steering & Transconductance — iC1 − iC2 and gm"
+                      subtitle="Deriving the hyperbolic tangent transfer law from matched BJT exponential equations"
                       steps={[
                         {
-                          label: 'Differential input resistance definition',
+                          label: 'Write collector currents and take their ratio',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Frac num={<Eq expr="iC1" />} den={<Eq expr="iC2" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="α·IS·e^(vBE1/VT)" />} den={<Eq expr="α·IS·e^(vBE2/VT)" />} />
+                              <Eq expr=" = e^(vid/VT)" />
+                            </span>
+                          ),
+                          supportTitle: 'KVL around B1–E1–E2–B2',
+                          supportEquations: [<Eq key="a" expr="vid = vBE1 − vBE2" />],
+                          supportNote: 'Matching cancels α and saturation current IS cleanly.',
+                        },
+                        {
+                          label: 'Combine with tail current KCL (iC1 + iC2 = α·IEE)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="iC1 = " />
+                              <Frac num={<Eq expr="α·IEE" />} den={<Eq expr="1 + e^(−vid/VT)" />} />
+                              <Eq expr="   ,   iC2 = " />
+                              <Frac num={<Eq expr="α·IEE" />} den={<Eq expr="1 + e^(+vid/VT)" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Total emitter current',
+                          supportEquations: [<Eq key="a" expr="iE1 + iE2 = IEE" />],
+                        },
+                        {
+                          label: 'Subtract iC1 − iC2 to get the tanh form',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="iC1 − iC2 = α·IEE·" />
+                              <Frac
+                                num={<Eq expr="e^(vid/2VT) − e^(−vid/2VT)" />}
+                                den={<Eq expr="e^(vid/2VT) + e^(−vid/2VT)" />}
+                              />
+                              <Eq expr=" = α·IEE·tanh(" />
+                              <Frac num={<Eq expr="vid" />} den={<Eq expr="2·VT" />} />
+                              <Eq expr=")" />
+                            </span>
+                          ),
+                          supportTitle: 'Symmetric exponential identity',
+                          supportNote: 'Full steering (~96%) occurs by |vid| ≈ 4·VT ≈ 100 mV.',
+                        },
+                        {
+                          label: 'Linearize for small inputs (|vid| ≪ 2·VT)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="iC1 − iC2 ≈ α·IEE·" />
+                              <Frac num={<Eq expr="vid" />} den={<Eq expr="2·VT" />} />
+                              <Eq expr=" = gm·vid   ⇒   gm = " />
+                              <Frac num={<Eq expr="IC" />} den={<Eq expr="VT" />} />
+                              <Eq expr=" = " />
+                              <Frac num={<Eq expr="α·IEE" />} den={<Eq expr="2·VT" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Since tanh(x) ≈ x for small x',
+                          supportEquations: [<Eq key="a" expr="Quiescent IC = α·IEE / 2" />],
+                        },
+                      ]}
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="iC1 − iC2 = α·IEE·tanh(vid / 2VT)" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="gm = IC / VT = α·IEE / (2·VT)" />
+                          </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Because BJTs have exponential I–V curves, a plain BJT pair switches far more sharply than a MOS pair—linear only within about <MathFormula formula="±25 mV" /> (<MathFormula formula="±VT" />). Adding emitter degeneration resistors <MathFormula formula="Re" /> widens this linear range.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 2: Differential Input Resistance & Gain (with Re) */}
+                    <DerivationBoard
+                      heading="2. Differential Input Resistance (Rid) and Gain (Ad with Re)"
+                      subtitle="Using KVL across the symmetrical BJT differential half-circuit with emitter degeneration Re"
+                      steps={[
+                        {
+                          label: 'Differential input voltage across both emitter junctions',
+                          equation: <Eq expr="vid = ie1·(re + Re) − ie2·(re + Re) = 2·ie1·(re + Re)" />,
+                          supportTitle: 'Differential virtual ground',
+                          supportEquations: [<Eq key="a" expr="ie2 = −ie1   ,   ie1 = (β + 1)·ib1" />],
+                          supportNote: 'The common tail node E stays at 0 V AC under pure differential drive.',
+                        },
+                        {
+                          label: 'Compute differential input resistance Rid',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <Eq expr="Rid = " />
                               <Frac num={<Eq expr="vid" />} den={<Eq expr="ib1" />} />
-                            </span>
-                          ),
-                          supportTitle: 'Base-to-base test loop',
-                          supportNote: 'Input spans both base–emitter junctions in series.',
-                        },
-                        {
-                          label: 'Apply KVL across both emitter junctions',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Rid = " />
+                              <Eq expr=" = " />
                               <Frac num={<Eq expr="2·ib1·(β + 1)·(re + Re)" />} den={<Eq expr="ib1" />} />
                               <Eq expr=" = 2·(β + 1)·(re + Re)" />
                             </span>
                           ),
-                          supportTitle: 'Symmetrical emitter drops',
-                          supportEquations: [
-                            <Eq key="a" expr="ie1 = (β + 1)·ib1 = −ie2" />,
-                            <Eq key="b" expr="vid = 2·ie1·(re + Re)" />,
-                          ],
+                          supportTitle: 'Base-to-base input loop',
+                          supportNote: 'For Re = 0, this simplifies directly to Rid = 2·rπ.',
                         },
                         {
-                          label: 'Differential output voltage gain definition',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Ad = " />
-                              <Frac num={<Eq expr="vod" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="(ic1 − ic2)·RC" />} den={<Eq expr="2·ie1·(re + Re)" />} />
-                            </span>
-                          ),
-                          supportTitle: 'Collector output swing',
-                          supportEquations: [
-                            <Eq key="a" expr="vod = vc2 − vc1 = (ic1 − ic2)·RC" />,
-                            <Eq key="b" expr="ic1 = α·ie1   ,   ic2 = −α·ie1" />,
-                          ],
+                          label: 'Find differential output voltage vod = vc2 − vc1',
+                          equation: <Eq expr="vod = vc2 − vc1 = (−ic2·RC) − (−ic1·RC) = (ic1 − ic2)·RC = 2·α·ie1·RC" />,
+                          supportTitle: 'Anti-symmetric collector currents',
+                          supportEquations: [<Eq key="a" expr="ic1 = α·ie1   ,   ic2 = −α·ie1" />],
                         },
                         {
-                          label: 'Substitute ic1 − ic2 = 2·α·ie1 and cancel',
+                          label: 'Divide vod by vid for differential gain Ad',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <Eq expr="Ad = " />
@@ -1366,23 +1371,130 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                               <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re" />} />
                             </span>
                           ),
+                          supportTitle: 'Plain pair check (Re = 0)',
+                          supportNote: 'When Re = 0, α/re = gm so Ad = gm·RC (or gm·(RC ∥ ro) with Early effect).',
                         },
                       ]}
-                      finalLabel="Final Derived Expressions"
                       finalExpression={
                         <>
+                          <EqBox variant="final">
+                            <Eq expr="Rid = 2·(β + 1)·(re + Re)" />
+                          </EqBox>
                           <EqBox variant="final">
                             <span className="inline-flex items-center">
                               <Eq expr="Ad = " />
                               <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re" />} />
                             </span>
                           </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Adding <MathFormula formula="Re" /> trades gain for performance: voltage gain drops by <MathFormula formula="(re + Re)/re" />, while both <MathFormula formula="Rid" /> and the linear input voltage range increase by the exact same factor.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 3: Common-Mode Parameters & CMRR */}
+                    <DerivationBoard
+                      heading="3. Common-Mode Gain, Ricm, and Mismatch CMRR"
+                      subtitle="Analyzing the symmetrical common-mode half-circuit with split tail resistance 2·REE"
+                      steps={[
+                        {
+                          label: 'Common-mode half-circuit gain Acm(SE)',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Acm(SE) = −" />
+                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re + 2·REE" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Tail splits into 2·REE',
+                          supportNote: 'Large 2·REE strongly limits common-mode emitter current.',
+                        },
+                        {
+                          label: 'Common-mode input resistance Ricm',
+                          equation: <Eq expr="Ricm ≈ (β + 1)·(re + 2·REE)" />,
+                          supportTitle: 'Reflected tail resistance',
+                          supportNote: 'Typically much larger than Rid because 2·REE ≫ Re.',
+                        },
+                        {
+                          label: 'Differential CMRR with collector mismatch ΔRC',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="CMRR = " />
+                              <Frac num={<Eq expr="|Ad|" />} den={<Eq expr="|Acm(diff)|" />} />
+                              <Eq expr=" ≈ " />
+                              <Frac num={<Eq expr="2·gm·REE" />} den={<Eq expr="ΔRC / RC" />} />
+                            </span>
+                          ),
+                          supportTitle: 'Re = 0 high-REE limit',
+                          supportEquations: [<Eq key="a" expr="Acm(diff) ≈ ΔRC / (2·REE)" />],
+                          supportNote: 'With matched resistors and high REE, CMRR reaches 80–120 dB.',
+                        },
+                      ]}
+                      finalExpression={
+                        <>
                           <EqBox variant="final">
-                            <Eq expr="Rid = 2·(β + 1)·(re + Re)" />
+                            <span className="inline-flex items-center">
+                              <Eq expr="Acm(SE) = −" />
+                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re + 2·REE" />} />
+                            </span>
+                          </EqBox>
+                          <EqBox variant="final">
+                            <span className="inline-flex items-center">
+                              <Eq expr="CMRR ≈ " />
+                              <Frac num={<Eq expr="2·gm·REE" />} den={<Eq expr="ΔRC / RC" />} />
+                            </span>
                           </EqBox>
                         </>
                       }
+                      physicalInterpretation={
+                        <p>
+                          High <MathFormula formula="gm" /> and tightly matched collector loads give BJT differential pairs outstanding CMRR, making them a staple of precision instrumentation and analog front-end ICs.
+                        </p>
+                      }
                     />
+
+                    {/* Quick Formula Summary */}
+                    <div className="space-y-2 pt-1">
+                      <div className="text-sm font-bold text-slate-900">
+                        Quick Formula Summary (Derived Above)
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Large-Signal Diff Current</span>
+                          <MathFormula formula="iC1 − iC2 = α·IEE · tanh(vid / 2VT)" className="font-bold text-indigo-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Transconductance</span>
+                          <MathFormula formula="gm = IC / VT = α·IEE / (2·VT)" className="font-bold text-indigo-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Diff Gain (Plain Pair)</span>
+                          <MathFormula formula="Ad = gm · (RC ∥ ro)   |   |Ad(SE)| = ½·Ad" className="font-bold text-emerald-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Diff Gain (With Re)</span>
+                          <MathFormula formula="Ad = α·RC / (re + Re)" className="font-bold text-emerald-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">Diff Input Resistance</span>
+                          <MathFormula formula="Rid = 2·rπ = 2(β + 1)(re + Re)" className="font-bold text-amber-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">CM Input Resistance</span>
+                          <MathFormula formula="Ricm ≈ (β + 1)(re + 2·REE)" className="font-bold text-amber-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">CM Gain (Single-Ended)</span>
+                          <MathFormula formula="Acm(SE) = −α·RC / (re + Re + 2·REE)" className="font-bold text-rose-700" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-700">CMRR (Diff + ΔRC Mismatch)</span>
+                          <MathFormula formula="CMRR ≈ (2·gm·REE) / (ΔRC / RC)" className="font-bold text-emerald-700" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

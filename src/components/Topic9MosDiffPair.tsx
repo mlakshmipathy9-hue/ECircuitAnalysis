@@ -966,75 +966,22 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
 
                 {/* Step 4: Pure Symbolic Equations Only */}
                 {modeStep === 4 && (
-                  <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                    <div className="text-sm font-bold text-slate-900">
-                      MOS Differential Pair Large-Signal &amp; Common-Mode Equations (Symbolic Summary)
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                      <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-indigo-900">1. Large-Signal iD1:</span>
-                        <MathFormula
-                          formula="iD1 = (ISS/2) + (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)"
-                          className="font-bold text-indigo-950"
-                        />
-                      </div>
-
-                      <div className="rounded-lg bg-emerald-50/70 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-emerald-900">2. Large-Signal iD2:</span>
-                        <MathFormula
-                          formula="iD2 = (ISS/2) − (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)"
-                          className="font-bold text-emerald-950"
-                        />
-                      </div>
-
-                      <div className="rounded-lg bg-rose-50/70 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-rose-900">3. Full Steering Input Limit:</span>
-                        <MathFormula
-                          formula="|vid(max)| = √2 · VOV"
-                          className="font-bold text-rose-950"
-                        />
-                      </div>
-
-                      <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-800">4. Differential Output Voltage:</span>
-                        <MathFormula
-                          formula="vod = vD2 − vD1 = (iD1 − iD2) · RD"
-                          className="font-bold text-slate-900"
-                        />
-                      </div>
-
-                      <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-amber-900">5. Upper Common-Mode Limit:</span>
-                        <MathFormula
-                          formula="VCM(max) = VDD − (ISS/2)·RD + Vth"
-                          className="font-bold text-amber-950"
-                        />
-                      </div>
-
-                      <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-sky-900">6. Lower Common-Mode Limit:</span>
-                        <MathFormula
-                          formula="VCM(min) = −VSS + VCS + Vth + VOV"
-                          className="font-bold text-sky-950"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="pt-3 border-t border-slate-200 space-y-4">
+                    {/* Derivation 1: Large-Signal Drain Currents */}
                     <DerivationBoard
-                      heading="Continuous Derivation — Large-Signal Drain Currents (iD1, iD2) & Full-Steering Limit"
+                      heading="1. Large-Signal Drain Currents Derivation — iD1 and iD2"
                       subtitle="Deriving current steering from matched saturation square-law equations and tail KCL"
                       steps={[
                         {
-                          label: 'Matched saturation drain currents',
+                          label: 'Write saturation square-law equations for M1 and M2',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="iD1 = ½ · kn' · (" />
+                              <Eq expr="iD1 = ½·kn'·(" />
                               <Frac num={<Eq expr="W" />} den={<Eq expr="L" />} />
-                              <Eq expr=") · (VGS1 − Vth)^2" />
+                              <Eq expr=")·(VGS1 − Vth)^2" />
                             </span>
                           ),
-                          supportTitle: 'Symmetrical square-law pair',
+                          supportTitle: 'Pair constraints',
                           supportEquations: [
                             <Eq key="a" expr="iD1 + iD2 = ISS" />,
                             <Eq key="b" expr="vid = VGS1 − VGS2" />,
@@ -1042,61 +989,192 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           supportNote: 'Both matched MOSFETs share constant tail current ISS in saturation.',
                         },
                         {
-                          label: 'Take square roots and subtract',
+                          label: 'Take square roots and subtract to eliminate Vth',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="√iD1 − √iD2 = √[ ½ · kn' · (W/L) ] · vid" />
+                              <Eq expr="√iD1 − √iD2 = √[½·kn'·(W/L)] · vid" />
                             </span>
                           ),
-                          supportTitle: 'Eliminate threshold voltage Vth',
-                          supportNote: 'Subtracting gate–source expressions cancels common Vth directly.',
+                          supportTitle: 'Threshold cancellation',
+                          supportNote: 'Subtracting VGS1 − VGS2 cancels the common threshold voltage Vth.',
                         },
                         {
-                          label: 'Square and substitute equilibrium overdrive VOV',
+                          label: 'Square both sides and apply equilibrium overdrive VOV',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="iD1 + iD2 − 2√(iD1·iD2) = (" />
+                              <Frac num={<Eq expr="ISS" />} den={<Eq expr="2·VOV^2" />} />
+                              <Eq expr=")·vid^2" />
+                            </span>
+                          ),
+                          supportTitle: 'Equilibrium bias relation',
+                          supportEquations: [
+                            <span key="a" className="inline-flex items-center">
+                              <Eq expr="ISS / 2 = ½·kn'·(" />
+                              <Frac compact num={<Eq expr="W" />} den={<Eq expr="L" />} />
+                              <Eq expr=")·VOV^2" />
+                            </span>,
+                          ],
+                        },
+                        {
+                          label: 'Solve for differential current iD1 − iD2',
                           equation: (
                             <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <Eq expr="iD1 − iD2 = (" />
                               <Frac num={<Eq expr="ISS" />} den={<Eq expr="VOV" />} />
-                              <Eq expr=") · vid · √(1 − (vid / 2·VOV)^2)" />
+                              <Eq expr=")·vid·√(1 − (" />
+                              <Frac num={<Eq expr="vid" />} den={<Eq expr="2·VOV" />} />
+                              <Eq expr=")^2)" />
                             </span>
                           ),
-                          supportTitle: 'Equilibrium overdrive relation',
-                          supportEquations: [
-                            <span key="a" className="inline-flex items-center">
-                              <Eq expr="ISS / 2 = ½ · kn' · (" />
-                              <Frac compact num={<Eq expr="W" />} den={<Eq expr="L" />} />
-                              <Eq expr=") · VOV^2" />
-                            </span>,
-                          ],
-                          supportNote: 'Applies iD1 + iD2 = ISS to isolate differential current.',
+                          supportTitle: 'Using (iD1 − iD2)² = (iD1 + iD2)² − 4iD1iD2',
+                          supportNote: 'Valid while both MOSFETs remain ON in saturation.',
                         },
                         {
-                          label: 'Combine sum and difference for iD1 and iD2',
+                          label: 'Combine with iD1 + iD2 = ISS',
                           equation: (
-                            <Eq expr="iD1,2 = (ISS/2) ± (ISS/2) · (vid / VOV) · √(1 − (vid / 2·VOV)^2)" />
+                            <Eq expr="iD1,2 = (ISS/2) ± (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)" />
                           ),
-                          supportTitle: 'Add and subtract tail KCL',
-                          supportNote: 'Valid while both transistors stay active in saturation.',
-                        },
-                        {
-                          label: 'Set iD1 = ISS (iD2 = 0) for full steering',
-                          equation: <Eq expr="|vid(max)| = √2 · VOV" />,
-                          supportTitle: 'Complete current steering boundary',
-                          supportNote: 'Beyond ±√2·VOV, one MOSFET cuts off and carries zero current.',
+                          supportTitle: 'Add and subtract sum/difference',
+                          supportNote: 'Positive sign gives iD1; negative sign gives iD2.',
                         },
                       ]}
-                      finalLabel="Final Derived Expressions"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <Eq expr="iD1,2 = (ISS/2) ± (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)" />
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          For small inputs (<MathFormula formula="|vid| ≪ 2·VOV" />), the square root approaches <MathFormula formula="1" /> and current changes linearly with slope <MathFormula formula="gm/2 = ISS/(2·VOV)" />. Larger <MathFormula formula="VOV" /> widens the linear range before steering saturates.
+                        </p>
+                      }
+                    />
+
+                    {/* Derivation 2: Full Steering Limit & Output Voltage */}
+                    <DerivationBoard
+                      heading="2. Full-Steering Limit |vid(max)| and Differential Output vod"
+                      subtitle="Finding the exact differential input where one transistor turns off"
+                      steps={[
+                        {
+                          label: 'Set iD1 = ISS (so iD2 = 0)',
+                          equation: (
+                            <Eq expr="√iD1 − √0 = √[½·kn'·(W/L)] · vid(max)" />
+                          ),
+                          supportTitle: 'Complete steering boundary',
+                          supportNote: 'Entire tail current ISS flows through M1; M2 enters cutoff.',
+                        },
+                        {
+                          label: 'Substitute ISS/2 = ½·kn\'·(W/L)·VOV²',
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="√ISS = " />
+                              <Frac num={<Eq expr="√(ISS/2)" />} den={<Eq expr="VOV" />} />
+                              <Eq expr="·vid(max)  ⇒  vid(max) = √2·VOV" />
+                            </span>
+                          ),
+                          supportTitle: 'Check inside √(1 − (vid/2VOV)²)',
+                          supportNote: 'At vid = √2·VOV, the term becomes √(1 − 1/2) = 1/√2, giving iD1 = ISS.',
+                        },
+                        {
+                          label: 'Find differential drain output voltage vod',
+                          equation: <Eq expr="vod = vD2 − vD1 = (VDD − iD2·RD) − (VDD − iD1·RD) = (iD1 − iD2)·RD" />,
+                          supportTitle: 'Common VDD cancels',
+                          supportNote: 'Symmetric drain loads convert differential current directly to voltage.',
+                        },
+                      ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <Eq expr="iD1,2 = (ISS/2) ± (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)" />
+                            <Eq expr="|vid(max)| = √2 · VOV" />
                           </EqBox>
                           <EqBox variant="final">
-                            <Eq expr="|vid(max)| = √2 · VOV" />
+                            <Eq expr="vod = (iD1 − iD2)·RD" />
                           </EqBox>
                         </>
                       }
+                      physicalInterpretation={
+                        <p>
+                          Beyond <MathFormula formula="±√2·VOV" />, the pair clamps cleanly at <MathFormula formula="vod = ±ISS·RD" />. This soft limiting makes differential pairs natural limiters and current-steering switches.
+                        </p>
+                      }
                     />
+
+                    {/* Derivation 3: Input Common-Mode Range (ICMR) */}
+                    <DerivationBoard
+                      heading="3. Input Common-Mode Range — VCM(max) and VCM(min)"
+                      subtitle="Determining the allowed input DC voltage range to keep M1, M2, and ISS in active saturation"
+                      steps={[
+                        {
+                          label: 'Upper limit VCM(max): keep M1 and M2 in saturation',
+                          equation: <Eq expr="VG ≤ VD + Vth  ⇒  VCM(max) = VDD − (ISS/2)·RD + Vth" />,
+                          supportTitle: 'MOS saturation condition',
+                          supportEquations: [<Eq key="a" expr="VD = VDD − (ISS/2)·RD" />],
+                          supportNote: 'If VCM rises higher, M1 and M2 drop into the triode region.',
+                        },
+                        {
+                          label: 'Lower limit VCM(min): keep tail current source active',
+                          equation: <Eq expr="VS = VCM − VGS ≥ −VSS + VCS" />,
+                          supportTitle: 'Tail headroom requirement',
+                          supportEquations: [<Eq key="a" expr="VGS = Vth + VOV" />],
+                          supportNote: 'VCS is the minimum voltage required across the tail current source.',
+                        },
+                        {
+                          label: 'Solve for VCM(min)',
+                          equation: <Eq expr="VCM(min) = −VSS + VCS + Vth + VOV" />,
+                          supportTitle: 'Minimum gate bias',
+                          supportNote: 'Below this level, the tail source collapses and ISS drops.',
+                        },
+                      ]}
+                      finalExpression={
+                        <>
+                          <EqBox variant="final">
+                            <Eq expr="VCM(max) = VDD − (ISS/2)·RD + Vth" />
+                          </EqBox>
+                          <EqBox variant="final">
+                            <Eq expr="VCM(min) = −VSS + VCS + Vth + VOV" />
+                          </EqBox>
+                        </>
+                      }
+                      physicalInterpretation={
+                        <p>
+                          Operating inside <MathFormula formula="VCM(min) ≤ VCM ≤ VCM(max)" /> guarantees balanced currents, high common-mode rejection, and distortion-free differential amplification.
+                        </p>
+                      }
+                    />
+
+                    {/* Quick Formula Summary */}
+                    <div className="space-y-2 pt-1">
+                      <div className="text-sm font-bold text-slate-900">
+                        Quick Formula Summary (Derived Above)
+                      </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
+                        <div className="rounded-lg bg-indigo-50/70 border border-indigo-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-indigo-900">1. Large-Signal iD1:</span>
+                          <MathFormula formula="iD1 = (ISS/2) + (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)" className="font-bold text-indigo-950" />
+                        </div>
+                        <div className="rounded-lg bg-emerald-50/70 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-emerald-900">2. Large-Signal iD2:</span>
+                          <MathFormula formula="iD2 = (ISS/2) − (ISS/2)·(vid/VOV)·√(1 − (vid / 2·VOV)^2)" className="font-bold text-emerald-950" />
+                        </div>
+                        <div className="rounded-lg bg-rose-50/70 border border-rose-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-rose-900">3. Full Steering Input Limit:</span>
+                          <MathFormula formula="|vid(max)| = √2 · VOV" className="font-bold text-rose-950" />
+                        </div>
+                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-800">4. Differential Output Voltage:</span>
+                          <MathFormula formula="vod = vD2 − vD1 = (iD1 − iD2) · RD" className="font-bold text-slate-900" />
+                        </div>
+                        <div className="rounded-lg bg-amber-50/70 border border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-amber-900">5. Upper Common-Mode Limit:</span>
+                          <MathFormula formula="VCM(max) = VDD − (ISS/2)·RD + Vth" className="font-bold text-amber-950" />
+                        </div>
+                        <div className="rounded-lg bg-sky-50/70 border border-sky-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-sky-900">6. Lower Common-Mode Limit:</span>
+                          <MathFormula formula="VCM(min) = −VSS + VCS + Vth + VOV" className="font-bold text-sky-950" />
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
