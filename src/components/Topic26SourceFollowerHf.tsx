@@ -15,7 +15,8 @@ interface Topic26SourceFollowerHfProps {
 }
 
 type CdViewTab = 'full' | 'hybridpi';
-type CdDerivTab = 'midband' | 'nomiller' | 'octc' | 'compare';
+type CdDerivTab = 'midband' | 'nomiller' | 'octc' | 'compare' | 'lab';
+const CD_DERIV_STEPS: Exclude<CdDerivTab, 'lab'>[] = ['midband', 'nomiller', 'octc', 'compare'];
 
 /* ============================================================================
  * 1. COMMON-DRAIN (SOURCE FOLLOWER) HIGH-FREQUENCY CIRCUIT & MODEL SVGs
@@ -377,14 +378,14 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
       : `${(hz / 1e3).toFixed(1)} kHz`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.6 High-Frequency Response of the CD (Source Follower)
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             How tying the MOSFET drain to AC ground removes Miller multiplication on <MathFormula formula="Cgd" />, bootstraps <MathFormula formula="Cgs" /> across near-unity gain, and lets <MathFormula formula="Csb + CL" /> see the low source resistance <MathFormula formula="1/gm ∥ R'L" />.
           </p>
         </div>
@@ -396,7 +397,7 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
               'Derive the high-frequency OCTC resistances Rgd0, Rgs0, and Rs0 for a Common-Drain MOSFET Source Follower, compare it with an Emitter Follower (CC) and Common-Source (CS) stage, and explain why its bandwidth is so wide.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -449,37 +450,39 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <CdHighFreqCircuitSvg view={viewTab} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <CdHighFreqCircuitSvg view={viewTab} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-sky-600" />
                 ZERO MILLER ON <MathFormula formula="Cgd" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 With drain <MathFormula formula="D" /> at <MathFormula formula="+VDD" /> (AC ground), <MathFormula formula="Cgd" /> shunts directly from Gate <MathFormula formula="G" /> to ground, seeing only <MathFormula formula="R'sig = Rsig ∥ RG" />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-emerald-900 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-emerald-600" />
                 BOOTSTRAPPED <MathFormula formula="Cgs" /> (<MathFormula formula="1 − Av" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Source voltage tracks gate voltage (<MathFormula formula="Av ≈ gmR'L/(1+gmR'L)" />), dividing <MathFormula formula="Cgs" />’s effective input loading down by <MathFormula formula="(1 + gmR'L)" />!
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-amber-600" />
                 LOW OUTPUT RESISTANCE (<MathFormula formula="1/gm ∥ R'L" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Because the MOSFET source looks back into <MathFormula formula="1/gm" />, load and body capacitances (<MathFormula formula="Csb + CL" />) see <MathFormula formula="1/gm ∥ R'L" /> rather than large <MathFormula formula="R'L" />.
               </p>
             </div>
@@ -494,22 +497,52 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
             2. Source Follower (CD) Equations, OCTC Delays &amp; CC vs CD Comparison
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through midband follower gain, Miller cancellation on <MathFormula formula="Cgd" /> and <MathFormula formula="Cgs" />, all three OCTC terms, and how CD compares with BJT CC.
+            Step through midband follower gain, Miller cancellation on <MathFormula formula="Cgd" /> and <MathFormula formula="Cgs" />, all three OCTC terms, and how CD compares with BJT CC, or open the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {derivTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · CD VS CS BANDWIDTH LAB
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {CD_DERIV_STEPS.indexOf(derivTab) + 1} OF 4 · {derivTab === 'midband' ? 'MIDBAND GAIN AM' : derivTab === 'nomiller' ? 'WHY MILLER VANISHES' : derivTab === 'octc' ? 'OCTC (Rgd0, Rgs0, Rs0)' : 'EXACT MODEL & CC VS CD'}
+                  </>
+                )}
+              </div>
+              {derivTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = CD_DERIV_STEPS.indexOf(derivTab);
+                    setDerivTab(CD_DERIV_STEPS[(idx + 1) % CD_DERIV_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivTab === 'compare' ? 'Replay 1 → 4' : `Next Step (${CD_DERIV_STEPS.indexOf(derivTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="Source Follower high-frequency derivations"
+              aria-label="Source Follower high-frequency derivations or Laboratory Exercise"
             >
               {[
-                { id: 'midband' as CdDerivTab, label: '1. Midband Gain AM' },
-                { id: 'nomiller' as CdDerivTab, label: '2. Why Miller Vanishes' },
-                { id: 'octc' as CdDerivTab, label: '3. OCTC (Rgd0, Rgs0, Rs0)' },
-                { id: 'compare' as CdDerivTab, label: '4. Exact Model & CC vs CD' },
+                { id: 'midband' as Exclude<CdDerivTab, 'lab'>, label: '1. Midband Gain AM' },
+                { id: 'nomiller' as Exclude<CdDerivTab, 'lab'>, label: '2. Why Miller Vanishes' },
+                { id: 'octc' as Exclude<CdDerivTab, 'lab'>, label: '3. OCTC (Rgd0, Rgs0, Rs0)' },
+                { id: 'compare' as Exclude<CdDerivTab, 'lab'>, label: '4. Exact Model & CC vs CD' },
               ].map((tab) => {
                 const active = derivTab === tab.id;
                 return (
@@ -529,6 +562,21 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivTab === 'lab'}
+                onClick={() => setDerivTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
             {derivTab === 'midband' && (
@@ -700,20 +748,16 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: Source Follower (CD) vs CS MOSFET Bandwidth Lab
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Compare the Source Follower (solid emerald) against a Common-Source stage (dashed rose) using identical MOSFET parameters (<MathFormula formula="ID, Vov, Cgs, Cgd, Csb+CL" />) and <MathFormula formula="Rsig, R'L" />.
-          </p>
-        </div>
+            {derivTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Source Follower (CD) vs CS MOSFET Bandwidth Lab
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Compare the Source Follower (solid emerald) against a Common-Source stage (dashed rose) using identical MOSFET parameters (<MathFormula formula="ID, Vov, Cgs, Cgd, Csb+CL" />) and <MathFormula formula="Rsig, R'L" />.
+                  </p>
+                </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           {/* KPI Strip */}
@@ -1025,6 +1069,10 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
             <span className="text-slate-200">
               Because <MathFormula formula="Rs0 = 1/gm ∥ R'L" />, a Source Follower drives capacitive loads (<MathFormula formula="Csb + CL" />) quickly, while keeping <MathFormula formula="Cgd" /> unmultiplied at the gate!
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

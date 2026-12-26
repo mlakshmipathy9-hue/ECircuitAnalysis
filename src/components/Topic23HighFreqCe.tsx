@@ -15,7 +15,8 @@ interface Topic23HighFreqCeProps {
 }
 
 type CeViewTab = 'full' | 'hybridpi' | 'miller';
-type CeDerivTab = 'midband' | 'miller' | 'exact' | 'octc';
+type CeDerivTab = 'midband' | 'miller' | 'exact' | 'octc' | 'lab';
+const CE_DERIV_STEPS: Exclude<CeDerivTab, 'lab'>[] = ['midband', 'miller', 'exact', 'octc'];
 
 /* ============================================================================
  * 1. INTERACTIVE HIGH-FREQUENCY CE CIRCUIT VIEWS
@@ -461,14 +462,14 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
       : `${(hz / 1e3).toFixed(1)} kHz`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.3 High-Frequency Response of the CE Amplifier
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             Deriving the upper cutoff frequency <MathFormula formula="fH" /> of a Common-Emitter BJT stage using the <strong>Miller approximation</strong>, the <strong>Open-Circuit Time-Constant (OCTC)</strong> method, and the <strong>exact two-pole transfer function</strong>.
           </p>
         </div>
@@ -480,7 +481,7 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
               'Derive the high-frequency response of a Common-Emitter BJT amplifier: compare the Miller approximation, the OCTC method, and the exact 2-pole + RHP zero transfer function, and explain why fP1 usually dominates fH.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -527,37 +528,39 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <CeHighFreqCircuitSvg view={ceView} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <CeHighFreqCircuitSvg view={ceView} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
                 INPUT THÉVENIN (<MathFormula formula="R'sig, Rin0" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Collapse <MathFormula formula="vs, Rsig, RB" /> and base spreading <MathFormula formula="rx" /> into <MathFormula formula="R'sig = (Rsig ∥ RB) + rx" />, giving <MathFormula formula="Rin0 = R'sig ∥ rπ" /> at node <MathFormula formula="B'" />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-rose-900 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-rose-600" />
                 DOMINANT MILLER CAPACITANCE
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Collector feedback <MathFormula formula="Cµ" /> sees stage gain <MathFormula formula="−gmR'L" />, creating input Miller load <MathFormula formula="CM,in = Cµ(1 + gmR'L)" /> that swamps <MathFormula formula="Cπ" />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-emerald-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-emerald-600" />
                 SECOND POLE &amp; RHP ZERO
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 At much higher frequencies (<MathFormula formula="fP2, fZ ≫ fP1" />), feedforward current through <MathFormula formula="Cµ" /> creates a RHP zero at <MathFormula formula="ωZ = gm/Cµ" /> and a second pole <MathFormula formula="ωP2" />.
               </p>
             </div>
@@ -572,22 +575,52 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
             2. Three Analytical Methods for CE High-Frequency Cutoff <MathFormula formula="fH" />
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through midband gain, the quick Miller estimate, the exact two-pole transfer function, and the Open-Circuit Time-Constant (OCTC) verification.
+            Step through midband gain, the quick Miller estimate, the exact two-pole transfer function, and OCTC verification, or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {derivTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · MILLER VS OCTC VS EXACT 2-POLE CE BANDWIDTH
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {CE_DERIV_STEPS.indexOf(derivTab) + 1} OF 4 · {derivTab === 'midband' ? 'MIDBAND GAIN AM' : derivTab === 'miller' ? 'MILLER APPROXIMATION' : derivTab === 'exact' ? 'EXACT 2-POLE + ZERO' : 'OCTC VERIFICATION'}
+                  </>
+                )}
+              </div>
+              {derivTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = CE_DERIV_STEPS.indexOf(derivTab);
+                    setDerivTab(CE_DERIV_STEPS[(idx + 1) % CE_DERIV_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivTab === 'octc' ? 'Replay 1 → 4' : `Next Step (${CE_DERIV_STEPS.indexOf(derivTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="CE high-frequency derivation tabs"
+              aria-label="CE high-frequency derivation tabs or open Laboratory Exercise"
             >
               {[
-                { id: 'midband' as CeDerivTab, label: '1. Midband Gain AM' },
-                { id: 'miller' as CeDerivTab, label: '2. Miller Approximation' },
-                { id: 'exact' as CeDerivTab, label: '3. Exact 2-Pole + Zero' },
-                { id: 'octc' as CeDerivTab, label: '4. OCTC Verification' },
+                { id: 'midband' as Exclude<CeDerivTab, 'lab'>, label: '1. Midband Gain AM' },
+                { id: 'miller' as Exclude<CeDerivTab, 'lab'>, label: '2. Miller Approximation' },
+                { id: 'exact' as Exclude<CeDerivTab, 'lab'>, label: '3. Exact 2-Pole + Zero' },
+                { id: 'octc' as Exclude<CeDerivTab, 'lab'>, label: '4. OCTC Verification' },
               ].map((tab) => {
                 const active = derivTab === tab.id;
                 return (
@@ -607,6 +640,21 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivTab === 'lab'}
+                onClick={() => setDerivTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
             {derivTab === 'midband' && (
@@ -776,22 +824,19 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
 
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: Miller vs OCTC vs Exact 2-Pole CE Bandwidth
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Adjust <MathFormula formula="Rsig, IC, Cπ, Cµ" /> and <MathFormula formula="R'L" /> to compare the Miller estimate, OCTC <MathFormula formula="fH" />, and the exact 2-pole + RHP zero <MathFormula formula="-3 dB" /> cutoff.
-          </p>
-        </div>
+            {derivTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Miller vs OCTC vs Exact 2-Pole CE Bandwidth
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Adjust <MathFormula formula="Rsig, IC, Cπ, Cµ" /> and <MathFormula formula="R'L" /> to compare the Miller estimate, OCTC <MathFormula formula="fH" />, and the exact 2-pole + RHP zero <MathFormula formula="-3 dB" /> cutoff.
+                  </p>
+                </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
+                <div className="p-4 sm:p-5 space-y-5">
           {/* KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
             <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5">
@@ -1110,6 +1155,10 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
             <span className="text-slate-200">
               Lowering <MathFormula formula="Rsig" /> or <MathFormula formula="R'L" /> widens <MathFormula formula="fH" />, while inserting a Common-Base stage (<strong>Cascode</strong>) cuts Miller <MathFormula formula="CM,in" /> from <MathFormula formula="Cµ(1+gmR'L)" /> down to just <MathFormula formula="2·Cµ" />!
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

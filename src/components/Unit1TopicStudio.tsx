@@ -142,6 +142,12 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
           unitTitle={unit1Data.title}
           onAskTutor={onAskTutor}
         />
+      ) : currentTopic.id === '1.9' ? (
+        <Topic9MosDiffPair
+          onAskTutor={onAskTutor}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
       ) : viewMode === 'design' ? (
         <TopicDesignProblemsPanel
           key={`design-${currentTopic.id}`}
@@ -166,8 +172,6 @@ export const Unit1TopicStudio: React.FC<Unit1TopicStudioProps> = ({
         <Topic7CascodeAmplifier onAskTutor={onAskTutor} />
       ) : currentTopic.id === '1.8' ? (
         <Topic8DarlingtonPair onAskTutor={onAskTutor} />
-      ) : currentTopic.id === '1.9' ? (
-        <Topic9MosDiffPair onAskTutor={onAskTutor} />
       ) : currentTopic.id === '1.10' ? (
         <Topic10MosDiffSmallSignal onAskTutor={onAskTutor} />
       ) : currentTopic.id === '1.11' ? (

@@ -133,11 +133,11 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
     keyFormula: 'ΔVo = |Av1 · Av2| · ΔVBE   (ΔVBE ≈ −2 mV/°C)',
     strengths: [
       'True DC (`0 Hz`) and ultra-low-frequency amplification (thermocouples, ECG, strain gauges).',
-      'Zero bulky capacitors or inductors—ideal for monolithic silicon ICs and Op-Amps.',
+      'Requires no large capacitors or inductors; suitable for monolithic silicon ICs and operational amplifiers.',
       'No low-frequency phase shift or bass roll-off (`fL = 0 Hz`).',
     ],
     limitations: [
-      'Severe thermal DC drift: tiny temperature shifts in `VBE` (`−2 mV/°C`) get amplified by every following stage.',
+      'Severe thermal DC drift: small temperature shifts in `VBE` (`−2 mV/°C`) are amplified by subsequent stages.',
       'Stage DC bias voltages interact directly—requires careful level shifting or differential-pair balancing.',
       'Any DC offset at the input appears amplified at the output unless canceled.',
     ],
@@ -850,7 +850,7 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
   }, [rcPhysics]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
@@ -1303,7 +1303,7 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
                     className="w-full accent-indigo-600"
                   />
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Slide <MathFormula formula="CC" /> larger to push <MathFormula formula="fL" /> left on the Bode plot above—notice how midband gain stays completely unchanged!
+                    Increasing <MathFormula formula="CC" /> shifts <MathFormula formula="fL" /> lower on the Bode plot while leaving midband gain unchanged.
                   </p>
                 </div>
 
@@ -1571,30 +1571,30 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-1.5">
               <div className="text-[11px] font-mono font-bold text-indigo-700 inline-flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5" />
-                PICK RC COUPLING WHEN…
+                RC COUPLING
               </div>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                You are building a <strong>discrete AC audio or general voltage amplifier</strong> and need wide flat midband response at the lowest cost and size.
+                Suitable for <strong>discrete AC audio or general voltage amplifiers</strong> requiring wide, flat midband response at minimal cost and size.
               </p>
             </div>
 
             <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
               <div className="text-[11px] font-mono font-bold text-amber-800 inline-flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5" />
-                PICK TRANSFORMER COUPLING WHEN…
+                TRANSFORMER COUPLING
               </div>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                You must transfer <strong>maximum AC power into a low-resistance load</strong> (via <MathFormula formula="R'L = a² · RL" />) or require galvanic safety isolation.
+                Suitable when <strong>maximum AC power transfer into a low-resistance load</strong> (via <MathFormula formula="R'L = a² · RL" />) or galvanic isolation is required.
               </p>
             </div>
 
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-1.5">
               <div className="text-[11px] font-mono font-bold text-emerald-800 inline-flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5" />
-                PICK DIRECT COUPLING WHEN…
+                DIRECT COUPLING
               </div>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                You must amplify <strong>DC (0 Hz) or slow sensor signals</strong>, or you are fabricating an <strong>Op-Amp / analog IC</strong> on silicon where large capacitors cannot fit.
+                Required for <strong>DC (0 Hz) or low-frequency sensor signals</strong>, and for monolithic <strong>operational amplifier / analog IC</strong> fabrication.
               </p>
             </div>
           </div>

@@ -163,7 +163,7 @@ export const Unit2TopicStudio: React.FC<Unit2TopicStudioProps> = ({
       ) : currentTopic.id === '2.7' ? (
         <Topic27FtAndGainBandwidth onAskTutor={onAskTutor} />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-6">
           <section className="bg-white rounded border border-slate-200 p-6 sm:p-8 space-y-4">
             <div className="space-y-1.5">
               <div className="text-xs font-mono font-semibold text-[#1b3f73]">

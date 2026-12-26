@@ -15,7 +15,8 @@ interface Topic25HighFreqCsProps {
 }
 
 type CsViewTab = 'full' | 'hybridpi' | 'miller';
-type CsDerivTab = 'midband' | 'miller' | 'octc' | 'exact';
+type CsDerivTab = 'midband' | 'miller' | 'octc' | 'exact' | 'lab';
+const CS_DERIV_STEPS: Exclude<CsDerivTab, 'lab'>[] = ['midband', 'miller', 'octc', 'exact'];
 
 /* ============================================================================
  * 1. COMMON-SOURCE MOSFET HIGH-FREQUENCY CIRCUIT & MODEL VIEWS
@@ -437,14 +438,14 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
       : `${(hz / 1e3).toFixed(1)} kHz`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.5 High-Frequency Response of the CS Amplifier
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             Analyzing upper cutoff <MathFormula formula="fH" /> of a Common-Source MOSFET amplifier using <strong>Miller’s Theorem</strong>, <strong>Open-Circuit Time Constants (OCTCs)</strong> across <MathFormula formula="Cgs, Cgd, Cdb" />, and the <strong>exact two-pole + RHP zero</strong> model.
           </p>
         </div>
@@ -456,7 +457,7 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
               'Derive the high-frequency response of a Common-Source MOSFET amplifier including Cgs, Cgd, and Cdb. Compare the Miller approximation, OCTC method, and exact 2-pole transfer function, and highlight how it differs from a BJT CE amplifier.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -503,37 +504,39 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <CsHighFreqCircuitSvg view={csView} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <CsHighFreqCircuitSvg view={csView} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-sky-600" />
                 NO <MathFormula formula="rπ" /> LOADING (<MathFormula formula="R'sig = Rsig ∥ RG" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Unlike BJT CE where <MathFormula formula="rπ" /> shunts <MathFormula formula="Rsig" />, the insulated MOSFET gate leaves the full <MathFormula formula="R'sig ≈ Rsig" /> driving <MathFormula formula="Cin" />—making large <MathFormula formula="Rsig" /> hurt CS bandwidth strongly!
               </p>
             </div>
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-rose-900 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-rose-600" />
                 MILLER EFFECT ACROSS <MathFormula formula="Cgd" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Gate-drain overlap <MathFormula formula="Cgd" /> sits across inverting gain <MathFormula formula="−gmR'L" />, creating Miller input load <MathFormula formula="CM,in = Cgd(1 + gmR'L)" /> added to <MathFormula formula="Cgs" />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-amber-600" />
                 OUTPUT SHUNT (<MathFormula formula="Cgd + Cdb" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Drain-body depletion capacitance <MathFormula formula="Cdb" /> sits across <MathFormula formula="R'L" />. When <MathFormula formula="Rsig" /> is tiny (<MathFormula formula="Rsig ≈ 50 Ω" />), <MathFormula formula="R'L(Cgd + Cdb)" /> can exceed the input pole!
               </p>
             </div>
@@ -548,22 +551,52 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
             2. Step-by-Step CS High-Frequency Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Work through midband gain, Miller approximation, all three OCTC terms (<MathFormula formula="Cgs, Cgd, Cdb" />), and the exact 2-pole transfer function.
+            Work through midband gain, Miller approximation, all three OCTC terms (<MathFormula formula="Cgs, Cgd, Cdb" />), and the exact 2-pole transfer function, or open the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {derivTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · CS EXACT 2-POLE VS MILLER
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {CS_DERIV_STEPS.indexOf(derivTab) + 1} OF 4 · {derivTab === 'midband' ? 'MIDBAND GAIN AM' : derivTab === 'miller' ? 'MILLER APPROXIMATION' : derivTab === 'octc' ? 'OCTC (Cgs, Cgd, Cdb)' : 'EXACT 2-POLE + ZERO'}
+                  </>
+                )}
+              </div>
+              {derivTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = CS_DERIV_STEPS.indexOf(derivTab);
+                    setDerivTab(CS_DERIV_STEPS[(idx + 1) % CS_DERIV_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivTab === 'exact' ? 'Replay 1 → 4' : `Next Step (${CS_DERIV_STEPS.indexOf(derivTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="CS high-frequency derivation tabs"
+              aria-label="CS high-frequency derivation tabs or Laboratory Exercise"
             >
               {[
-                { id: 'midband' as CsDerivTab, label: '1. Midband Gain AM' },
-                { id: 'miller' as CsDerivTab, label: '2. Miller Approximation' },
-                { id: 'octc' as CsDerivTab, label: '3. OCTC (Cgs, Cgd, Cdb)' },
-                { id: 'exact' as CsDerivTab, label: '4. Exact 2-Pole + Zero' },
+                { id: 'midband' as Exclude<CsDerivTab, 'lab'>, label: '1. Midband Gain AM' },
+                { id: 'miller' as Exclude<CsDerivTab, 'lab'>, label: '2. Miller Approximation' },
+                { id: 'octc' as Exclude<CsDerivTab, 'lab'>, label: '3. OCTC (Cgs, Cgd, Cdb)' },
+                { id: 'exact' as Exclude<CsDerivTab, 'lab'>, label: '4. Exact 2-Pole + Zero' },
               ].map((tab) => {
                 const active = derivTab === tab.id;
                 return (
@@ -583,6 +616,21 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivTab === 'lab'}
+                onClick={() => setDerivTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
             {derivTab === 'midband' && (
@@ -728,20 +776,16 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: CS Amplifier Exact 2-Pole vs Miller Bandwidth Lab
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Vary <MathFormula formula="Rsig, ID, Vov, Cgs, Cgd, Cdb" /> and <MathFormula formula="R'L" /> to see when input Miller delay dominates vs when the drain node (<MathFormula formula="Cdb + Cgd" />) limits <MathFormula formula="fH" />.
-          </p>
-        </div>
+            {derivTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: CS Amplifier Exact 2-Pole vs Miller Bandwidth Lab
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Vary <MathFormula formula="Rsig, ID, Vov, Cgs, Cgd, Cdb" /> and <MathFormula formula="R'L" /> to see when input Miller delay dominates vs when the drain node (<MathFormula formula="Cdb + Cgd" />) limits <MathFormula formula="fH" />.
+                  </p>
+                </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           {/* KPI Strip */}
@@ -1056,6 +1100,10 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
             <span className="text-slate-200">
               Slide <MathFormula formula="Rsig" className="text-amber-300" /> down to <MathFormula formula="0.1 kΩ" className="text-amber-300" />—watch <MathFormula formula="τdb" className="text-amber-300" /> overtake <MathFormula formula="τgd" className="text-amber-300" /> so the dashed Miller estimate diverges from the exact 2-pole <MathFormula formula="fH" className="text-amber-300" />!
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

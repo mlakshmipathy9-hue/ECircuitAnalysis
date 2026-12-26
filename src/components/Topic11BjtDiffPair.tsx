@@ -32,58 +32,50 @@ const BJT_DIFF_BLOCKS: BlockSpec[] = [
   {
     id: 'pair',
     tabLabel: 'Q1 & Q2 · Matched NPN Pair',
-    title: 'Matched NPN BJT Pair Q1 and Q2 (Exponential Steering)',
+    title: 'Matched NPN Pair Q1 & Q2',
     dcRole: [
-      'Fabricated side-by-side on the same IC die with matched `IS` and `β`. At `vid = 0`, tail current splits equally: `IE1 = IE2 = IEE / 2` and `IC1 = IC2 = α · (IEE / 2)`.',
-      'Unlike MOSFETs, both bases draw a small DC bias current `IB = IC / β = IEE / [2(β + 1)]`.',
+      'Matched on-chip transistors share tail current equally at `vid = 0`, drawing base bias `IB = IC / β`.',
     ],
     acRole: [
-      'Because `iC ∝ exp(vBE / VT)` is **exponential** (much steeper than MOSFET square-law!), a tiny `vid` steers current sharply: **`|vid| ≈ 4·VT ≈ 100 mV`** already switches `98%` of `IEE`!',
-      'Delivers far higher transconductance `gm = IC / VT` for the same bias current than a MOSFET.',
+      'Exponential steering switches `98%` of `IEE` within `|vid| ≈ 4·VT` (`≈ 100 mV`).',
     ],
-    keyEquation: 'iC1 − iC2 = α·IEE · tanh(vid / 2VT)   |   gm = IC / VT',
+    keyEquation: 'iC1 − iC2 = α·IEE·tanh(vid / 2VT)',
   },
   {
     id: 'tail',
     tabLabel: 'IEE & REE · Tail Source',
-    title: 'Constant Tail Current Source IEE with Finite Output Resistance REE',
+    title: 'Constant Tail Source IEE & REE',
     dcRole: [
-      'Enforces **`iE1 + iE2 = IEE`** at all times, fixing the quiescent operating point `IC = α·(IEE / 2)` independent of `β` variations.',
-      'Requires minimum compliance headroom above `−VEE` to stay active, setting the lower input common-mode limit `VCM(min)`.',
+      'Fixes `iE1 + iE2 = IEE` independent of `β` and sets the lower limit `VCM(min)`.',
     ],
     acRole: [
-      'Disappears for pure differential signals (`Node E = Virtual AC Ground`), so `Ad` is unaffected by `REE`.',
-      'For common-mode signals, `REE` splits into **`2·REE`** per half-circuit, crushing common-mode gain to `Acm(SE) ≈ −RC / (2·REE)`.',
+      'Splits into `2·REE` per half-circuit for common-mode inputs, crushing `Acm`.',
     ],
-    keyEquation: 'iE1 + iE2 = IEE   |   Acm(SE) ≈ −α·RC / (re + 2·REE)',
+    keyEquation: 'Acm(SE) ≈ −α·RC / (re + 2·REE)',
   },
   {
     id: 'nodeE',
     tabLabel: 'Node E · Common Emitter',
-    title: 'Shared Common-Emitter Node E (vE)',
+    title: 'Shared Emitter Node E',
     dcRole: [
-      'Hovers one diode drop (`VBE ≈ 0.7 V`) below the common-mode base voltage: **`vE = VCM − 0.7 V`**.',
-      'Tracks DC common-mode shifts `1 : 1` so `VBE1 = VBE2` and `IC1 = IC2` stay locked.',
+      'Tracks base common-mode voltage one diode drop lower (`vE = VCM − 0.7 V`).',
     ],
     acRole: [
-      'For **pure differential AC signals** (`vb1 = +vid/2`, `vb2 = −vid/2`), `+Δie` from `Q1` cancels `−Δie` from `Q2`, locking Node E at **`ve = 0 V` (Virtual AC Ground)**.',
-      'Inserting small **emitter degeneration resistors `Re`** between each emitter and Node E expands the tiny linear input range (`±25 mV → ±(25 mV + IEE·Re/2)`)!',
+      'Stays at virtual AC ground (`ve = 0 V`) for pure differential inputs.',
     ],
-    keyEquation: 've = 0 V (AC Diff)   |   vE = VCM − VBE (DC / CM)',
+    keyEquation: 'vE = VCM − VBE',
   },
   {
     id: 'rid',
-    tabLabel: 'Rid = 2·rπ · Finite Input Res.',
-    title: 'Finite Differential Input Resistance Rid (Key Difference vs. MOS)',
+    tabLabel: 'Rid = 2·rπ · Input Resistance',
+    title: 'Finite Differential Input Resistance',
     dcRole: [
-      'Unlike MOSFET gates (`Rid = ∞`), each BJT base-emitter junction looks like `rπ = β / gm = (β + 1)·re` to AC signals.',
-      'Between bases `B1` and `B2`, `rπ1` and `rπ2` sit directly in series through Virtual Ground `E`!',
+      'Two base-emitter resistances `rπ1` and `rπ2` sit in series between `B1` and `B2`.',
     ],
     acRole: [
-      'Plain BJT pair has differential input resistance **`Rid = 2·rπ = 2(β + 1)·re`** (typically tens of kΩ).',
-      'Adding emitter degeneration `Re` boosts it to **`Rid = 2(β + 1)(re + Re)`**, while common-mode input resistance is huge: `Ricm ≈ (β + 1)(2·REE)`!',
+      'Gives finite `Rid`, which emitter degeneration `Re` increases while widening linear range.',
     ],
-    keyEquation: 'Rid = 2·rπ = 2(β + 1)(re + Re)   |   Ricm ≈ 2(β + 1)·REE',
+    keyEquation: 'Rid = 2·(β + 1)(re + Re)',
   },
 ];
 
@@ -363,72 +355,164 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
   if (step === 1) {
     return (
       <svg
-        viewBox="0 0 820 260"
+        viewBox="0 0 820 278"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 1: Large-signal BJT differential pair exponential steering showing iC1 minus iC2 equals alpha IEE tanh of vid over 2 VT and 98 percent switching at 4 VT"
+        aria-label="Step 1: Large-signal BJT differential pair schematic with Q1, Q2, RC loads, IEE tail source, vBE1 minus vBE2 equals vid loop, and tanh steering equation"
       >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          BJT EXPONENTIAL STEERING:  {renderSvgNotation('vBE1 − vBE2 = vid', 12.5)}   ⇒   {renderSvgNotation('iC1 / iC2 = exp(vid / VT)', 12.5)}
+        {/* Top banner */}
+        <rect x="18" y="8" width="784" height="24" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          LARGE-SIGNAL BJT PAIR:  {renderSvgNotation('vBE1 − vBE2 = vid', 11.5)}   ⇒   {renderSvgNotation('iE1 / iE2 = exp(vid / VT)', 11.5)}   &amp;   {renderSvgNotation('iE1 + iE2 = IEE', 11.5)}
         </text>
 
-        {/* Left Box: Loop Equation */}
-        <rect x="24" y="56" width="224" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="136" y="82" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          KVL + KCL LAWS
+        {/* Schematic background frame */}
+        <rect x="18" y="38" width="500" height="198" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+
+        {/* +VCC Supply Rail */}
+        <line x1="150" y1="54" x2="386" y2="54" stroke="#b91c1c" strokeWidth="2.4" />
+        <text x="268" y="50" textAnchor="middle" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +VCC
         </text>
-        <rect x="40" y="98" width="192" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-        <text x="136" y="119" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iE1 / iE2 = e^(vid/VT)', 12)}
+        <circle cx="192" cy="54" r="3.4" fill="#b91c1c" />
+        <circle cx="344" cy="54" r="3.4" fill="#b91c1c" />
+
+        {/* RC1 */}
+        <line x1="192" y1="54" x2="192" y2="66" stroke="#0f172a" strokeWidth="2" />
+        <rect x="182" y="66" width="20" height="32" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="174" y="86" textAnchor="end" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC', 11)}
         </text>
-        <rect x="40" y="140" width="192" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-        <text x="136" y="161" textAnchor="middle" fill="#3730a3" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iE1 + iE2 = IEE', 12)}
+        <line x1="192" y1="98" x2="192" y2="122" stroke="#0f172a" strokeWidth="2" />
+        {/* iC1 arrow */}
+        <line x1="208" y1="101" x2="208" y2="117" stroke="#4f46e5" strokeWidth="1.8" />
+        <polygon points="208,121 204,114 212,114" fill="#4f46e5" />
+        <text x="215" y="114" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('iC1', 10)}
+        </text>
+        {/* vC1 tap */}
+        <circle cx="192" cy="108" r="3.4" fill="#4f46e5" />
+        <line x1="192" y1="108" x2="108" y2="108" stroke="#4f46e5" strokeWidth="2" />
+        <circle cx="104" cy="108" r="4" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+        <text x="95" y="112" textAnchor="end" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vC1', 10.5)}
         </text>
 
-        {/* Arrow 1 */}
-        <line x1="248" y1="127" x2="294" y2="127" stroke="#4f46e5" strokeWidth="3" />
-        <polygon points="288,120 288,134 302,127" fill="#4f46e5" />
-
-        {/* Center Box: Exact Individual Currents */}
-        <rect x="302" y="56" width="226" height="142" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-        <text x="415" y="82" textAnchor="middle" fill="#92400e" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          EXACT BRANCH CURRENTS
+        {/* RC2 */}
+        <line x1="344" y1="54" x2="344" y2="66" stroke="#0f172a" strokeWidth="2" />
+        <rect x="334" y="66" width="20" height="32" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="362" y="86" textAnchor="start" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC', 11)}
         </text>
-        <rect x="316" y="98" width="198" height="32" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.6" />
-        <text x="415" y="119" textAnchor="middle" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <line x1="344" y1="98" x2="344" y2="122" stroke="#0f172a" strokeWidth="2" />
+        {/* iC2 arrow */}
+        <line x1="328" y1="101" x2="328" y2="117" stroke="#059669" strokeWidth="1.8" />
+        <polygon points="328,121 324,114 332,114" fill="#059669" />
+        <text x="321" y="114" textAnchor="end" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('iC2', 10)}
+        </text>
+        {/* vC2 tap */}
+        <circle cx="344" cy="108" r="3.4" fill="#059669" />
+        <line x1="344" y1="108" x2="430" y2="108" stroke="#059669" strokeWidth="2" />
+        <circle cx="434" cy="108" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <text x="443" y="112" textAnchor="start" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vC2', 10.5)}
+        </text>
+
+        {/* Q1 NPN (left) */}
+        <circle cx="179" cy="138" r="18" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+        <line x1="168" y1="126" x2="168" y2="150" stroke="#1e293b" strokeWidth="3" />
+        <line x1="168" y1="132" x2="192" y2="122" stroke="#1e293b" strokeWidth="2" strokeLinecap="round" />
+        <line x1="168" y1="144" x2="192" y2="154" stroke="#1e293b" strokeWidth="2" strokeLinecap="round" />
+        <polygon points="189,153 182,155 184,148" fill="#1e293b" />
+        <text x="155" y="128" textAnchor="end" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q1', 11)}
+        </text>
+        {/* Base 1 input */}
+        <line x1="108" y1="138" x2="168" y2="138" stroke="#4f46e5" strokeWidth="2.2" />
+        <circle cx="104" cy="138" r="4" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+        <text x="95" y="142" textAnchor="end" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vB1', 11)}
+        </text>
+
+        {/* Q2 NPN (right, mirrored) */}
+        <circle cx="357" cy="138" r="18" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <line x1="368" y1="126" x2="368" y2="150" stroke="#1e293b" strokeWidth="3" />
+        <line x1="368" y1="132" x2="344" y2="122" stroke="#1e293b" strokeWidth="2" strokeLinecap="round" />
+        <line x1="368" y1="144" x2="344" y2="154" stroke="#1e293b" strokeWidth="2" strokeLinecap="round" />
+        <polygon points="347,153 354,155 352,148" fill="#1e293b" />
+        <text x="381" y="128" textAnchor="start" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q2', 11)}
+        </text>
+        {/* Base 2 input */}
+        <line x1="368" y1="138" x2="430" y2="138" stroke="#059669" strokeWidth="2.2" />
+        <circle cx="434" cy="138" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <text x="443" y="142" textAnchor="start" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vB2', 11)}
+        </text>
+
+        {/* vBE1 & vBE2 loop annotation */}
+        <path d="M 150 144 C 150 162, 166 164, 184 162" fill="none" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 2" />
+        <text x="148" y="170" textAnchor="end" fill="#b45309" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +{renderSvgNotation('vBE1', 9.8)}−
+        </text>
+        <path d="M 386 144 C 386 162, 370 164, 352 162" fill="none" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 2" />
+        <text x="388" y="170" textAnchor="start" fill="#b45309" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          −{renderSvgNotation('vBE2', 9.8)}+
+        </text>
+        {/* vid span between B1 and B2 */}
+        <text x="268" y="150" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vBE1−vBE2 = vid', 10)}
+        </text>
+
+        {/* Common Emitter Node E */}
+        <line x1="192" y1="154" x2="192" y2="174" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="344" y1="154" x2="344" y2="174" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="192" y1="174" x2="344" y2="174" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="268" cy="174" r="4" fill="#d97706" />
+        <text x="268" y="169" textAnchor="middle" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Node E
+        </text>
+
+        {/* Tail Current Source IEE to -VEE */}
+        <line x1="268" y1="174" x2="268" y2="184" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="268" cy="198" r="14" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
+        <line x1="268" y1="190" x2="268" y2="203" stroke="#b45309" strokeWidth="2" />
+        <polygon points="268,208 263,200 273,200" fill="#b45309" />
+        <text x="288" y="202" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('IEE', 11)}
+        </text>
+        <line x1="268" y1="212" x2="268" y2="222" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="242" y1="222" x2="294" y2="222" stroke="#1e293b" strokeWidth="2.4" />
+        <text x="234" y="226" textAnchor="end" fill="#475569" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          −VEE
+        </text>
+
+        {/* Right Side: Exact Equations Panel */}
+        <rect x="532" y="38" width="270" height="198" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+        <text x="667" y="60" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          EXACT STEERING EQUATIONS
+        </text>
+        <rect x="546" y="72" width="242" height="36" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="667" y="94" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('iC1 = α·IEE / (1 + e^(−vid/VT))', 11)}
         </text>
-        <rect x="316" y="140" width="198" height="32" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.6" />
-        <text x="415" y="161" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <rect x="546" y="116" width="242" height="36" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
+        <text x="667" y="138" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('iC2 = α·IEE / (1 + e^(+vid/VT))', 11)}
         </text>
-
-        {/* Arrow 2 */}
-        <line x1="528" y1="127" x2="574" y2="127" stroke="#059669" strokeWidth="3" />
-        <polygon points="568,120 568,134 582,127" fill="#059669" />
-
-        {/* Right Box: Differential Output tanh */}
-        <rect x="582" y="56" width="214" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="689" y="82" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DIFF CURRENT (TANH)
+        <rect x="546" y="160" width="242" height="38" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
+        <text x="667" y="183" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('iC1−iC2 = α·IEE·tanh(vid/2VT)', 10.8)}
         </text>
-        <rect x="594" y="98" width="190" height="34" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="689" y="120" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iC1−iC2 = α·IEE·tanh(vid/2VT)', 11)}
-        </text>
-        <text x="689" y="158" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          At {renderSvgNotation('|vid| = 4·VT ≈ 100 mV', 11.5)}:
-        </text>
-        <text x="689" y="178" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          98% of {renderSvgNotation('IEE', 12)} Switched!
+        <text x="667" y="218" textAnchor="middle" fill="#be123c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          At |{renderSvgNotation('vid', 10.5)}| = 4·{renderSvgNotation('VT', 10.5)} ≈ 100 mV → 98% steered!
         </text>
 
         {/* Bottom Strip */}
-        <rect x="24" y="214" width="772" height="34" rx="8" fill="#0f172a" />
-        <text x="410" y="236" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COMPARE:  MOS Full Steer = ±√2·{renderSvgNotation('VOV', 12)} (~350 mV)   vs.   BJT Hard Steer ≈ ±4·{renderSvgNotation('VT', 12)} (~100 mV — Much Sharper!)
+        <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          COMPARE:  MOS Full Steer = ±√2·{renderSvgNotation('VOV', 11.5)} (~350 mV)   vs.   BJT Hard Steer ≈ ±4·{renderSvgNotation('VT', 11.5)} (~100 mV — Much Sharper!)
         </text>
       </svg>
     );
@@ -437,74 +521,168 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
   if (step === 2) {
     return (
       <svg
-        viewBox="0 0 820 260"
+        viewBox="0 0 820 278"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 2: Small-signal BJT linearization showing gm equals IC over VT and tiny linear range vid much less than 2 VT"
+        aria-label="Step 2: Coupled small-signal Hybrid-pi BJT differential pair schematic showing +vid/2 and -vid/2, r pi, gm vbe1, gm vbe2, RC loads, virtual ground Node E, and linear output vod"
       >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#92400e" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          SMALL-SIGNAL LINEARITY:  |{renderSvgNotation('vid', 12.5)}| ≪ 2·{renderSvgNotation('VT', 12.5)} (≈ 50 mV)   ⇒   tanh({renderSvgNotation('vid/2VT', 12.5)}) ≈ {renderSvgNotation('vid / 2VT', 12.5)}
+        {/* Top Banner */}
+        <rect x="18" y="8" width="784" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
+        <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          COUPLED HYBRID-π MODEL (|{renderSvgNotation('vid', 11.5)}| ≪ 2·{renderSvgNotation('VT', 11.5)}):   {renderSvgNotation('gm = IC/VT = α·IEE/2VT', 11.5)}   ·   {renderSvgNotation('rπ = β/gm', 11.5)}   ·   {renderSvgNotation('ib1 = +vid/2rπ', 11.5)}
         </text>
 
-        {/* Left Box: Q-Point Parameters */}
-        <rect x="24" y="56" width="240" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="144" y="82" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AT BALANCED Q-POINT
-        </text>
-        <text x="144" y="110" textAnchor="middle" fill="#334155" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('IC = α · (IEE / 2)', 12)}
-        </text>
-        <rect x="44" y="124" width="200" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-        <text x="144" y="145" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('gm = IC / VT = α·IEE / 2VT', 11.5)}
-        </text>
-        <text x="144" y="180" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('re = α / gm', 11.5)}  ·  {renderSvgNotation('rπ = β / gm', 11.5)}
+        {/* Main Schematic Container */}
+        <rect x="18" y="38" width="784" height="198" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+
+        {/* Common AC Ground Rail */}
+        <line x1="40" y1="208" x2="780" y2="208" stroke="#0f172a" strokeWidth="2.4" />
+        <text x="776" y="226" textAnchor="end" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          AC GROUND (0 V)
         </text>
 
-        {/* Arrow 1 */}
-        <line x1="264" y1="127" x2="306" y2="127" stroke="#4f46e5" strokeWidth="3" />
-        <polygon points="300,120 300,134 314,127" fill="#4f46e5" />
+        {/* --- LEFT HALF: Q1 Hybrid-pi --- */}
+        {/* Input +vid/2 source */}
+        <circle cx="64" cy="144" r="15" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
+        <text x="64" y="140" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="64" y="153" textAnchor="middle" fill="#4338ca" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+        <text x="64" y="122" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +{renderSvgNotation('vid/2', 10)}
+        </text>
+        <line x1="64" y1="159" x2="64" y2="208" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="64" cy="208" r="3.4" fill="#0f172a" />
+        {/* B1 wire to rpi1 */}
+        <line x1="64" y1="129" x2="64" y2="88" stroke="#4f46e5" strokeWidth="2" />
+        <line x1="64" y1="88" x2="146" y2="88" stroke="#4f46e5" strokeWidth="2" />
+        <text x="105" y="80" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ib1', 9.8)} →
+        </text>
+        <text x="146" y="76" textAnchor="middle" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">B1</text>
+        <circle cx="146" cy="88" r="3.4" fill="#4f46e5" />
+        <line x1="146" y1="88" x2="146" y2="112" stroke="#0f172a" strokeWidth="2" />
+        <rect x="136" y="112" width="20" height="40" rx="3" fill="#ffffff" stroke="#d97706" strokeWidth="2" />
+        <text x="163" y="130" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('rπ', 10.5)}
+        </text>
+        <text x="163" y="144" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +{renderSvgNotation('vbe1', 9.5)}−
+        </text>
+        <line x1="146" y1="152" x2="146" y2="178" stroke="#0f172a" strokeWidth="2" />
 
-        {/* Center Box: Linearized Currents */}
-        <rect x="314" y="56" width="218" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="423" y="82" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          LINEAR AC SIGNALS
+        {/* gm*vbe1 dependent source */}
+        <line x1="242" y1="88" x2="242" y2="112" stroke="#0f172a" strokeWidth="2" />
+        <polygon points="242,112 262,132 242,152 222,132" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+        <line x1="242" y1="120" x2="242" y2="140" stroke="#b45309" strokeWidth="1.8" />
+        <polygon points="242,145 237,137 247,137" fill="#b45309" />
+        <text x="242" y="167" textAnchor="middle" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('gm·vbe1', 9.5)}
         </text>
-        <rect x="330" y="98" width="186" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="423" y="119" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic1 = +(gm/2)·vid', 12)}
+        <line x1="242" y1="152" x2="242" y2="178" stroke="#0f172a" strokeWidth="2" />
+        {/* Collector C1 -> RC1 -> GND */}
+        <line x1="242" y1="88" x2="348" y2="88" stroke="#059669" strokeWidth="2.2" />
+        <circle cx="242" cy="88" r="3.4" fill="#059669" />
+        <circle cx="312" cy="88" r="3.4" fill="#059669" />
+        <line x1="312" y1="88" x2="312" y2="116" stroke="#0f172a" strokeWidth="2" />
+        <rect x="302" y="116" width="20" height="44" rx="3" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <text x="328" y="142" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC', 10.5)}
         </text>
-        <rect x="330" y="140" width="186" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="423" y="161" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic2 = −(gm/2)·vid', 12)}
+        <line x1="312" y1="160" x2="312" y2="208" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="312" cy="208" r="3.4" fill="#0f172a" />
+        <circle cx="352" cy="88" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <text x="352" y="76" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vc1', 10)}
+        </text>
+        <text x="278" y="74" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ic1=+(gm/2)vid', 9.2)}
         </text>
 
-        {/* Arrow 2 */}
-        <line x1="532" y1="127" x2="574" y2="127" stroke="#d97706" strokeWidth="3" />
-        <polygon points="568,120 568,134 582,127" fill="#d97706" />
+        {/* --- SHARED EMITTER NODE E (VIRTUAL GND) --- */}
+        <line x1="146" y1="178" x2="674" y2="178" stroke="#d97706" strokeWidth="2.4" strokeDasharray="6 3" />
+        <circle cx="146" cy="178" r="3.5" fill="#d97706" />
+        <circle cx="242" cy="178" r="3.5" fill="#d97706" />
+        <circle cx="410" cy="178" r="4.2" fill="#d97706" />
+        <circle cx="578" cy="178" r="3.5" fill="#d97706" />
+        <circle cx="674" cy="178" r="3.5" fill="#d97706" />
+        <rect x="366" y="156" width="88" height="17" rx="4" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.2" />
+        <text x="410" y="168" textAnchor="middle" fill="#92400e" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Node E: ve = 0
+        </text>
+        {/* Tail resistance REE (shown open/irrelevant in diff mode) */}
+        <line x1="410" y1="178" x2="410" y2="208" stroke="#0f172a" strokeWidth="2" strokeDasharray="3 2" />
+        <circle cx="410" cy="208" r="3.4" fill="#0f172a" />
+        <text x="410" y="226" textAnchor="middle" fill="#92400e" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Virtual GND (ie1 + ie2 = 0)
+        </text>
 
-        {/* Right Box: Linear Range Warning */}
-        <rect x="582" y="56" width="214" height="142" rx="12" fill="#fef2f2" stroke="#e11d48" strokeWidth="2.4" />
-        <text x="689" y="82" textAnchor="middle" fill="#9f1239" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          TINY LINEAR WINDOW
+        {/* --- RIGHT HALF: Q2 Hybrid-pi (mirrored) --- */}
+        {/* Collector C2 <- RC2 -> GND */}
+        <circle cx="468" cy="88" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <text x="468" y="76" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vc2', 10)}
         </text>
-        <rect x="598" y="98" width="182" height="34" rx="6" fill="#ffffff" stroke="#fda4af" strokeWidth="1.6" />
-        <text x="689" y="120" textAnchor="middle" fill="#be123c" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          |{renderSvgNotation('vid', 12.5)}| ≤ ~10–20 mV
+        <line x1="472" y1="88" x2="578" y2="88" stroke="#059669" strokeWidth="2.2" />
+        <circle cx="508" cy="88" r="3.4" fill="#059669" />
+        <circle cx="578" cy="88" r="3.4" fill="#059669" />
+        <line x1="508" y1="88" x2="508" y2="116" stroke="#0f172a" strokeWidth="2" />
+        <rect x="498" y="116" width="20" height="44" rx="3" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+        <text x="491" y="142" textAnchor="end" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RC', 10.5)}
         </text>
-        <text x="689" y="158" textAnchor="middle" fill="#9f1239" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Higher {renderSvgNotation('gm', 11.5)} than MOS,
+        <line x1="508" y1="160" x2="508" y2="208" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="508" cy="208" r="3.4" fill="#0f172a" />
+        <text x="543" y="74" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ic2=−(gm/2)vid', 9.2)}
         </text>
-        <text x="689" y="178" textAnchor="middle" fill="#9f1239" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Fix range using {renderSvgNotation('Re', 11.5)}!
+
+        {/* gm*vbe2 dependent source */}
+        <line x1="578" y1="88" x2="578" y2="112" stroke="#0f172a" strokeWidth="2" />
+        <polygon points="578,112 598,132 578,152 558,132" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+        <line x1="578" y1="140" x2="578" y2="120" stroke="#b45309" strokeWidth="1.8" />
+        <polygon points="578,115 573,123 583,123" fill="#b45309" />
+        <text x="578" y="167" textAnchor="middle" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('gm·vbe2', 9.5)}
+        </text>
+        <line x1="578" y1="152" x2="578" y2="178" stroke="#0f172a" strokeWidth="2" />
+
+        {/* rpi2 */}
+        <text x="674" y="76" textAnchor="middle" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">B2</text>
+        <circle cx="674" cy="88" r="3.4" fill="#4f46e5" />
+        <line x1="674" y1="88" x2="674" y2="112" stroke="#0f172a" strokeWidth="2" />
+        <rect x="664" y="112" width="20" height="40" rx="3" fill="#ffffff" stroke="#d97706" strokeWidth="2" />
+        <text x="657" y="130" textAnchor="end" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('rπ', 10.5)}
+        </text>
+        <text x="657" y="144" textAnchor="end" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +{renderSvgNotation('vbe2', 9.5)}−
+        </text>
+        <line x1="674" y1="152" x2="674" y2="178" stroke="#0f172a" strokeWidth="2" />
+
+        {/* Input -vid/2 source */}
+        <line x1="674" y1="88" x2="756" y2="88" stroke="#4f46e5" strokeWidth="2" />
+        <text x="715" y="80" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          ← {renderSvgNotation('ib2', 9.8)}
+        </text>
+        <line x1="756" y1="88" x2="756" y2="129" stroke="#4f46e5" strokeWidth="2" />
+        <circle cx="756" cy="144" r="15" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
+        <text x="756" y="140" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+        <text x="756" y="153" textAnchor="middle" fill="#4338ca" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="756" y="122" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          −{renderSvgNotation('vid/2', 10)}
+        </text>
+        <line x1="756" y1="159" x2="756" y2="208" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="756" cy="208" r="3.4" fill="#0f172a" />
+
+        {/* Differential output indicator between vc1 and vc2 */}
+        <path d="M 358 64 L 358 52 L 462 52 L 462 64" fill="none" stroke="#059669" strokeWidth="1.8" strokeDasharray="4 2" />
+        <text x="410" y="49" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vod = vc2 − vc1 = gm·RC·vid', 10)}
         </text>
 
         {/* Bottom Strip */}
-        <rect x="24" y="214" width="772" height="34" rx="8" fill="#0f172a" />
-        <text x="410" y="236" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          RESULT:  {renderSvgNotation('vod = (ic1 − ic2)·RC = +gm·RC·vid', 12)}   |   Base Current Draw: {renderSvgNotation('ib1 = +vid / (2·rπ)', 12)}
+        <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          LINEAR WINDOW:  |{renderSvgNotation('vid', 11.5)}| ≤ ~10–20 mV   |   {renderSvgNotation('Ad = gm·RC', 11.5)}   |   {renderSvgNotation('Rid = 2·rπ', 11.5)}   (Add {renderSvgNotation('Re', 11.5)} to widen!)
         </text>
       </svg>
     );
@@ -640,64 +818,150 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
     );
   }
 
-  // Step 4: Plain BJT Pair vs Emitter-Degenerated (Re) Pair Comparison
+  // Step 4: Plain BJT Pair vs Emitter-Degenerated (Re) Pair Schematics
   return (
     <svg
-      viewBox="0 0 820 260"
+      viewBox="0 0 820 278"
       className="w-full h-auto block"
       role="img"
-      aria-label="Step 4: Comparing plain BJT differential pair versus emitter-degenerated BJT pair showing trade-off between gain, linear range, and input resistance"
+      aria-label="Step 4: Side-by-side schematics comparing plain BJT differential pair versus emitter-degenerated BJT pair with resistors Re"
     >
-      <rect x="18" y="10" width="784" height="28" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.5" />
-      <text x="410" y="29" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        EMITTER DEGENERATION ({renderSvgNotation('Re', 12.5)}):  TRADE EXCESS GAIN FOR WIDE LINEARITY &amp; HIGH {renderSvgNotation('Rid', 12.5)}
+      {/* Top Banner */}
+      <rect x="18" y="8" width="784" height="24" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
+      <text x="410" y="24" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        EMITTER DEGENERATION ({renderSvgNotation('Re', 11.5)}):   TRADE EXCESS GAIN FOR WIDE LINEARITY &amp; HIGH {renderSvgNotation('Rid', 11.5)}
       </text>
 
-      {/* Card 1: Plain BJT Diff Pair */}
-      <rect x="24" y="54" width="356" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-      <text x="202" y="80" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        PLAIN BJT PAIR ({renderSvgNotation('Re = 0', 13)})
+      {/* --- LEFT SCHEMATIC: Plain BJT Pair (Re = 0) --- */}
+      <rect x="18" y="38" width="376" height="198" rx="10" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
+      <text x="206" y="56" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        PLAIN BJT PAIR ({renderSvgNotation('Re = 0', 11)})
       </text>
-      <rect x="44" y="94" width="316" height="30" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-      <text x="202" y="114" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Ad = gm·RC = α·RC / re', 12.5)}  (Max Gain)
+      {/* +VCC rail */}
+      <line x1="112" y1="68" x2="300" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
+      <text x="206" y="65" textAnchor="middle" fill="#991b1b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+      <circle cx="146" cy="68" r="3" fill="#b91c1c" />
+      <circle cx="266" cy="68" r="3" fill="#b91c1c" />
+      {/* RC loads */}
+      <line x1="146" y1="68" x2="146" y2="76" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="138" y="76" width="16" height="26" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="132" y="93" textAnchor="end" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC', 9.8)}</text>
+      <line x1="146" y1="102" x2="146" y2="116" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="266" y1="68" x2="266" y2="76" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="258" y="76" width="16" height="26" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="280" y="93" textAnchor="start" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC', 9.8)}</text>
+      <line x1="266" y1="102" x2="266" y2="116" stroke="#0f172a" strokeWidth="1.8" />
+      {/* Q1 NPN */}
+      <circle cx="135" cy="130" r="15" fill="#ffffff" stroke="#4f46e5" strokeWidth="1.8" />
+      <line x1="126" y1="120" x2="126" y2="140" stroke="#1e293b" strokeWidth="2.6" />
+      <line x1="126" y1="125" x2="146" y2="116" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="126" y1="135" x2="146" y2="144" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <polygon points="143,143 137,145 139,139" fill="#1e293b" />
+      <line x1="88" y1="130" x2="126" y2="130" stroke="#4f46e5" strokeWidth="1.8" />
+      <circle cx="84" cy="130" r="3.4" fill="#ffffff" stroke="#4f46e5" strokeWidth="1.8" />
+      <text x="77" y="133" textAnchor="end" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('vid/2', 9.5)}</text>
+      {/* Q2 NPN mirrored */}
+      <circle cx="277" cy="130" r="15" fill="#ffffff" stroke="#4f46e5" strokeWidth="1.8" />
+      <line x1="286" y1="120" x2="286" y2="140" stroke="#1e293b" strokeWidth="2.6" />
+      <line x1="286" y1="125" x2="266" y2="116" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="286" y1="135" x2="266" y2="144" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <polygon points="269,143 275,145 273,139" fill="#1e293b" />
+      <line x1="286" y1="130" x2="324" y2="130" stroke="#4f46e5" strokeWidth="1.8" />
+      <circle cx="328" cy="130" r="3.4" fill="#ffffff" stroke="#4f46e5" strokeWidth="1.8" />
+      <text x="335" y="133" textAnchor="start" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−{renderSvgNotation('vid/2', 9.5)}</text>
+      {/* Direct tie to Node E */}
+      <line x1="146" y1="144" x2="146" y2="160" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="266" y1="144" x2="266" y2="160" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="146" y1="160" x2="266" y2="160" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="206" cy="160" r="3.4" fill="#d97706" />
+      <line x1="206" y1="160" x2="206" y2="168" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="206" cy="179" r="11" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+      <line x1="206" y1="173" x2="206" y2="183" stroke="#b45309" strokeWidth="1.6" />
+      <polygon points="206,187 202,180 210,180" fill="#b45309" />
+      <text x="223" y="183" fill="#92400e" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.8)}</text>
+      {/* Metrics strip inside left card */}
+      <rect x="30" y="196" width="352" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.4" />
+      <text x="206" y="210" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Ad = gm·RC = α·RC/re', 10)}   |   {renderSvgNotation('Rid = 2·rπ', 10)}
       </text>
-      <rect x="44" y="132" width="316" height="30" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-      <text x="202" y="152" textAnchor="middle" fill="#3730a3" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Rid = 2·rπ = 2(β + 1)·re', 12.5)}
-      </text>
-      <text x="202" y="184" textAnchor="middle" fill="#be123c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Narrow Linear Range: |{renderSvgNotation('vid', 11.5)}| ≪ 50 mV
+      <text x="206" y="223" textAnchor="middle" fill="#be123c" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Narrow Linear Range: |{renderSvgNotation('vid', 9.2)}| ≪ 50 mV
       </text>
 
-      {/* Arrow */}
-      <line x1="380" y1="125" x2="432" y2="125" stroke="#059669" strokeWidth="3.2" />
-      <polygon points="426,118 426,132 440,125" fill="#059669" />
-      <text x="410" y="108" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Add {renderSvgNotation('Re', 11.5)}
+      {/* Center Transition Arrow */}
+      <line x1="395" y1="132" x2="419" y2="132" stroke="#059669" strokeWidth="2.8" />
+      <polygon points="415,126 415,138 426,132" fill="#059669" />
+      <text x="410" y="119" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        +{renderSvgNotation('Re', 9.8)}
       </text>
 
-      {/* Card 2: Degenerated BJT Pair */}
-      <rect x="440" y="54" width="356" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-      <text x="618" y="80" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        DEGENERATED BJT PAIR ({renderSvgNotation('Re > 0', 13)})
+      {/* --- RIGHT SCHEMATIC: Emitter-Degenerated BJT Pair (Re > 0) --- */}
+      <rect x="426" y="38" width="376" height="198" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+      <text x="614" y="56" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        DEGENERATED BJT PAIR ({renderSvgNotation('Re > 0', 11)})
       </text>
-      <rect x="460" y="94" width="316" height="30" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-      <text x="618" y="114" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Ad = α·RC / (re + Re)', 12.5)}  (Stable!)
+      {/* +VCC rail */}
+      <line x1="520" y1="68" x2="708" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
+      <text x="614" y="65" textAnchor="middle" fill="#991b1b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+      <circle cx="554" cy="68" r="3" fill="#b91c1c" />
+      <circle cx="674" cy="68" r="3" fill="#b91c1c" />
+      {/* RC loads */}
+      <line x1="554" y1="68" x2="554" y2="75" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="546" y="75" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="540" y="91" textAnchor="end" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC', 9.8)}</text>
+      <line x1="554" y1="99" x2="554" y2="110" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="674" y1="68" x2="674" y2="75" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="666" y="75" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="688" y="91" textAnchor="start" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC', 9.8)}</text>
+      <line x1="674" y1="99" x2="674" y2="110" stroke="#0f172a" strokeWidth="1.8" />
+      {/* Q1 NPN */}
+      <circle cx="543" cy="123" r="14" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+      <line x1="534" y1="113" x2="534" y2="133" stroke="#1e293b" strokeWidth="2.6" />
+      <line x1="534" y1="118" x2="554" y2="110" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="534" y1="128" x2="554" y2="136" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <polygon points="551,135 545,137 547,131" fill="#1e293b" />
+      <line x1="496" y1="123" x2="534" y2="123" stroke="#059669" strokeWidth="1.8" />
+      <circle cx="492" cy="123" r="3.4" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+      <text x="485" y="126" textAnchor="end" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+{renderSvgNotation('vid/2', 9.5)}</text>
+      {/* Q2 NPN mirrored */}
+      <circle cx="685" cy="123" r="14" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+      <line x1="694" y1="113" x2="694" y2="133" stroke="#1e293b" strokeWidth="2.6" />
+      <line x1="694" y1="118" x2="674" y2="110" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="694" y1="128" x2="674" y2="136" stroke="#1e293b" strokeWidth="1.8" strokeLinecap="round" />
+      <polygon points="677,135 683,137 681,131" fill="#1e293b" />
+      <line x1="694" y1="123" x2="732" y2="123" stroke="#059669" strokeWidth="1.8" />
+      <circle cx="736" cy="123" r="3.4" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+      <text x="743" y="126" textAnchor="start" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−{renderSvgNotation('vid/2', 9.5)}</text>
+      {/* Emitter degeneration resistors Re, Re */}
+      <line x1="554" y1="136" x2="554" y2="142" stroke="#059669" strokeWidth="1.8" />
+      <rect x="546" y="142" width="16" height="19" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="540" y="155" textAnchor="end" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('Re', 9.8)}</text>
+      <line x1="554" y1="161" x2="554" y2="167" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="674" y1="136" x2="674" y2="142" stroke="#059669" strokeWidth="1.8" />
+      <rect x="666" y="142" width="16" height="19" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="688" y="155" textAnchor="start" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('Re', 9.8)}</text>
+      <line x1="674" y1="161" x2="674" y2="167" stroke="#0f172a" strokeWidth="1.8" />
+      {/* Tie to Node E + IEE */}
+      <line x1="554" y1="167" x2="674" y2="167" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="614" cy="167" r="3.4" fill="#d97706" />
+      <line x1="614" y1="167" x2="614" y2="173" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="614" cy="182" r="9.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+      <line x1="614" y1="177" x2="614" y2="185" stroke="#b45309" strokeWidth="1.5" />
+      <polygon points="614,189 610,183 618,183" fill="#b45309" />
+      <text x="629" y="186" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.5)}</text>
+      {/* Metrics strip inside right card */}
+      <rect x="438" y="196" width="352" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
+      <text x="614" y="210" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Ad = α·RC/(re+Re)', 10)}   |   {renderSvgNotation('Rid = 2(β+1)(re+Re)', 10)}
       </text>
-      <rect x="460" y="132" width="316" height="30" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-      <text x="618" y="152" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Rid = 2(β + 1)(re + Re)', 12.5)}  (Boosted!)
-      </text>
-      <text x="618" y="184" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Linear Range Expanded by (1 + {renderSvgNotation('gm·Re', 11.5)})!
+      <text x="614" y="223" textAnchor="middle" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Linear Range Expanded by (1 + {renderSvgNotation('gm·Re', 9.2)})!
       </text>
 
       {/* Bottom Takeaway Strip */}
-      <rect x="24" y="212" width="772" height="34" rx="8" fill="#0f172a" />
-      <text x="410" y="234" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        BJT vs MOS:  BJT Gives Higher {renderSvgNotation('gm', 12)} &amp; Gain per mA  |  MOS Gives {renderSvgNotation('Rid = ∞', 12)} &amp; Wider Native Linear Range!
+      <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
+      <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        BJT vs MOS:  BJT Gives Higher {renderSvgNotation('gm', 11.5)} &amp; Gain per mA  |  MOS Gives {renderSvgNotation('Rid = ∞', 11.5)} &amp; Wider Native Linear Range!
       </text>
     </svg>
   );
@@ -827,15 +1091,15 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
     if (Math.abs(vidMv) <= linearHalfMv * 0.6) {
       regimeLabel = 'Linear Amplification Region';
       regimeTone = 'good';
-      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the operating dots sit right on the dashed small-signal tangent line (iC1 = ${ic1Ma.toFixed(2)} mA, iC2 = ${ic2Ma.toFixed(2)} mA, vod = ${vodV >= 0 ? '+' : ''}${vodV.toFixed(2)} V). ${reDegOhm > 0 ? `Emitter degeneration Re = ${reDegOhm} Ω stretches the linear band to ±${linearHalfMv.toFixed(0)} mV and lifts Rid to ${ridKohm.toFixed(1)} kΩ!` : 'Try increasing vid past ±50 mV to watch exponential tanh compression kick in, or raise Re to widen the linear band!'}`;
+      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the operating points lie along the dashed small-signal tangent (iC1 = ${ic1Ma.toFixed(2)} mA, iC2 = ${ic2Ma.toFixed(2)} mA, vod = ${vodV >= 0 ? '+' : ''}${vodV.toFixed(2)} V). ${reDegOhm > 0 ? `Emitter degeneration Re = ${reDegOhm} Ω extends the linear range to ±${linearHalfMv.toFixed(0)} mV and increases Rid to ${ridKohm.toFixed(1)} kΩ.` : 'Increasing |vid| beyond ±50 mV introduces exponential tanh compression; adding Re extends the linear range.'}`;
     } else if (Math.abs(vidMv) < switchBoundaryMv) {
       regimeLabel = 'Nonlinear Exponential Steering';
       regimeTone = 'warn';
-      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the curves bend noticeably away from the dashed linear tangent—the exponential tanh saturation is compressing gain! Watch how raising Emitter Degeneration Re straightens the curve right back onto the tangent.`;
+      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the transfer curve deviates noticeably from the linear tangent due to exponential tanh compression. Increasing emitter degeneration Re linearizes the characteristic toward the tangent.`;
     } else {
       regimeLabel = 'Hard Current Switching (>98% Steered)';
       regimeTone = 'bad';
-      observeNote = `Because |vid| (${Math.abs(vidMv)} mV) exceeds ~4·VT${reDegOhm > 0 ? ' + IEE·Re' : ''} (${switchBoundaryMv.toFixed(0)} mV), nearly 100% of IEE is steered into ${vidMv > 0 ? 'Q1' : 'Q2'} while ${vidMv > 0 ? 'Q2' : 'Q1'} is virtually OFF! This sharp switching makes BJT differential pairs ideal for high-speed ECL digital logic and RF mixers.`;
+      observeNote = `Because |vid| (${Math.abs(vidMv)} mV) exceeds ~4·VT${reDegOhm > 0 ? ' + IEE·Re' : ''} (${switchBoundaryMv.toFixed(0)} mV), nearly 100% of IEE is steered into ${vidMv > 0 ? 'Q1' : 'Q2'} while ${vidMv > 0 ? 'Q2' : 'Q1'} approaches cutoff. This sharp transition is utilized in high-speed ECL logic and RF mixers.`;
     }
 
     return {
@@ -955,7 +1219,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
               <tr>
                 <td className="py-2.5 pr-4 font-semibold text-slate-900">Small-Signal Gain (<MathFormula formula="Ad" />)</td>
                 <td className="py-2.5 px-4">
-                  <MathFormula formula="gm(RC ∥ ro)" /> with huge <MathFormula formula="gm = IC / VT" /> (~5–10× larger per mA!)
+                  <MathFormula formula="gm(RC ∥ ro)" /> with high <MathFormula formula="gm = IC / VT" /> (~5–10× larger per mA)
                 </td>
                 <td className="py-2.5 pl-4">
                   <MathFormula formula="gm(RD ∥ ro)" /> with <MathFormula formula="gm = 2·ID / VOV" />
@@ -987,7 +1251,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             1. Circuit Diagram: BJT Differential Pair Architecture
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Click any block below the schematic to highlight it on the circuit and inspect both its DC biasing and AC small-signal behavior.
+            Select a functional block below the schematic to highlight its region and inspect its DC biasing and AC small-signal behavior.
           </p>
         </div>
 
@@ -999,10 +1263,10 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             </div>
           </div>
 
-          {/* Interactive Block Tabs Directly Below Schematic */}
-          <div className="space-y-3">
+          {/* Unified Block Inspector & Key Laws */}
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
               aria-label="Inspect BJT Differential Pair blocks"
             >
@@ -1015,10 +1279,10 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveBlock(block.id)}
-                    className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap truncate ${
+                    className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                        ? 'border-[#1e3a5f] text-[#102a4c] font-semibold'
+                        : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
                     {block.tabLabel}
@@ -1027,99 +1291,53 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
               })}
             </div>
 
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900">
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold text-slate-900">
                   {formatProseNotation(selectedBlockSpec.title, 't11-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-bold text-indigo-800"
+                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-amber-800 uppercase">
-                    DC Biasing &amp; KCL Role
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.dcRole.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-indigo-800 uppercase">
-                    AC &amp; Signal Steering Role
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.acRole.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Golden Laws */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" />
-                LAW 1 · SHARP TANH SWITCHING
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  <MathFormula formula="iC1 − iC2 = α·IEE·tanh(vid / 2VT)" />.
+                  <strong>DC:</strong>{' '}
+                  {selectedBlockSpec.dcRole.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
                 <li>
-                  Only <MathFormula formula="±4·VT ≈ ±100 mV" /> steers 98% of <MathFormula formula="IEE" />.
-                </li>
-                <li>
-                  Linearity requires <MathFormula formula="|vid| ≪ 2·VT" /> (~10–20 mV).
+                  <strong>AC:</strong>{' '}
+                  {selectedBlockSpec.acRole.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-amber-800 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                LAW 2 · FINITE INPUT RESISTANCE
+            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                KEY BJT PAIR PRINCIPLES
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  Differential input sees <MathFormula formula="Rid = 2·rπ = 2(β + 1)·re" />.
+                  <strong>Narrow linear window:</strong> Small <MathFormula formula="VT = 25 mV" /> limits linear inputs to <MathFormula formula="|vid| ≪ 2·VT" /> unless emitter resistors <MathFormula formula="Re" /> are added.
                 </li>
                 <li>
-                  Adding emitter resistors <MathFormula formula="Re" /> lifts it to <MathFormula formula="2(β + 1)(re + Re)" />.
+                  <strong>High gain per mA:</strong> <MathFormula formula="gm = IC/VT" /> yields larger <MathFormula formula="Ad = gm(RC ∥ ro)" /> than a MOSFET at equal bias current.
                 </li>
                 <li>
-                  Common-mode input sees huge <MathFormula formula="Ricm ≈ 2(β + 1)·REE" />.
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-emerald-800 inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                LAW 3 · HIGH GAIN PER MILLIAMP
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  Because <MathFormula formula="VT = 25 mV" /> is tiny, <MathFormula formula="gm = IC / VT" /> is huge!
-                </li>
-                <li>
-                  Diff gain is <MathFormula formula="Ad = gm(RC ∥ ro)" /> (half for single-ended).
-                </li>
-                <li>
-                  Single-ended <MathFormula formula="CMRR(SE) ≈ gm·REE" />.
+                  <strong>Asymmetric input resistances:</strong> <MathFormula formula="Ricm ≈ 2(β + 1)·REE" /> is much larger than <MathFormula formula="Rid" />.
                 </li>
               </ul>
             </div>

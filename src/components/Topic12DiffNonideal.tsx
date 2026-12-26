@@ -33,58 +33,50 @@ const NONIDEAL_BLOCKS: BlockSpec[] = [
   {
     id: 'mosVos',
     tabLabel: 'MOS Offset Voltage (VOS)',
-    title: 'Input Offset Voltage in a MOS Differential Pair',
+    title: 'MOS Input Offset Voltage',
     physicalCause: [
-      'Three independent fabrication mismatches create a nonzero output even when `vG1 = vG2 = 0 V`: drain resistor mismatch `ΔRD/RD`, aspect-ratio mismatch `Δ(W/L)/(W/L)`, and threshold-voltage mismatch `ΔVt`.',
-      'Because `VOV / 2` (`100–250 mV`) is much larger than `VT` (`25 mV`), and `ΔVt` adds directly `1 : 1`, MOS pairs typically show larger `VOS` (`2–15 mV`) than BJT pairs.',
+      'Drain resistor, `W/L`, and threshold `ΔVt` mismatches unbalance outputs even at zero input (`2–15 mV`).',
     ],
     mitigation: [
-      'Operate at smaller `VOV` (reduces resistor and `W/L` offset terms) and use larger gate area `W·L` (reduces random `ΔVt ∝ 1/√(W·L)`!).',
-      'Use **common-centroid interdigitated IC layout** (ABBA quad) so wafer gradients cancel across `M1` and `M2`.',
+      'Lower `VOV`, enlarge gate area `W·L`, and use common-centroid (ABBA) layout.',
     ],
-    keyEquation: 'VOS(MOS) = (VOV/2)(ΔRD/RD) + (VOV/2)(Δ(W/L)/(W/L)) + ΔVt',
+    keyEquation: 'VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt',
   },
   {
     id: 'bjtVos',
     tabLabel: 'BJT Offset Voltage (VOS)',
-    title: 'Input Offset Voltage & Drift in a BJT Differential Pair',
+    title: 'BJT Input Offset & Drift',
     physicalCause: [
-      'Mismatch in collector resistors (`ΔRC/RC`) or emitter-base junction areas (`ΔIS/IS`) unbalances `vBE1` and `vBE2` by `VT · (ΔRC/RC)` and `VT · (ΔIS/IS)`.',
-      'Because thermal voltage `VT = 25 mV` is tiny and BJTs have no gate-oxide threshold `ΔVt`, matched BJT pairs achieve remarkably low **`VOS` (`0.5–3 mV`)**!',
+      'Collector resistor and emitter-area mismatches scale with `VT = 25 mV`, keeping `VOS` low (`0.5–3 mV`).',
     ],
     mitigation: [
-      'Tight thermal coupling on silicon keeps `Q1` and `Q2` at identical temperature (`ΔT ≈ 0`), since every `1 °C` temperature gradient alone creates `~2 mV` offset!',
-      'BJT offset voltage drifts predictably with absolute temperature: **`dVOS / dT = VOS / T`** (`~3.3 µV/°C` per `1 mV` of `VOS`).',
+      'Couple `Q1` and `Q2` thermally on-die to minimize drift (`dVOS/dT = VOS / T`).',
     ],
-    keyEquation: 'VOS(BJT) = VT · (ΔRC/RC + ΔIS/IS)   |   dVOS/dT = VOS / T',
+    keyEquation: 'VOS(BJT) = VT·(ΔRC/RC + ΔIS/IS)',
   },
   {
     id: 'biasCurr',
     tabLabel: 'IB & IOS · Bias Currents',
-    title: 'Input Bias Current (IB) & Input Offset Current (IOS) in BJT Pairs',
+    title: 'Input Bias & Offset Currents',
     physicalCause: [
-      'While MOSFET gates draw essentially zero DC current (`IB ≈ 0`), BJT bases draw **`IB1 = IC1/β1`** and **`IB2 = IC2/β2`**, defined by average **`IB = ½(IB1 + IB2)`**.',
-      'Mismatch between `β1` and `β2` produces **Input Offset Current** **`IOS = |IB1 − IB2| ≈ IB · (Δβ / β)`** (typically `10–20%` of `IB`).',
+      'BJT bases draw DC bias `IB`, and `β` mismatch creates offset current `IOS = |IB1 − IB2|`.',
     ],
     mitigation: [
-      'Always provide a DC return path to ground at both bases—blocking capacitors without bias resistors will cut off the BJT pair!',
-      'Match the DC resistance seen by both bases (`RS1 = RS2 = RS`): the huge common drops `IB·RS` cancel, shrinking the DC error from `IB·RS` down to **`IOS·RS`** (`5–10×` smaller!).',
+      'Match base source resistances (`RS1 = RS2`) to cancel `IB·RS`, leaving only smaller `IOS·RS`.',
     ],
-    keyEquation: 'IB = ½(IB1 + IB2)   |   IOS = |IB1 − IB2| ≈ IB·(Δβ/β)',
+    keyEquation: 'IOS = |IB1 − IB2| ≈ IB·(Δβ/β)',
   },
   {
     id: 'outputErr',
     tabLabel: 'Output Error & Rail Clip',
-    title: 'Total Amplified DC Output Error (VOD = Ad · VOS,eff)',
+    title: 'Amplified DC Output Error',
     physicalCause: [
-      'A differential amplifier amplifies its own tiny input offset `VOS` by the **full DC differential gain `Ad`**: **`VOD = Ad · VOS`**!',
-      'For example, a seemingly tiny `5 mV` offset multiplied by `Ad = 1000 V/V` produces `5.0 V` of DC error—slamming the output straight into the supply rail before any AC signal arrives!',
+      'Total input offset multiplies by full DC gain `Ad`, which can saturate the output rail.',
     ],
     mitigation: [
-      'Add a potentiometer offset-null trim, use AC coupling (`CC`) between cascaded high-gain stages, or use chopper-stabilized / auto-zero precision op-amp architectures.',
-      'Combine independent random mismatch terms in **root-sum-of-squares (RMS)**: `VOS(rms) = √(VOS1² + VOS2² + VOS3²)`.',
+      'Apply offset-null trim, AC coupling, or auto-zero precision stages.',
     ],
-    keyEquation: 'VOD = Ad · VOS(total)   |   VOS(rms) = √(VOS1² + VOS2² + VOS3²)',
+    keyEquation: 'VOD = Ad·VOS(total)',
   },
 ];
 
@@ -102,8 +94,8 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
     heading: 'Defining Input Offset Voltage VOS (Grounded-Input Test)',
     bullets: [
       'Ground both inputs (`v1 = v2 = 0 V`). In an ideal pair, `VOD = 0 V`; in a real mismatched pair, a nonzero DC voltage `VOD ≠ 0` appears at the output.',
-      'By definition, **Input Offset Voltage `VOS`** is the small DC differential voltage you must apply between the inputs to force `VOD` back to `0 V`: **`VOS = VOD / Ad`**.',
-      'Referring offset to the input lets engineers model the real amplifier as an **ideal offset-free amplifier** with a tiny series battery `VOS` at its `+` terminal.',
+      'By definition, **Input Offset Voltage `VOS`** is the small DC differential voltage required between the inputs to force `VOD` back to `0 V`: **`VOS = VOD / Ad`**.',
+      'Referring offset to the input models the practical amplifier as an **ideal offset-free amplifier** with a small series voltage source `VOS` at its `+` terminal.',
     ],
   },
   {
@@ -111,7 +103,7 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
     shortTitle: '2. BJT vs MOS Offset',
     heading: 'Deriving VOS From Component Mismatches (BJT vs. MOS)',
     bullets: [
-      'For a **BJT pair**, `ΔRC/RC` and `ΔIS/IS` shift the collector currents; dividing by `gm = IC/VT` yields **`VOS(BJT) = VT·(ΔRC/RC) + VT·(ΔIS/IS)`** (tiny `VT = 25 mV`!).',
+      'For a **BJT pair**, `ΔRC/RC` and `ΔIS/IS` shift the collector currents; dividing by `gm = IC/VT` yields **`VOS(BJT) = VT·(ΔRC/RC) + VT·(ΔIS/IS)`** (`VT = 25 mV`).',
       'For a **MOS pair**, `ΔRD/RD` and `Δ(W/L)/(W/L)` divide by `gm = 2·ID/VOV` (multiplying by `VOV/2`), while `ΔVt` adds directly: **`VOS(MOS) = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt`**.',
       'Because manufacturing mismatches are independent random variables with unknown signs, typical total offset is the **RMS sum** `√(VOS1² + VOS2² + …)`.',
     ],
@@ -123,7 +115,7 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
     bullets: [
       'In BJT pairs, DC base currents `IB1` and `IB2` flow through source resistors `RS1` and `RS2`, generating input error **`ΔV(bias) = IB1·RS1 − IB2·RS2`**.',
       'If `RS2 = 0` while `RS1 = RS`, the full **`IB · RS`** drop appears as an extra DC offset voltage!',
-      'If you match **`RS1 = RS2 = RS`**, the error collapses to **`(IB1 − IB2)·RS = IOS·RS`**—cutting bias-induced offset by `5×` to `10×`!',
+      'Matching **`RS1 = RS2 = RS`** reduces the error to **`(IB1 − IB2)·RS = IOS·RS`**, lowering bias-induced offset by approximately `5×` to `10×`.',
     ],
   },
   {
@@ -328,76 +320,138 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
   if (step === 1) {
     return (
       <svg
-        viewBox="0 0 820 256"
+        viewBox="0 0 820 278"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 1: Grounded input test producing DC output offset VOD and defining input-referred offset voltage VOS equals VOD divided by Ad"
+        aria-label="Step 1: Side-by-side test schematics showing grounded-input real mismatched differential pair producing VOD and ideal pair with input-referred offset source VOS nulling VOD to zero"
       >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#92400e" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DEFINITION OF INPUT OFFSET VOLTAGE:  {renderSvgNotation('VOS = VOD(at vid=0) / Ad', 12.5)}
+        {/* Top Banner */}
+        <rect x="18" y="8" width="784" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
+        <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          DEFINITION OF INPUT OFFSET VOLTAGE:   {renderSvgNotation('VOS = VOD(at vid = 0) / Ad', 11.5)}
         </text>
 
-        {/* Left Box: Ground Both Inputs */}
-        <rect x="24" y="54" width="230" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="139" y="80" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          1. GROUND INPUTS
+        {/* --- LEFT SCHEMATIC: Real Mismatched Pair with Grounded Inputs --- */}
+        <rect x="18" y="38" width="380" height="198" rx="10" fill="#fef2f2" stroke="#e11d48" strokeWidth="1.8" />
+        <text x="208" y="56" textAnchor="middle" fill="#9f1239" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          1. GROUND INPUTS (REAL PAIR)
         </text>
-        <rect x="44" y="96" width="190" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-        <text x="139" y="117" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('v1 = v2 = 0 V', 12.5)}
-        </text>
-        <text x="139" y="156" textAnchor="middle" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Ideal Output = 0 V
-        </text>
-        <text x="139" y="176" textAnchor="middle" fill="#be123c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Real Output = {renderSvgNotation('VOD ≠ 0', 11.5)}!
+        {/* +VCC */}
+        <line x1="112" y1="68" x2="304" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
+        <text x="208" y="65" textAnchor="middle" fill="#991b1b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+        <circle cx="148" cy="68" r="3" fill="#b91c1c" />
+        <circle cx="268" cy="68" r="3" fill="#b91c1c" />
+        {/* RC vs RC + ΔRC */}
+        <line x1="148" y1="68" x2="148" y2="76" stroke="#0f172a" strokeWidth="1.8" />
+        <rect x="140" y="76" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="134" y="92" textAnchor="end" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC', 9.8)}</text>
+        <line x1="148" y1="100" x2="148" y2="116" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="268" y1="68" x2="268" y2="76" stroke="#0f172a" strokeWidth="1.8" />
+        <rect x="260" y="76" width="16" height="24" rx="2" fill="#fee2e2" stroke="#e11d48" strokeWidth="1.8" />
+        <text x="282" y="92" textAnchor="start" fill="#be123c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC+ΔRC', 9.5)}</text>
+        <line x1="268" y1="100" x2="268" y2="116" stroke="#0f172a" strokeWidth="1.8" />
+        {/* vC1 / vC2 taps */}
+        <circle cx="148" cy="108" r="3" fill="#e11d48" />
+        <circle cx="268" cy="108" r="3" fill="#e11d48" />
+        <line x1="148" y1="108" x2="108" y2="108" stroke="#e11d48" strokeWidth="1.6" />
+        <line x1="268" y1="108" x2="308" y2="108" stroke="#e11d48" strokeWidth="1.6" />
+        <text x="103" y="111" textAnchor="end" fill="#be123c" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vC1', 9.2)}</text>
+        <text x="313" y="111" textAnchor="start" fill="#be123c" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vC2', 9.2)}</text>
+        {/* Q1 & Q2 */}
+        <circle cx="137" cy="130" r="14" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
+        <line x1="128" y1="120" x2="128" y2="140" stroke="#1e293b" strokeWidth="2.5" />
+        <line x1="128" y1="125" x2="148" y2="116" stroke="#1e293b" strokeWidth="1.8" />
+        <line x1="128" y1="135" x2="148" y2="144" stroke="#1e293b" strokeWidth="1.8" />
+        <polygon points="145,143 139,145 141,139" fill="#1e293b" />
+        {/* Grounded B1 */}
+        <line x1="88" y1="130" x2="128" y2="130" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="88" y1="130" x2="88" y2="148" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="78" y1="148" x2="98" y2="148" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="82" y1="152" x2="94" y2="152" stroke="#0f172a" strokeWidth="1.4" />
+        <text x="72" y="133" textAnchor="end" fill="#475569" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">0 V</text>
+
+        <circle cx="279" cy="130" r="14" fill="#ffffff" stroke="#e11d48" strokeWidth="1.8" />
+        <line x1="288" y1="120" x2="288" y2="140" stroke="#1e293b" strokeWidth="2.5" />
+        <line x1="288" y1="125" x2="268" y2="116" stroke="#1e293b" strokeWidth="1.8" />
+        <line x1="288" y1="135" x2="268" y2="144" stroke="#1e293b" strokeWidth="1.8" />
+        <polygon points="271,143 277,145 275,139" fill="#1e293b" />
+        {/* Grounded B2 */}
+        <line x1="288" y1="130" x2="328" y2="130" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="328" y1="130" x2="328" y2="148" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="318" y1="148" x2="338" y2="148" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="322" y1="152" x2="334" y2="152" stroke="#0f172a" strokeWidth="1.4" />
+        <text x="344" y="133" textAnchor="start" fill="#475569" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">0 V</text>
+        {/* Node E + IEE */}
+        <line x1="148" y1="144" x2="148" y2="162" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="268" y1="144" x2="268" y2="162" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="148" y1="162" x2="268" y2="162" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="208" cy="162" r="3.4" fill="#d97706" />
+        <line x1="208" y1="162" x2="208" y2="169" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="208" cy="179" r="9.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+        <line x1="208" y1="174" x2="208" y2="182" stroke="#b45309" strokeWidth="1.5" />
+        <polygon points="208,186 204,180 212,180" fill="#b45309" />
+        <text x="223" y="183" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.5)}</text>
+        {/* Result strip */}
+        <rect x="36" y="198" width="344" height="28" rx="6" fill="#ffffff" stroke="#fda4af" strokeWidth="1.4" />
+        <text x="208" y="216" textAnchor="middle" fill="#9f1239" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Mismatch ⇒ Real Output {renderSvgNotation('VOD = vC2 − vC1 ≠ 0', 10.2)}!
         </text>
 
-        {/* Arrow 1 */}
-        <line x1="254" y1="125" x2="298" y2="125" stroke="#4f46e5" strokeWidth="3" />
-        <polygon points="292,118 292,132 306,125" fill="#4f46e5" />
+        {/* Center Equals / Model Arrow */}
+        <line x1="399" y1="132" x2="416" y2="132" stroke="#059669" strokeWidth="2.8" />
+        <polygon points="413,126 413,138 422,132" fill="#059669" />
 
-        {/* Center Box: Apply Nulling Voltage VOS */}
-        <rect x="306" y="54" width="218" height="142" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-        <text x="415" y="80" textAnchor="middle" fill="#92400e" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          2. NULL THE OUTPUT
+        {/* --- RIGHT SCHEMATIC: Input-Referred VOS Equivalent Model --- */}
+        <rect x="422" y="38" width="380" height="198" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+        <text x="612" y="56" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          2. INPUT-REFERRED {renderSvgNotation('VOS', 11)} EQUIVALENT MODEL
         </text>
-        <rect x="322" y="96" width="186" height="34" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.6" />
-        <text x="415" y="118" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Apply {renderSvgNotation('vid = −VOS', 12.5)}
+        {/* Ground -> DC VOS source -> + input of ideal amp */}
+        <line x1="458" y1="106" x2="458" y2="124" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="448" y1="124" x2="468" y2="124" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="452" y1="128" x2="464" y2="128" stroke="#0f172a" strokeWidth="1.4" />
+        <line x1="458" y1="106" x2="508" y2="106" stroke="#0f172a" strokeWidth="2" />
+        {/* DC Battery/Source VOS */}
+        <circle cx="524" cy="106" r="16" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+        <text x="518" y="109" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+        <text x="530" y="109" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="524" y="84" textAnchor="middle" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('VOS', 10)} (Null!)
         </text>
-        <text x="415" y="156" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Forces {renderSvgNotation('VOD = 0 V', 12)}
-        </text>
-        <text x="415" y="176" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Sign of {renderSvgNotation('VOS', 11)} is random (±)
+        <line x1="540" y1="106" x2="594" y2="106" stroke="#d97706" strokeWidth="2.2" />
+        <text x="567" y="99" textAnchor="middle" fill="#b45309" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vid=−VOS', 9.2)}
         </text>
 
-        {/* Arrow 2 */}
-        <line x1="524" y1="125" x2="568" y2="125" stroke="#059669" strokeWidth="3" />
-        <polygon points="562,118 562,132 576,125" fill="#059669" />
+        {/* Grounded - input */}
+        <line x1="458" y1="154" x2="594" y2="154" stroke="#0f172a" strokeWidth="2" />
+        <line x1="458" y1="154" x2="458" y2="172" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="448" y1="172" x2="468" y2="172" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="452" y1="176" x2="464" y2="176" stroke="#0f172a" strokeWidth="1.4" />
 
-        {/* Right Box: Why Input-Referred? */}
-        <rect x="576" y="54" width="220" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="686" y="80" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          3. FAIR COMPARISON
-        </text>
-        <rect x="592" y="96" width="188" height="34" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="686" y="118" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = VOD / Ad', 12.5)}
-        </text>
-        <text x="686" y="156" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Independent of {renderSvgNotation('Ad', 11.5)}!
-        </text>
-        <text x="686" y="176" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Directly compares to {renderSvgNotation('vid', 11)}
+        {/* Ideal Diff Amp Triangle */}
+        <polygon points="594,82 594,178 690,130" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+        <text x="606" y="111" fill="#047857" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <text x="606" y="160" fill="#475569" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+        <text x="634" y="128" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">IDEAL</text>
+        <text x="634" y="142" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Ad</text>
+
+        {/* Output = 0 V */}
+        <line x1="690" y1="130" x2="736" y2="130" stroke="#059669" strokeWidth="2.4" />
+        <circle cx="740" cy="130" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+        <text x="748" y="126" textAnchor="start" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VOD</text>
+        <text x="748" y="140" textAnchor="start" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">= 0 V!</text>
+
+        {/* Result strip */}
+        <rect x="440" y="198" width="344" height="28" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
+        <text x="612" y="216" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('VOS = VOD / Ad', 10.2)}  (Independent of {renderSvgNotation('Ad', 10.2)} — Sign is ±)
         </text>
 
         {/* Bottom Strip */}
-        <rect x="24" y="210" width="772" height="34" rx="8" fill="#0f172a" />
-        <text x="410" y="232" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          INTUITION:  If your sensor signal is 1 mV and your amplifier has {renderSvgNotation('VOS = 5 mV', 12)}, the DC error is 5× bigger than your signal!
+        <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          INTUITION:  If your sensor signal is 1 mV and your amplifier has {renderSvgNotation('VOS = 5 mV', 11.5)}, the DC error is 5× bigger than your signal!
         </text>
       </svg>
     );
@@ -406,54 +460,141 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
   if (step === 2) {
     return (
       <svg
-        viewBox="0 0 820 256"
+        viewBox="0 0 820 278"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 2: Comparing BJT input offset voltage versus MOS input offset voltage showing why BJT pairs achieve much smaller offset"
+        aria-label="Step 2: Side-by-side mismatch schematics comparing BJT pair offset sources delta RC and delta IS versus MOS pair offset sources delta RD, delta W over L, and delta Vt"
       >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          WHY BJT PAIRS HAVE LOWER OFFSET THAN MOS PAIRS:  {renderSvgNotation('VT (25 mV) ≪ VOV/2 (150 mV)', 12.5)} + NO {renderSvgNotation('ΔVt', 12.5)}!
+        {/* Top Banner */}
+        <rect x="18" y="8" width="784" height="24" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          WHY BJT PAIRS HAVE LOWER OFFSET THAN MOS PAIRS:   {renderSvgNotation('VT (25 mV) ≪ VOV/2 (150 mV)', 11.5)} + NO {renderSvgNotation('ΔVt', 11.5)}!
         </text>
 
-        {/* Left Card: BJT VOS */}
-        <rect x="24" y="54" width="374" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="211" y="79" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          BJT DIFF PAIR OFFSET ({renderSvgNotation('VOS', 13)} ≈ 0.5–3 mV)
+        {/* --- LEFT SCHEMATIC: BJT Mismatch Pair --- */}
+        <rect x="18" y="38" width="384" height="198" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+        <text x="210" y="56" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          BJT MISMATCH PAIR ({renderSvgNotation('VOS', 11)} ≈ 0.5–3 mV)
         </text>
-        <rect x="44" y="92" width="334" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="211" y="113" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = VT·(ΔRC/RC) + VT·(ΔIS/IS)', 12)}
+        {/* +VCC */}
+        <line x1="114" y1="68" x2="306" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
+        <text x="210" y="65" textAnchor="middle" fill="#991b1b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+        <circle cx="150" cy="68" r="3" fill="#b91c1c" />
+        <circle cx="270" cy="68" r="3" fill="#b91c1c" />
+        {/* RC vs RC+ΔRC */}
+        <line x1="150" y1="68" x2="150" y2="75" stroke="#0f172a" strokeWidth="1.8" />
+        <rect x="142" y="75" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="136" y="91" textAnchor="end" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC', 9.5)}</text>
+        <line x1="150" y1="99" x2="150" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="270" y1="68" x2="270" y2="75" stroke="#0f172a" strokeWidth="1.8" />
+        <rect x="262" y="75" width="16" height="24" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="1.8" />
+        <text x="284" y="91" textAnchor="start" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC+ΔRC', 9.5)}</text>
+        <line x1="270" y1="99" x2="270" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+        {/* Q1 (IS) */}
+        <circle cx="139" cy="126" r="14" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+        <line x1="130" y1="116" x2="130" y2="136" stroke="#1e293b" strokeWidth="2.5" />
+        <line x1="130" y1="121" x2="150" y2="112" stroke="#1e293b" strokeWidth="1.8" />
+        <line x1="130" y1="131" x2="150" y2="140" stroke="#1e293b" strokeWidth="1.8" />
+        <polygon points="147,139 141,141 143,135" fill="#1e293b" />
+        <text x="160" y="129" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IS', 9.2)}</text>
+        {/* VOS source at B1 */}
+        <line x1="100" y1="126" x2="130" y2="126" stroke="#d97706" strokeWidth="1.8" />
+        <circle cx="88" cy="126" r="11" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+        <text x="88" y="129" textAnchor="middle" fill="#b45309" fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VOS</text>
+        <line x1="56" y1="126" x2="77" y2="126" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="56" y1="126" x2="56" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        <line x1="48" y1="142" x2="64" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        {/* Q2 (IS + ΔIS) */}
+        <circle cx="281" cy="126" r="14" fill="#d1fae5" stroke="#059669" strokeWidth="1.8" />
+        <line x1="290" y1="116" x2="290" y2="136" stroke="#1e293b" strokeWidth="2.5" />
+        <line x1="290" y1="121" x2="270" y2="112" stroke="#1e293b" strokeWidth="1.8" />
+        <line x1="290" y1="131" x2="270" y2="140" stroke="#1e293b" strokeWidth="1.8" />
+        <polygon points="273,139 279,141 277,135" fill="#1e293b" />
+        <text x="260" y="129" textAnchor="end" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IS+ΔIS', 9.2)}</text>
+        <line x1="290" y1="126" x2="346" y2="126" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="346" y1="126" x2="346" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        <line x1="338" y1="142" x2="354" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        {/* Node E + IEE */}
+        <line x1="150" y1="140" x2="150" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="270" y1="140" x2="270" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="150" y1="158" x2="270" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="210" cy="158" r="3.4" fill="#d97706" />
+        <line x1="210" y1="158" x2="210" y2="164" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="210" cy="173" r="8.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.6" />
+        <text x="223" y="176" fill="#92400e" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9)}</text>
+        {/* Formula Strip */}
+        <rect x="30" y="190" width="360" height="38" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
+        <text x="210" y="206" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('VOS = VT·(ΔRC/RC) + VT·(ΔIS/IS)', 9.8)}
         </text>
-        <rect x="44" y="132" width="334" height="28" rx="6" fill="#ffffff" stroke="#a7f3d0" strokeWidth="1.4" />
-        <text x="211" y="150" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          RMS: {renderSvgNotation('VT · √[(ΔRC/RC)² + (ΔIS/IS)²]', 11.5)}
-        </text>
-        <text x="211" y="182" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        <text x="210" y="221" textAnchor="middle" fill="#065f46" fontSize="9.1" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           1% mismatch adds only 0.25 mV!
         </text>
 
-        {/* Right Card: MOS VOS */}
-        <rect x="422" y="54" width="374" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="609" y="79" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          MOS DIFF PAIR OFFSET ({renderSvgNotation('VOS', 13)} ≈ 2–15 mV)
+        {/* --- RIGHT SCHEMATIC: MOS Mismatch Pair --- */}
+        <rect x="418" y="38" width="384" height="198" rx="10" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
+        <text x="610" y="56" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          MOS MISMATCH PAIR ({renderSvgNotation('VOS', 11)} ≈ 2–15 mV)
         </text>
-        <rect x="438" y="92" width="342" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-        <text x="609" y="113" textAnchor="middle" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt', 11)}
+        {/* +VDD */}
+        <line x1="514" y1="68" x2="706" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
+        <text x="610" y="65" textAnchor="middle" fill="#991b1b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VDD</text>
+        <circle cx="550" cy="68" r="3" fill="#b91c1c" />
+        <circle cx="670" cy="68" r="3" fill="#b91c1c" />
+        {/* RD vs RD+ΔRD */}
+        <line x1="550" y1="68" x2="550" y2="75" stroke="#0f172a" strokeWidth="1.8" />
+        <rect x="542" y="75" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="536" y="91" textAnchor="end" fill="#0f172a" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9.5)}</text>
+        <line x1="550" y1="99" x2="550" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="670" y1="68" x2="670" y2="75" stroke="#0f172a" strokeWidth="1.8" />
+        <rect x="662" y="75" width="16" height="24" rx="2" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="1.8" />
+        <text x="684" y="91" textAnchor="start" fill="#312e81" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD+ΔRD', 9.5)}</text>
+        <line x1="670" y1="99" x2="670" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+        {/* M1 NMOS */}
+        <line x1="528" y1="112" x2="528" y2="140" stroke="#4f46e5" strokeWidth="2.4" />
+        <line x1="533" y1="110" x2="533" y2="142" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="533" y1="112" x2="550" y2="112" stroke="#1e293b" strokeWidth="1.8" />
+        <line x1="533" y1="140" x2="550" y2="140" stroke="#1e293b" strokeWidth="1.8" />
+        <polygon points="548,140 541,136 541,144" fill="#1e293b" />
+        <text x="556" y="129" fill="#312e81" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">W/L</text>
+        {/* ΔVt series source at G1 */}
+        <line x1="500" y1="126" x2="528" y2="126" stroke="#d97706" strokeWidth="1.8" />
+        <circle cx="488" cy="126" r="11" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+        <text x="488" y="129" textAnchor="middle" fill="#b45309" fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">ΔVt</text>
+        <line x1="456" y1="126" x2="477" y2="126" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="456" y1="126" x2="456" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        <line x1="448" y1="142" x2="464" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        {/* M2 NMOS mirrored (W/L + Δ) */}
+        <line x1="692" y1="112" x2="692" y2="140" stroke="#4f46e5" strokeWidth="2.4" />
+        <line x1="687" y1="110" x2="687" y2="142" stroke="#1e293b" strokeWidth="2.2" />
+        <line x1="687" y1="112" x2="670" y2="112" stroke="#1e293b" strokeWidth="1.8" />
+        <line x1="687" y1="140" x2="670" y2="140" stroke="#1e293b" strokeWidth="1.8" />
+        <polygon points="672,140 679,136 679,144" fill="#1e293b" />
+        <text x="664" y="129" textAnchor="end" fill="#4338ca" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">W/L+Δ</text>
+        <line x1="692" y1="126" x2="746" y2="126" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="746" y1="126" x2="746" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        <line x1="738" y1="142" x2="754" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+        {/* Node S + ISS */}
+        <line x1="550" y1="140" x2="550" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="670" y1="140" x2="670" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="550" y1="158" x2="670" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="610" cy="158" r="3.4" fill="#d97706" />
+        <line x1="610" y1="158" x2="610" y2="164" stroke="#0f172a" strokeWidth="1.8" />
+        <circle cx="610" cy="173" r="8.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.6" />
+        <text x="623" y="176" fill="#92400e" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('ISS', 9)}</text>
+        {/* Formula Strip */}
+        <rect x="430" y="190" width="360" height="38" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="610" y="206" textAnchor="middle" fill="#4338ca" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt', 9.3)}
         </text>
-        <rect x="438" y="132" width="342" height="28" rx="6" fill="#ffffff" stroke="#c7d2fe" strokeWidth="1.4" />
-        <text x="609" y="150" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ΔVt', 11.5)} adds 1:1 (often dominates!)
-        </text>
-        <text x="609" y="182" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Fix: Small {renderSvgNotation('VOV', 11)} &amp; Large Gate Area ({renderSvgNotation('W·L', 11)})
+        <text x="610" y="221" textAnchor="middle" fill="#312e81" fontSize="9.1" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ΔVt', 9.1)} adds 1:1 — fix with large {renderSvgNotation('W·L', 9.1)} &amp; small {renderSvgNotation('VOV', 9.1)}!
         </text>
 
         {/* Bottom Strip */}
-        <rect x="24" y="210" width="772" height="34" rx="8" fill="#0f172a" />
-        <text x="410" y="232" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          STATISTICAL RULE:  Independent mismatches combine as RMS  {renderSvgNotation('VOS(rms) = √(VOS1² + VOS2² + VOS3²)', 12)}
+        <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          STATISTICAL RULE:  Independent mismatches combine as RMS  {renderSvgNotation('VOS(rms) = √(VOS1² + VOS2² + VOS3²)', 11.5)}
         </text>
       </svg>
     );
@@ -561,71 +702,148 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
     );
   }
 
-  // Step 4: Precision IC Mitigation Checklist Visual
+  // Step 4: Precision IC Mitigation Mini-Schematics
   return (
     <svg
-      viewBox="0 0 820 256"
+      viewBox="0 0 820 278"
       className="w-full h-auto block"
       role="img"
-      aria-label="Step 4: Three pillars of precision differential IC design: layout matching, circuit compensation, and thermal/trimming control"
+      aria-label="Step 4: Three mini-schematics showing common-centroid ABBA quad layout, matched-source resistor compensation with high-RSS tail, and offset-null potentiometer trim circuit"
     >
-      <rect x="18" y="10" width="784" height="28" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.5" />
-      <text x="410" y="29" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {/* Top Banner */}
+      <rect x="18" y="8" width="784" height="24" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
+      <text x="410" y="24" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         HOW PRECISION ANALOG ICS FIGHT OFFSET, BIAS CURRENT &amp; THERMAL DRIFT
       </text>
 
-      {/* Pillar 1 */}
-      <rect x="24" y="54" width="244" height="140" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-      <text x="146" y="80" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        1. SILICON LAYOUT
+      {/* --- SCHEMATIC 1: Common-Centroid ABBA Quad Layout --- */}
+      <rect x="18" y="38" width="250" height="198" rx="10" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
+      <text x="143" y="56" textAnchor="middle" fill="#312e81" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        1. COMMON-CENTROID QUAD
       </text>
-      <rect x="42" y="96" width="208" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-      <text x="146" y="117" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Common-Centroid (ABBA)
+      {/* Diagonal cross-coupled wiring */}
+      <line x1="94" y1="98" x2="192" y2="150" stroke="#4f46e5" strokeWidth="2.2" />
+      <line x1="192" y1="98" x2="94" y2="150" stroke="#059669" strokeWidth="2.2" />
+      {/* Center centroid dot */}
+      <circle cx="143" cy="124" r="3.6" fill="#d97706" />
+      {/* Top-Left: A1 */}
+      <rect x="66" y="76" width="56" height="40" rx="5" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="2" />
+      <text x="94" y="99" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q1a</text>
+      <circle cx="94" cy="116" r="2.8" fill="#4f46e5" />
+      {/* Top-Right: B1 */}
+      <rect x="164" y="76" width="56" height="40" rx="5" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="192" y="99" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q2a</text>
+      <circle cx="192" cy="116" r="2.8" fill="#059669" />
+      {/* Bottom-Left: B2 */}
+      <rect x="66" y="132" width="56" height="40" rx="5" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="94" y="155" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q2b</text>
+      <circle cx="94" cy="132" r="2.8" fill="#059669" />
+      {/* Bottom-Right: A2 */}
+      <rect x="164" y="132" width="56" height="40" rx="5" fill="#e0e7ff" stroke="#4f46e5" strokeWidth="2" />
+      <text x="192" y="155" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q1b</text>
+      <circle cx="192" cy="132" r="2.8" fill="#4f46e5" />
+      {/* Parallel labels */}
+      <text x="143" y="189" textAnchor="middle" fill="#312e81" fontSize="9.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Q1 = Q1a∥Q1b   ·   Q2 = Q2a∥Q2b
       </text>
-      <text x="146" y="152" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Cancels wafer &amp; thermal
-      </text>
-      <text x="146" y="170" textAnchor="middle" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        gradients + large {renderSvgNotation('W·L', 11)}!
+      <rect x="30" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.2" />
+      <text x="143" y="216" textAnchor="middle" fill="#4338ca" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Cancels wafer &amp; thermal gradients
       </text>
 
-      {/* Pillar 2 */}
-      <rect x="288" y="54" width="244" height="140" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-      <text x="410" y="80" textAnchor="middle" fill="#92400e" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        2. CIRCUIT COMPENSATION
+      {/* --- SCHEMATIC 2: Matched-Source & High-RSS Compensation --- */}
+      <rect x="285" y="38" width="250" height="198" rx="10" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+      <text x="410" y="56" textAnchor="middle" fill="#92400e" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        2. MATCH {renderSvgNotation('RS1=RS2', 10.5)} &amp; {renderSvgNotation('RSS', 10.5)}
       </text>
-      <rect x="306" y="96" width="208" height="32" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.6" />
-      <text x="410" y="117" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Match {renderSvgNotation('RS1 = RS2', 12)} &amp; High {renderSvgNotation('RSS', 12)}
+      {/* Left RS1 */}
+      <line x1="306" y1="100" x2="318" y2="100" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="306" y1="100" x2="306" y2="114" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="298" y1="114" x2="314" y2="114" stroke="#0f172a" strokeWidth="1.6" />
+      <rect x="318" y="92" width="32" height="16" rx="2" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
+      <text x="334" y="88" textAnchor="middle" fill="#92400e" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RS', 9)}</text>
+      <line x1="350" y1="100" x2="378" y2="100" stroke="#d97706" strokeWidth="1.8" />
+      {/* Right RS2 */}
+      <line x1="470" y1="100" x2="502" y2="100" stroke="#d97706" strokeWidth="1.8" />
+      <rect x="470" y="92" width="32" height="16" rx="2" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
+      <text x="486" y="88" textAnchor="middle" fill="#92400e" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RS', 9)}</text>
+      <line x1="502" y1="100" x2="514" y2="100" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="514" y1="100" x2="514" y2="114" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="506" y1="114" x2="522" y2="114" stroke="#0f172a" strokeWidth="1.6" />
+      {/* Mini Q1 / Q2 differential pair */}
+      <circle cx="386" cy="100" r="10" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
+      <text x="386" y="103" textAnchor="middle" fill="#92400e" fontSize="7.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q1</text>
+      <circle cx="434" cy="100" r="10" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
+      <text x="434" y="103" textAnchor="middle" fill="#92400e" fontSize="7.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q2</text>
+      {/* Common Node E */}
+      <line x1="386" y1="110" x2="386" y2="128" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="434" y1="110" x2="434" y2="128" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="386" y1="128" x2="434" y2="128" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="410" cy="128" r="3.4" fill="#d97706" />
+      {/* High-RSS tail source */}
+      <line x1="410" y1="128" x2="410" y2="138" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="410" cy="150" r="12" fill="#ffffff" stroke="#d97706" strokeWidth="2" />
+      <line x1="410" y1="143" x2="410" y2="154" stroke="#b45309" strokeWidth="1.6" />
+      <polygon points="410,158 406,151 414,151" fill="#b45309" />
+      <text x="427" y="153" fill="#92400e" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">High {renderSvgNotation('RSS', 8.8)}</text>
+      <line x1="410" y1="162" x2="410" y2="178" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="398" y1="178" x2="422" y2="178" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="410" y="191" textAnchor="middle" fill="#92400e" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('IB·RS → IOS·RS', 9.2)}
       </text>
-      <text x="410" y="152" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Reduces {renderSvgNotation('IB·RS → IOS·RS', 11)}
-      </text>
-      <text x="410" y="170" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        &amp; boosts {renderSvgNotation('CMRR', 11)}!
+      <rect x="297" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.2" />
+      <text x="410" y="216" textAnchor="middle" fill="#b45309" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Cancels bias drop &amp; boosts CMRR
       </text>
 
-      {/* Pillar 3 */}
-      <rect x="552" y="54" width="244" height="140" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-      <text x="674" y="80" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        3. TRIM &amp; AUTO-ZERO
+      {/* --- SCHEMATIC 3: Offset-Null Potentiometer Trim --- */}
+      <rect x="552" y="38" width="250" height="198" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+      <text x="677" y="56" textAnchor="middle" fill="#065f46" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        3. OFFSET-NULL TRIM POT
       </text>
-      <rect x="570" y="96" width="208" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-      <text x="674" y="117" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Laser Trim / Chopper
+      {/* +VCC to pot wiper */}
+      <line x1="652" y1="70" x2="702" y2="70" stroke="#b91c1c" strokeWidth="2.2" />
+      <text x="677" y="67" textAnchor="middle" fill="#991b1b" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+VCC</text>
+      <line x1="677" y1="70" x2="677" y2="86" stroke="#b91c1c" strokeWidth="1.8" />
+      <polygon points="677,92 672,84 682,84" fill="#b91c1c" />
+      {/* Trim Potentiometer across RC1 & RC2 */}
+      <rect x="633" y="92" width="88" height="16" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="677" y="103" textAnchor="middle" fill="#065f46" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Rnull</text>
+      <line x1="633" y1="100" x2="622" y2="100" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="721" y1="100" x2="732" y2="100" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="622" cy="100" r="3" fill="#059669" />
+      <circle cx="732" cy="100" r="3" fill="#059669" />
+      {/* RC1 & RC2 down to Q1 & Q2 */}
+      <line x1="622" y1="100" x2="622" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="614" y="112" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="608" y="128" textAnchor="end" fill="#0f172a" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC1', 8.8)}</text>
+      <line x1="622" y1="136" x2="622" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+
+      <line x1="732" y1="100" x2="732" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="724" y="112" width="16" height="24" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="746" y="128" textAnchor="start" fill="#0f172a" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RC2', 8.8)}</text>
+      <line x1="732" y1="136" x2="732" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      {/* Q1 / Q2 nodes */}
+      <circle cx="622" cy="162" r="10" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+      <text x="622" y="165" textAnchor="middle" fill="#065f46" fontSize="7.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q1</text>
+      <circle cx="732" cy="162" r="10" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
+      <text x="732" y="165" textAnchor="middle" fill="#065f46" fontSize="7.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Q2</text>
+      <line x1="622" y1="172" x2="622" y2="180" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="732" y1="172" x2="732" y2="180" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="622" y1="180" x2="732" y2="180" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="677" cy="180" r="3.4" fill="#d97706" />
+      <text x="677" y="192" textAnchor="middle" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Balances {renderSvgNotation('IC1·RC1 = IC2·RC2', 9.2)}
       </text>
-      <text x="674" y="152" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Pushes {renderSvgNotation('VOS', 11)} down to µV
-      </text>
-      <text x="674" y="170" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        &amp; kills {renderSvgNotation('dVOS/dT', 11)} drift!
+      <rect x="564" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.2" />
+      <text x="677" y="216" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Trims {renderSvgNotation('VOS', 9.2)} to µV (+ chopper kills drift)
       </text>
 
       {/* Bottom Takeaway Strip */}
-      <rect x="24" y="208" width="772" height="34" rx="8" fill="#0f172a" />
-      <text x="410" y="230" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        THERMAL DRIFT:  BJT {renderSvgNotation('dVOS/dT ≈ VOS / T', 12)} (~3.3 µV/°C per mV)  |  Every 1 °C temp mismatch across {renderSvgNotation('Q1, Q2', 12)} adds ~2 mV!
+      <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
+      <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        THERMAL DRIFT:  BJT {renderSvgNotation('dVOS/dT ≈ VOS / T', 11.5)} (~3.3 µV/°C per mV)  |  Every 1 °C temp mismatch across {renderSvgNotation('Q1, Q2', 11.5)} adds ~2 mV!
       </text>
     </svg>
   );
@@ -709,17 +927,17 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
     let observeNote = '';
 
     if (isClipped) {
-      statusLabel = 'OUTPUT SATURATED AT +5 V RAIL!';
+      statusLabel = 'Output Saturated at +5 V Rail';
       statusTone = 'bad';
-      observeNote = `Your worst-case offset VOS = ${vosWorstMv.toFixed(2)} mV multiplied by Ad = ${adGain} V/V demands ${vodIdealV.toFixed(2)} V of DC output—slamming straight into the +5.0 V supply rail! Lower Ad, trim the mismatch, or ${family === 'bjt' ? 'match the base resistors (ΔRS → 0 kΩ)' : 'reduce ΔVt with larger gate area W·L'} to recover linear headroom.`;
+      observeNote = `Worst-case offset VOS = ${vosWorstMv.toFixed(2)} mV multiplied by Ad = ${adGain} V/V requires ${vodIdealV.toFixed(2)} V of DC output, saturating against the +5.0 V supply rail. Reducing Ad, lowering device mismatch, or ${family === 'bjt' ? 'matching base resistors (ΔRS → 0 kΩ)' : 'reducing ΔVt with larger gate area W·L'} restores linear headroom.`;
     } else if (vodActualV > 2.0) {
-      statusLabel = 'Heavy DC Output Shift (>40% Rail)';
+      statusLabel = 'Significant DC Output Shift (>40% Rail)';
       statusTone = 'warn';
-      observeNote = `At Ad = ${adGain} V/V, the ${vosWorstMv.toFixed(2)} mV input offset eats up ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}%) of your 5.0 V output headroom before any AC signal even arrives. ${family === 'bjt' && thirdParam > 5 ? 'Notice how IB·ΔRS dominates the bar chart—slide ΔRS to 0 kΩ to watch bias-current matching erase it!' : 'Compare the worst-case sum vs. RMS statistical offset.'}`;
+      observeNote = `At Ad = ${adGain} V/V, the ${vosWorstMv.toFixed(2)} mV input offset consumes ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}%) of the 5.0 V output headroom prior to any AC signal. ${family === 'bjt' && thirdParam > 5 ? 'The IB·ΔRS term dominates the offset breakdown; setting ΔRS to 0 kΩ illustrates the benefit of bias-current matching.' : 'Compare the worst-case sum with the RMS statistical offset.'}`;
     } else {
-      statusLabel = 'Healthy Offset Margin';
+      statusLabel = 'Adequate Offset Margin';
       statusTone = 'good';
-      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV (RMS ${vosRmsMv.toFixed(2)} mV) shifts the DC output by only ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}% of the 5 V rail). ${family === 'bjt' ? `Notice how tiny VT = 25 mV keeps BJT mismatch terms small (${term1Mv.toFixed(2)} mV + ${term2Mv.toFixed(2)} mV), whereas switching to MOS multiplies the same % mismatch by VOV/2 = 125 mV (5× larger!).` : 'Try switching to the BJT tab at the exact same % mismatch to see why BJT pairs naturally achieve ~5× lower resistor/geometry offset!'}`;
+      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV (RMS ${vosRmsMv.toFixed(2)} mV) shifts the DC output by ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}% of the 5 V rail). ${family === 'bjt' ? `The small thermal voltage VT = 25 mV keeps BJT mismatch terms low (${term1Mv.toFixed(2)} mV + ${term2Mv.toFixed(2)} mV), whereas a MOS pair multiplies the same percentage mismatch by VOV/2 = 125 mV (5× larger).` : 'Compare with the BJT configuration at identical mismatch percentages to observe its approximately 5× lower resistor/geometry offset.'}`;
     }
 
     return {
@@ -872,7 +1090,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             1. Circuit Diagram: Equivalent Nonideal Error Model
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Click any error mechanism below the equivalent model to highlight where it enters the amplifier and how to minimize it.
+            Select an error mechanism below the equivalent model to highlight its point of entry and corresponding mitigation technique.
           </p>
         </div>
 
@@ -884,10 +1102,10 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             </div>
           </div>
 
-          {/* Interactive Block Tabs Directly Below Schematic */}
-          <div className="space-y-3">
+          {/* Unified Block Inspector & Key Laws */}
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
               aria-label="Inspect Nonideal Differential Amplifier errors"
             >
@@ -900,10 +1118,10 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveBlock(block.id)}
-                    className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap truncate ${
+                    className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                        ? 'border-[#1e3a5f] text-[#102a4c] font-semibold'
+                        : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
                     {block.tabLabel}
@@ -912,99 +1130,53 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
               })}
             </div>
 
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900">
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold text-slate-900">
                   {formatProseNotation(selectedBlockSpec.title, 't12-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-bold text-indigo-800"
+                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-rose-800 uppercase">
-                    Physical Origin
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.physicalCause.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-emerald-800 uppercase">
-                    Engineering Fix &amp; Mitigation
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.mitigation.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Golden Laws */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-amber-800 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                LAW 1 · BJT WINS ON VOS, MOS WINS ON IB
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  BJT offset scales with <MathFormula formula="VT = 25 mV" /> → lowest <MathFormula formula="VOS" />.
+                  <strong>Cause:</strong>{' '}
+                  {selectedBlockSpec.physicalCause.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
                 <li>
-                  MOS gate draws <MathFormula formula="IB ≈ 0" /> → ideal for high-impedance sensors.
-                </li>
-                <li>
-                  Choose input technology to fit your source resistance <MathFormula formula="RS" />!
+                  <strong>Mitigation:</strong>{' '}
+                  {selectedBlockSpec.mitigation.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-emerald-800 inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                LAW 2 · MATCH BASE RESISTANCES
+            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                KEY NONIDEAL PRINCIPLES
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  Unmatched BJT base resistors produce <MathFormula formula="IB·RS" /> offset.
+                  <strong>Technology choice:</strong> BJTs offer lower <MathFormula formula="VOS" />, while MOS gates draw <MathFormula formula="IB ≈ 0" /> for high-<MathFormula formula="RS" /> sensors.
                 </li>
                 <li>
-                  Setting <MathFormula formula="RS1 = RS2 = RS" /> cancels <MathFormula formula="IB·RS" /> completely.
+                  <strong>DC return path:</strong> Always provide a DC path to ground at both BJT bases so the pair stays biased.
                 </li>
                 <li>
-                  Only tiny <MathFormula formula="IOS·RS" /> remains (~5–10× reduction!).
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-rose-800 inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" />
-                LAW 3 · GAIN MAGNIFIES DC OFFSET
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  Output DC shift is <MathFormula formula="VOD = Ad · VOS(total)" />.
-                </li>
-                <li>
-                  Even <MathFormula formula="5 mV" /> at <MathFormula formula="Ad = 1000" /> rails a ±5 V stage!
-                </li>
-                <li>
-                  Always verify DC headroom in high-gain direct-coupled chains.
+                  <strong>Statistical budget:</strong> Combine uncorrelated mismatch sources in RMS: <MathFormula formula="VOS(rms) = √(ΣVOSi²)" />.
                 </li>
               </ul>
             </div>

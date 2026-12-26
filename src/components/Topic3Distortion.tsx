@@ -278,7 +278,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
   const activePreset = LAB_PRESETS.find((p) => p.id === activePresetId);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>

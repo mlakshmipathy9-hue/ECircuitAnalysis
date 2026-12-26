@@ -3,7 +3,8 @@ import React from 'react';
 type NotationNode =
   | { kind: 'text'; value: string }
   | { kind: 'var'; base: string; prime?: boolean; sub?: string; italicBase?: boolean }
-  | { kind: 'sup'; children: NotationNode[] };
+  | { kind: 'sup'; children: NotationNode[] }
+  | { kind: 'sqrt'; children: NotationNode[] };
 
 /**
  * Curated IEEE / Sedra & Smith electrical engineering symbol table.
@@ -230,6 +231,9 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'VOV', base: 'V', sub: 'OV', italicBase: true },
   { pattern: 'Vth', base: 'V', sub: 'th', italicBase: true },
   { pattern: 'VTh', base: 'V', sub: 'Th', italicBase: true },
+  { pattern: 'VDB', base: 'V', sub: 'DB', italicBase: true },
+  { pattern: 'VSB', base: 'V', sub: 'SB', italicBase: true },
+  { pattern: 'V0', base: 'V', sub: '0', italicBase: true },
   { pattern: 'VA', base: 'V', sub: 'A', italicBase: true },
   { pattern: 'VT', base: 'V', sub: 'T', italicBase: true },
   { pattern: 'Vt', base: 'V', sub: 't', italicBase: true },
@@ -393,6 +397,10 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'R21', base: 'R', sub: '21', italicBase: true },
   { pattern: 'R22', base: 'R', sub: '22', italicBase: true },
   { pattern: 'Rth', base: 'R', sub: 'th', italicBase: true },
+  { pattern: 'RThi', base: 'R', sub: 'Thi', italicBase: true },
+  { pattern: 'RTh1', base: 'R', sub: 'Th1', italicBase: true },
+  { pattern: 'RTh2', base: 'R', sub: 'Th2', italicBase: true },
+  { pattern: 'RTh3', base: 'R', sub: 'Th3', italicBase: true },
   { pattern: 'RTh', base: 'R', sub: 'Th', italicBase: true },
   { pattern: 'Ri', base: 'R', sub: 'i', italicBase: true },
   { pattern: 'Ro', base: 'R', sub: 'o', italicBase: true },
@@ -458,6 +466,9 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Cgs', base: 'C', sub: 'gs', italicBase: true },
   { pattern: 'Cgd', base: 'C', sub: 'gd', italicBase: true },
   { pattern: 'Cds', base: 'C', sub: 'ds', italicBase: true },
+  { pattern: 'Cdb0', base: 'C', sub: 'db0', italicBase: true },
+  { pattern: 'Cdb', base: 'C', sub: 'db', italicBase: true },
+  { pattern: 'Csb', base: 'C', sub: 'sb', italicBase: true },
   { pattern: 'CT,out', base: 'C', sub: 'T,out', italicBase: true },
   { pattern: 'CT,in', base: 'C', sub: 'T,in', italicBase: true },
   { pattern: 'Cstray', base: 'C', sub: 'stray', italicBase: true },
@@ -516,6 +527,10 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'fLE', base: 'f', sub: 'LE', italicBase: true },
   { pattern: 'fHn', base: 'f', sub: 'Hn', italicBase: true },
   { pattern: 'fLn', base: 'f', sub: 'Ln', italicBase: true },
+  { pattern: 'fP1', base: 'f', sub: 'P1', italicBase: true },
+  { pattern: 'fP2', base: 'f', sub: 'P2', italicBase: true },
+  { pattern: 'fP3', base: 'f', sub: 'P3', italicBase: true },
+  { pattern: 'fZ', base: 'f', sub: 'Z', italicBase: true },
   { pattern: 'fH', base: 'f', sub: 'H', italicBase: true },
   { pattern: 'fL', base: 'f', sub: 'L', italicBase: true },
   { pattern: 'fT', base: 'f', sub: 'T', italicBase: true },
@@ -753,17 +768,15 @@ function parseSingleVars(text: string): NotationNode[] {
   return nodes;
 }
 
-function parseNotation(expr: string): NotationNode[] {
-  // Normalize double-bar || to proper parallel operator ∥ and clean spacing
-  const normalized = expr.replace(/\|\|/g, '∥');
+function parseSupAndSymbols(segment: string): NotationNode[] {
   const nodes: NotationNode[] = [];
   let lastIdx = 0;
 
   SUP_REGEX.lastIndex = 0;
   let m: RegExpExecArray | null;
-  while ((m = SUP_REGEX.exec(normalized)) !== null) {
+  while ((m = SUP_REGEX.exec(segment)) !== null) {
     if (m.index > lastIdx) {
-      nodes.push(...parseInlineSymbols(normalized.slice(lastIdx, m.index)));
+      nodes.push(...parseInlineSymbols(segment.slice(lastIdx, m.index)));
     }
     let supInner = m[1];
     if (supInner.startsWith('(') && supInner.endsWith(')')) {
@@ -776,8 +789,60 @@ function parseNotation(expr: string): NotationNode[] {
     lastIdx = m.index + m[0].length;
   }
 
-  if (lastIdx < normalized.length) {
-    nodes.push(...parseInlineSymbols(normalized.slice(lastIdx)));
+  if (lastIdx < segment.length) {
+    nodes.push(...parseInlineSymbols(segment.slice(lastIdx)));
+  }
+
+  return nodes;
+}
+
+function parseNotation(expr: string): NotationNode[] {
+  // Normalize double-bar || to proper parallel operator ∥ and clean spacing
+  const normalized = expr.replace(/\|\|/g, '∥');
+  const nodes: NotationNode[] = [];
+  let cursor = 0;
+
+  while (cursor < normalized.length) {
+    const sqrtIdx = normalized.indexOf('√', cursor);
+    if (sqrtIdx === -1) {
+      nodes.push(...parseSupAndSymbols(normalized.slice(cursor)));
+      break;
+    }
+
+    const openChar = normalized[sqrtIdx + 1];
+    if (openChar !== '(' && openChar !== '[') {
+      // Bare radical (e.g., √2, √6, √β0): keep plain and advance past '√'
+      nodes.push(...parseSupAndSymbols(normalized.slice(cursor, sqrtIdx + 1)));
+      cursor = sqrtIdx + 1;
+      continue;
+    }
+
+    const closeChar = openChar === '(' ? ')' : ']';
+    let depth = 1;
+    let scan = sqrtIdx + 2;
+    while (scan < normalized.length && depth > 0) {
+      const ch = normalized[scan];
+      if (ch === openChar) depth += 1;
+      else if (ch === closeChar) depth -= 1;
+      scan += 1;
+    }
+
+    if (depth !== 0) {
+      // Unbalanced delimiter: leave text intact
+      nodes.push(...parseSupAndSymbols(normalized.slice(cursor, sqrtIdx + 1)));
+      cursor = sqrtIdx + 1;
+      continue;
+    }
+
+    if (sqrtIdx > cursor) {
+      nodes.push(...parseSupAndSymbols(normalized.slice(cursor, sqrtIdx)));
+    }
+    const inner = normalized.slice(sqrtIdx + 2, scan - 1);
+    nodes.push({
+      kind: 'sqrt',
+      children: parseNotation(inner),
+    });
+    cursor = scan;
   }
 
   return nodes;
@@ -797,6 +862,34 @@ function renderHtmlNodes(nodes: NotationNode[], keyPrefix: string): React.ReactN
         >
           {renderHtmlNodes(node.children, `${key}-sup`)}
         </sup>
+      );
+    }
+    if (node.kind === 'sqrt') {
+      return (
+        <span
+          key={key}
+          className="inline-flex items-stretch align-middle mx-[2px] whitespace-nowrap"
+        >
+          <svg
+            viewBox="0 0 11 22"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="w-[0.65em] shrink-0 self-stretch text-current overflow-visible"
+          >
+            <path
+              d="M 0.8 12.6 L 3 10.9 L 5.6 20.6 L 11 0.85"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="miter"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <span className="border-t-[1.5px] border-current px-[3px] pt-[3px] pb-[1px] leading-[1.25] inline-flex items-baseline">
+            {renderHtmlNodes(node.children, `${key}-sqrt`)}
+          </span>
+        </span>
       );
     }
     return (
@@ -953,6 +1046,22 @@ export function renderSvgNotation(
         </tspan>
       );
       pendingResetDy = -supDy;
+    } else if (node.kind === 'sqrt') {
+      const dy = consumeReset();
+      const extract = (list: NotationNode[]): string =>
+        list
+          .map((c) => {
+            if (c.kind === 'text') return c.value;
+            if (c.kind === 'var') return `${c.base}${c.prime ? '′' : ''}${c.sub ?? ''}`;
+            if (c.kind === 'sup') return `^(${extract(c.children)})`;
+            return `√(${extract(c.children)})`;
+          })
+          .join('');
+      out.push(
+        <tspan key={`sq-${idx}`} dy={dy} fontStyle="normal">
+          {`√(${extract(node.children)})`}
+        </tspan>
+      );
     }
   });
 

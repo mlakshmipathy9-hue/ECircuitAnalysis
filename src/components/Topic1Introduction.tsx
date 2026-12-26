@@ -169,7 +169,7 @@ const CHAIN_PRESETS: ChainPreset[] = [
     id: 'biomedical-sensor',
     label: 'Weak Sensor Front-End (0.5 mV)',
     description:
-      'Amplifies a tiny 0.5 mV high-impedance (50 kΩ) sensor signal to >1 V using two high-gain stages behind a buffered input.',
+      'Amplifies a 0.5 mV high-impedance (50 kΩ) sensor signal to >1 V using two high-gain stages behind a buffered input.',
     sourceId: 'ecg',
     loadId: 'oscilloscope',
     vsMv: 0.5,
@@ -372,7 +372,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
     chainResults.sourceTransfer < 0.5 || chainResults.loadTransfer < 0.5;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Topic Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
@@ -528,7 +528,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
             </h4>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-snug">
               <li>
-                Weak signals (mic, antenna, sensors) need huge gain (<strong>60–100 dB</strong>), beyond one stage’s limit (~20–100).
+                Weak signals (microphone, antenna, sensors) require high gain (<strong>60–100 dB</strong>), exceeding a single stage’s practical limit (~20–100).
               </li>
               <li>
                 One stage cannot give both <strong>high</strong> <MathFormula formula="Ri" /> and <strong>low</strong> <MathFormula formula="Ro" /> at the same time.
@@ -603,7 +603,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
               2. Signal Sources (Inputs) and Output Loads
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Click any real-world sensor or output load below to plug its typical <MathFormula formula="vs" />, <MathFormula formula="Rs" />, or <MathFormula formula="RL" /> directly into the live cascade lab.
+              Select a signal source or output load preset below to load its typical <MathFormula formula="vs" />, <MathFormula formula="Rs" />, or <MathFormula formula="RL" /> into the cascade model.
             </p>
           </div>
           <span className="text-xs font-mono text-slate-500 shrink-0">
@@ -620,7 +620,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
                   Signal Sources (Thévenin Input: <MathFormula formula="vs" /> &amp; <MathFormula formula="Rs" />)
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Real sensors produce tiny voltages behind unavoidable internal resistance.
+                  Practical sensors produce small voltages in series with finite internal resistance.
                 </p>
               </div>
               <span className="text-[11px] font-mono font-semibold text-indigo-600 shrink-0">
@@ -770,7 +770,7 @@ export const Topic1Introduction: React.FC<Topic1IntroductionProps> = ({
             4. Laboratory Exercise: Multistage Signal-Chain Analysis
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Compare a single mismatched stage against a properly buffered 3-stage cascade. Watch live node voltages, source/load attenuation, and decibel gain accumulation update directly above the controls.
+            Compare an unmatched single stage with a buffered three-stage cascade. Node voltages, source and load attenuation, and cumulative decibel gain update dynamically with the controls below.
           </p>
         </div>
 

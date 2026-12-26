@@ -52,7 +52,7 @@ export const UnitQuizPanel: React.FC<UnitQuizPanelProps> = ({
               {unitCode} Assessment Quiz — {unitTitle}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-              Assess your overall understanding of {unitCode} across all concepts, derivations, and numerical applications ({questions.length} MCQs).
+              Comprehensive assessment covering {unitCode} concepts, derivations, and numerical applications ({questions.length} MCQs).
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono">
               <span className="tabular-nums">{questions.length} Questions</span>
@@ -209,10 +209,10 @@ export const UnitQuizPanel: React.FC<UnitQuizPanelProps> = ({
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700">
                   {scorePct >= 80
-                    ? `Strong mastery of ${unitTitle}. You are well-prepared for university exams on this unit.`
+                    ? `Demonstrates strong mastery of ${unitTitle}.`
                     : scorePct >= 55
-                    ? `Good foundation in ${unitTitle}. Review the explanations above for any missed concepts.`
-                    : `Review the derivations and worked notes in ${unitCode}, then reset and retake this quiz.`}
+                    ? `Demonstrates a solid foundation in ${unitTitle}; review the explanations for any missed items.`
+                    : `Review the derivations and worked examples in ${unitCode} before reattempting the assessment.`}
                 </p>
               </div>
             </div>

@@ -102,7 +102,7 @@ const COMPONENT_SPECS: ComponentSpec[] = [
       'Set the lower cutoff frequency `fL` at low frequencies.',
     ],
     ifRemoved: [
-      'Shorted → DC leaks into source/load and ruins bias.',
+      'Shorted → DC couples into source/load and disrupts the bias point.',
       'Open → AC signal is blocked (`vo = 0`).',
     ],
   },
@@ -651,7 +651,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
   }, [icqMa, rcKohm, rlKohm, cc1Uf, cc2Uf, ceUf, acReKohm, acBeta, vinMv, freqLog, ceBypassed]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
@@ -721,7 +721,7 @@ export const Topic5RcCoupledBjt: React.FC<Topic5RcCoupledBjtProps> = ({
                 onSelectPart={setSelectedPart}
               />
               <p className="mt-2 text-[11px] font-mono text-slate-500 text-center">
-                Tip: Click directly on any resistor, capacitor, or transistor in the diagram above.
+                Select any resistor, capacitor, or transistor in the schematic to inspect its function.
               </p>
             </div>
 

@@ -1068,7 +1068,7 @@ export const Topic6CascadedRcBjt: React.FC<Topic6CascadedRcBjtProps> = ({
   }, [stageCount, rc1Kohm, ri2Kohm, gm1MaPerV, fL1Hz, fH1Khz]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>

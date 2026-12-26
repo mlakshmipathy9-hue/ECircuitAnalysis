@@ -31,34 +31,34 @@ const CASCODE_BLOCKS: BlockSpec[] = [
   {
     id: 'q1',
     tabLabel: 'Q1 · CE Input',
-    title: 'Bottom Transistor Q1 (Common-Emitter Stage)',
-    dcRole: 'Shares DC current `IC1 ≈ IC2` and operates in the active region (`VCE1 ≈ 2–3 V`).',
-    acRole: 'Converts `vi` to `ic1 = gm1 · vπ1`; `Q2`’s small load `re2` clamps `Av1 ≈ −1` and prevents Miller effect.',
-    keyEquation: 'Av1 = −gm1 · re2 ≈ −1   |   CM,in(Cascode) ≈ 2 · Cµ1',
+    title: 'Q1 · Common-Emitter Input Stage',
+    dcRole: 'Carries the shared DC current `IC1` in the active region.',
+    acRole: 'Converts input voltage `vi` into current `ic1 = gm1 · vπ1`.',
+    keyEquation: 'Av1 ≈ −1',
   },
   {
     id: 'q2',
     tabLabel: 'Q2 · CB Output',
-    title: 'Top Transistor Q2 (Common-Base Stage)',
-    dcRole: 'Stacks above `Q1` with the same DC current (`IE2 ≈ IC1`) and shares `VCC`.',
-    acRole: 'Passes `ic1` to `RC ∥ RL` without phase inversion and boosts output resistance to `β2 · ro2`.',
-    keyEquation: "Av2 = +gm2 · (RC ∥ RL)   |   Ro(Cascode) ≈ RC ∥ (β2 · ro2)",
+    title: 'Q2 · Common-Base Output Stage',
+    dcRole: 'Stacks above `Q1` sharing the same DC current (`IE2 ≈ IC1`).',
+    acRole: 'Buffers `ic1` directly to the load without phase inversion.',
+    keyEquation: 'Av2 = +gm2 · (RC ∥ RL)',
   },
   {
     id: 'cb',
     tabLabel: 'CB · Base Bypass',
-    title: 'Base Bypass Capacitor CB (Why Q2 Is Common-Base)',
-    dcRole: 'Blocks DC so `R1, R2, R3` keep `VB2` steady and isolated from DC ground.',
-    acRole: 'Shorts `Q2`’s base to AC ground (`vb2 = 0`) to keep it in Common-Base mode.',
-    keyEquation: 'vb2 = 0 V (AC Ground)   ⇒   Q2 operates in Common-Base mode',
+    title: 'CB · Base Bypass Capacitor',
+    dcRole: 'Blocks DC so `VB2` stays fixed at the divider voltage.',
+    acRole: 'Grounds `Q2`’s base for AC signals (`vb2 = 0`).',
+    keyEquation: 'vb2 = 0 V (AC)',
   },
   {
     id: 'bias',
     tabLabel: 'R1–R3 · Bias Chain',
-    title: '3-Resistor Voltage Divider (R1, R2, R3) & Emitter Stabilization',
-    dcRole: 'Sets `VB2 > VB1` for active operation while `RE` stabilizes the DC bias current.',
-    acRole: '`CE` shorts `RE` to AC ground, giving `Ri(Cascode) = R2 ∥ R3 ∥ rπ1`.',
-    keyEquation: 'Ri(Cascode) = R2 ∥ R3 ∥ rπ1   (Same as single CE stage)',
+    title: 'R1–R3 · Bias Divider & RE',
+    dcRole: 'Sets `VB2 > VB1` and keeps DC bias current stable.',
+    acRole: '`CE` bypasses `RE`, setting the input resistance.',
+    keyEquation: 'Ri = R2 ∥ R3 ∥ rπ1',
   },
 ];
 
@@ -96,7 +96,7 @@ const CASCODE_DERIV_STEPS: DerivStepInfo[] = [
     heading: 'Replace Q1 With Hybrid-π and Q2 With Common-Base T-Model',
     bullets: [
       'Use **Hybrid-π** for `Q1` (CE): input resistance `rπ1` and collector current source `gm1 · vπ1`.',
-      'Use the **T-Model** for `Q2` (CB): looking into `Q2`’s emitter (`E2`) with `B2` grounded gives a tiny input resistance **`re2 = 1/gm2`**!',
+      'Use the **T-Model** for `Q2` (CB): looking into `Q2`’s emitter (`E2`) with `B2` grounded yields a low input resistance **`re2 = 1/gm2`**.',
       'This makes the cascode trick visually obvious: `Q1`’s collector feeds straight into `re2`, so `ie2 = ic1 = gm1 · vπ1`.',
     ],
   },
@@ -106,7 +106,7 @@ const CASCODE_DERIV_STEPS: DerivStepInfo[] = [
     heading: 'Extract Stage Gains, Miller Capacitance, and Output Resistance',
     bullets: [
       '**Input Port (`Q1` Base):** `CB` shorts `B2` to AC ground (bypassing `R1`), while `CE` bypasses `RE`, so `vi = vπ1` sees **`Ri = R2 ∥ R3 ∥ rπ1`**.',
-      '**Why Miller Disappears:** `Q1` drives `Q2`’s tiny emitter resistance `re2 = 1/gm2`, clamping **`Av1 ≈ −1`** so `Cµ1` sees only **`2·Cµ1`** instead of `(1 + |Av|)·Cµ1`.',
+      '**Miller Reduction:** `Q1` drives `Q2`’s low emitter resistance `re2 = 1/gm2`, clamping **`Av1 ≈ −1`** so `Cµ1` presents only **`2·Cµ1`** instead of `(1 + |Av|)·Cµ1`.',
       '**Full Gain & High `Rout`:** `Q2` acts as a non-inverting current buffer (`Av2 = +gm2·R\'L`), restoring full CE gain **`Av = −gm1·R\'L`** while `Q1`’s `ro1` boosts `Q2`’s collector resistance toward `β2·ro2`.',
     ],
   },
@@ -1870,7 +1870,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
             1. Circuit Diagram: BJT Cascode Architecture and Component Roles
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Click any functional block right below the schematic to highlight it on the circuit and inspect its DC and AC roles.
+            Select a functional block below the schematic to highlight its region and examine its DC and AC roles.
           </p>
         </div>
 
@@ -1882,10 +1882,10 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
             </div>
           </div>
 
-          {/* Interactive Block Selector Tabs Directly Below Schematic */}
-          <div className="space-y-3">
+          {/* Unified Block Inspector & Key Advantages */}
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
               aria-label="Inspect Cascode circuit blocks"
             >
@@ -1898,10 +1898,10 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveBlock(block.id)}
-                    className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                        ? 'border-[#1e3a5f] text-[#102a4c] font-semibold'
+                        : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
                     {block.tabLabel}
@@ -1910,85 +1910,41 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
               })}
             </div>
 
-            {/* Active Block Inspector Card */}
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900">
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold text-slate-900">
                   {formatProseNotation(selectedBlockSpec.title, 't7-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-bold text-indigo-800"
+                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
                 />
               </div>
 
-              <div className="rounded-lg bg-white border border-slate-200 p-3.5 text-xs sm:text-sm">
-                <ul className="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
-                  <li>
-                    <strong className="text-amber-800">DC Role:</strong>{' '}
-                    <RichMathText text={selectedBlockSpec.dcRole} inline />
-                  </li>
-                  <li>
-                    <strong className="text-indigo-800">AC Role:</strong>{' '}
-                    <RichMathText text={selectedBlockSpec.acRole} inline />
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Golden Advantages of the Cascode */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-rose-800 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
-                ADVANTAGE 1 · NO MILLER EFFECT
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  <MathFormula formula="Q2" /> loads <MathFormula formula="Q1" /> with tiny <MathFormula formula="re2 = 1/gm2" />.
+                  <strong>DC:</strong> <RichMathText text={selectedBlockSpec.dcRole} inline />
                 </li>
                 <li>
-                  Clamps <MathFormula formula="Q1" />’s gain to <MathFormula formula="Av1 ≈ −1" />.
-                </li>
-                <li>
-                  Slashes <MathFormula formula="CM,in" /> down to <MathFormula formula="2 · Cµ1" />, extending <MathFormula formula="fH" />.
+                  <strong>AC:</strong> <RichMathText text={selectedBlockSpec.acRole} inline />
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                ADVANTAGE 2 · FULL CE GAIN
+            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                KEY CASCODE PRINCIPLES
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  All AC collector current <MathFormula formula="ic1" /> passes through <MathFormula formula="Q2" /> (<MathFormula formula="α2 ≈ 1" />).
+                  <strong>No Miller effect:</strong> <MathFormula formula="Q2" />’s small load (<MathFormula formula="re2" />) clamps <MathFormula formula="Av1 ≈ −1" />, keeping <MathFormula formula="CM,in ≈ 2·Cµ1" /> for wider bandwidth.
                 </li>
                 <li>
-                  <MathFormula formula="Q2" /> converts current into voltage across <MathFormula formula="RC ∥ RL" />.
+                  <strong>Full CE gain:</strong> <MathFormula formula="ic1" /> passes straight into <MathFormula formula="RC ∥ RL" />, keeping <MathFormula formula="Av = −gm1·(RC ∥ RL)" />.
                 </li>
                 <li>
-                  Overall gain stays <MathFormula formula="Av(Cascode) = −gm1 · (RC ∥ RL)" />.
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-emerald-800 inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                ADVANTAGE 3 · ULTRA-HIGH Ro
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  <MathFormula formula="Q2" /> shields <MathFormula formula="Q1" />’s collector from output voltage swings.
-                </li>
-                <li>
-                  Intrinsic transistor output resistance rises to <MathFormula formula="β2 · ro2" />.
-                </li>
-                <li>
-                  Ideal for high-gain IC amplifiers and precision current mirrors.
+                  <strong>High output resistance:</strong> <MathFormula formula="Q2" /> shields <MathFormula formula="Q1" /> from output swings, raising <MathFormula formula="Ro" /> to <MathFormula formula="RC ∥ (β2·ro2)" />.
                 </li>
               </ul>
             </div>
@@ -2274,7 +2230,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                       }
                       physicalInterpretation={
                         <p>
-                          <MathFormula formula="Q1" /> converts the input voltage <MathFormula formula="vi" /> into a signal current <MathFormula formula="gm1·vi" /> while holding its collector voltage swing tiny (<MathFormula formula="Av1 ≈ −1" />). <MathFormula formula="Q2" /> then forwards that same current into <MathFormula formula="RC ∥ RL" />, preserving the exact high inverting gain of a single CE stage.
+                          <MathFormula formula="Q1" /> converts the input voltage <MathFormula formula="vi" /> into a signal current <MathFormula formula="gm1·vi" /> while maintaining a small collector voltage swing (<MathFormula formula="Av1 ≈ −1" />). <MathFormula formula="Q2" /> then forwards that same current into <MathFormula formula="RC ∥ RL" />, preserving the high inverting gain of a single CE stage.
                         </p>
                       }
                     />

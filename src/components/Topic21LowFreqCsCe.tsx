@@ -8,14 +8,15 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, Eq, EqBox, Frac, KatexExpr } from './DerivationBoard';
 
 interface Topic21LowFreqCsCeProps {
   onAskTutor: (prompt: string) => void;
 }
 
 type AmpDeviceMode = 'cs' | 'ce';
-type SctcPoleTab = 'cc1' | 'cc2' | 'bypass' | 'total';
+type SctcPoleTab = 'cc1' | 'cc2' | 'bypass' | 'total' | 'lab';
+const SCTC_STEPS: Exclude<SctcPoleTab, 'lab'>[] = ['cc1', 'cc2', 'bypass', 'total'];
 
 /* ============================================================================
  * 1. FULL LOW-FREQUENCY SCHEMATIC (CS MOSFET OR CE BJT)
@@ -455,14 +456,14 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
     ohm >= 1000 ? `${(ohm / 1000).toFixed(2)} kΩ` : `${ohm.toFixed(0)} Ω`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.1 Low-Frequency Response of the CS and CE Amplifiers
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             How external coupling (<MathFormula formula="CC1, CC2" />) and source/emitter bypass (<MathFormula formula="CS, CE" />) capacitors introduce high-pass poles below midband, and how the <strong>Short-Circuit Time-Constant (SCTC)</strong> method determines the lower cutoff frequency <MathFormula formula="fL" />.
           </p>
         </div>
@@ -474,7 +475,7 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
               'Explain the Short-Circuit Time-Constant (SCTC) method for finding the lower cutoff frequency fL in both Common-Source MOSFET and Common-Emitter BJT amplifiers, and show why the bypass capacitor CS/CE usually dominates fL.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -527,37 +528,39 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <LowFreqFullCircuitSvg mode={deviceMode} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <LowFreqFullCircuitSvg mode={deviceMode} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
                 INPUT COUPLING (<MathFormula formula="CC1" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Blocks DC between <MathFormula formula="vs" /> and the {deviceMode === 'cs' ? 'gate' : 'base'}. At low frequencies, <MathFormula formula="XC1 = 1/(2πfCC1)" /> grows large and forms a high-pass divider with <MathFormula formula={deviceMode === 'cs' ? 'Rsig + RG' : 'Rsig + (RB ∥ rπ)'} />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-emerald-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-emerald-600" />
                 OUTPUT COUPLING (<MathFormula formula="CC2" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Blocks DC from reaching <MathFormula formula="RL" />. Below its pole <MathFormula formula="fP2" />, <MathFormula formula="CC2" /> drops AC signal across <MathFormula formula={deviceMode === 'cs' ? '(RD ∥ ro) + RL' : '(RC ∥ ro) + RL'} />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
                 BYPASS CAPACITOR (<MathFormula formula={deviceMode === 'cs' ? 'CS' : 'CE'} />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Shorts <MathFormula formula={deviceMode === 'cs' ? 'RS' : 'RE'} /> at midband, but opens below <MathFormula formula="fP3" />—reintroducing negative degeneration feedback and usually creating the <strong>dominant pole</strong>.
               </p>
             </div>
@@ -572,26 +575,56 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
             2. Short-Circuit Time-Constant (SCTC) Pole &amp; Zero Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Find each capacitor’s pole by setting <MathFormula formula="vs = 0" /> and replacing all other large coupling/bypass capacitors with short circuits (<MathFormula formula="XC ≈ 0" />).
+            Find each capacitor’s pole by setting <MathFormula formula="vs = 0" /> and replacing all other large coupling/bypass capacitors with short circuits (<MathFormula formula="XC ≈ 0" />), or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
-            {/* 4-Tab Pole Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {sctcTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · LOW-FREQUENCY POLES &amp; BODE RESPONSE
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {SCTC_STEPS.indexOf(sctcTab) + 1} OF 4 · {sctcTab === 'cc1' ? 'INPUT POLE (CC1)' : sctcTab === 'cc2' ? 'OUTPUT POLE (CC2)' : sctcTab === 'bypass' ? `BYPASS POLE (${deviceMode === 'cs' ? 'CS' : 'CE'})` : 'OVERALL fL FORMULA'}
+                  </>
+                )}
+              </div>
+              {sctcTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = SCTC_STEPS.indexOf(sctcTab);
+                    setSctcTab(SCTC_STEPS[(idx + 1) % SCTC_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {sctcTab === 'total' ? 'Replay 1 → 4' : `Next Step (${SCTC_STEPS.indexOf(sctcTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* 5-Tab Switcher (4 Pole Derivations + Laboratory Exercise) */}
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="SCTC pole derivations"
+              aria-label="SCTC pole derivations or open Laboratory Exercise"
             >
               {[
-                { id: 'cc1' as SctcPoleTab, label: '1. Input Pole (CC1)' },
-                { id: 'cc2' as SctcPoleTab, label: '2. Output Pole (CC2)' },
+                { id: 'cc1' as Exclude<SctcPoleTab, 'lab'>, label: '1. Input Pole (CC1)' },
+                { id: 'cc2' as Exclude<SctcPoleTab, 'lab'>, label: '2. Output Pole (CC2)' },
                 {
-                  id: 'bypass' as SctcPoleTab,
+                  id: 'bypass' as Exclude<SctcPoleTab, 'lab'>,
                   label: `3. Bypass Pole (${deviceMode === 'cs' ? 'CS' : 'CE'})`,
                 },
-                { id: 'total' as SctcPoleTab, label: '4. Overall fL Formula' },
+                { id: 'total' as Exclude<SctcPoleTab, 'lab'>, label: '4. Overall fL Formula' },
               ].map((tab) => {
                 const active = sctcTab === tab.id;
                 return (
@@ -611,11 +644,26 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sctcTab === 'lab'}
+                onClick={() => setSctcTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  sctcTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
-            {sctcTab !== 'total' && (
+            {sctcTab !== 'total' && sctcTab !== 'lab' && (
               <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                <div className="max-w-4xl mx-auto">
+                <div className="max-w-5xl mx-auto">
                   <SctcTheveninPoleSvg mode={deviceMode} tab={sctcTab} />
                 </div>
               </div>
@@ -825,23 +873,21 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
                     <div className="font-bold text-slate-900">1. SCTC Sum Estimate (Upper Bound)</div>
-                    <MathFormula
-                      formula="fL ≈ fP1 + fP2 + fP3 = (1 / 2π) · Σ [ 1 / (RThi · Ci) ]"
-                      display
-                    />
+                    <div className="my-1.5 px-3.5 py-3 rounded-lg bg-white border border-indigo-200/70 overflow-x-auto text-center">
+                      <KatexExpr latex="f_L \approx f_{P1} + f_{P2} + f_{P3} = \frac{1}{2\pi}\sum \frac{1}{R_{\mathrm{Th}i}\,C_i}" />
+                    </div>
                     <p className="text-slate-600">
                       Exact when one pole is dominant (at least <code>4×</code> higher than the other two poles) and provides a safe upper bound when poles are close together.
                     </p>
                   </div>
 
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
                     <div className="font-bold text-slate-900">2. Root-Sum-Square (RSS) Approximation</div>
-                    <MathFormula
-                      formula="fL ≈ √(fP1² + fP2² + fP3²)"
-                      display
-                    />
+                    <div className="my-1.5 px-3.5 py-3 rounded-lg bg-white border border-indigo-200/70 overflow-x-auto text-center">
+                      <KatexExpr latex="f_L \approx \sqrt{f_{P1}^2 + f_{P2}^2 + f_{P3}^2}" />
+                    </div>
                     <p className="text-slate-600">
                       Accurate when poles are moderately spaced (<MathFormula formula="fZ ≪ fP3" />). For design, pick <MathFormula formula={deviceMode === 'cs' ? 'CS' : 'CE'} /> largest (e.g. 47–100 µF) so all three poles stay well below target <MathFormula formula="fL" />.
                     </p>
@@ -849,21 +895,18 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
 
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-              3. Laboratory Exercise: Low-Frequency Poles &amp; Bode Response
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Adjust <MathFormula formula="CC1, CC2" />, and <MathFormula formula={labMode === 'cs' ? 'CS' : 'CE'} /> below to see how the bypass capacitor dominates <MathFormula formula="fL" /> and shapes the low-frequency rolloff.
-            </p>
-          </div>
+            {sctcTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                      Laboratory Exercise: Low-Frequency Poles &amp; Bode Response
+                    </h4>
+                    <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                      Adjust <MathFormula formula="CC1, CC2" />, and <MathFormula formula={labMode === 'cs' ? 'CS' : 'CE'} /> below to see how the bypass capacitor dominates <MathFormula formula="fL" /> and shapes the low-frequency rolloff.
+                    </p>
+                  </div>
 
           <div className="inline-flex items-center gap-1 p-1 bg-white border border-slate-300 rounded-lg">
             <button
@@ -1201,6 +1244,10 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
             <span className="text-slate-200">
               Set the dominant bypass pole (<MathFormula formula="fP3" className="text-amber-300" />) to ~<MathFormula formula="80%" className="text-amber-300" /> of target <MathFormula formula="fL" />, and make <MathFormula formula="fP1, fP2 ≤ fL / 10" className="text-amber-300" />.
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -33,58 +33,50 @@ const SMALL_SIG_BLOCKS: BlockSpec[] = [
   {
     id: 'virtualGnd',
     tabLabel: 'Node S · Virtual AC Ground',
-    title: 'Symmetry Axis & Virtual AC Ground at Common-Source Node S',
+    title: 'Virtual AC Ground at Node S',
     howItWorks: [
-      'Apply balanced differential inputs `vg1 = +vid/2` and `vg2 = −vid/2`. `M1` tries to pull `vS` up by the exact same amount `M2` tries to pull `vS` down.',
-      'Because `iD1` rises by `+Δi` while `iD2` falls by `−Δi`, **zero AC signal current enters `RSS`** (`is = +Δi − Δi = 0`), so **`vs = 0 V` (Virtual AC Ground)**!',
+      'Opposite gate swings (`±vid/2`) create equal and opposite drain currents, so zero AC current enters `RSS`.',
     ],
     circuitImpact: [
-      'For pure differential signals, the finite tail resistance `RSS` disappears completely from the small-signal gain equation.',
-      'This lets us slice the differential pair down the middle and analyze a simple single-transistor **Differential Half-Circuit**.',
+      '`RSS` is omitted for differential signals, enabling decomposition into a single half-circuit.',
     ],
-    keyEquation: 'vs = 0 V (AC)   ⇒   vgs1 = +vid / 2,   vgs2 = −vid / 2',
+    keyEquation: 'vs = 0 V (AC diff)',
   },
   {
     id: 'diffHalf',
     tabLabel: 'Differential Half-Circuit',
-    title: 'Common-Source Differential Half-Circuit (Gain Ad)',
+    title: 'Differential Half-Circuit (Ad)',
     howItWorks: [
-      'With Node S grounded for AC, each side acts as an independent Common-Source (CS) amplifier driven by `±vid/2` with drain load `RD ∥ ro`.',
-      'Drain `D1` swings negatively (`vd1 = −gm·(RD∥ro)·vid/2`) while Drain `D2` swings equally positively (`vd2 = +gm·(RD∥ro)·vid/2`).',
+      'With Node S grounded, each transistor acts as a Common-Source stage driven by `±vid/2`.',
     ],
     circuitImpact: [
-      'Taking the **differential output** (`vod = vd2 − vd1`) doubles the swing, restoring the full CS gain magnitude **`Ad = +gm·(RD ∥ ro)`**.',
-      'Taking a **single-ended output** (`vd1` or `vd2`) cuts the voltage gain exactly in half: **`|Ad(SE)| = (1/2)·gm·(RD ∥ ro)`**.',
+      'Differential output (`vd2 − vd1`) restores full CS gain; single-ended output halves it (`−6 dB`).',
     ],
-    keyEquation: 'Ad(diff) = gm · (RD ∥ ro)   |   |Ad(SE)| = ½ · gm · (RD ∥ ro)',
+    keyEquation: 'Ad = gm·(RD ∥ ro)',
   },
   {
     id: 'cmHalf',
     tabLabel: 'Common-Mode Half-Circuit',
-    title: 'Splitting RSS into 2·RSS Along the Mirror Axis (Gain Acm)',
+    title: 'Common-Mode Half-Circuit (Acm)',
     howItWorks: [
-      'When both gates receive the same AC noise `vcm`, the two halves move identically—so no current crosses the center symmetry line.',
-      'Replacing the shared tail resistor `RSS` with two equal parallel resistors **`2·RSS ∥ 2·RSS`** lets us slice cleanly between them!',
+      'Equal gate inputs (`vcm`) move both sides identically, splitting `RSS` into two parallel `2·RSS` branches.',
     ],
     circuitImpact: [
-      'Each common-mode half-circuit is a **CS stage with source degeneration `2·RSS`**, yielding tiny single-ended common-mode gain `Acm(SE) ≈ −RD / (2·RSS)`.',
-      'Higher tail output resistance `RSS` (e.g., cascode current mirror) directly crushes common-mode gain and skyrockets `CMRR`.',
+      'Each half-circuit sees `2·RSS` source degeneration, suppressing common-mode gain.',
     ],
-    keyEquation: 'RSS = (2·RSS) ∥ (2·RSS)   ⇒   Acm(SE) = −RD / (1/gm + 2·RSS)',
+    keyEquation: 'Acm(SE) ≈ −RD / (2·RSS)',
   },
   {
     id: 'mismatch',
     tabLabel: 'RD Mismatch & CMRR',
-    title: 'How Load Mismatch (ΔRD) Creates Differential Noise (Acm→d)',
+    title: 'Load Mismatch & CMRR',
     howItWorks: [
-      'In a perfectly matched pair, both drains move identically under `vcm`, so `vod = vd2 − vd1 = 0` (`Acm = 0`, `CMRR = ∞`).',
-      'In real ICs, resistor tolerance (`RD` vs `RD + ΔRD`) causes `vd1` and `vd2` to shift by slightly different amounts when `icm = vcm / (1/gm + 2·RSS)` flows.',
+      'Unequal loads (`RD` vs. `RD + ΔRD`) turn equal common-mode currents into unequal drain swings.',
     ],
     circuitImpact: [
-      'That unequal drop converts common-mode interference directly into a differential error voltage: **`Acm(diff) ≈ −(ΔRD / (2·RSS))`**.',
-      'Achieving high `CMRR = 20·log10(|Ad / Acm|)` therefore demands **both** huge `RSS` and tight on-chip matching (`ΔRD / RD ≪ 1%`).',
+      'Converts common-mode noise into differential error, capping real `CMRR`.',
     ],
-    keyEquation: 'CMRR(diff) ≈ (1 + 2·gm·RSS) / (ΔRD / RD)   |   CMRR(dB) = 20·log10(|Ad / Acm|)',
+    keyEquation: 'CMRR ≈ (2·gm·RSS) / (ΔRD/RD)',
   },
 ];
 
@@ -113,7 +105,7 @@ const SMALL_SIG_STEPS: DerivStepInfo[] = [
     bullets: [
       'Because `id1 + id2 = +(gm/2)vid − (gm/2)vid = 0`, **zero AC current** flows into the tail resistance `RSS`, locking common-source Node S at **`vs = 0 V` (Virtual Ground)**.',
       'Slicing along the symmetry axis gives two identical Common-Source half-circuits, each with load `RD ∥ ro` and input `±vid/2`.',
-      'Single-ended outputs are `vd1 = −(gm/2)(RD∥ro)vid` and `vd2 = +(gm/2)(RD∥ro)vid`; taking the difference yields **`Ad = vod / vid = +gm·(RD ∥ ro)`**!',
+      'Single-ended outputs are `vd1 = −(gm/2)(RD∥ro)vid` and `vd2 = +(gm/2)(RD∥ro)vid`; taking the difference yields **`Ad = vod / vid = +gm·(RD ∥ ro)`**.',
     ],
   },
   {
@@ -132,7 +124,7 @@ const SMALL_SIG_STEPS: DerivStepInfo[] = [
     heading: 'Common-Mode Rejection Ratio (CMRR) & Symbolic Formula Summary',
     bullets: [
       'For a **single-ended output**, `|Ad| = (1/2)gm·RD` and `|Acm| = RD / (1/gm + 2·RSS)`, giving **`CMRR(SE) = |Ad/Acm| = ½ + gm·RSS ≈ gm·RSS`**.',
-      'For a **differential output** with load mismatch `ΔRD`, common-mode noise converts into differential error `|Acm| = ΔRD / (1/gm + 2·RSS)`, boosting CMRR by `RD / ΔRD`!',
+      'For a **differential output** with load mismatch `ΔRD`, common-mode noise converts into differential error `|Acm| = ΔRD / (1/gm + 2·RSS)`, increasing CMRR by `RD / ΔRD`.',
       'All key small-signal MOS differential pair equations are summarized below (pure symbolic form).',
     ],
   },
@@ -403,72 +395,129 @@ const SmallSignalDerivationSvg: React.FC<{ step: SmallSigStep }> = ({ step }) =>
   if (step === 1) {
     return (
       <svg
-        viewBox="0 0 820 260"
+        viewBox="0 0 820 264"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 1: Linearizing the MOS differential pair around vid equals 0 where vgs1 equals +vid/2, vgs2 equals -vid/2, and drain currents swing by plus or minus gm vid over 2"
+        aria-label="Step 1: Symmetrical small-signal MOS differential pair equivalent schematic with M1 and M2 gm vgs dependent sources, shared Node S over RSS, and id1 plus id2 equals 0"
       >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          SMALL-SIGNAL CONDITION:  |{renderSvgNotation('vid', 12.5)}| ≪ 2·{renderSvgNotation('VOV', 12.5)}   ⇒   {renderSvgNotation('gm = 2·ID / VOV = ISS / VOV', 12.5)}
+        <rect x="18" y="8" width="784" height="26" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="410" y="25" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          SMALL-SIGNAL MODEL (|{renderSvgNotation('vid', 11.5)}| ≪ 2·{renderSvgNotation('VOV', 11.5)}):  {renderSvgNotation('id1 = +(gm/2)·vid', 11.5)}   &amp;   {renderSvgNotation('id2 = −(gm/2)·vid', 11.5)}   ⇒   {renderSvgNotation('vs = 0 V', 11.5)}
         </text>
 
-        {/* Left Box: Gate Split */}
-        <rect x="24" y="56" width="224" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="136" y="82" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DIFFERENTIAL INPUT
-        </text>
-        <rect x="42" y="98" width="188" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.6" />
-        <text x="136" y="119" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vg1 = +vid / 2', 12.5)}
-        </text>
-        <rect x="42" y="140" width="188" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="136" y="161" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vg2 = −vid / 2', 12.5)}
+        {/* Bottom AC Ground Rail */}
+        <line x1="36" y1="226" x2="784" y2="226" stroke="#0f172a" strokeWidth="2.6" />
+        <text x="780" y="246" textAnchor="end" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          AC GROUND (0 V)
         </text>
 
-        {/* Arrow 1 */}
-        <line x1="248" y1="127" x2="296" y2="127" stroke="#4f46e5" strokeWidth="3" />
-        <polygon points="290,120 290,134 304,127" fill="#4f46e5" />
+        {/* Left Gate Input +vid/2 */}
+        <circle cx="66" cy="128" r="16" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
+        <text x="66" y="132" textAnchor="middle" fill="#4f46e5" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          +{renderSvgNotation('vid/2', 9.5)}
+        </text>
+        <line x1="66" y1="144" x2="66" y2="226" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="66" cy="226" r="3.6" fill="#0f172a" />
+        <line x1="66" y1="112" x2="66" y2="82" stroke="#4f46e5" strokeWidth="2.2" />
+        <line x1="66" y1="82" x2="146" y2="82" stroke="#4f46e5" strokeWidth="2.2" />
+        <circle cx="146" cy="82" r="3.6" fill="#4f46e5" />
+        <text x="146" y="72" textAnchor="middle" fill="#3730a3" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('G1', 10.5)}
+        </text>
+        <text x="146" y="114" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          + {renderSvgNotation('vgs1', 10.5)} −
+        </text>
+        <line x1="146" y1="124" x2="146" y2="152" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
 
-        {/* Center Box: Linear Current Conversion */}
-        <rect x="304" y="56" width="212" height="142" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-        <text x="410" y="82" textAnchor="middle" fill="#92400e" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          OPPOSITE AC CURRENTS
+        {/* Left Dependent Source gm*vgs1 & RD1 */}
+        <line x1="234" y1="74" x2="234" y2="96" stroke="#4f46e5" strokeWidth="2.2" />
+        <polygon points="234,96 256,122 234,148 212,122" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.1" />
+        <line x1="234" y1="108" x2="234" y2="132" stroke="#4338ca" strokeWidth="2" />
+        <polygon points="234,138 229,129 239,129" fill="#4338ca" />
+        <text x="234" y="64" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('gm·vgs1', 10.5)}
         </text>
-        <rect x="320" y="98" width="180" height="32" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.6" />
-        <text x="410" y="119" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('id1 = +(gm/2)·vid', 12.5)}
+        <line x1="234" y1="148" x2="234" y2="162" stroke="#d97706" strokeWidth="2.2" />
+        {/* Drain tap RD1 left */}
+        <line x1="234" y1="74" x2="318" y2="74" stroke="#4f46e5" strokeWidth="2.2" />
+        <circle cx="234" cy="74" r="3.6" fill="#4f46e5" />
+        <circle cx="318" cy="74" r="3.8" fill="#059669" />
+        <line x1="318" y1="74" x2="318" y2="98" stroke="#0f172a" strokeWidth="2" />
+        <rect x="309" y="98" width="18" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+        <text x="333" y="120" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RD', 10.5)}
         </text>
-        <rect x="320" y="140" width="180" height="32" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.6" />
-        <text x="410" y="161" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('id2 = −(gm/2)·vid', 12.5)}
-        </text>
-
-        {/* Arrow 2 */}
-        <line x1="516" y1="127" x2="564" y2="127" stroke="#059669" strokeWidth="3" />
-        <polygon points="558,120 558,134 572,127" fill="#059669" />
-
-        {/* Right Box: KCL at Node S */}
-        <rect x="572" y="56" width="224" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="684" y="82" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          TAIL CURRENT SUM (NODE S)
-        </text>
-        <rect x="590" y="98" width="188" height="34" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="684" y="120" textAnchor="middle" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('id1 + id2 = 0 (AC)', 12.5)}
-        </text>
-        <text x="684" y="158" textAnchor="middle" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Zero AC drop across {renderSvgNotation('RSS', 12)}
-        </text>
-        <text x="684" y="178" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          ⇒ {renderSvgNotation('vs = 0 V', 12)} (Virtual GND!)
+        <line x1="318" y1="134" x2="318" y2="226" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="318" cy="226" r="3.6" fill="#0f172a" />
+        <text x="292" y="64" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vd1', 10)}
         </text>
 
-        {/* Bottom Strip */}
-        <rect x="24" y="214" width="772" height="34" rx="8" fill="#0f172a" />
-        <text x="410" y="236" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          CHECK:  Total Drain Currents  {renderSvgNotation('iD1 = ISS/2 + (gm/2)·vid', 12)}   &amp;   {renderSvgNotation('iD2 = ISS/2 − (gm/2)·vid', 12)}
+        {/* Center Shared Source Node S -> RSS -> AC GND */}
+        <line x1="146" y1="152" x2="234" y2="152" stroke="#d97706" strokeWidth="2" />
+        <line x1="234" y1="162" x2="586" y2="162" stroke="#d97706" strokeWidth="2.4" />
+        <circle cx="234" cy="152" r="3.2" fill="#d97706" />
+        <circle cx="410" cy="162" r="4.5" fill="#d97706" />
+        <text x="410" y="150" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Node S: {renderSvgNotation('id1 + id2 = 0 ⇒ vs = 0 V', 10.5)}
+        </text>
+        <line x1="410" y1="162" x2="410" y2="176" stroke="#d97706" strokeWidth="2.2" />
+        <rect x="400" y="176" width="20" height="32" rx="3" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+        <text x="428" y="196" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RSS', 10.5)} (AC)
+        </text>
+        <line x1="410" y1="208" x2="410" y2="226" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="410" cy="226" r="3.6" fill="#0f172a" />
+
+        {/* Right Drain tap RD2 */}
+        <circle cx="502" cy="74" r="3.8" fill="#059669" />
+        <line x1="502" y1="74" x2="502" y2="98" stroke="#0f172a" strokeWidth="2" />
+        <rect x="493" y="98" width="18" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+        <text x="487" y="120" textAnchor="end" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RD', 10.5)}
+        </text>
+        <line x1="502" y1="134" x2="502" y2="226" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="502" cy="226" r="3.6" fill="#0f172a" />
+        <text x="528" y="64" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vd2', 10)}
+        </text>
+
+        {/* Right Dependent Source gm*vgs2 */}
+        <line x1="502" y1="74" x2="586" y2="74" stroke="#059669" strokeWidth="2.2" />
+        <circle cx="586" cy="74" r="3.6" fill="#059669" />
+        <line x1="586" y1="74" x2="586" y2="96" stroke="#059669" strokeWidth="2.2" />
+        <polygon points="586,96 608,122 586,148 564,122" fill="#ecfdf5" stroke="#059669" strokeWidth="2.1" />
+        <line x1="586" y1="132" x2="586" y2="108" stroke="#047857" strokeWidth="2" />
+        <polygon points="586,102 581,111 591,111" fill="#047857" />
+        <text x="586" y="64" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('gm·vgs2', 10.5)}
+        </text>
+        <line x1="586" y1="148" x2="586" y2="162" stroke="#d97706" strokeWidth="2.2" />
+        <circle cx="586" cy="152" r="3.2" fill="#d97706" />
+
+        {/* Right Gate Input -vid/2 */}
+        <line x1="586" y1="152" x2="674" y2="152" stroke="#d97706" strokeWidth="2" />
+        <line x1="674" y1="124" x2="674" y2="152" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
+        <text x="674" y="114" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          + {renderSvgNotation('vgs2', 10.5)} −
+        </text>
+        <circle cx="674" cy="82" r="3.6" fill="#059669" />
+        <text x="674" y="72" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('G2', 10.5)}
+        </text>
+        <line x1="674" y1="82" x2="754" y2="82" stroke="#059669" strokeWidth="2.2" />
+        <line x1="754" y1="82" x2="754" y2="112" stroke="#059669" strokeWidth="2.2" />
+        <circle cx="754" cy="128" r="16" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
+        <text x="754" y="132" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          −{renderSvgNotation('vid/2', 9.5)}
+        </text>
+        <line x1="754" y1="144" x2="754" y2="226" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="754" cy="226" r="3.6" fill="#0f172a" />
+
+        {/* Virtual Ground Dash between drains */}
+        <line x1="330" y1="74" x2="490" y2="74" stroke="#059669" strokeWidth="1.4" strokeDasharray="4 4" />
+        <text x="410" y="64" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vod = vd2 − vd1 = gm·RD·vid', 10)}
         </text>
       </svg>
     );
@@ -682,71 +731,146 @@ const SmallSignalDerivationSvg: React.FC<{ step: SmallSigStep }> = ({ step }) =>
     );
   }
 
-  // Step 4: CMRR Comparison Matrix Visual
+  // Step 4: Three CMRR Output Topology Schematics
   return (
     <svg
-      viewBox="0 0 820 260"
+      viewBox="0 0 820 264"
       className="w-full h-auto block"
       role="img"
-      aria-label="Step 4: CMRR comparison across single-ended output, perfectly matched differential output, and differential output with RD resistor mismatch"
+      aria-label="Step 4: Three CMRR schematics comparing single-ended output, matched differential output, and differential output with RD plus delta RD mismatch"
     >
-      <rect x="18" y="10" width="784" height="28" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.5" />
-      <text x="410" y="29" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        CMRR = |{renderSvgNotation('Ad / Acm', 12.5)}|   |   {renderSvgNotation('CMRR(dB) = 20·log10(|Ad / Acm|)', 12.5)}
+      <rect x="18" y="8" width="784" height="26" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
+      <text x="410" y="25" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        CMRR = |{renderSvgNotation('Ad / Acm', 11.5)}|   |   {renderSvgNotation('CMRR(dB) = 20·log10(|Ad / Acm|)', 11.5)}
       </text>
 
-      {/* Card 1: Single-Ended Output */}
-      <rect x="24" y="54" width="244" height="142" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-      <text x="146" y="80" textAnchor="middle" fill="#92400e" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {/* Panel 1: Single-Ended Common-Mode Half-Circuit */}
+      <rect x="18" y="44" width="252" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+      <text x="144" y="62" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         1. SINGLE-ENDED OUTPUT
       </text>
-      <text x="146" y="104" textAnchor="middle" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('|Ad| = ½·gm·RD', 11.5)}  ·  {renderSvgNotation('|Acm| ≈ RD/(2RSS)', 11)}
-      </text>
-      <rect x="42" y="118" width="208" height="34" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.8" />
-      <text x="146" y="140" textAnchor="middle" fill="#b45309" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('CMRR = ½ + gm·RSS', 12.5)}
-      </text>
-      <text x="146" y="178" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Limited solely by {renderSvgNotation('gm·RSS', 11)}
+      {/* AC GND top -> RD -> M1 -> 2*RSS -> GND */}
+      <line x1="126" y1="74" x2="162" y2="74" stroke="#0f172a" strokeWidth="2.2" />
+      <line x1="144" y1="74" x2="144" y2="82" stroke="#0f172a" strokeWidth="2" />
+      <rect x="136" y="82" width="16" height="26" rx="2.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+      <text x="158" y="99" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9.5)}</text>
+      <line x1="144" y1="108" x2="144" y2="124" stroke="#0f172a" strokeWidth="2" />
+      <circle cx="144" cy="116" r="3.2" fill="#d97706" />
+      <line x1="144" y1="116" x2="196" y2="116" stroke="#d97706" strokeWidth="1.8" />
+      <circle cx="200" cy="116" r="3.5" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
+      <text x="208" y="120" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vd1', 9.5)}</text>
+      {/* NMOS */}
+      <line x1="86" y1="134" x2="124" y2="134" stroke="#0f172a" strokeWidth="2" />
+      <text x="80" y="138" textAnchor="end" fill="#334155" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vcm', 9.5)}</text>
+      <line x1="124" y1="122" x2="124" y2="146" stroke="#0f172a" strokeWidth="2.6" />
+      <line x1="130" y1="121" x2="130" y2="147" stroke="#0f172a" strokeWidth="1.9" />
+      <line x1="130" y1="124" x2="144" y2="124" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="130" y1="144" x2="144" y2="144" stroke="#0f172a" strokeWidth="1.8" />
+      <polygon points="142,144 135,140 135,148" fill="#0f172a" />
+      {/* 2*RSS */}
+      <line x1="144" y1="144" x2="144" y2="152" stroke="#0f172a" strokeWidth="2" />
+      <rect x="136" y="152" width="16" height="24" rx="2.5" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="158" y="168" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">2{renderSvgNotation('RSS', 9)}</text>
+      <line x1="144" y1="176" x2="144" y2="184" stroke="#0f172a" strokeWidth="2" />
+      <line x1="132" y1="184" x2="156" y2="184" stroke="#0f172a" strokeWidth="2" />
+      <text x="144" y="203" textAnchor="middle" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('CMRR = ½ + gm·RSS', 10.5)}
       </text>
 
-      {/* Card 2: Ideal Differential Output */}
-      <rect x="288" y="54" width="244" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-      <text x="410" y="80" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        2. IDEAL DIFF OUTPUT
+      {/* Panel 2: Matched Differential Pair */}
+      <rect x="284" y="44" width="252" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+      <text x="410" y="62" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        2. MATCHED DIFF ({renderSvgNotation('ΔRD = 0', 10)})
       </text>
-      <text x="410" y="104" textAnchor="middle" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('ΔRD = 0', 11.5)}  ⇒  {renderSvgNotation('vd1(cm) = vd2(cm)', 11.5)}
-      </text>
-      <rect x="306" y="118" width="208" height="34" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.8" />
-      <text x="410" y="140" textAnchor="middle" fill="#047857" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Acm = 0   ⇒   CMRR = ∞', 12.5)}
-      </text>
-      <text x="410" y="178" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Exact subtraction cancels noise!
+      <line x1="352" y1="74" x2="468" y2="74" stroke="#0f172a" strokeWidth="2.2" />
+      <circle cx="372" cy="74" r="3" fill="#0f172a" />
+      <circle cx="448" cy="74" r="3" fill="#0f172a" />
+      <line x1="372" y1="74" x2="372" y2="82" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="364" y="82" width="16" height="24" rx="2.5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+      <text x="358" y="98" textAnchor="end" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9)}</text>
+      <line x1="448" y1="74" x2="448" y2="82" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="440" y="82" width="16" height="24" rx="2.5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+      <text x="462" y="98" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9)}</text>
+      <line x1="372" y1="106" x2="372" y2="122" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="448" y1="106" x2="448" y2="122" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="372" cy="114" r="3" fill="#059669" />
+      <circle cx="448" cy="114" r="3" fill="#059669" />
+      <line x1="372" y1="114" x2="448" y2="114" stroke="#059669" strokeWidth="1.4" strokeDasharray="3 2" />
+      <text x="410" y="109" textAnchor="middle" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vod=0</text>
+      {/* M1 & M2 compact */}
+      <line x1="330" y1="132" x2="354" y2="132" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="325" y="135" textAnchor="end" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
+      <line x1="354" y1="122" x2="354" y2="142" stroke="#0f172a" strokeWidth="2.4" />
+      <line x1="359" y1="121" x2="359" y2="143" stroke="#0f172a" strokeWidth="1.7" />
+      <line x1="359" y1="122" x2="372" y2="122" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="359" y1="142" x2="372" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="466" y1="132" x2="490" y2="132" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="494" y="135" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
+      <line x1="466" y1="122" x2="466" y2="142" stroke="#0f172a" strokeWidth="2.4" />
+      <line x1="461" y1="121" x2="461" y2="143" stroke="#0f172a" strokeWidth="1.7" />
+      <line x1="461" y1="122" x2="448" y2="122" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="461" y1="142" x2="448" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="372" y1="142" x2="372" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="448" y1="142" x2="448" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="372" y1="152" x2="448" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="410" cy="152" r="3" fill="#0f172a" />
+      <line x1="410" y1="152" x2="410" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="402" y="158" width="16" height="19" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="410" y1="177" x2="410" y2="185" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="398" y1="185" x2="422" y2="185" stroke="#0f172a" strokeWidth="2" />
+      <text x="410" y="203" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Acm = 0  ⇒  CMRR = ∞', 10.5)}
       </text>
 
-      {/* Card 3: Real Mismatched Differential Output */}
-      <rect x="552" y="54" width="244" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-      <text x="674" y="80" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        3. DIFF + {renderSvgNotation('ΔRD', 12.5)} MISMATCH
+      {/* Panel 3: Mismatched Differential Pair RD vs RD+ΔRD */}
+      <rect x="550" y="44" width="252" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+      <text x="676" y="62" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        3. DIFF + {renderSvgNotation('ΔRD', 10)} MISMATCH
       </text>
-      <text x="674" y="104" textAnchor="middle" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('|Acm| = ΔRD / (1/gm + 2RSS)', 10.5)}
-      </text>
-      <rect x="570" y="118" width="208" height="34" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.8" />
-      <text x="674" y="140" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('CMRR ≈ (2·gm·RSS)/(ΔRD/RD)', 11.5)}
-      </text>
-      <text x="674" y="178" textAnchor="middle" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Needs HUGE {renderSvgNotation('RSS', 11)} &amp; TINY {renderSvgNotation('ΔRD', 11)}
+      <line x1="618" y1="74" x2="734" y2="74" stroke="#0f172a" strokeWidth="2.2" />
+      <circle cx="638" cy="74" r="3" fill="#0f172a" />
+      <circle cx="714" cy="74" r="3" fill="#0f172a" />
+      <line x1="638" y1="74" x2="638" y2="82" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="630" y="82" width="16" height="24" rx="2.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
+      <text x="624" y="98" textAnchor="end" fill="#4338ca" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9)}</text>
+      <line x1="714" y1="74" x2="714" y2="82" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="706" y="82" width="16" height="24" rx="2.5" fill="#fef2f2" stroke="#e11d48" strokeWidth="1.8" />
+      <text x="728" y="98" fill="#be123c" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD+ΔRD', 8.5)}</text>
+      <line x1="638" y1="106" x2="638" y2="122" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="714" y1="106" x2="714" y2="122" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="638" cy="114" r="3" fill="#4f46e5" />
+      <circle cx="714" cy="114" r="3" fill="#e11d48" />
+      <line x1="638" y1="114" x2="714" y2="114" stroke="#e11d48" strokeWidth="1.4" strokeDasharray="3 2" />
+      <text x="676" y="109" textAnchor="middle" fill="#be123c" fontSize="8.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">icm·ΔRD</text>
+      {/* M1 & M2 compact */}
+      <line x1="596" y1="132" x2="620" y2="132" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="591" y="135" textAnchor="end" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
+      <line x1="620" y1="122" x2="620" y2="142" stroke="#0f172a" strokeWidth="2.4" />
+      <line x1="625" y1="121" x2="625" y2="143" stroke="#0f172a" strokeWidth="1.7" />
+      <line x1="625" y1="122" x2="638" y2="122" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="625" y1="142" x2="638" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="732" y1="132" x2="756" y2="132" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="760" y="135" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
+      <line x1="732" y1="122" x2="732" y2="142" stroke="#0f172a" strokeWidth="2.4" />
+      <line x1="727" y1="121" x2="727" y2="143" stroke="#0f172a" strokeWidth="1.7" />
+      <line x1="727" y1="122" x2="714" y2="122" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="727" y1="142" x2="714" y2="142" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="638" y1="142" x2="638" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="714" y1="142" x2="714" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="638" y1="152" x2="714" y2="152" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="676" cy="152" r="3" fill="#0f172a" />
+      <line x1="676" y1="152" x2="676" y2="158" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="668" y="158" width="16" height="19" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.6" />
+      <line x1="676" y1="177" x2="676" y2="185" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="664" y1="185" x2="688" y2="185" stroke="#0f172a" strokeWidth="2" />
+      <text x="676" y="203" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('CMRR ≈ (2gmRSS)/(ΔRD/RD)', 9.5)}
       </text>
 
       {/* Bottom Takeaway Strip */}
-      <rect x="24" y="212" width="772" height="34" rx="8" fill="#0f172a" />
-      <text x="410" y="234" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        DESIGN RULE:  Double {renderSvgNotation('RSS', 12)} ⇒ +6 dB CMRR   |   Halve {renderSvgNotation('ΔRD/RD', 12)} ⇒ +6 dB CMRR   |   {renderSvgNotation('Ri(diff) = ∞', 12)} (MOSFET Gates!)
+      <rect x="18" y="226" width="784" height="28" rx="6" fill="#0f172a" />
+      <text x="410" y="244" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        DESIGN RULE:  Double {renderSvgNotation('RSS', 11)} ⇒ +6 dB CMRR   |   Halve {renderSvgNotation('ΔRD/RD', 11)} ⇒ +6 dB CMRR   |   {renderSvgNotation('Ri(diff) = ∞', 11)}
       </text>
     </svg>
   );
@@ -867,7 +991,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
     } else if (cmrrDb < 50) {
       qualityLabel = 'Moderate CMRR — Visible Hum Ripple';
       qualityTone = 'warn';
-      observeNote = `At CMRR = ${cmrrDb.toFixed(1)} dB, the 200 mV common-mode interference leaks ${noiseOutAmpMv.toFixed(1)} mV into the output. Try increasing tail resistance RSS (stiffer current source) or shrinking resistor mismatch ΔRD/RD toward 0.5% to watch the hum flatten out.`;
+      observeNote = `At CMRR = ${cmrrDb.toFixed(1)} dB, the 200 mV common-mode interference couples ${noiseOutAmpMv.toFixed(1)} mV into the output. Increasing tail resistance RSS or reducing resistor mismatch ΔRD/RD toward 0.5% attenuates the residual common-mode component.`;
     } else {
       qualityLabel = 'Strong IC Rejection (CMRR ≥ 50 dB)';
       qualityTone = 'good';
@@ -1021,7 +1145,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
             1. Circuit Diagram: Differential and Common-Mode Half-Circuits
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Click any mechanism below the schematic to highlight its region on the circuit and inspect its small-signal rule.
+            Select a mechanism below the schematic to highlight its region and inspect the corresponding small-signal relation.
           </p>
         </div>
 
@@ -1033,10 +1157,10 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
             </div>
           </div>
 
-          {/* Interactive Block Tabs Directly Below Schematic */}
-          <div className="space-y-3">
+          {/* Unified Block Inspector & Key Laws */}
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
               aria-label="Inspect MOS Differential Small-Signal blocks"
             >
@@ -1049,10 +1173,10 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveBlock(block.id)}
-                    className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap truncate ${
+                    className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                        ? 'border-[#1e3a5f] text-[#102a4c] font-semibold'
+                        : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
                     {block.tabLabel}
@@ -1061,99 +1185,53 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
               })}
             </div>
 
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900">
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold text-slate-900">
                   {formatProseNotation(selectedBlockSpec.title, 't10-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-bold text-indigo-800"
+                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-amber-800 uppercase">
-                    Physical Mechanism
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.howItWorks.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-indigo-800 uppercase">
-                    Gain &amp; Design Impact
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.circuitImpact.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Golden Laws */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                LAW 1 · VIRTUAL GROUND GAIN
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  Differential output restores full CS gain: <MathFormula formula="Ad = gm(RD ∥ ro)" />.
+                  <strong>Mechanism:</strong>{' '}
+                  {selectedBlockSpec.howItWorks.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
                 <li>
-                  Single-ended output (<MathFormula formula="vd1" /> or <MathFormula formula="vd2" />) loses exactly half (<span className="font-mono font-semibold text-slate-900">−6 dB</span>).
-                </li>
-                <li>
-                  MOSFET gate input resistance is <MathFormula formula="Rid = ∞" /> at low/mid frequencies.
+                  <strong>Impact:</strong>{' '}
+                  {selectedBlockSpec.circuitImpact.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-rose-800 inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                LAW 2 · 2·RSS DEGENERATION
+            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                KEY SMALL-SIGNAL PRINCIPLES
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  Each half sees <MathFormula formula="2·RSS" /> in its source, NOT <MathFormula formula="RSS" />!
+                  <strong>Superposition:</strong> Split any input pair into differential (<MathFormula formula="vid = vg1 − vg2" />) and common-mode (<MathFormula formula="vcm = ½(vg1 + vg2)" />) parts.
                 </li>
                 <li>
-                  Single-ended common-mode gain drops to <MathFormula formula="Acm(SE) ≈ −RD / (2·RSS)" />.
+                  <strong>Infinite gate resistance:</strong> MOSFET gates draw zero midband current, so <MathFormula formula="Rid = ∞" />.
                 </li>
                 <li>
-                  Ideal <MathFormula formula="RSS → ∞" /> forces <MathFormula formula="Acm → 0" />.
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-emerald-800 inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5" />
-                LAW 3 · MISMATCH SETS REAL CMRR
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  Differential output cancels <MathFormula formula="vcm" /> only as well as <MathFormula formula="RD1, RD2" /> match.
-                </li>
-                <li>
-                  Load mismatch <MathFormula formula="ΔRD" /> creates <MathFormula formula="CMRR ≈ (2·gm·RSS) / (ΔRD/RD)" />.
-                </li>
-                <li>
-                  Common-centroid IC layout keeps <MathFormula formula="ΔRD/RD < 1%" />.
+                  <strong>High CMRR needs both:</strong> Use large tail <MathFormula formula="RSS" /> (e.g., cascode mirror) and tight resistor matching (<MathFormula formula="ΔRD/RD < 1%" />).
                 </li>
               </ul>
             </div>

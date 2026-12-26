@@ -15,7 +15,8 @@ interface Topic22HighFreqModelsProps {
 }
 
 type DeviceType = 'mosfet' | 'bjt';
-type DerivTab = 'mos' | 'bjt' | 'miller' | 'octc';
+type DerivTab = 'mos' | 'bjt' | 'miller' | 'octc' | 'lab';
+const DERIV_STEPS: Exclude<DerivTab, 'lab'>[] = ['mos', 'bjt', 'miller', 'octc'];
 
 /* ============================================================================
  * 1. PHYSICAL ORIGINS + HIGH-FREQUENCY HYBRID-PI EQUIVALENT CIRCUIT SVG
@@ -642,14 +643,14 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
   const tauOutShare = Math.max(0, 100 - tauInShare);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.2 Internal Capacitive Effects &amp; High-Frequency Models (MOSFET &amp; BJT)
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             How picofarad-scale physical oxide and pn-junction capacitances inside transistors shunt high-frequency signals, transform the midband model into the <strong>high-frequency hybrid-π model</strong>, and create the upper cutoff pole <MathFormula formula="fH" />.
           </p>
         </div>
@@ -661,7 +662,7 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
               'Compare the physical origins of all internal capacitances in a MOSFET (Cgs, Cgd, Csb, Cdb) and a BJT (Cπ = Cje + Cde, Cµ, rx), and explain how Cgd/Cµ limits high-frequency bandwidth via the Miller effect.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -714,21 +715,23 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 sm:p-4">
-            <HighFreqDeviceAndModelSvg device={deviceView} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <HighFreqDeviceAndModelSvg device={deviceView} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
                 {deviceView === 'mosfet' ? (
                   <>GATE-SOURCE (<MathFormula formula="Cgs" />)</>
                 ) : (
                   <>BASE-EMITTER (<MathFormula formula="Cπ = Cje + Cde" />)</>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 {deviceView === 'mosfet' ? (
                   <>
                     Dominated by the tapered inversion-layer oxide capacitance <MathFormula formula="(2/3)WLCox" /> plus overlap <MathFormula formula="WLovCox" />. Shunts the input directly across <MathFormula formula="vgs" />.
@@ -741,16 +744,16 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
               </p>
             </div>
 
-            <div className="rounded-xl border border-rose-200 bg-rose-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-rose-900 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-rose-600" />
                 {deviceView === 'mosfet' ? (
                   <>GATE-DRAIN OVERLAP (<MathFormula formula="Cgd" />)</>
                 ) : (
                   <>BASE-COLLECTOR (<MathFormula formula="Cµ = Cjc" />)</>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 {deviceView === 'mosfet' ? (
                   <>
                     Formed by gate-to-drain overlap <MathFormula formula="WLovCox" />. Even though <MathFormula formula="Cgd" /> is small (<MathFormula formula="0.1–2 pF" />), inverting gain magnifies it into <MathFormula formula="Cgd(1 + gmR'L)" />!
@@ -763,16 +766,16 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-amber-600" />
                 {deviceView === 'mosfet' ? (
                   <>JUNCTION CAPS (<MathFormula formula="Csb, Cdb" />)</>
                 ) : (
                   <>BASE RESISTANCE (<MathFormula formula="rx" />)</>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 {deviceView === 'mosfet' ? (
                   <>
                     Reverse-biased body pn-junction capacitances. If Source connects to Body, <MathFormula formula="Csb" /> shorts out and <MathFormula formula="Cdb" /> adds directly in parallel with <MathFormula formula="RD ∥ RL" />.
@@ -795,22 +798,52 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
             2. Governing Model Equations, Miller Split &amp; OCTC Method
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through the physical capacitance formulas for MOSFETs and BJTs, then see how Miller’s Theorem and Open-Circuit Time Constants predict <MathFormula formula="fH" />.
+            Step through the physical capacitance formulas for MOSFETs and BJTs, see how Miller’s Theorem and Open-Circuit Time Constants predict <MathFormula formula="fH" />, or switch to the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {derivTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · INTERNAL CAPACITANCES, fT &amp; OCTC fH
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {DERIV_STEPS.indexOf(derivTab) + 1} OF 4 · {derivTab === 'mos' ? 'MOSFET CAPACITANCES' : derivTab === 'bjt' ? 'BJT (Cπ, Cµ, rx)' : derivTab === 'miller' ? 'MILLER SPLITTING' : 'OCTC & COMPARISON'}
+                  </>
+                )}
+              </div>
+              {derivTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = DERIV_STEPS.indexOf(derivTab);
+                    setDerivTab(DERIV_STEPS[(idx + 1) % DERIV_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivTab === 'octc' ? 'Replay 1 → 4' : `Next Step (${DERIV_STEPS.indexOf(derivTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="High-frequency model derivations"
+              aria-label="High-frequency model derivations or open Laboratory Exercise"
             >
               {[
-                { id: 'mos' as DerivTab, label: '1. MOSFET Capacitances' },
-                { id: 'bjt' as DerivTab, label: '2. BJT (Cπ, Cµ, rx)' },
-                { id: 'miller' as DerivTab, label: '3. Miller Splitting' },
-                { id: 'octc' as DerivTab, label: '4. OCTC & Comparison' },
+                { id: 'mos' as Exclude<DerivTab, 'lab'>, label: '1. MOSFET Capacitances' },
+                { id: 'bjt' as Exclude<DerivTab, 'lab'>, label: '2. BJT (Cπ, Cµ, rx)' },
+                { id: 'miller' as Exclude<DerivTab, 'lab'>, label: '3. Miller Splitting' },
+                { id: 'octc' as Exclude<DerivTab, 'lab'>, label: '4. OCTC & Comparison' },
               ].map((tab) => {
                 const active = derivTab === tab.id;
                 return (
@@ -830,6 +863,21 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivTab === 'lab'}
+                onClick={() => setDerivTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
             {derivTab === 'mos' && (
@@ -1058,21 +1106,18 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
 
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-              3. Laboratory Exercise: Internal Capacitances, <MathFormula formula="fT" /> &amp; OCTC <MathFormula formula="fH" />
-            </h3>
-            <p className="mt-1 text-sm text-slate-600">
-              Vary bias current (<MathFormula formula="IC" /> / <MathFormula formula="ID" />), internal device capacitances, and <MathFormula formula="R'L" /> to watch <MathFormula formula="Cde" />, Miller multiplication, <MathFormula formula="fT" />, and <MathFormula formula="fH" /> shift live.
-            </p>
-          </div>
+            {derivTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                      Laboratory Exercise: Internal Capacitances, <MathFormula formula="fT" /> &amp; OCTC <MathFormula formula="fH" />
+                    </h4>
+                    <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                      Vary bias current (<MathFormula formula="IC" /> / <MathFormula formula="ID" />), internal device capacitances, and <MathFormula formula="R'L" /> to watch <MathFormula formula="Cde" />, Miller multiplication, <MathFormula formula="fT" />, and <MathFormula formula="fH" /> shift live.
+                    </p>
+                  </div>
 
           <div className="inline-flex items-center gap-1 p-1 bg-white border border-slate-300 rounded-lg">
             <button
@@ -1608,6 +1653,10 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
                 </>
               )}
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

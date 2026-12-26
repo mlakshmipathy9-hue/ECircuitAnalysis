@@ -16,7 +16,8 @@ interface Topic27FtAndGainBandwidthProps {
 }
 
 type TestViewTab = 'bjt' | 'mosfet';
-type DerivTab = 'fbeta' | 'ft' | 'mosfet' | 'gbw';
+type DerivTab = 'fbeta' | 'ft' | 'mosfet' | 'gbw' | 'lab';
+const FT_DERIV_STEPS: Exclude<DerivTab, 'lab'>[] = ['fbeta', 'ft', 'mosfet', 'gbw'];
 
 /* ============================================================================
  * 1. SHORT-CIRCUIT CURRENT GAIN TEST CIRCUIT SVGs (BJT & MOSFET)
@@ -332,14 +333,14 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
       : `${(hz / 1e3).toFixed(1)} kHz`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.7 fβ, fT and Gain-Bandwidth Product
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             How short-circuit current gain <MathFormula formula="|hfe(jω)|" /> rolls off from <MathFormula formula="β0" /> at <MathFormula formula="fβ" /> down to unity at the transition frequency <MathFormula formula="fT" />, and why <MathFormula formula="GBW = |Av0| · fH" /> governs the gain-versus-bandwidth trade-off.
           </p>
         </div>
@@ -351,7 +352,7 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
               'Derive fβ and fT from the BJT short-circuit current gain hfe(jω), explain how fT varies with collector bias current IC, and derive the Gain-Bandwidth Product (GBW) trade-off in single-stage amplifiers.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -404,37 +405,39 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <ShortCircuitTestSvg view={testView} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <ShortCircuitTestSvg view={testView} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Gauge className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Gauge className="w-3.5 h-3.5 text-sky-600" />
                 BETA CUTOFF <MathFormula formula="fβ" /> (BJT ONLY)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 The <MathFormula formula="-3 dB" /> corner frequency of <MathFormula formula="|hfe(jω)|" />, where reactance of <MathFormula formula="Cπ + Cµ" /> equals <MathFormula formula="rπ" />: <MathFormula formula="fβ = 1 / [2π·rπ·(Cπ + Cµ)]" />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-emerald-900 inline-flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
                 TRANSITION FREQUENCY <MathFormula formula="fT" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 The frequency where short-circuit current gain falls to unity (<MathFormula formula="|Ic/Ib| = 1" /> or <MathFormula formula="0 dB" />): <MathFormula formula="fT = β0·fβ = gm / [2π(Cπ + Cµ)]" />.
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-amber-600" />
                 GAIN-BANDWIDTH PRODUCT
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 For a dominant-pole voltage amplifier, <MathFormula formula="GBW = |Av0| · fH" /> stays roughly constant as load <MathFormula formula="R'L" /> varies: doubling gain halves bandwidth.
               </p>
             </div>
@@ -449,22 +452,52 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
             2. Derivations: <MathFormula formula="fβ" />, <MathFormula formula="fT" />, MOSFET <MathFormula formula="L^2" /> Scaling &amp; Gain-Bandwidth Product
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step from the BJT short-circuit hybrid-π equations to <MathFormula formula="fT" /> vs. bias current and amplifier <MathFormula formula="GBW" /> trade-offs.
+            Step from the BJT short-circuit hybrid-π equations to <MathFormula formula="fT" /> vs. bias current and amplifier <MathFormula formula="GBW" /> trade-offs, or open the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {derivTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · fβ, fT &amp; GBW SIMULATOR
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {FT_DERIV_STEPS.indexOf(derivTab) + 1} OF 4 · {derivTab === 'fbeta' ? 'BJT hfe(s) & fβ' : derivTab === 'ft' ? 'TRANSITION FREQ fT' : derivTab === 'mosfet' ? 'MOSFET fT & L²' : 'GBW TRADE-OFF'}
+                  </>
+                )}
+              </div>
+              {derivTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = FT_DERIV_STEPS.indexOf(derivTab);
+                    setDerivTab(FT_DERIV_STEPS[(idx + 1) % FT_DERIV_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivTab === 'gbw' ? 'Replay 1 → 4' : `Next Step (${FT_DERIV_STEPS.indexOf(derivTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="f_beta, f_T and GBW derivations"
+              aria-label="f_beta, f_T and GBW derivations or Laboratory Exercise"
             >
               {[
-                { id: 'fbeta' as DerivTab, label: '1. BJT hfe(s) & fβ' },
-                { id: 'ft' as DerivTab, label: '2. Transition Freq fT' },
-                { id: 'mosfet' as DerivTab, label: '3. MOSFET fT & L²' },
-                { id: 'gbw' as DerivTab, label: '4. GBW Trade-Off' },
+                { id: 'fbeta' as Exclude<DerivTab, 'lab'>, label: '1. BJT hfe(s) & fβ' },
+                { id: 'ft' as Exclude<DerivTab, 'lab'>, label: '2. Transition Freq fT' },
+                { id: 'mosfet' as Exclude<DerivTab, 'lab'>, label: '3. MOSFET fT & L²' },
+                { id: 'gbw' as Exclude<DerivTab, 'lab'>, label: '4. GBW Trade-Off' },
               ].map((tab) => {
                 const active = derivTab === tab.id;
                 return (
@@ -484,6 +517,21 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivTab === 'lab'}
+                onClick={() => setDerivTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
             {derivTab === 'fbeta' && (
@@ -698,20 +746,16 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: <MathFormula formula="fβ" />, <MathFormula formula="fT" /> &amp; Gain-Bandwidth Product Simulator
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Vary bias current <MathFormula formula="IC" />, current gain <MathFormula formula="β0" />, transit time <MathFormula formula="τF" />, and load <MathFormula formula="R'L" /> to watch <MathFormula formula="fβ" /> move independently of <MathFormula formula="fT" /> while <MathFormula formula="|Av0| · fH" /> stays locked on the constant-GBW envelope.
-          </p>
-        </div>
+            {derivTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: <MathFormula formula="fβ" />, <MathFormula formula="fT" /> &amp; Gain-Bandwidth Product Simulator
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Vary bias current <MathFormula formula="IC" />, current gain <MathFormula formula="β0" />, transit time <MathFormula formula="τF" />, and load <MathFormula formula="R'L" /> to watch <MathFormula formula="fβ" /> move independently of <MathFormula formula="fT" /> while <MathFormula formula="|Av0| · fH" /> stays locked on the constant-GBW envelope.
+                  </p>
+                </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           {/* KPI Strip */}
@@ -1110,6 +1154,10 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
             <span className="text-slate-200">
               Try sliding <MathFormula formula="β0" /> from 50 to 250: <MathFormula formula="fβ" /> drops 5× while <MathFormula formula="fT" /> stays fixed! Then slide <MathFormula formula="R'L" /> to see <MathFormula formula="|Av0|" /> and <MathFormula formula="fH" /> trade inversely along the constant <MathFormula formula="GBW" /> boundary.
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

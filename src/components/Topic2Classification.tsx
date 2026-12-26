@@ -1152,7 +1152,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
   }, [conductionAngle, waveformData.qNorm]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== PAGE HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
@@ -2407,7 +2407,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
               <div>
                 <div className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-2">
                   <Radio className="w-4 h-4 text-sky-600" />
-                  Click any frequency band on the spectrum bar to inspect its bandwidth &amp; coupling:
+                  Select a frequency band on the spectrum bar to inspect its bandwidth and coupling requirements:
                 </div>
 
                 {/* Interactive Spectrum Bar */}

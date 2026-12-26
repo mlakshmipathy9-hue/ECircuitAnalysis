@@ -31,58 +31,50 @@ const DARLINGTON_BLOCKS: BlockSpec[] = [
   {
     id: 'q1',
     tabLabel: 'Q1 · Input Driver',
-    title: 'Input Driver Transistor Q1 (First Emitter Follower)',
+    title: 'Input Driver Transistor Q1',
     dcRole: [
-      'Carries a tiny emitter current (`IE1 = IB2 = IE2 / (β2 + 1)`), roughly `100×` smaller than `Q2`’s load current.',
-      'Requires an ultra-small base bias current (`IB1 = IE2 / [(β1+1)(β2+1)]`), often in the microamp range.',
+      'Operates at a low emitter current (`IE1 = IB2`), maintaining base bias current `IB1` in the microampere range.',
     ],
     acRole: [
-      'Multiplies input base current `ib1` by `(β1 + 1)` and feeds it straight into `Q2`’s base.',
-      'Because `Q1` runs at very low current, its `rπ1` is large—helping deliver ultra-high input resistance `Ri(Darlington)`.',
+      'Multiplies input current by `(β1 + 1)` into `Q2`’s base while its large `rπ1` boosts `Ri`.',
     ],
-    keyEquation: 'ie1 = (β1 + 1) · ib1 = ib2',
+    keyEquation: 'ie1 = (β1 + 1)·ib1 = ib2',
   },
   {
     id: 'q2',
     tabLabel: 'Q2 · Power Output',
-    title: 'Output Transistor Q2 (Second Emitter Follower)',
+    title: 'Output Transistor Q2',
     dcRole: [
-      'Carries almost the entire DC emitter load current (`IE2 ≈ (β2 + 1) · IE1`) and handles output power dissipation.',
-      'Both collectors (`C1` and `C2`) tie directly together to `+VCC` (forming a single composite Collector terminal).',
+      'Carries nearly all load current, with collectors `C1` and `C2` tied to `+VCC`.',
     ],
     acRole: [
-      'Multiplies `Q1`’s emitter current `ib2` by `(β2 + 1)` to drive low-resistance loads (`RE ∥ RL`) cleanly.',
-      'Provides very low output resistance `Ro(Darlington)` so output voltage tracks `vi` (`Av ≈ +1`, `0°` phase).',
+      'Multiplies `ib2` by `(β2 + 1)` to drive heavy loads with low `Ro` and unity gain.',
     ],
-    keyEquation: 'io = (β1 + 1)(β2 + 1) · ib1   |   β(Darlington) ≈ β1 · β2',
+    keyEquation: 'βD ≈ β1·β2',
   },
   {
     id: 'link',
     tabLabel: 'E1 → B2 · Direct Link',
-    title: 'Direct Emitter-to-Base Connection (Super-BJT Junction)',
+    title: 'Direct Emitter-to-Base Link',
     dcRole: [
-      'Connects `Q1`’s emitter directly to `Q2`’s base with zero coupling capacitor—stacking two base-emitter drops in series.',
-      'Requires **`VBE(total) = VBE1 + VBE2 ≈ 1.4 V`** (Silicon) to turn ON the Darlington pair.',
+      'Stacks two silicon junctions in series, requiring `VBE(total) ≈ 1.4 V` to turn ON.',
     ],
     acRole: [
-      'Forces `ie1 = ib2`, locking the two transistors into a single 3-terminal composite **Super-BJT** (`B = B1`, `C = C1+C2`, `E = E2`).',
-      'Trade-off: `Q1`’s leakage current `ICBO1` gets amplified by `β2`, and `Q1` turns OFF slowly unless a small bleeder resistor is added across `B2–E2`.',
+      'Locks both devices into one 3-terminal Super-BJT (`B1`, `C1+C2`, `E2`) without a coupling capacitor.',
     ],
-    keyEquation: 'VBE(total) = VBE1 + VBE2 ≈ 1.4 V   |   VCE(sat) ≈ 0.9 V',
+    keyEquation: 'VBE(total) = VBE1 + VBE2 ≈ 1.4 V',
   },
   {
     id: 're',
     tabLabel: 'RE & Bias · Load',
-    title: 'Emitter Load Resistor RE, Output RL & Bias Resistor RB',
+    title: 'Emitter Load & Bias Resistors',
     dcRole: [
-      'Sets the DC emitter current `IE2 = (VB1 − 1.4 V) / RE` (using the double `1.4 V` drop!).',
-      'Because `IB1` is tiny, `RB` can be very large (`100 kΩ – 1 MΩ`) or bootstrapped to preserve ultra-high `Ri`.',
+      'Fixes emitter current via `IE2 = (VB1 − 1.4 V) / RE` while allowing a large `RB` (`100 kΩ–1 MΩ`).',
     ],
     acRole: [
-      'Effective AC emitter load `R\'E = RE ∥ RL` reflects to `Q1`’s base multiplied by **`(β1 + 1)(β2 + 1)`**.',
-      'Output is taken from `Q2`’s emitter (`E2`) through `CC2`, giving non-inverting unity voltage gain (`Av ≈ +1`).',
+      'Reflects `R\'E = RE ∥ RL` back to `B1` multiplied twice by `(β1 + 1)(β2 + 1)`.',
     ],
-    keyEquation: "Ri(Darlington) ≈ RB ∥ [(β1 + 1)(β2 + 1) · (RE ∥ RL)]",
+    keyEquation: "Ri ≈ RB ∥ [β1·β2·(RE ∥ RL)]",
   },
 ];
 
@@ -121,7 +113,7 @@ const DARLINGTON_DERIV_STEPS: DerivStepInfo[] = [
     bullets: [
       'Looking into `Q2`’s base (`B2`), load `R\'E` is multiplied by `(β2 + 1)`: `Rib2 = (β2 + 1)(re2 + R\'E)`.',
       'Now `Rib2` acts as the emitter load of `Q1`! Looking into `Q1`’s base (`B1`), it multiplies **again** by `(β1 + 1)`.',
-      'Result: `Rib1 = (β1 + 1)[re1 + (β2 + 1)(re2 + R\'E)] ≈ β1 · β2 · R\'E`—a massive input resistance!',
+      'Result: `Rib1 = (β1 + 1)[re1 + (β2 + 1)(re2 + R\'E)] ≈ β1 · β2 · R\'E`, yielding very high input resistance.',
     ],
   },
   {
@@ -130,11 +122,263 @@ const DARLINGTON_DERIV_STEPS: DerivStepInfo[] = [
     heading: 'Final Composite Super-BJT Model & Key Symbolic Equations',
     bullets: [
       'The pair reduces to one 3-terminal Super-BJT with effective current gain **`β(Darlington) = β1·β2 + β1 + β2 ≈ β1·β2`**.',
-      'Voltage gain stays just below `+1` (`0°` in-phase), while output resistance drops by `β1·β2` for effortless load driving.',
+      'Voltage gain remains slightly below `+1` (`0°` in-phase), while output resistance decreases by approximately `β1·β2` for effective load driving.',
       'All symbolic Darlington equations derived from this model are summarized below.',
     ],
   },
 ];
+
+/* ============================================================================
+ * CIRCUIT SYMBOL: STANDARD NPN DARLINGTON PAIR & EQUIVALENT 3-TERMINAL SYMBOL
+ * ==========================================================================*/
+const DarlingtonSymbolSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 760 236"
+    className="w-full h-auto block"
+    role="img"
+    aria-label="Standard NPN Darlington pair circuit symbol showing internal transistors Q1 and Q2 with shared collector C, input base B, direct link E1 to B2, and output emitter E, alongside the equivalent 3-terminal Super-BJT symbol"
+  >
+    {/* Left Panel: Standard Internal NPN Darlington Symbol */}
+    <rect x="16" y="10" width="322" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+    <text
+      x="177"
+      y="29"
+      textAnchor="middle"
+      fill="#334155"
+      fontSize="11"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      CIRCUIT SYMBOL (NPN DARLINGTON)
+    </text>
+
+    {/* Enclosing Composite Circle */}
+    <circle cx="182" cy="130" r="62" fill="#f8fafc" stroke="#0f172a" strokeWidth="2.6" />
+
+    {/* Common Collector C Lead & Internal Bar */}
+    <line x1="196" y1="48" x2="196" y2="86" stroke="#b91c1c" strokeWidth="2.4" />
+    <line x1="176" y1="86" x2="216" y2="86" stroke="#b91c1c" strokeWidth="2.4" />
+    <circle cx="196" cy="86" r="3.6" fill="#b91c1c" />
+    <circle cx="196" cy="48" r="4.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <text
+      x="208"
+      y="52"
+      fill="#b91c1c"
+      fontSize="12"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      C ({renderSvgNotation('C1=C2', 11)})
+    </text>
+
+    {/* Input Base B Lead */}
+    <line x1="82" y1="112" x2="144" y2="112" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="82" cy="112" r="4.5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.2" />
+    <text
+      x="70"
+      y="116"
+      textAnchor="end"
+      fill="#4338ca"
+      fontSize="12"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      B ({renderSvgNotation('B1', 11)})
+    </text>
+
+    {/* Internal Transistor Q1 */}
+    <line x1="144" y1="98" x2="144" y2="126" stroke="#0f172a" strokeWidth="3.2" />
+    <line x1="144" y1="105" x2="176" y2="86" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="144" y1="119" x2="176" y2="134" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="174,133 162,133 166,124" fill="#0f172a" />
+    <text
+      x="151"
+      y="90"
+      textAnchor="middle"
+      fill="#4338ca"
+      fontSize="10.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      {renderSvgNotation('Q1', 10.5)}
+    </text>
+
+    {/* Direct Internal Link E1 -> B2 */}
+    <polyline points="176,134 176,146 188,146" fill="none" stroke="#d97706" strokeWidth="2.4" />
+    <circle cx="188" cy="146" r="2.8" fill="#d97706" />
+    <text
+      x="171"
+      y="160"
+      textAnchor="end"
+      fill="#b45309"
+      fontSize="8.8"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      {renderSvgNotation('E1=B2', 8.8)}
+    </text>
+
+    {/* Internal Transistor Q2 */}
+    <line x1="188" y1="132" x2="188" y2="160" stroke="#0f172a" strokeWidth="3.2" />
+    <line x1="188" y1="139" x2="216" y2="124" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="216" y1="124" x2="216" y2="86" stroke="#b91c1c" strokeWidth="2.2" />
+    <line x1="188" y1="153" x2="216" y2="168" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="214,167 202,167 206,158" fill="#0f172a" />
+    <text
+      x="198"
+      y="181"
+      textAnchor="middle"
+      fill="#047857"
+      fontSize="10.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      {renderSvgNotation('Q2', 10.5)}
+    </text>
+
+    {/* Output Emitter E Lead */}
+    <line x1="216" y1="168" x2="216" y2="206" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="216" cy="206" r="4.5" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+    <text
+      x="228"
+      y="210"
+      fill="#047857"
+      fontSize="12"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      E ({renderSvgNotation('E2', 11)})
+    </text>
+
+    {/* Equivalence Divider */}
+    <text
+      x="380"
+      y="132"
+      textAnchor="middle"
+      fill="#475569"
+      fontSize="30"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      ≡
+    </text>
+    <text
+      x="380"
+      y="152"
+      textAnchor="middle"
+      fill="#64748b"
+      fontSize="9.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      acts as
+    </text>
+    <text
+      x="380"
+      y="165"
+      textAnchor="middle"
+      fill="#64748b"
+      fontSize="9.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      1 Super-BJT
+    </text>
+
+    {/* Right Panel: Equivalent 3-Terminal Super-BJT Symbol */}
+    <rect x="422" y="10" width="322" height="214" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+    <text
+      x="583"
+      y="29"
+      textAnchor="middle"
+      fill="#334155"
+      fontSize="11"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      EQUIVALENT 3-TERMINAL SYMBOL
+    </text>
+
+    {/* Double Ring Composite Transistor Symbol */}
+    <circle
+      cx="542"
+      cy="130"
+      r="52"
+      fill="#eef2ff"
+      fillOpacity="0.45"
+      stroke="#4f46e5"
+      strokeWidth="1.8"
+      strokeDasharray="5 3"
+    />
+    <circle cx="542" cy="130" r="42" fill="#ffffff" stroke="#0f172a" strokeWidth="2.6" />
+
+    {/* Base */}
+    <line x1="464" y1="130" x2="526" y2="130" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="464" cy="130" r="4.5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.2" />
+    <text
+      x="452"
+      y="134"
+      textAnchor="end"
+      fill="#4338ca"
+      fontSize="12.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      B
+    </text>
+    <line x1="526" y1="110" x2="526" y2="150" stroke="#0f172a" strokeWidth="3.4" />
+
+    {/* Collector */}
+    <line x1="526" y1="120" x2="564" y2="98" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="564" y1="98" x2="564" y2="48" stroke="#b91c1c" strokeWidth="2.4" />
+    <circle cx="564" cy="48" r="4.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <text
+      x="576"
+      y="52"
+      fill="#b91c1c"
+      fontSize="12.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      C
+    </text>
+
+    {/* Emitter */}
+    <line x1="526" y1="140" x2="564" y2="162" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="562,161 549,160 554,151" fill="#0f172a" />
+    <line x1="564" y1="162" x2="564" y2="206" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="564" cy="206" r="4.5" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+    <text
+      x="576"
+      y="210"
+      fill="#047857"
+      fontSize="12.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      E
+    </text>
+
+    {/* Equivalent Key Characteristics */}
+    <rect x="614" y="76" width="114" height="106" rx="8" fill="#f8fafc" stroke="#e2e8f0" strokeWidth="1.2" />
+    <text x="625" y="96" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('βeff ≈ β1·β2', 10.5)}
+    </text>
+    <text x="625" y="116" fill="#b45309" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('VBE ≈ 1.4 V', 10.5)}
+    </text>
+    <line x1="625" y1="127" x2="717" y2="127" stroke="#cbd5e1" strokeWidth="1" />
+    <text x="625" y="143" fill="#334155" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('IB = IB1', 9.8)}
+    </text>
+    <text x="625" y="158" fill="#334155" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('IC = IC1 + IC2', 9.8)}
+    </text>
+    <text x="625" y="173" fill="#334155" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('IE = IE2', 9.8)}
+    </text>
+  </svg>
+);
 
 /* ============================================================================
  * STEP 01: FULL-WIDTH PROJECTOR-CLEAR DARLINGTON PAIR SCHEMATIC SVG
@@ -576,109 +820,151 @@ const DarlingtonAcDerivationDiagram: React.FC<{ step: DarlingtonDerivStep }> = (
   if (step === 2) {
     return (
       <svg
-        viewBox="0 0 820 265"
+        viewBox="0 0 820 278"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 2: Midband AC equivalent after shorting CC1 and CC2 and grounding +VCC so both collectors tie to AC ground"
+        aria-label="Step 2: Midband AC equivalent schematic of the Darlington pair with NPN transistors Q1 and Q2, shorted CC1 and CC2 capacitors, collectors C1 and C2 tied to AC ground, RB equals R1 parallel R2, and R prime E equals RE parallel RL"
       >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AC RULES:  {renderSvgNotation('CC1, CC2 = SHORT', 12.5)}   |   +{renderSvgNotation('VCC', 12.5)} = AC GND   ⇒   {renderSvgNotation('C1 = C2 = AC GND (CC–CC)', 12.5)}
+        {/* Top Banner */}
+        <rect x="18" y="8" width="784" height="26" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.5" />
+        <text x="410" y="25" textAnchor="middle" fill="#065f46" fontSize="11.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          AC RULES:  {renderSvgNotation('CC1, CC2 = SHORT', 11.8)}   |   +{renderSvgNotation('VCC', 11.8)} = AC GND   ⇒   {renderSvgNotation('C1 = C2 = AC GND (CC–CC)', 11.8)}
         </text>
 
-        <line x1="40" y1="238" x2="778" y2="238" stroke="#0f172a" strokeWidth="3" />
-        <text x="772" y="257" textAnchor="end" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {/* Top AC Ground Rail (+VCC = 0 V) for Shared Collectors */}
+        <line x1="338" y1="54" x2="554" y2="54" stroke="#b91c1c" strokeWidth="2.6" />
+        <text x="564" y="58" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          AC GND (+{renderSvgNotation('VCC', 10.5)} = 0 V)
+        </text>
+        {/* Earth symbol on top rail */}
+        <line x1="338" y1="54" x2="338" y2="46" stroke="#b91c1c" strokeWidth="2" />
+        <line x1="328" y1="46" x2="348" y2="46" stroke="#b91c1c" strokeWidth="2" />
+        <line x1="332" y1="42" x2="344" y2="42" stroke="#b91c1c" strokeWidth="1.6" />
+
+        {/* Bottom AC Ground Rail */}
+        <line x1="36" y1="246" x2="782" y2="246" stroke="#0f172a" strokeWidth="2.8" />
+        <line x1="70" y1="246" x2="70" y2="254" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="60" y1="254" x2="80" y2="254" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="64" y1="259" x2="76" y2="259" stroke="#0f172a" strokeWidth="1.8" />
+        <text x="780" y="264" textAnchor="end" fill="#334155" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           AC GROUND (0 V)
         </text>
 
-        {/* vi -> RB -> Q1 -> Q2 -> R'E */}
-        <circle cx="72" cy="132" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="72" y="137" textAnchor="middle" fill="#4f46e5" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vi', 13.5)}
+        {/* Input Source vi -> CC1 SHORT -> Q1 Base (B1) */}
+        <text x="70" y="106" textAnchor="middle" fill="#4f46e5" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+        <circle cx="70" cy="128" r="17" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
+        <text x="70" y="133" textAnchor="middle" fill="#4f46e5" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vi', 13)}
         </text>
-        <line x1="72" y1="150" x2="72" y2="238" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="72" cy="238" r="3.8" fill="#0f172a" />
-        <line x1="90" y1="132" x2="294" y2="132" stroke="#4f46e5" strokeWidth="2.8" />
+        <text x="70" y="157" textAnchor="middle" fill="#4f46e5" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+        <line x1="70" y1="145" x2="70" y2="246" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="70" cy="246" r="3.8" fill="#0f172a" />
 
-        {/* RB = R1 || R2 */}
-        <circle cx="202" cy="132" r="4.5" fill="#0f172a" />
-        <line x1="202" y1="132" x2="202" y2="160" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="168" y="160" width="68" height="46" rx="5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="202" y="188" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RB = R1∥R2', 11.5)}
+        <line x1="87" y1="128" x2="346" y2="128" stroke="#4f46e5" strokeWidth="2.6" />
+        <text x="140" y="118" textAnchor="middle" fill="#0369a1" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('CC1', 10.5)} SHORT
         </text>
-        <line x1="202" y1="206" x2="202" y2="238" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="202" cy="238" r="3.8" fill="#0f172a" />
-
-        {/* Q1 (CC) */}
-        <rect x="294" y="80" width="122" height="106" rx="10" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <circle cx="294" cy="132" r="3.8" fill="#4f46e5" />
-        <text x="355" y="106" textAnchor="middle" fill="#3730a3" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Q1', 13.5)} (CC)
-        </text>
-        <text x="355" y="128" textAnchor="middle" fill="#334155" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          In: {renderSvgNotation('B1 (ib1)', 11.5)}
-        </text>
-        <text x="355" y="148" textAnchor="middle" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Collector: GND
-        </text>
-        <text x="355" y="168" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Out: {renderSvgNotation('E1', 11.5)}
-        </text>
-        <line x1="355" y1="186" x2="355" y2="238" stroke="#b91c1c" strokeWidth="2.4" />
-        <circle cx="355" cy="186" r="3.5" fill="#b91c1c" />
-        <circle cx="355" cy="238" r="3.8" fill="#b91c1c" />
-        <text x="364" y="216" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('C1', 11)}
+        <text x="278" y="118" textAnchor="middle" fill="#4338ca" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ib1', 11)} →
         </text>
 
-        {/* E1 -> B2 */}
-        <circle cx="416" cy="132" r="3.8" fill="#d97706" />
-        <line x1="416" y1="132" x2="474" y2="132" stroke="#d97706" strokeWidth="3.2" />
-        <polygon points="470,126 470,138 482,132" fill="#d97706" />
-        <text x="448" y="120" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ie1 = ib2', 11.5)}
+        {/* RB = R1 || R2 to AC GND */}
+        <circle cx="204" cy="128" r="4.2" fill="#4f46e5" />
+        <line x1="204" y1="128" x2="204" y2="162" stroke="#0f172a" strokeWidth="2.2" />
+        <rect x="170" y="162" width="68" height="44" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="2.1" />
+        <text x="204" y="180" textAnchor="middle" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RB =', 11)}
+        </text>
+        <text x="204" y="197" textAnchor="middle" fill="#0f172a" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('R1∥R2', 10.8)}
+        </text>
+        <line x1="204" y1="206" x2="204" y2="246" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="204" cy="246" r="3.8" fill="#0f172a" />
+
+        {/* Shared Collector Wires UP to +VCC = AC GND */}
+        <line x1="382" y1="54" x2="382" y2="112" stroke="#b91c1c" strokeWidth="2.4" />
+        <circle cx="382" cy="54" r="3.8" fill="#b91c1c" />
+        <text x="390" y="84" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('C1', 10.5)}
+        </text>
+        <line x1="506" y1="54" x2="506" y2="146" stroke="#b91c1c" strokeWidth="2.4" />
+        <circle cx="506" cy="54" r="3.8" fill="#b91c1c" />
+        <text x="514" y="84" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('C2', 10.5)}
         </text>
 
-        {/* Q2 (CC) */}
-        <rect x="482" y="80" width="122" height="106" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="543" y="106" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Q2', 13.5)} (CC)
+        {/* Q1 NPN Transistor (CC Stage 1) */}
+        <text x="328" y="99" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q1', 12)} (CC)
         </text>
-        <text x="543" y="128" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          In: {renderSvgNotation('B2 (ib2)', 11.5)}
+        <text x="328" y="146" textAnchor="middle" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('B1', 10)}
         </text>
-        <text x="543" y="148" textAnchor="middle" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Collector: GND
+        <circle cx="364" cy="128" r="24" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.3" />
+        <line x1="340" y1="128" x2="351" y2="128" stroke="#4f46e5" strokeWidth="2.4" />
+        <line x1="351" y1="115" x2="351" y2="141" stroke="#312e81" strokeWidth="3.2" />
+        <line x1="351" y1="121" x2="382" y2="112" stroke="#312e81" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="351" y1="135" x2="382" y2="144" stroke="#312e81" strokeWidth="2.2" strokeLinecap="round" />
+        <polygon points="379,143 371,145 374,137" fill="#312e81" />
+
+        {/* Direct Interstage Link: E1 -> B2 */}
+        <path d="M 382 144 L 382 162 L 474 162" fill="none" stroke="#d97706" strokeWidth="2.8" strokeLinejoin="round" />
+        <circle cx="382" cy="162" r="3.4" fill="#d97706" />
+        <text x="418" y="155" textAnchor="middle" fill="#b45309" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ie1 = ib2', 10.2)}
         </text>
-        <text x="543" y="168" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Out: {renderSvgNotation('E2 (vo)', 11.5)}
-        </text>
-        <line x1="543" y1="186" x2="543" y2="238" stroke="#b91c1c" strokeWidth="2.4" />
-        <circle cx="543" cy="186" r="3.5" fill="#b91c1c" />
-        <circle cx="543" cy="238" r="3.8" fill="#b91c1c" />
-        <text x="552" y="216" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('C2', 11)}
+        <text x="418" y="177" textAnchor="middle" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('E1 = B2', 10)}
         </text>
 
-        {/* R'E = RE || RL */}
-        <circle cx="604" cy="132" r="3.8" fill="#059669" />
-        <line x1="604" y1="132" x2="743" y2="132" stroke="#059669" strokeWidth="2.8" />
-        <circle cx="678" cy="132" r="4.5" fill="#059669" />
-        <line x1="678" y1="132" x2="678" y2="160" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="642" y="160" width="72" height="46" rx="5" fill="#ffffff" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="678" y="180" textAnchor="middle" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation("R'E =", 12)}
+        {/* Q2 NPN Transistor (CC Stage 2) */}
+        <text x="536" y="138" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q2', 12)} (CC)
         </text>
-        <text x="678" y="198" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RE∥RL', 11.5)}
-        </text>
-        <line x1="678" y1="206" x2="678" y2="238" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="678" cy="238" r="3.8" fill="#0f172a" />
+        <circle cx="488" cy="162" r="24" fill="#ecfdf5" stroke="#059669" strokeWidth="2.3" />
+        <line x1="464" y1="162" x2="475" y2="162" stroke="#d97706" strokeWidth="2.6" />
+        <line x1="475" y1="149" x2="475" y2="175" stroke="#065f46" strokeWidth="3.2" />
+        <line x1="475" y1="155" x2="506" y2="146" stroke="#065f46" strokeWidth="2.2" strokeLinecap="round" />
+        <line x1="475" y1="169" x2="506" y2="178" stroke="#065f46" strokeWidth="2.2" strokeLinecap="round" />
+        <polygon points="503,177 495,179 498,171" fill="#065f46" />
 
-        <circle cx="748" cy="132" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.6" />
-        <text x="762" y="137" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vo', 14.5)}
+        {/* Q2 Emitter (E2) -> R'E = RE || RL -> GND & CC2 SHORT -> vo */}
+        <line x1="506" y1="178" x2="506" y2="196" stroke="#059669" strokeWidth="2.6" />
+        <line x1="506" y1="196" x2="742" y2="196" stroke="#059669" strokeWidth="2.6" />
+        <circle cx="506" cy="196" r="4" fill="#059669" />
+        <text x="518" y="189" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('E2', 10.2)}
+        </text>
+        <text x="562" y="188" textAnchor="middle" fill="#0369a1" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('CC2', 10)} SHORT
+        </text>
+
+        {/* RE in parallel with RL */}
+        <circle cx="614" cy="196" r="4" fill="#059669" />
+        <line x1="614" y1="196" x2="614" y2="206" stroke="#0f172a" strokeWidth="2" />
+        <rect x="604" y="206" width="20" height="28" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="596" y="224" textAnchor="end" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RE', 11)}
+        </text>
+        <line x1="614" y1="234" x2="614" y2="246" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="614" cy="246" r="3.8" fill="#0f172a" />
+
+        <circle cx="680" cy="196" r="4" fill="#059669" />
+        <line x1="680" y1="196" x2="680" y2="206" stroke="#0f172a" strokeWidth="2" />
+        <rect x="670" y="206" width="20" height="28" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+        <text x="698" y="224" fill="#0f172a" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RL', 11)}
+        </text>
+        <line x1="680" y1="234" x2="680" y2="246" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="680" cy="246" r="3.8" fill="#0f172a" />
+
+        <text x="647" y="188" textAnchor="middle" fill="#475569" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation("R'E = RE∥RL", 9.8)}
+        </text>
+
+        <circle cx="747" cy="196" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.5" />
+        <text x="760" y="201" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vo', 14)}
         </text>
       </svg>
     );
@@ -687,147 +973,300 @@ const DarlingtonAcDerivationDiagram: React.FC<{ step: DarlingtonDerivStep }> = (
   if (step === 3) {
     return (
       <svg
-        viewBox="0 0 820 265"
+        viewBox="0 0 820 286"
         className="w-full h-auto block"
         role="img"
-        aria-label="Step 3: Double impedance reflection showing R prime E reflected across Q2 by beta2 plus 1 and across Q1 by beta1 plus 1"
+        aria-label="Step 3: Small-signal T-model schematic of the Darlington pair illustrating double impedance reflection from Q2 emitter R prime E across Q2 by beta2 plus 1 and across Q1 by beta1 plus 1"
       >
-        {/* Step-by-Step Resistance Reflection Visual */}
-        <rect x="20" y="14" width="780" height="30" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" />
-        <text x="410" y="34" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DOUBLE IMPEDANCE REFLECTION RULE:  LOOKING INTO A BASE MULTIPLIES EMITTER RESISTANCE BY ({renderSvgNotation('β + 1', 12.5)})
+        {/* Top Banner */}
+        <rect x="18" y="8" width="784" height="25" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          DOUBLE IMPEDANCE REFLECTION (T-MODEL):   LOOKING INTO EACH BASE MULTIPLIES EMITTER RESISTANCE BY ({renderSvgNotation('β + 1', 11.5)})
         </text>
 
-        {/* Rightmost: R'E at E2 */}
-        <rect x="614" y="72" width="180" height="126" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
-        <text x="704" y="100" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AT {renderSvgNotation('Q2', 13)} EMITTER ({renderSvgNotation('E2', 13)})
+        {/* Subtle Stage Regions */}
+        <rect x="128" y="42" width="236" height="148" rx="10" fill="#eef2ff" fillOpacity="0.45" stroke="#a5b4fc" strokeWidth="1.5" strokeDasharray="5 3" />
+        <text x="246" y="57" textAnchor="middle" fill="#312e81" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q1', 10.2)} T-MODEL (CC)
         </text>
-        <rect x="634" y="114" width="140" height="36" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.8" />
-        <text x="704" y="137" textAnchor="middle" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation("re2 + R'E", 13.5)}
-        </text>
-        <text x="704" y="176" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Current = {renderSvgNotation('ie2', 11.5)}
+        <rect x="382" y="42" width="236" height="148" rx="10" fill="#fffbeb" fillOpacity="0.5" stroke="#fcd34d" strokeWidth="1.5" strokeDasharray="5 3" />
+        <text x="500" y="57" textAnchor="middle" fill="#92400e" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Q2', 10.2)} T-MODEL (CC)
         </text>
 
-        {/* Reflection Arrow 1 (Right to Center) */}
-        <line x1="614" y1="135" x2="536" y2="135" stroke="#059669" strokeWidth="3.2" />
-        <polygon points="542,128 542,142 528,135" fill="#059669" />
-        <text x="571" y="118" textAnchor="middle" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          × ({renderSvgNotation('β2 + 1', 12)})
+        {/* Top Shared Collector AC Ground Bus (C1 = C2 = 0 V) */}
+        <line x1="286" y1="68" x2="578" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
+        <line x1="432" y1="68" x2="432" y2="60" stroke="#b91c1c" strokeWidth="2" />
+        <line x1="422" y1="60" x2="442" y2="60" stroke="#b91c1c" strokeWidth="2" />
+        <line x1="426" y1="56" x2="438" y2="56" stroke="#b91c1c" strokeWidth="1.6" />
+        <text x="586" y="72" fill="#b91c1c" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('C1=C2 = AC GND', 9.8)}
         </text>
 
-        {/* Center: Reflected to B2 (= E1) */}
-        <rect x="308" y="72" width="220" height="126" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-        <text x="418" y="100" textAnchor="middle" fill="#92400e" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AT {renderSvgNotation('B2 = E1', 13)} NODE
+        {/* Bottom AC Ground Reference for R'E */}
+        <line x1="654" y1="196" x2="686" y2="196" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="660" y1="201" x2="680" y2="201" stroke="#0f172a" strokeWidth="1.8" />
+        <line x1="665" y1="205" x2="675" y2="205" stroke="#0f172a" strokeWidth="1.5" />
+
+        {/* Input Node B1 */}
+        <circle cx="54" cy="138" r="5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.4" />
+        <text x="54" y="124" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('B1', 11.5)}
         </text>
-        <rect x="322" y="114" width="192" height="36" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.8" />
-        <text x="418" y="137" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation("Rib2 = (β2+1)(re2+R'E)", 12.5)}
+        <text x="54" y="159" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          ({renderSvgNotation('vi', 10)})
         </text>
-        <text x="418" y="176" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Acts as {renderSvgNotation('Q1', 11.5)}’s Emitter Load!
+        <line x1="59" y1="138" x2="188" y2="138" stroke="#4f46e5" strokeWidth="2.6" />
+        <text x="100" y="129" textAnchor="middle" fill="#4338ca" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ib1', 10.2)} →
         </text>
 
-        {/* Reflection Arrow 2 (Center to Left) */}
-        <line x1="308" y1="135" x2="230" y2="135" stroke="#4f46e5" strokeWidth="3.2" />
-        <polygon points="236,128 236,142 222,135" fill="#4f46e5" />
-        <text x="265" y="118" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          × ({renderSvgNotation('β1 + 1', 12)})
+        {/* Rib1 Probe Arrow at B1 */}
+        <line x1="112" y1="158" x2="136" y2="158" stroke="#4f46e5" strokeWidth="2" />
+        <polygon points="133,153 133,163 142,158" fill="#4f46e5" />
+        <text x="106" y="162" textAnchor="end" fill="#312e81" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Rib1', 10)}
         </text>
 
-        {/* Leftmost: Reflected to B1 (Input) */}
-        <rect x="24" y="72" width="198" height="126" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.6" />
-        <text x="123" y="100" textAnchor="middle" fill="#312e81" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AT INPUT ({renderSvgNotation('B1', 13)})
+        {/* Q1 Horizontal Emitter Resistance re1 */}
+        <rect x="188" y="127" width="48" height="22" rx="3" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.1" />
+        <text x="212" y="142" textAnchor="middle" fill="#3730a3" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('re1', 11.2)}
         </text>
-        <rect x="36" y="114" width="174" height="36" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.8" />
-        <text x="123" y="137" textAnchor="middle" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation("Rib1 ≈ β1·β2·R'E", 13)}
-        </text>
-        <text x="123" y="176" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Ultra-High Input Res.!
+        <line x1="236" y1="138" x2="442" y2="138" stroke="#d97706" strokeWidth="2.6" />
+
+        {/* Node E1 junction + β1*ib1 current source from C1 (AC GND) down into E1 */}
+        <circle cx="312" cy="138" r="4.2" fill="#4f46e5" />
+        <line x1="312" y1="68" x2="312" y2="86" stroke="#b91c1c" strokeWidth="2" />
+        <circle cx="312" cy="68" r="3.6" fill="#b91c1c" />
+        <polygon points="312,86 330,106 312,126 294,106" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.1" />
+        <line x1="312" y1="95" x2="312" y2="115" stroke="#4f46e5" strokeWidth="1.9" />
+        <polygon points="312,120 307,113 317,113" fill="#4f46e5" />
+        <line x1="312" y1="126" x2="312" y2="138" stroke="#4f46e5" strokeWidth="2.1" />
+        <text x="288" y="109" textAnchor="end" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('β1·ib1', 9.8)}
         </text>
 
-        {/* Reverse Reflection Note for Output Resistance Ro */}
-        <rect x="24" y="214" width="770" height="36" rx="8" fill="#0f172a" />
-        <text x="409" y="237" textAnchor="middle" fill="#f8fafc" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          REVERSE DIRECTION ({renderSvgNotation('Ro', 12)}):  Source Resistance {renderSvgNotation('Rsig', 12)} Divides Twice → {renderSvgNotation('Rsig / [(β1+1)(β2+1)]', 12)} (Ultra-Low {renderSvgNotation('Ro', 12)}!)
+        {/* E1 = B2 Node Marker & Rib2 Probe Arrow */}
+        <circle cx="373" cy="138" r="4.2" fill="#d97706" />
+        <text x="373" y="124" textAnchor="middle" fill="#92400e" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('E1=B2', 9.8)}
+        </text>
+        <text x="373" y="156" textAnchor="middle" fill="#b45309" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ie1=ib2', 9.6)}
+        </text>
+        <line x1="398" y1="158" x2="418" y2="158" stroke="#d97706" strokeWidth="2" />
+        <polygon points="415,153 415,163 424,158" fill="#d97706" />
+        <text x="394" y="162" textAnchor="end" fill="#92400e" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Rib2', 9.6)}
+        </text>
+
+        {/* Q2 Horizontal Emitter Resistance re2 */}
+        <rect x="442" y="127" width="48" height="22" rx="3" fill="#ffffff" stroke="#d97706" strokeWidth="2.1" />
+        <text x="466" y="142" textAnchor="middle" fill="#92400e" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('re2', 11.2)}
+        </text>
+        <line x1="490" y1="138" x2="736" y2="138" stroke="#059669" strokeWidth="2.6" />
+
+        {/* Node E2 junction + β2*ib2 current source from C2 (AC GND) down into E2 */}
+        <circle cx="564" cy="138" r="4.2" fill="#059669" />
+        <line x1="564" y1="68" x2="564" y2="86" stroke="#b91c1c" strokeWidth="2" />
+        <circle cx="564" cy="68" r="3.6" fill="#b91c1c" />
+        <polygon points="564,86 582,106 564,126 546,106" fill="#ffffff" stroke="#059669" strokeWidth="2.1" />
+        <line x1="564" y1="95" x2="564" y2="115" stroke="#059669" strokeWidth="1.9" />
+        <polygon points="564,120 559,113 569,113" fill="#059669" />
+        <line x1="564" y1="126" x2="564" y2="138" stroke="#059669" strokeWidth="2.1" />
+        <text x="540" y="109" textAnchor="end" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('β2·ib2', 9.8)}
+        </text>
+
+        {/* Output Load R'E = RE || RL at E2 */}
+        <circle cx="670" cy="138" r="4.2" fill="#059669" />
+        <text x="670" y="124" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('E2 (ie2)', 10.2)}
+        </text>
+        <line x1="670" y1="138" x2="670" y2="152" stroke="#0f172a" strokeWidth="2" />
+        <rect x="640" y="152" width="60" height="32" rx="4" fill="#ecfdf5" stroke="#059669" strokeWidth="2.1" />
+        <text x="670" y="166" textAnchor="middle" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation("R'E =", 9.8)}
+        </text>
+        <text x="670" y="178" textAnchor="middle" fill="#047857" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('RE∥RL', 9.3)}
+        </text>
+        <line x1="670" y1="184" x2="670" y2="196" stroke="#0f172a" strokeWidth="2" />
+
+        {/* vo Terminal */}
+        <circle cx="742" cy="138" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
+        <text x="754" y="143" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vo', 13.5)}
+        </text>
+
+        {/* --- REFLECTION ARCS BELOW THE SCHEMATIC --- */}
+        {/* Arc 1: From E2 back to B2 = E1 (x beta2 + 1) */}
+        <path d="M 656 206 C 600 232, 444 232, 384 196" fill="none" stroke="#059669" strokeWidth="2.4" />
+        <polygon points="389,192 380,192 383,201" fill="#059669" />
+        <rect x="444" y="210" width="166" height="22" rx="5" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
+        <text x="527" y="225" textAnchor="middle" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          ×({renderSvgNotation('β2+1', 9.8)}) → {renderSvgNotation("(β2+1)(re2+R'E)", 9.5)}
+        </text>
+
+        {/* Arc 2: From B2 = E1 back to B1 (x beta1 + 1) */}
+        <path d="M 366 196 C 304 232, 166 232, 114 196" fill="none" stroke="#4f46e5" strokeWidth="2.4" />
+        <polygon points="120,192 110,192 114,201" fill="#4f46e5" />
+        <rect x="148" y="210" width="194" height="22" rx="5" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
+        <text x="245" y="225" textAnchor="middle" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          ×({renderSvgNotation('β1+1', 9.8)}) → {renderSvgNotation("Rib1 ≈ β1·β2·R'E", 9.8)}
+        </text>
+
+        {/* Bottom Reverse Reflection Strip for Output Resistance Ro */}
+        <rect x="18" y="246" width="784" height="30" rx="7" fill="#0f172a" />
+        <text x="410" y="265" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          REVERSE DIRECTION ({renderSvgNotation('Ro', 11.5)}):  Source Resistance {renderSvgNotation('Rsig', 11.5)} Divides Twice → {renderSvgNotation('Rsig / [(β1+1)(β2+1)]', 11.5)} (Ultra-Low {renderSvgNotation('Ro', 11.5)}!)
         </text>
       </svg>
     );
   }
 
-  // Step 4: Final Super-BJT Equivalent Model
+  // Step 4: Final Composite Super-BJT Small-Signal AC Equivalent Schematic
   return (
     <svg
-      viewBox="0 0 820 265"
+      viewBox="0 0 820 286"
       className="w-full h-auto block"
       role="img"
-      aria-label="Step 4: Final composite Super-BJT Darlington model showing ultra-high input resistance, multiplied current gain beta1 times beta2, and unity voltage gain"
+      aria-label="Step 4: Final composite Super-BJT small-signal AC equivalent schematic showing RB, Rib1 equals beta1 beta2 R prime E, dependent current source beta D ib1, load R prime E equals RE parallel RL, and output resistance Ro"
     >
-      {/* Input Port */}
-      <rect x="24" y="56" width="214" height="142" rx="12" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.6" />
-      <text x="131" y="84" textAnchor="middle" fill="#312e81" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        INPUT PORT ({renderSvgNotation('B1', 13.5)})
-      </text>
-      <text x="131" y="114" textAnchor="middle" fill="#4338ca" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation("Rib ≈ β1·β2·(RE∥RL)", 12.5)}
-      </text>
-      <rect x="44" y="130" width="174" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.8" />
-      <text x="131" y="151" textAnchor="middle" fill="#3730a3" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Tiny {renderSvgNotation('ib1', 12.5)} Drawn
-      </text>
-      <text x="131" y="184" textAnchor="middle" fill="#4338ca" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Near-Zero Source Loading
+      {/* Top Banner */}
+      <rect x="18" y="8" width="784" height="25" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
+      <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        FINAL COMPOSITE SUPER-BJT AC MODEL:   {renderSvgNotation('βD ≈ β1·β2', 11.5)}   ·   {renderSvgNotation('VBE(total) ≈ 1.4 V', 11.5)}   ·   {renderSvgNotation('Av ≈ +1 (0°)', 11.5)}
       </text>
 
-      {/* Arrow 1 */}
-      <line x1="238" y1="127" x2="292" y2="127" stroke="#4f46e5" strokeWidth="3.2" />
-      <polygon points="286,120 286,134 300,127" fill="#4f46e5" />
-
-      {/* Composite Super-BJT Core */}
-      <rect x="300" y="56" width="224" height="142" rx="12" fill="#fffbeb" stroke="#d97706" strokeWidth="2.6" />
-      <text x="412" y="84" textAnchor="middle" fill="#92400e" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        DARLINGTON SUPER-BJT
-      </text>
-      <text x="412" y="112" textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('β(Darlington) ≈ β1 · β2', 13)}
-      </text>
-      <rect x="320" y="128" width="184" height="32" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.8" />
-      <text x="412" y="149" textAnchor="middle" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('VBE(total) ≈ 1.4 V', 12.5)}
-      </text>
-      <text x="412" y="184" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        2-Stage CC–CC Direct Couple
+      {/* Bottom AC Ground Bus */}
+      <line x1="36" y1="226" x2="782" y2="226" stroke="#0f172a" strokeWidth="2.8" />
+      <line x1="68" y1="226" x2="68" y2="233" stroke="#0f172a" strokeWidth="2.2" />
+      <line x1="58" y1="233" x2="78" y2="233" stroke="#0f172a" strokeWidth="2.2" />
+      <line x1="62" y1="237" x2="74" y2="237" stroke="#0f172a" strokeWidth="1.8" />
+      <text x="778" y="241" textAnchor="end" fill="#475569" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        AC GROUND (0 V)
       </text>
 
-      {/* Arrow 2 */}
-      <line x1="524" y1="127" x2="578" y2="127" stroke="#059669" strokeWidth="3.2" />
-      <polygon points="572,120 572,134 586,127" fill="#059669" />
+      {/* Input Port: vi -> RB -> B1 */}
+      <text x="68" y="110" textAnchor="middle" fill="#4f46e5" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
+      <circle cx="68" cy="130" r="16" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.3" />
+      <text x="68" y="135" textAnchor="middle" fill="#4f46e5" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vi', 12.5)}
+      </text>
+      <text x="68" y="158" textAnchor="middle" fill="#4f46e5" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
+      <line x1="68" y1="146" x2="68" y2="226" stroke="#0f172a" strokeWidth="2.2" />
+      <circle cx="68" cy="226" r="3.6" fill="#0f172a" />
 
-      {/* Output Port */}
-      <rect x="586" y="56" width="210" height="142" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.6" />
-      <text x="691" y="84" textAnchor="middle" fill="#065f46" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        OUTPUT PORT ({renderSvgNotation('E2', 13.5)})
+      <line x1="84" y1="130" x2="294" y2="130" stroke="#4f46e5" strokeWidth="2.6" />
+      <text x="234" y="120" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('ib1', 10.5)} (tiny!) →
       </text>
-      <text x="691" y="114" textAnchor="middle" fill="#047857" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Av(Darlington) ≈ +1', 13)}
+
+      {/* RB = R1 || R2 */}
+      <circle cx="154" cy="130" r="4" fill="#4f46e5" />
+      <line x1="154" y1="130" x2="154" y2="156" stroke="#0f172a" strokeWidth="2" />
+      <rect x="122" y="156" width="64" height="38" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+      <text x="154" y="172" textAnchor="middle" fill="#0f172a" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RB =', 10)}
       </text>
-      <rect x="606" y="130" width="170" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.8" />
-      <text x="691" y="151" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Ultra-Low {renderSvgNotation('Ro', 12.5)}
+      <text x="154" y="186" textAnchor="middle" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('R1∥R2', 9.8)}
       </text>
-      <text x="691" y="184" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        In-Phase ({renderSvgNotation('0°', 11.5)}) Heavy Drive
+      <line x1="154" y1="194" x2="154" y2="226" stroke="#0f172a" strokeWidth="2" />
+      <circle cx="154" cy="226" r="3.6" fill="#0f172a" />
+
+      {/* Dashed Composite Super-BJT Equivalent Enclosure */}
+      <rect x="274" y="46" width="286" height="162" rx="12" fill="#fffbeb" fillOpacity="0.6" stroke="#d97706" strokeWidth="2.2" strokeDasharray="6 4" />
+      <text x="417" y="64" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        EQUIVALENT SUPER-BJT ({renderSvgNotation('βD ≈ β1·β2', 11)})
+      </text>
+
+      {/* Top Collector Terminal C = AC GND */}
+      <line x1="472" y1="80" x2="472" y2="96" stroke="#b91c1c" strokeWidth="2.2" />
+      <line x1="454" y1="80" x2="490" y2="80" stroke="#b91c1c" strokeWidth="2.2" />
+      <circle cx="472" cy="80" r="3.4" fill="#b91c1c" />
+      <text x="496" y="84" fill="#b91c1c" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('C (AC GND)', 9.6)}
+      </text>
+
+      {/* Terminal B1 dot */}
+      <circle cx="274" cy="130" r="4" fill="#4f46e5" />
+      <text x="284" y="121" fill="#312e81" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('B1', 9.6)}
+      </text>
+
+      {/* Composite Input Resistance rπD connecting B1 to emitter node E2 */}
+      <rect x="294" y="118" width="96" height="24" rx="4" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+      <text x="342" y="134" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('rπD ≈ 2β1β2re2', 9.4)}
+      </text>
+      <polyline points="390,130 416,130 416,156" fill="none" stroke="#d97706" strokeWidth="2.4" strokeLinejoin="round" />
+      <circle cx="416" cy="156" r="4" fill="#d97706" />
+
+      {/* Dependent Current Source βD * ib1 (from C = AC GND down into E2) */}
+      <polygon points="472,96 492,118 472,140 452,118" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+      <line x1="472" y1="106" x2="472" y2="128" stroke="#059669" strokeWidth="2" />
+      <polygon points="472,133 467,125 477,125" fill="#059669" />
+      <text x="446" y="112" textAnchor="end" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('βD·ib1', 9.5)}
+      </text>
+      <line x1="472" y1="140" x2="472" y2="156" stroke="#059669" strokeWidth="2.4" />
+
+      {/* Composite Output Resistance Callout inside Super-BJT */}
+      <rect x="296" y="164" width="242" height="36" rx="6" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.4" />
+      <text x="417" y="179" textAnchor="middle" fill="#312e81" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation("Ri = RB ∥ (β1·β2·R'E)", 9.6)}  (MΩ range)
+      </text>
+      <text x="417" y="194" textAnchor="middle" fill="#065f46" fontSize="9.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Ro ≈ re2 + Rsig / (β1·β2)', 9.4)}  (Ω range)
+      </text>
+
+      {/* Output Node E2 -> R'E = RE || RL & vo */}
+      <line x1="416" y1="156" x2="736" y2="156" stroke="#059669" strokeWidth="2.6" />
+      <circle cx="472" cy="156" r="4" fill="#059669" />
+      <circle cx="560" cy="156" r="4" fill="#059669" />
+      <text x="568" y="148" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('E2', 9.8)}
+      </text>
+      <text x="642" y="146" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('ie2 ≈ β1·β2·ib1', 10)}
+      </text>
+
+      {/* R'E Load to AC Ground */}
+      <circle cx="642" cy="156" r="4" fill="#059669" />
+      <line x1="642" y1="156" x2="642" y2="170" stroke="#0f172a" strokeWidth="2" />
+      <rect x="610" y="170" width="64" height="36" rx="4" fill="#ecfdf5" stroke="#059669" strokeWidth="2.1" />
+      <text x="642" y="185" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation("R'E =", 10)}
+      </text>
+      <text x="642" y="199" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RE∥RL', 9.5)}
+      </text>
+      <line x1="642" y1="206" x2="642" y2="226" stroke="#0f172a" strokeWidth="2" />
+      <circle cx="642" cy="226" r="3.6" fill="#0f172a" />
+
+      {/* Ro look-in arrow at output */}
+      <line x1="712" y1="186" x2="686" y2="186" stroke="#059669" strokeWidth="2" />
+      <polygon points="689,181 689,191 680,186" fill="#059669" />
+      <text x="717" y="190" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('Ro', 10.2)}
+      </text>
+
+      <circle cx="742" cy="156" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.5" />
+      <text x="754" y="161" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('vo', 14)}
+      </text>
+      <text x="754" y="176" fill="#065f46" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('≈ vi (0°)', 9.6)}
       </text>
 
       {/* Bottom Takeaway Strip */}
-      <rect x="24" y="216" width="772" height="34" rx="8" fill="#0f172a" />
-      <text x="410" y="238" textAnchor="middle" fill="#f8fafc" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        SUMMARY:  Huge Current Gain ({renderSvgNotation('β1·β2', 12.5)})  +  Mega-Ohm {renderSvgNotation('Ri', 12.5)}  +  Ohm-Range {renderSvgNotation('Ro', 12.5)}  +  {renderSvgNotation('Av ≈ +1', 12.5)}
+      <rect x="18" y="248" width="784" height="30" rx="7" fill="#0f172a" />
+      <text x="410" y="267" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        SUMMARY:  High Current Gain ({renderSvgNotation('β1·β2', 11.5)})  +  Mega-Ohm {renderSvgNotation('Ri', 11.5)}  +  Ohm-Range {renderSvgNotation('Ro', 11.5)}  +  {renderSvgNotation('Av ≈ +1', 11.5)}
       </text>
     </svg>
   );
@@ -1009,7 +1448,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                 <strong>Pair Type:</strong> Cascode pairs <strong>CE + CB</strong>; Darlington pairs <strong>CC + CC</strong>.
               </li>
               <li>
-                <strong>Primary Job:</strong> Cascode delivers <em>wideband voltage gain</em>; Darlington delivers <em>massive current gain &amp; buffering</em>.
+                <strong>Primary Function:</strong> Cascode provides <em>wideband voltage gain</em>; Darlington provides <em>high current gain and impedance buffering</em>.
               </li>
               <li>
                 <strong>Impedances:</strong> Cascode boosts <MathFormula formula="Ro" />; Darlington boosts <MathFormula formula="Ri" /> and slashes <MathFormula formula="Ro" />.
@@ -1018,6 +1457,24 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                 <strong>DC Turn-On:</strong> Darlington requires <MathFormula formula="VBE(total) ≈ 1.4 V" /> (two <MathFormula formula="VBE" /> drops).
               </li>
             </ul>
+          </div>
+
+          {/* Standard Circuit Symbol of Darlington Pair */}
+          <div className="lg:col-span-12 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[11px] font-mono font-bold text-[#102a4c] uppercase tracking-wide">
+                Circuit Symbol of a Darlington Pair
+              </div>
+              <span className="text-xs text-slate-600">
+                Single 3-terminal package (<MathFormula formula="B, C, E" />) enclosing two directly coupled BJTs
+              </span>
+            </div>
+            <div className="max-w-4xl mx-auto">
+              <DarlingtonSymbolSvg />
+            </div>
+            <p className="text-xs text-slate-600 text-center">
+              <strong>Note:</strong> Shown above is the <strong>NPN</strong> Darlington symbol (arrows point outward). For a <strong>PNP</strong> Darlington pair, both emitter arrows reverse direction and point inward toward the base.
+            </p>
           </div>
         </div>
       </section>
@@ -1046,10 +1503,10 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
             </div>
           </div>
 
-          {/* Interactive Block Tabs Directly Below Schematic */}
-          <div className="space-y-3">
+          {/* Unified Block Inspector & Key Takeaways */}
+          <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
               aria-label="Inspect Darlington Pair circuit blocks"
             >
@@ -1062,10 +1519,10 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveBlock(block.id)}
-                    className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                    className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                       active
-                        ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
-                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                        ? 'border-[#1e3a5f] text-[#102a4c] font-semibold'
+                        : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
                     {block.tabLabel}
@@ -1074,100 +1531,53 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
               })}
             </div>
 
-            {/* Active Block Inspector Card */}
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/25 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900">
+            <div className="p-4 sm:p-5 space-y-1.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold text-slate-900">
                   {formatProseNotation(selectedBlockSpec.title, 't8-bt')}
                 </h4>
                 <MathFormula
                   formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-bold text-indigo-800"
+                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-amber-800 uppercase">
-                    DC Biasing Role
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.dcRole.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-indigo-800 uppercase">
-                    AC Signal Role
-                  </div>
-                  <ul className="list-disc pl-4 space-y-1 text-slate-700 leading-snug">
-                    {selectedBlockSpec.acRole.map((pt) => (
-                      <li key={pt}>
-                        <RichMathText text={pt} inline />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Golden Takeaways */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-indigo-800 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
-                STRENGTH 1 · MULTIPLIED β
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  Exact gain: <MathFormula formula="β(Darlington) = β1·β2 + β1 + β2" />.
+                  <strong>DC:</strong>{' '}
+                  {selectedBlockSpec.dcRole.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
                 <li>
-                  Easily reaches <MathFormula formula="5,000 – 25,000" /> in one package.
-                </li>
-                <li>
-                  Microamps at <MathFormula formula="B1" /> control amperes at <MathFormula formula="E2" />.
+                  <strong>AC:</strong>{' '}
+                  {selectedBlockSpec.acRole.map((pt, i) => (
+                    <React.Fragment key={pt}>
+                      {i > 0 && ' '}
+                      <RichMathText text={pt} inline />
+                    </React.Fragment>
+                  ))}
                 </li>
               </ul>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-emerald-800 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
-                STRENGTH 2 · ULTRA-HIGH Ri
+            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                KEY DARLINGTON PRINCIPLES
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
+              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  Emitter load reflects twice: <MathFormula formula="Rib ≈ β1·β2·(RE ∥ RL)" />.
+                  <strong>Super-high current gain:</strong> Effective gain reaches <MathFormula formula="5,000–25,000" />, letting microamps drive heavy loads.
                 </li>
                 <li>
-                  Prevents loading down high-impedance sensors or CE gain stages.
+                  <strong>Buffer impedance:</strong> Non-inverting follower (<MathFormula formula="Av ≈ +1" />) isolates high-impedance sensors from low-impedance loads.
                 </li>
                 <li>
-                  Simultaneously delivers very low <MathFormula formula="Ro" /> to heavy loads.
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-2">
-              <div className="text-[11px] font-mono font-bold text-amber-800 inline-flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5" />
-                LIMITATIONS · 1.4 V &amp; LEAKAGE
-              </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-700 leading-snug">
-                <li>
-                  Double turn-on drop: <MathFormula formula="VBE(total) ≈ 1.4 V" /> &amp; higher <MathFormula formula="VCE(sat) ≈ 0.9 V" />.
-                </li>
-                <li>
-                  Leakage <MathFormula formula="ICBO1" /> is amplified by <MathFormula formula="β2" />.
-                </li>
-                <li>
-                  Slower turn-off unless a <MathFormula formula="B2–E2" /> bleeder resistor is added.
+                  <strong>Practical trade-offs:</strong> Higher <MathFormula formula="VCE(sat) ≈ 0.9 V" />, amplified <MathFormula formula="ICBO1" />, and slower turn-off without a <MathFormula formula="B2–E2" /> bleeder resistor.
                 </li>
               </ul>
             </div>
@@ -1293,6 +1703,248 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                     ))}
                   </ul>
 
+                  {/* Step 3: How the Tab 3 Resistance Reflection Circuit Is Derived From Tab 2 */}
+                  {acDerivStep === 3 && (
+                    <div className="pt-3 border-t border-slate-200 space-y-4">
+                      {/* A. 4-Step Visual Transformation Flow (Tab 2 -> Tab 3) */}
+                      <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 sm:p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h4 className="text-xs sm:text-sm font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                            <Layers className="w-4 h-4 text-indigo-600 shrink-0" />
+                            How the Tab 3 T-Model Is Derived From the Tab 2 AC Circuit
+                          </h4>
+                          <span className="text-[11px] font-mono font-semibold text-indigo-800 bg-white border border-indigo-200 rounded px-2 py-0.5">
+                            Same nodes · Different drawing
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                          <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
+                            <div className="text-[11px] font-mono font-bold text-indigo-700">
+                              1. ISOLATE CORE PATH
+                            </div>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              Start from Tab 2 (<MathFormula formula="C1 = C2" /> = AC GND, <MathFormula formula="R'E = RE ∥ RL" />). Temporarily set aside <MathFormula formula="RB" /> so we measure <MathFormula formula="Rib1" /> directly at <MathFormula formula="B1" />.
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
+                            <div className="text-[11px] font-mono font-bold text-amber-700">
+                              2. INSERT T-MODELS
+                            </div>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              Replace each BJT circle with its T-model: emitter resistor <MathFormula formula="re" /> in the signal path and dependent source <MathFormula formula="β·ib" /> from collector (AC GND) to emitter.
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
+                            <div className="text-[11px] font-mono font-bold text-emerald-700">
+                              3. UNFOLD LEFT → RIGHT
+                            </div>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              Keep the exact same node links (<MathFormula formula="B1 → E1=B2 → E2 → R'E" />) but lay them out horizontally so both current flow and reflection arrows stay readable.
+                            </p>
+                          </div>
+
+                          <div className="rounded-lg bg-white border border-slate-200 p-3 space-y-1">
+                            <div className="text-[11px] font-mono font-bold text-slate-800">
+                              4. REFLECT RIGHT → LEFT
+                            </div>
+                            <p className="text-xs text-slate-700 leading-relaxed">
+                              Apply the <MathFormula formula="(β + 1)" /> rule across <MathFormula formula="Q2" /> first, then across <MathFormula formula="Q1" />. Add <MathFormula formula="RB" /> back in parallel at <MathFormula formula="B1" /> in Tab 4.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* B. Component-by-Component Mapping Table */}
+                      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+                        <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+                          <h4 className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                            Component-by-Component Mapping: Tab 2 → Tab 3
+                          </h4>
+                        </div>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left border-collapse text-xs sm:text-[13px]">
+                            <thead>
+                              <tr className="bg-slate-50/70 border-b border-slate-200 text-slate-600 font-semibold">
+                                <th className="py-2 px-3">Tab 2 (AC Equivalent)</th>
+                                <th className="py-2 px-3">Tab 3 (T-Model Diagram)</th>
+                                <th className="py-2 px-3">Why It Transforms This Way</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 text-slate-700">
+                              <tr>
+                                <td className="py-2 px-3 font-medium text-slate-900">
+                                  <MathFormula formula="Q1 (CC)" /> &amp; <MathFormula formula="Q2 (CC)" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <MathFormula formula="re1 + β1·ib1" /> &amp; <MathFormula formula="re2 + β2·ib2" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  Each BJT’s base–emitter junction becomes <MathFormula formula="re" /> (carrying <MathFormula formula="ie" />), while collector action becomes a controlled current source <MathFormula formula="β·ib" />.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td className="py-2 px-3 font-medium text-slate-900">
+                                  Top rail: <MathFormula formula="C1, C2" /> to <MathFormula formula="+VCC" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <MathFormula formula="C1 = C2" /> = AC GND bus
+                                </td>
+                                <td className="py-2 px-3">
+                                  Because both collectors are already at AC ground in Tab 2, the top ends of <MathFormula formula="β1·ib1" /> and <MathFormula formula="β2·ib2" /> connect straight to that same 0 V rail.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td className="py-2 px-3 font-medium text-slate-900">
+                                  Wire <MathFormula formula="E1 → B2" /> (<MathFormula formula="ie1 = ib2" />)
+                                </td>
+                                <td className="py-2 px-3">
+                                  Center node <MathFormula formula="E1 = B2" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  Direct connection stays unchanged: the entire current leaving <MathFormula formula="Q1" /> enters <MathFormula formula="Q2" />’s base, so <MathFormula formula="Rib2" /> becomes <MathFormula formula="Q1" />’s emitter load.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td className="py-2 px-3 font-medium text-slate-900">
+                                  <MathFormula formula="RE" /> in parallel with <MathFormula formula="RL" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  Single block <MathFormula formula="R'E = RE ∥ RL" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  With <MathFormula formula="CC2" /> shorted, <MathFormula formula="RE" /> and <MathFormula formula="RL" /> connect between the same two nodes (<MathFormula formula="E2" /> and AC GND), so they combine into <MathFormula formula="R'E" />.
+                                </td>
+                              </tr>
+                              <tr>
+                                <td className="py-2 px-3 font-medium text-slate-900">
+                                  <MathFormula formula="CC1" /> short &amp; <MathFormula formula="RB = R1 ∥ R2" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  Omitted while probing <MathFormula formula="Rib1" />
+                                </td>
+                                <td className="py-2 px-3">
+                                  <MathFormula formula="RB" /> shunts node <MathFormula formula="B1" /> to ground <em>outside</em> the transistor pair. We isolate <MathFormula formula="Rib1" /> here, then put <MathFormula formula="RB" /> back in parallel (<MathFormula formula="Ri = RB ∥ Rib1" />) in Tab 4.
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* C. Why Looking Into a Base Multiplies Resistance by (β + 1) */}
+                      <DerivationBoard
+                        heading="Why Resistance Multiplies by (β + 1) Across Each T-Model"
+                        subtitle="A quick KVL + Ohm’s law proof showing why each emitter resistor looks (β + 1)× larger from the base"
+                        steps={[
+                          {
+                            label: 'Write the voltage from base B to AC ground (single CC stage)',
+                            equation: <Eq expr="vx = ie·re + ie·RE = ie·(re + RE)" />,
+                            supportTitle: 'T-model KVL loop',
+                            supportNote: 'Both re and the emitter load RE carry the same emitter current ie.',
+                          },
+                          {
+                            label: 'Relate base current ib to emitter current ie',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="ie = ib + β·ib = (β + 1)·ib" />
+                                <Eq expr="   ⇒   ib = " />
+                                <Frac num={<Eq expr="ie" />} den={<Eq expr="β + 1" />} />
+                              </span>
+                            ),
+                            supportTitle: 'KCL at the emitter node',
+                            supportNote: 'The β·ib source supplies most of ie, so the base only feeds 1/(β+1) of it.',
+                          },
+                          {
+                            label: 'Divide base voltage vx by base current ib',
+                            equation: (
+                              <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <Eq expr="R(base) = " />
+                                <Frac num={<Eq expr="vx" />} den={<Eq expr="ib" />} />
+                                <Eq expr=" = " />
+                                <Frac
+                                  num={<Eq expr="(β + 1)·ib·(re + RE)" />}
+                                  den={<Eq expr="ib" />}
+                                />
+                              </span>
+                            ),
+                            supportTitle: 'Same voltage, smaller current',
+                            supportNote: 'Because ib is (β+1)× smaller than ie, the resistance seen at the base is (β+1)× larger.',
+                          },
+                        ]}
+                        finalExpression={
+                          <EqBox variant="final">
+                            <Eq expr="R(seen at B) = (β + 1)·(re + RE)" />
+                          </EqBox>
+                        }
+                        physicalInterpretation={
+                          <div className="space-y-2">
+                            <p>
+                              <strong>Apply twice in the Darlington T-model (Tab 3):</strong>
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 not-italic">
+                              <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs text-emerald-950 space-y-1">
+                                <div className="font-mono font-bold text-emerald-800">
+                                  REFLECTION 1 · ACROSS Q2 (E2 → B2)
+                                </div>
+                                <div className="font-serif text-[14px] text-slate-900">
+                                  <Eq expr="Rib2 = (β2 + 1)·(re2 + R'E)" />
+                                </div>
+                                <p className="text-[11.5px] text-emerald-900">
+                                  Since <MathFormula formula="E1 = B2" />, this entire resistance sits on <MathFormula formula="Q1" />’s emitter.
+                                </p>
+                              </div>
+                              <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 p-2.5 text-xs text-indigo-950 space-y-1">
+                                <div className="font-mono font-bold text-indigo-800">
+                                  REFLECTION 2 · ACROSS Q1 (E1 → B1)
+                                </div>
+                                <div className="font-serif text-[14px] text-slate-900">
+                                  <Eq expr="Rib1 = (β1 + 1)·(re1 + Rib2)" />
+                                </div>
+                                <p className="text-[11.5px] text-indigo-900">
+                                  Substituting <MathFormula formula="Rib2" /> gives the double factor <MathFormula formula="(β1+1)(β2+1) ≈ β1·β2" />.
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        }
+                      />
+
+                      {/* D. Quick Numerical Intuition Check (Forward Rib1 & Reverse Ro) */}
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+                        <div className="text-xs font-mono font-bold text-[#102a4c]">
+                          QUICK CHECK WITH TYPICAL VALUES: <MathFormula formula="β1 = β2 = 100" />, <MathFormula formula="IE2 = 5 mA" /> (<MathFormula formula="re2 = 5 Ω" />, <MathFormula formula="re1 ≈ 505 Ω" />), <MathFormula formula="R'E = 1 kΩ" />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                          <div className="rounded-lg bg-white border border-emerald-200 p-2.5 space-y-1">
+                            <div className="font-semibold text-emerald-800">
+                              Forward (Looking into Base B1 → High Rib1)
+                            </div>
+                            <div className="text-slate-700 leading-relaxed">
+                              <MathFormula formula="Rib2 = 101 × (5 + 1000) ≈ 101.5 kΩ" />
+                              <br />
+                              <MathFormula formula="Rib1 = 101 × (505 + 101,505) ≈ 10.3 MΩ" />{' '}
+                              <span className="text-slate-500">(≈ <MathFormula formula="β1·β2·R'E = 10 MΩ" />)</span>
+                            </div>
+                          </div>
+                          <div className="rounded-lg bg-white border border-slate-300 p-2.5 space-y-1">
+                            <div className="font-semibold text-slate-800">
+                              Reverse (Looking into Emitter E2, Rsig = 10 kΩ → Low Ro)
+                            </div>
+                            <div className="text-slate-700 leading-relaxed">
+                              At <MathFormula formula="E1" />: <MathFormula formula="re1 + 10 kΩ / 101 ≈ 505 + 99 = 604 Ω" />
+                              <br />
+                              At <MathFormula formula="E2" />: <MathFormula formula="re2 + 604 / 101 ≈ 5 + 6.0 ≈ 11 Ω" />{' '}
+                              <span className="text-slate-500">(rule of thumb: divides twice)</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Step 4: Dedicated Per-Parameter Derivations (Topic 1.5 AC Analysis Style) */}
                   {acDerivStep === 4 && (
                     <div className="pt-3 border-t border-slate-200 space-y-4">
@@ -1347,7 +1999,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                         }
                         physicalInterpretation={
                           <p>
-                            A tiny base current <MathFormula formula="ib1" /> is amplified first by <MathFormula formula="Q1" /> and then again by <MathFormula formula="Q2" />. Two standard BJTs with <MathFormula formula="β = 100" /> behave like a single Super-BJT with <MathFormula formula="βD ≈ 10,000" />, at the cost of a doubled DC turn-on voltage <MathFormula formula="VBE(total) = VBE1 + VBE2 ≈ 1.4 V" />.
+                            A small base current <MathFormula formula="ib1" /> is amplified sequentially by <MathFormula formula="Q1" /> and <MathFormula formula="Q2" />. Two matched BJTs with <MathFormula formula="β = 100" /> behave like a composite transistor with <MathFormula formula="βD ≈ 10,000" />, with a doubled DC turn-on voltage <MathFormula formula="VBE(total) = VBE1 + VBE2 ≈ 1.4 V" />.
                           </p>
                         }
                       />
@@ -1467,7 +2119,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                         }
                         physicalInterpretation={
                           <p>
-                            A Darlington follower sacrifices a slightly higher internal drop (<MathFormula formula="2·re2" /> instead of <MathFormula formula="re" />) to achieve massive current gain and input impedance. Its voltage gain remains just below <MathFormula formula="+1" /> with zero phase inversion.
+                            A Darlington follower incurs a higher internal resistance (<MathFormula formula="2·re2" /> instead of <MathFormula formula="re" />) to obtain high current gain and input impedance. Its voltage gain remains slightly below <MathFormula formula="+1" /> with zero phase inversion.
                           </p>
                         }
                       />

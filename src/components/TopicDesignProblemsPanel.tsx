@@ -2322,7 +2322,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
             {topicId} {topicTitle} — Numerical Problems
           </h2>
           <p className="text-sm text-slate-600 max-w-2xl">
-            Worked numerical problems for Topic {topicId} are not yet loaded. You can request a practice problem with step-by-step calculations using ECA Help.
+            Worked numerical problems for Topic {topicId} are not currently available. Additional worked examples may be requested through ECA Help.
           </p>
         </div>
         <button
@@ -2537,7 +2537,7 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
                     {allShown
                       ? `All ${prob.steps.length} steps revealed`
                       : shownCount === 0
-                        ? 'Click below to walk through the solution step by step'
+                        ? 'Select to reveal the step-by-step derivation'
                         : `Showing ${shownCount} of ${prob.steps.length} steps`}
                   </span>
 

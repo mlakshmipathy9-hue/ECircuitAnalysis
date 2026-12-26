@@ -15,7 +15,8 @@ interface Topic24EmitterFollowerHfProps {
 }
 
 type CcViewTab = 'full' | 'hybridpi';
-type CcDerivTab = 'midband' | 'nomiller' | 'octc' | 'exact';
+type CcDerivTab = 'midband' | 'nomiller' | 'octc' | 'exact' | 'lab';
+const CC_DERIV_STEPS: Exclude<CcDerivTab, 'lab'>[] = ['midband', 'nomiller', 'octc', 'exact'];
 
 /* ============================================================================
  * 1. EMITTER FOLLOWER (CC) HIGH-FREQUENCY SCHEMATIC & HYBRID-PI MODEL SVGs
@@ -375,14 +376,14 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
       : `${(hz / 1e3).toFixed(1)} kHz`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* ==================== HERO HEADER ==================== */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#102a4c]">
             2.4 High-Frequency Response of the Emitter Follower (CC)
           </h2>
-          <p className="mt-1.5 text-slate-600 max-w-3xl">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
             Why the Common-Collector (Emitter Follower) achieves dramatically wider bandwidth than a Common-Emitter amplifier: grounding the collector eliminates Miller multiplication across <MathFormula formula="Cµ" />, while <MathFormula formula="Cπ" /> is bootstrapped across near-unity gain <MathFormula formula="Av ≈ +1" />.
           </p>
         </div>
@@ -394,7 +395,7 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
               'Explain why the Emitter Follower (Common-Collector) has no Miller multiplication and achieves much wider bandwidth than a CE amplifier. Derive Rµ0, Rπ0, fH, and the LHP zero.'
             )
           }
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] rounded hover:bg-[#e1ebf7] transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
         >
           ECA Help
         </button>
@@ -447,37 +448,39 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <CcHighFreqCircuitSvg view={viewTab} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+            <div className="max-w-5xl mx-auto">
+              <CcHighFreqCircuitSvg view={viewTab} />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="rounded-xl border border-sky-200 bg-sky-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-sky-900 inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5" />
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
+            <div className="space-y-1.5 lg:pr-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-sky-600" />
                 NO MILLER MULTIPLICATION (<MathFormula formula="Cµ" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Because the collector connects directly to <MathFormula formula="+VCC" /> (AC ground), <MathFormula formula="Cµ" /> shunts directly from <MathFormula formula="B'" /> to ground with zero gain multiplication!
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-emerald-900 inline-flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:px-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5 text-emerald-600" />
                 BOOTSTRAPPED <MathFormula formula="Cπ" /> (<MathFormula formula="Av ≈ +1" />)
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Since emitter voltage <MathFormula formula="vo" /> follows <MathFormula formula="vb'" /> (<MathFormula formula="vo/vb' ≈ +0.98" />), very little AC voltage drops across <MathFormula formula="Cπ" />, shrinking its Miller effect to nearly zero.
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-200 bg-amber-50/45 p-4 space-y-1.5">
-              <div className="text-[11px] font-mono font-bold text-amber-900 inline-flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" />
+            <div className="space-y-1.5 lg:pl-5">
+              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-amber-600" />
                 LHP ZERO AT <MathFormula formula="fZ ≈ fT" />
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-snug">
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 Feedforward current through <MathFormula formula="Cπ" /> flows <em>in phase</em> with <MathFormula formula="gm·vπ" />, producing a left-half-plane zero at <MathFormula formula="ωZ = 1/(re·Cπ)" /> instead of a RHP zero.
               </p>
             </div>
@@ -492,22 +495,52 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
             2. Emitter Follower High-Frequency Analysis &amp; OCTC Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through midband follower gain, Miller bootstrapping of <MathFormula formula="Cπ" />, OCTC resistances <MathFormula formula="Rµ0, Rπ0" />, and the exact transfer function.
+            Step through midband follower gain, Miller bootstrapping of <MathFormula formula="Cπ" />, OCTC resistances <MathFormula formula="Rµ0, Rπ0" />, and the exact transfer function, or open the{' '}
+            <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
+                {derivTab === 'lab' ? (
+                  <>
+                    <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
+                    LABORATORY EXERCISE · CC VS CE BODE COMPARISON
+                  </>
+                ) : (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP {CC_DERIV_STEPS.indexOf(derivTab) + 1} OF 4 · {derivTab === 'midband' ? 'MIDBAND GAIN AM' : derivTab === 'nomiller' ? 'WHY MILLER VANISHES' : derivTab === 'octc' ? 'OCTC Rµ0 & Rπ0' : 'EXACT 2-POLE + LHP ZERO'}
+                  </>
+                )}
+              </div>
+              {derivTab !== 'lab' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = CC_DERIV_STEPS.indexOf(derivTab);
+                    setDerivTab(CC_DERIV_STEPS[(idx + 1) % CC_DERIV_STEPS.length]);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
+                >
+                  {derivTab === 'exact' ? 'Replay 1 → 4' : `Next Step (${CC_DERIV_STEPS.indexOf(derivTab) + 2}/4)`}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
-              aria-label="Emitter Follower high-frequency derivations"
+              aria-label="Emitter Follower high-frequency derivations or Laboratory Exercise"
             >
               {[
-                { id: 'midband' as CcDerivTab, label: '1. Midband Gain AM' },
-                { id: 'nomiller' as CcDerivTab, label: '2. Why Miller Vanishes' },
-                { id: 'octc' as CcDerivTab, label: '3. OCTC Rµ0 & Rπ0' },
-                { id: 'exact' as CcDerivTab, label: '4. Exact 2-Pole + LHP Zero' },
+                { id: 'midband' as Exclude<CcDerivTab, 'lab'>, label: '1. Midband Gain AM' },
+                { id: 'nomiller' as Exclude<CcDerivTab, 'lab'>, label: '2. Why Miller Vanishes' },
+                { id: 'octc' as Exclude<CcDerivTab, 'lab'>, label: '3. OCTC Rµ0 & Rπ0' },
+                { id: 'exact' as Exclude<CcDerivTab, 'lab'>, label: '4. Exact 2-Pole + LHP Zero' },
               ].map((tab) => {
                 const active = derivTab === tab.id;
                 return (
@@ -527,6 +560,21 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivTab === 'lab'}
+                onClick={() => setDerivTab('lab')}
+                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  derivTab === 'lab'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                Laboratory Exercise
+              </button>
             </div>
 
             {derivTab === 'midband' && (
@@ -680,20 +728,16 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== SECTION 3: LABORATORY EXERCISE ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Laboratory Exercise: Emitter Follower (CC) vs CE High-Frequency Bode Comparison
-          </h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Using the exact same BJT (<MathFormula formula="IC, β0, Cπ, Cµ" />), <MathFormula formula="Rsig" />, and <MathFormula formula="R'L" />, compare the Emitter Follower (solid emerald) against a CE amplifier (dashed rose).
-          </p>
-        </div>
+            {derivTab === 'lab' && (
+              <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Emitter Follower (CC) vs CE High-Frequency Bode Comparison
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Using the exact same BJT (<MathFormula formula="IC, β0, Cπ, Cµ" />), <MathFormula formula="Rsig" />, and <MathFormula formula="R'L" />, compare the Emitter Follower (solid emerald) against a CE amplifier (dashed rose).
+                  </p>
+                </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           {/* KPI Strip */}
@@ -1007,6 +1051,10 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
             <span className="text-slate-200">
               Because <MathFormula formula="Rµ0 ≈ R'sig" /> (no Miller factor!) and <MathFormula formula="Rπ0" /> is only tens of ohms, an Emitter Follower maintains near-unity gain over a bandwidth an order of magnitude wider than a CE amplifier!
             </span>
+          </div>
+        </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
