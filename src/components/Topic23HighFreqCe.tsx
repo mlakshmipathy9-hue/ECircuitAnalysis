@@ -738,7 +738,7 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
                       </span>
                     ),
                     supportTitle: 'Good when output pole is much higher',
-                    supportNote: 'Slightly overestimates fH by ~5–10% whenever R\'L·Cµ is non-negligible.',
+                    supportNote: 'Slightly overestimates fH by ~5–10% whenever R\'L·Cµ is large enough to matter.',
                   },
                 ]}
                 finalLabel="Miller Upper Cutoff Frequency"

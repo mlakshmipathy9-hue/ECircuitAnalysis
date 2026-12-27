@@ -9,8 +9,8 @@ import {
   RotateCcw,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
-import { EqBox, KatexExpr } from './DerivationBoard';
+import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 import { Topic9NumericalProblems } from './Topic9NumericalAndQuiz';
 
 interface Topic9MosDiffPairProps {
@@ -19,558 +19,980 @@ interface Topic9MosDiffPairProps {
   onViewModeChange?: (mode: 'studio' | 'design') => void;
 }
 
-type MosDiffBlockId = 'pair' | 'tail' | 'loads' | 'nodeS';
-type MosDiffStep = 1 | 2 | 3 | 4 | 5 | 6;
+export type MosDiffBlockId = 'pair' | 'loads' | 'nodeS' | 'tail' | 'ports';
+export type MosDiffSchematicMode =
+  | 'base'
+  | 'balanced'
+  | 'diffA'
+  | 'diffB'
+  | 'commonMode'
+  | 'partial'
+  | 'complete'
+  | 'smallSignalStart';
+
+type AnalysisStep = 1 | 2 | 3 | 4 | 5;
 
 interface BlockSpec {
   id: MosDiffBlockId;
   tabLabel: string;
   title: string;
-  dcRole: string[];
-  signalRole: string[];
+  functionPoints: string[];
+  note: string;
 }
 
 const MOS_DIFF_BLOCKS: BlockSpec[] = [
   {
     id: 'pair',
-    tabLabel: 'M1 & M2 · Matched Pair',
-    title: 'Matched NMOS Transistors M1 and M2',
-    dcRole: [
-      'Both matched transistors divide the tail current equally under balanced input.',
+    tabLabel: 'M1 & M2',
+    title: 'Matched NMOS Transistors (M1 and M2)',
+    functionPoints: [
+      'Form the symmetrical input pair with identical channel dimensions (W/L) and threshold voltage VTH.',
+      'Convert the gate voltage difference Vid = VG1 − VG2 into equal and opposite changes in drain currents ID1 and ID2 (when one rises, the other falls).',
     ],
-    signalRole: [
-      'An input difference `vid` sends more current through one transistor and less through the other.',
-    ],
-  },
-  {
-    id: 'tail',
-    tabLabel: 'ISS · Tail Source',
-    title: 'Constant Tail Current Source ISS',
-    dcRole: [
-      'Fixes the sum of the two drain currents and sets the lower input voltage limit.',
-    ],
-    signalRole: [
-      'Keeps total current constant even when both gates move together.',
-    ],
+    note: 'Matching both transistors on the same IC die ensures balanced operation when VG1 = VG2.',
   },
   {
     id: 'loads',
-    tabLabel: 'RD · Drain Loads',
-    title: 'Matched Drain Load Resistors RD',
-    dcRole: [
-      'Produces equal DC voltages at both drains under balanced bias.',
+    tabLabel: 'RD1 & RD2',
+    title: 'Matched Drain Load Resistors (RD1 and RD2)',
+    functionPoints: [
+      'Connect each drain to the positive supply rail +VDD to convert drain current into output voltage.',
+      'Produce equal drain voltages VD1 = VD2 during balanced operation (when VG1 = VG2 and both currents are equal), provided RD1 = RD2 = RD.',
     ],
-    signalRole: [
-      'Converts complementary branch currents into opposite output voltages `vD1` and `vD2`.',
-    ],
+    note: 'Higher drain current through a branch increases the drop ID·RD and lowers that drain voltage.',
   },
   {
     id: 'nodeS',
-    tabLabel: 'Node S · Common Source',
-    title: 'Shared Common-Source Node S (vS)',
-    dcRole: [
-      'Sits one `VGS` below the gate voltage.',
+    tabLabel: 'Node S & Rails',
+    title: 'Common-Source Node S and Supply Rails (+VDD, −VSS)',
+    functionPoints: [
+      'Ties the sources of M1 and M2 together so their currents sum directly into the tail source: ID1 + ID2 = ISS.',
+      'Dual supply rails (+VDD and −VSS) give enough supply voltage space so both transistors stay in saturation (the region where gate voltage controls current) and share equal DC current (ISS/2) when VG1 = VG2.',
     ],
-    signalRole: [
-      'Tracks common-mode gate shifts, but stays nearly fixed for differential inputs.',
+    note: 'With grounded gates (VG1 = VG2 = 0 V), node S automatically settles at VS = −(VTH + VOV).',
+  },
+  {
+    id: 'tail',
+    tabLabel: 'ISS & RSS',
+    title: 'Tail Current Source (ISS) and Tail Resistance (RSS)',
+    functionPoints: [
+      'ISS sets the fixed total current shared by M1 and M2 so that ID1 + ID2 = ISS at all times.',
+      'RSS represents the parallel finite output resistance of a practical tail source (ideal source: RSS → ∞).',
     ],
+    note: 'A constant tail current keeps both drain currents steady when both gate inputs rise or fall together.',
+  },
+  {
+    id: 'ports',
+    tabLabel: 'VG1 / VG2 & VD1 / VD2',
+    title: 'Gate Input Terminals (VG1, VG2) and Drain Outputs (VD1, VD2)',
+    functionPoints: [
+      'VG1 and VG2 receive the two input voltages whose difference is Vid = VG1 − VG2.',
+      'VD1 and VD2 provide the two output voltages; the differential output is Vod = VD2 − VD1.',
+    ],
+    note: 'MOSFET gates are insulated, so almost zero DC current enters VG1 or VG2.',
   },
 ];
 
 /* ============================================================================
- * STEP 01: FULL-WIDTH PROJECTOR-CLEAR MOS DIFFERENTIAL PAIR SCHEMATIC SVG
+ * CANONICAL BASE NMOS DIFFERENTIAL PAIR SCHEMATIC (REUSED BY TOPIC 1.9 & 1.10)
  * ==========================================================================*/
-const MosDiffSchematicSvg: React.FC<{ activeBlock?: MosDiffBlockId | null }> = ({
+interface MosDiffBaseSchematicSvgProps {
+  activeBlock?: MosDiffBlockId | null;
+  mode?: MosDiffSchematicMode;
+  showRss?: boolean;
+  bannerText?: string;
+  showCurrentBars?: boolean;
+}
+
+export const MosDiffBaseSchematicSvg: React.FC<MosDiffBaseSchematicSvgProps> = ({
   activeBlock = null,
+  mode = 'base',
+  showRss = true,
+  bannerText,
+  showCurrentBars = false,
 }) => {
   const isPair = activeBlock === 'pair';
   const isTail = activeBlock === 'tail';
   const isLoads = activeBlock === 'loads';
   const isNodeS = activeBlock === 'nodeS';
+  const isPorts = activeBlock === 'ports';
 
-  return (
-    <svg
-      viewBox="0 0 820 336"
-      className="w-full h-auto block"
-      role="img"
-      aria-label="Symmetric MOS Differential Pair schematic with matched NMOS transistors M1 and M2, matched drain resistors RD, common source node S, tail current source ISS, and parallel tail resistance RSS"
-    >
-      {/* Interactive Highlight Frames */}
-      {isLoads && (
-        <rect
-          x="212"
-          y="36"
-          width="396"
-          height="84"
-          rx="12"
-          fill="#ecfdf5"
-          stroke="#059669"
-          strokeWidth="2.4"
-          strokeDasharray="6 4"
-        />
-      )}
-      {isPair && (
-        <rect
-          x="228"
-          y="138"
-          width="364"
-          height="68"
-          rx="12"
-          fill="#eef2ff"
-          stroke="#4f46e5"
-          strokeWidth="2.4"
-          strokeDasharray="6 4"
-        />
-      )}
-      {isNodeS && (
-        <rect
-          x="252"
-          y="209"
-          width="316"
-          height="32"
-          rx="8"
-          fill="#fffbeb"
-          stroke="#d97706"
-          strokeWidth="2.4"
-        />
-      )}
-      {isTail && (
-        <rect
-          x="294"
-          y="238"
-          width="232"
-          height="76"
-          rx="12"
-          fill="#fef2f2"
-          stroke="#e11d48"
-          strokeWidth="2.4"
-          strokeDasharray="6 4"
-        />
-      )}
-
-      {/* Top +VDD Rail */}
-      <line x1="210" y1="22" x2="610" y2="22" stroke="#b91c1c" strokeWidth="3" />
-      <text x="622" y="27" fill="#b91c1c" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        +{renderSvgNotation('VDD', 14)}
-      </text>
-
-      {/* Bottom -VSS Rail */}
-      <line x1="290" y1="322" x2="530" y2="322" stroke="#0f172a" strokeWidth="3" />
-      <text x="542" y="327" fill="#0f172a" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        −{renderSvgNotation('VSS', 14)}
-      </text>
-
-      {/* LEFT BRANCH (M1) at x = 290 */}
-      <line x1="290" y1="22" x2="290" y2="48" stroke="#0f172a" strokeWidth="2.4" />
-      <rect x="279" y="48" width="22" height="44" rx="3" fill="#ffffff" stroke={isLoads ? '#059669' : '#0f172a'} strokeWidth="2.2" />
-      <text x="268" y="75" textAnchor="end" fill="#0f172a" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD', 13.5)}
-      </text>
-      <line x1="290" y1="92" x2="290" y2="152" stroke="#0f172a" strokeWidth="2.4" />
-      {/* Drain Node vD1 */}
-      <circle cx="290" cy="112" r="4.5" fill="#059669" />
-      <line x1="290" y1="112" x2="200" y2="112" stroke="#059669" strokeWidth="2.4" />
-      <circle cx="194" cy="112" r="4.5" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
-      <text x="182" y="117" textAnchor="end" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vD1', 14)}
-      </text>
-      {/* iD1 Current Arrow */}
-      <text x="304" y="132" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        ↓ {renderSvgNotation('iD1', 12)}
-      </text>
-
-      {/* NMOS M1 Symbol (Gate on left at x=254, Channel at x=264, Drain/Source at x=290) */}
-      <line x1="158" y1="174" x2="254" y2="174" stroke="#4f46e5" strokeWidth="2.6" />
-      <circle cx="152" cy="174" r="5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.6" />
-      <text x="138" y="179" textAnchor="end" fill="#4338ca" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vG1', 14.5)} (+)
-      </text>
-      {/* Gate vertical plate */}
-      <line x1="254" y1="154" x2="254" y2="194" stroke="#0f172a" strokeWidth="3" />
-      {/* Channel vertical plate */}
-      <line x1="264" y1="150" x2="264" y2="198" stroke="#0f172a" strokeWidth="2.8" />
-      {/* Drain & Source horizontals */}
-      <line x1="264" y1="156" x2="290" y2="156" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="264" y1="192" x2="290" y2="192" stroke="#0f172a" strokeWidth="2.4" />
-      {/* NMOS Source Arrow pointing right (outward from channel) */}
-      <polygon points="274,187 284,192 274,197" fill="#0f172a" />
-      <text x="306" y="179" fill="#3730a3" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M1', 14)}
-      </text>
-
-      {/* RIGHT BRANCH (M2) at x = 530 */}
-      <line x1="530" y1="22" x2="530" y2="48" stroke="#0f172a" strokeWidth="2.4" />
-      <rect x="519" y="48" width="22" height="44" rx="3" fill="#ffffff" stroke={isLoads ? '#059669' : '#0f172a'} strokeWidth="2.2" />
-      <text x="552" y="75" fill="#0f172a" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD', 13.5)}
-      </text>
-      <line x1="530" y1="92" x2="530" y2="152" stroke="#0f172a" strokeWidth="2.4" />
-      {/* Drain Node vD2 */}
-      <circle cx="530" cy="112" r="4.5" fill="#059669" />
-      <line x1="530" y1="112" x2="620" y2="112" stroke="#059669" strokeWidth="2.4" />
-      <circle cx="626" cy="112" r="4.5" fill="#ffffff" stroke="#059669" strokeWidth="2.4" />
-      <text x="638" y="117" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vD2', 14)}
-      </text>
-      {/* iD2 Current Arrow */}
-      <text x="516" y="132" textAnchor="end" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('iD2', 12)} ↓
-      </text>
-
-      {/* Mirrored NMOS M2 Symbol (Gate on right at x=566, Channel at x=556, Drain/Source at x=530) */}
-      <line x1="566" y1="174" x2="662" y2="174" stroke="#059669" strokeWidth="2.6" />
-      <circle cx="668" cy="174" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.6" />
-      <text x="682" y="179" fill="#047857" fontSize="14.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vG2', 14.5)} (−)
-      </text>
-      <line x1="566" y1="154" x2="566" y2="194" stroke="#0f172a" strokeWidth="3" />
-      <line x1="556" y1="150" x2="556" y2="198" stroke="#0f172a" strokeWidth="2.8" />
-      <line x1="530" y1="156" x2="556" y2="156" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="530" y1="192" x2="556" y2="192" stroke="#0f172a" strokeWidth="2.4" />
-      {/* Mirrored NMOS Source Arrow pointing left (outward from channel) */}
-      <polygon points="546,187 536,192 546,197" fill="#0f172a" />
-      <text x="514" y="179" textAnchor="end" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M2', 14)}
-      </text>
-
-      {/* Differential Output Label Between Drains */}
-      <rect x="360" y="96" width="100" height="30" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.6" />
-      <text x="410" y="116" textAnchor="middle" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        −  {renderSvgNotation('vod', 13)}  +
-      </text>
-
-      {/* COMMON SOURCE NODE S (Connecting S1 and S2) */}
-      <line x1="290" y1="192" x2="290" y2="230" stroke="#0f172a" strokeWidth="2.6" />
-      <line x1="530" y1="192" x2="530" y2="230" stroke="#0f172a" strokeWidth="2.6" />
-      <line x1="290" y1="230" x2="530" y2="230" stroke="#d97706" strokeWidth="3.2" />
-      <circle cx="410" cy="230" r="5" fill="#d97706" />
-      <text x="424" y="224" fill="#b45309" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Node S ({renderSvgNotation('vS', 12.5)})
-      </text>
-
-      {/* TAIL CURRENT SOURCE ISS || RSS */}
-      <line x1="410" y1="230" x2="410" y2="244" stroke="#e11d48" strokeWidth="2.4" />
-      <line x1="370" y1="244" x2="450" y2="244" stroke="#e11d48" strokeWidth="2.4" />
-
-      {/* Left parallel branch: ideal tail current source ISS */}
-      <line x1="370" y1="244" x2="370" y2="254" stroke="#e11d48" strokeWidth="2.4" />
-      <circle cx="370" cy="276" r="22" fill="#ffffff" stroke="#e11d48" strokeWidth="2.6" />
-      <line x1="370" y1="262" x2="370" y2="288" stroke="#e11d48" strokeWidth="2.6" />
-      <polygon points="364,282 376,282 370,292" fill="#e11d48" />
-      <line x1="370" y1="298" x2="370" y2="308" stroke="#e11d48" strokeWidth="2.4" />
-      <text x="339" y="281" textAnchor="end" fill="#be123c" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('ISS', 14)}
-      </text>
-
-      {/* Right parallel branch: finite tail output resistance RSS */}
-      <line x1="450" y1="244" x2="450" y2="255" stroke={isTail ? '#e11d48' : '#475569'} strokeWidth="2.2" />
-      <rect
-        x="439"
-        y="255"
-        width="22"
-        height="42"
-        rx="3"
-        fill="#ffffff"
-        stroke={isTail ? '#e11d48' : '#475569'}
-        strokeWidth="2.2"
-      />
-      <line x1="450" y1="297" x2="450" y2="308" stroke={isTail ? '#e11d48' : '#475569'} strokeWidth="2.2" />
-      <text x="472" y="281" fill={isTail ? '#be123c' : '#334155'} fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RSS', 13.5)}
-      </text>
-
-      <line x1="370" y1="308" x2="450" y2="308" stroke="#e11d48" strokeWidth="2.4" />
-      <line x1="410" y1="308" x2="410" y2="322" stroke="#e11d48" strokeWidth="2.4" />
-    </svg>
-  );
-};
-
-/* ============================================================================
- * STEP 02: 6-STEP VISUAL OPERATING MODE & LARGE-SIGNAL DERIVATION DIAGRAM
- * ==========================================================================*/
-const MosDiffModeDiagram: React.FC<{ step: MosDiffStep }> = ({ step }) => {
-  const modeConfig = {
-    1: {
-      banner: 'BALANCED DC OPERATION (vG1 = vG2 = 0 V)',
-      vg1: '0 V',
-      vg2: '0 V',
-      vs: '−VGS',
+  const modeCfg = {
+    base: {
+      banner: '',
+      vg1: 'VG1',
+      vg2: 'VG2',
+      vd1: 'VD1',
+      vd2: 'VD2',
+      vod: 'Vod = VD2 − VD1',
+      id1: 'ID1',
+      id2: 'ID2',
+      vs: 'VS',
+      pct1: 50,
+      pct2: 50,
+      c1: '#4338ca',
+      c2: '#059669',
+      w1: 2.2,
+      w2: 2.2,
+      m1Off: false,
+      m2Off: false,
+      vd1Note: '',
+      vd2Note: '',
+    },
+    balanced: {
+      banner: 'BALANCED OPERATION:  VG1 = VG2  ⇒  ID1 = ID2 = ISS / 2  ⇒  VD1 = VD2',
+      vg1: 'VG1 = 0 V',
+      vg2: 'VG2 = 0 V',
+      vd1: 'VD1',
+      vd2: 'VD2',
+      vod: 'Vod = 0 V',
       id1: 'ISS / 2',
       id2: 'ISS / 2',
-      vd1: 'VDD − (ISS/2)RD',
-      vd2: 'VDD − (ISS/2)RD',
-      vod: 'vod = 0 V',
-      bar1Pct: 50,
-      bar2Pct: 50,
-      accent1: '#4f46e5',
-      accent2: '#4f46e5',
+      vs: 'VS = −(VTH+VOV)',
+      pct1: 50,
+      pct2: 50,
+      c1: '#4338ca',
+      c2: '#4338ca',
+      w1: 2.5,
+      w2: 2.5,
+      m1Off: false,
       m2Off: false,
-      sLabel: 'Node S (Fixed)',
+      vd1Note: 'VDD−(ISS/2)RD',
+      vd2Note: 'VDD−(ISS/2)RD',
     },
-    2: {
-      banner: 'COMMON-MODE OPERATION (vG1 = vG2 = VCM)',
-      vg1: '+VCM',
-      vg2: '+VCM',
-      vs: 'VCM − VGS',
+    diffA: {
+      banner: 'CASE A (VG1 > VG2, Vid > 0):  ID1 ↑   |   ID2 ↓   |   VD1 ↓   |   VD2 ↑',
+      vg1: 'VG1 (↑)',
+      vg2: 'VG2 (↓)',
+      vd1: 'VD1 ↓',
+      vd2: 'VD2 ↑',
+      vod: 'Vod > 0 (+)',
+      id1: 'ISS/2 + ΔI',
+      id2: 'ISS/2 − ΔI',
+      vs: 'VS',
+      pct1: 70,
+      pct2: 30,
+      c1: '#4f46e5',
+      c2: '#94a3b8',
+      w1: 3.8,
+      w2: 1.8,
+      m1Off: false,
+      m2Off: false,
+      vd1Note: 'Drops (−ΔI·RD)',
+      vd2Note: 'Rises (+ΔI·RD)',
+    },
+    diffB: {
+      banner: 'CASE B (VG1 < VG2, Vid < 0):  ID1 ↓   |   ID2 ↑   |   VD1 ↑   |   VD2 ↓',
+      vg1: 'VG1 (↓)',
+      vg2: 'VG2 (↑)',
+      vd1: 'VD1 ↑',
+      vd2: 'VD2 ↓',
+      vod: 'Vod < 0 (−)',
+      id1: 'ISS/2 − ΔI',
+      id2: 'ISS/2 + ΔI',
+      vs: 'VS',
+      pct1: 30,
+      pct2: 70,
+      c1: '#94a3b8',
+      c2: '#059669',
+      w1: 1.8,
+      w2: 3.8,
+      m1Off: false,
+      m2Off: false,
+      vd1Note: 'Rises (+ΔI·RD)',
+      vd2Note: 'Drops (−ΔI·RD)',
+    },
+    commonMode: {
+      banner: 'COMMON-MODE (VG1 = VG2 = VCM):  BOTH TRACK VCM  ⇒  ID1 = ID2 = ISS / 2',
+      vg1: 'VCM',
+      vg2: 'VCM',
+      vd1: 'VD1',
+      vd2: 'VD2',
+      vod: 'Vod = 0 V',
       id1: 'ISS / 2',
       id2: 'ISS / 2',
-      vd1: 'Unchanged',
-      vd2: 'Unchanged',
-      vod: 'vod = 0 V (Rejected)',
-      bar1Pct: 50,
-      bar2Pct: 50,
-      accent1: '#0284c7',
-      accent2: '#0284c7',
+      vs: 'VS = VCM − VGS',
+      pct1: 50,
+      pct2: 50,
+      c1: '#0284c7',
+      c2: '#0284c7',
+      w1: 2.5,
+      w2: 2.5,
+      m1Off: false,
       m2Off: false,
-      sLabel: 'Tracks VCM',
+      vd1Note: 'Unchanged',
+      vd2Note: 'Unchanged',
     },
-    3: {
-      banner: 'DIFFERENTIAL-MODE OPERATION (vG1 > vG2): CURRENT STEERS FROM M2 TO M1',
-      vg1: '+vid / 2',
-      vg2: '−vid / 2',
-      vs: '−VGS (Fixed)',
-      id1: 'ISS/2 + Δi',
-      id2: 'ISS/2 − Δi',
-      vd1: 'Drops (−Δi·RD)',
-      vd2: 'Rises (+Δi·RD)',
-      vod: 'vod = +2·Δi·RD',
-      bar1Pct: 60,
-      bar2Pct: 40,
-      accent1: '#4f46e5',
-      accent2: '#10b981',
-      m2Off: false,
-      sLabel: 'Balanced Bias',
-    },
-    4: {
-      banner: 'PARTIAL CURRENT STEERING (vid = 0.6·VOV): BOTH TRANSISTORS SATURATED',
-      vg1: '+0.3·VOV',
-      vg2: '−0.3·VOV',
-      vs: 'Shifts slightly',
+    partial: {
+      banner: 'PARTIAL STEERING (0 < |Vid| < √2·VOV):  BOTH M1 & M2 IN SATURATION',
+      vg1: 'VG1 (+)',
+      vg2: 'VG2 (−)',
+      vd1: 'VD1 ↓',
+      vd2: 'VD2 ↑',
+      vod: 'Vod ≈ +0.58·ISS·RD',
       id1: '0.79·ISS',
       id2: '0.21·ISS',
-      vd1: 'VDD − 0.79·ISS·RD',
-      vd2: 'VDD − 0.21·ISS·RD',
-      vod: 'vod ≈ +0.58·ISS·RD',
-      bar1Pct: 79,
-      bar2Pct: 21,
-      accent1: '#4f46e5',
-      accent2: '#059669',
+      vs: 'VS',
+      pct1: 79,
+      pct2: 21,
+      c1: '#4f46e5',
+      c2: '#059669',
+      w1: 3.9,
+      w2: 1.7,
+      m1Off: false,
       m2Off: false,
-      sLabel: 'Both Saturated',
+      vd1Note: 'VDD−0.79·ISS·RD',
+      vd2Note: 'VDD−0.21·ISS·RD',
     },
-    5: {
-      banner: 'FULL CURRENT STEERING: M1 CARRIES ISS, M2 IN CUTOFF',
-      vg1: '+√2·VOV',
-      vg2: '0 V',
-      vs: 'vG2 − Vth',
+    complete: {
+      banner: 'COMPLETE STEERING (Vid ≥ +√2·VOV):  M1 CARRIES ISS,  M2 IS CUT OFF',
+      vg1: 'VG1 (High)',
+      vg2: 'VG2 (Low)',
+      vd1: 'VD1 (Min)',
+      vd2: 'VD2 = VDD',
+      vod: 'Vod = +ISS·RD',
       id1: 'ISS (100%)',
       id2: '0 (OFF)',
-      vd1: 'VDD − ISS·RD',
-      vd2: 'VDD (Max)',
-      vod: 'vod(max) = +ISS·RD',
-      bar1Pct: 100,
-      bar2Pct: 0,
-      accent1: '#e11d48',
-      accent2: '#94a3b8',
+      vs: 'VS = VG1 − VGS1',
+      pct1: 100,
+      pct2: 0,
+      c1: '#e11d48',
+      c2: '#94a3b8',
+      w1: 4.2,
+      w2: 1.4,
+      m1Off: false,
       m2Off: true,
-      sLabel: 'M2 Cut Off',
+      vd1Note: 'VDD−ISS·RD',
+      vd2Note: 'VDD (No drop)',
     },
-    6: {
-      banner: 'LARGE-SIGNAL MODEL: DRAIN CURRENTS, STEERING LIMIT AND ICMR',
-      vg1: 'VCM + vid/2',
-      vg2: 'VCM − vid/2',
-      vs: 'VCM − VGS',
-      id1: 'ISS/2 + Δi',
-      id2: 'ISS/2 − Δi',
-      vd1: 'VDD − iD1·RD',
-      vd2: 'VDD − iD2·RD',
-      vod: 'vod = (iD1−iD2)RD',
-      bar1Pct: 50,
-      bar2Pct: 50,
-      accent1: '#1e3a5f',
-      accent2: '#1e3a5f',
+    smallSignalStart: {
+      banner: 'STARTING CIRCUIT (FROM TOPIC 1.9):  BIAS AT ID1 = ID2 = ISS / 2,  APPLY vg1 & vg2',
+      vg1: 'VG1 + vg1',
+      vg2: 'VG2 + vg2',
+      vd1: 'VD1 + vd1',
+      vd2: 'VD2 + vd2',
+      vod: 'vod = vd2 − vd1',
+      id1: 'ID + id1',
+      id2: 'ID + id2',
+      vs: 'VS + vs',
+      pct1: 50,
+      pct2: 50,
+      c1: '#4338ca',
+      c2: '#059669',
+      w1: 2.5,
+      w2: 2.5,
+      m1Off: false,
       m2Off: false,
-      sLabel: 'Matched Pair',
+      vd1Note: '',
+      vd2Note: '',
     },
-  }[step];
+  }[mode];
+
+  const activeBanner = bannerText ?? modeCfg.banner;
+  const hasBanner = Boolean(activeBanner);
+  const offsetY = hasBanner ? 32 : 0;
+  const viewH = 336 + offsetY + (showCurrentBars ? 40 : 0);
 
   return (
     <svg
-      viewBox="0 0 820 254"
+      viewBox={`0 0 820 ${viewH}`}
       className="w-full h-auto block"
       role="img"
-      aria-label={`MOS Differential Pair Schematic Mode ${step}: ${modeConfig.banner}`}
+      aria-label="NMOS Differential Pair schematic with matched transistors M1 and M2, gate inputs VG1 and VG2, drain resistors RD1 and RD2, supply rails +VDD and -VSS, common-source node S voltage VS, drain outputs VD1 and VD2, tail current source ISS, optional tail resistance RSS, and tail source voltage VCS with positive polarity at node S and negative polarity at -VSS"
     >
-      {/* Top Status Banner */}
-      <rect x="18" y="8" width="784" height="26" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
-      <text x="410" y="25" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {modeConfig.banner}
-      </text>
+      {/* Optional Mode Banner */}
+      {hasBanner && (
+        <g>
+          <rect
+            x="24"
+            y="8"
+            width="772"
+            height="28"
+            rx="6"
+            fill={
+              mode === 'complete'
+                ? '#fff1f2'
+                : mode === 'commonMode'
+                  ? '#f0f9ff'
+                  : '#eef2ff'
+            }
+            stroke={
+              mode === 'complete'
+                ? '#fda4af'
+                : mode === 'commonMode'
+                  ? '#7dd3fc'
+                  : '#a5b4fc'
+            }
+            strokeWidth="1.5"
+          />
+          <text
+            x="410"
+            y="26"
+            textAnchor="middle"
+            fill={
+              mode === 'complete'
+                ? '#9f1239'
+                : mode === 'commonMode'
+                  ? '#0c4a6e'
+                  : '#312e81'
+            }
+            fontSize="11.5"
+            fontWeight="700"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            {renderSvgNotation(activeBanner, 11.5)}
+          </text>
+        </g>
+      )}
 
-      {/* Top +VDD Rail */}
-      <line x1="210" y1="50" x2="610" y2="50" stroke="#b91c1c" strokeWidth="2.8" />
-      <text x="622" y="54" fill="#b91c1c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        +{renderSvgNotation('VDD', 12)}
-      </text>
+      <g transform={`translate(0, ${offsetY})`}>
+        {/* Interactive Highlight Frames */}
+        {isLoads && (
+          <rect
+            x="220"
+            y="36"
+            width="380"
+            height="68"
+            rx="10"
+            fill="#ecfdf5"
+            stroke="#059669"
+            strokeWidth="2.2"
+            strokeDasharray="6 4"
+          />
+        )}
+        {isPair && (
+          <rect
+            x="224"
+            y="138"
+            width="372"
+            height="70"
+            rx="10"
+            fill="#eef2ff"
+            stroke="#4f46e5"
+            strokeWidth="2.2"
+            strokeDasharray="6 4"
+          />
+        )}
+        {isNodeS && (
+          <rect
+            x="256"
+            y="209"
+            width="308"
+            height="32"
+            rx="8"
+            fill="#fffbeb"
+            stroke="#d97706"
+            strokeWidth="2.2"
+          />
+        )}
+        {isTail && (
+          <rect
+            x={showRss ? 286 : 316}
+            y="238"
+            width={showRss ? 248 : 188}
+            height="76"
+            rx="10"
+            fill="#fef2f2"
+            stroke="#e11d48"
+            strokeWidth="2.2"
+            strokeDasharray="6 4"
+          />
+        )}
+        {isPorts && (
+          <>
+            <rect
+              x="46"
+              y="92"
+              width="160"
+              height="104"
+              rx="10"
+              fill="#f0f9ff"
+              stroke="#0284c7"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+            />
+            <rect
+              x="614"
+              y="92"
+              width="160"
+              height="104"
+              rx="10"
+              fill="#f0f9ff"
+              stroke="#0284c7"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+            />
+          </>
+        )}
 
-      {/* Left Drain Load RD1 */}
-      <line x1="292" y1="50" x2="292" y2="68" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="292" cy="50" r="3.6" fill="#b91c1c" />
-      <rect x="282" y="68" width="20" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-      <text x="272" y="90" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD', 11.5)}
-      </text>
-      <line x1="292" y1="104" x2="292" y2="140" stroke="#0f172a" strokeWidth="2.2" />
+        {/* Top +VDD Rail */}
+        <line x1="210" y1="22" x2="610" y2="22" stroke="#b91c1c" strokeWidth="3" />
+        <text
+          x="622"
+          y="27"
+          fill="#b91c1c"
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          +{renderSvgNotation('VDD', 14)}
+        </text>
 
-      {/* Right Drain Load RD2 */}
-      <line x1="528" y1="50" x2="528" y2="68" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="528" cy="50" r="3.6" fill="#b91c1c" />
-      <rect x="518" y="68" width="20" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-      <text x="548" y="90" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD', 11.5)}
-      </text>
-      <line x1="528" y1="104" x2="528" y2="140" stroke="#0f172a" strokeWidth="2.2" />
+        {/* Bottom -VSS Rail */}
+        <line x1="290" y1="322" x2="530" y2="322" stroke="#0f172a" strokeWidth="3" />
+        <text
+          x="542"
+          y="327"
+          fill="#0f172a"
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          −{renderSvgNotation('VSS', 14)}
+        </text>
 
-      {/* Left Drain Tap vD1 */}
-      <circle cx="292" cy="118" r="3.8" fill={modeConfig.accent1} />
-      <line x1="292" y1="118" x2="196" y2="118" stroke={modeConfig.accent1} strokeWidth="2" />
-      <circle cx="192" cy="118" r="4" fill="#ffffff" stroke={modeConfig.accent1} strokeWidth="2" />
-      <text x="182" y="114" textAnchor="end" fill={modeConfig.accent1} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vD1', 11.5)}
-      </text>
-      <text x="182" y="129" textAnchor="end" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation(modeConfig.vd1, 10)}
-      </text>
+        {/* LEFT BRANCH (M1, RD1) at x = 290 */}
+        <line x1="290" y1="22" x2="290" y2="48" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="290" cy="22" r="3.6" fill="#b91c1c" />
+        <rect
+          x="279"
+          y="48"
+          width="22"
+          height="44"
+          rx="3"
+          fill="#ffffff"
+          stroke={isLoads ? '#059669' : '#0f172a'}
+          strokeWidth="2.2"
+        />
+        <text
+          x="268"
+          y="75"
+          textAnchor="end"
+          fill="#0f172a"
+          fontSize="13.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation('RD1', 13.5)}
+        </text>
+        <line x1="290" y1="92" x2="290" y2="156" stroke="#0f172a" strokeWidth="2.4" />
 
-      {/* Right Drain Tap vD2 */}
-      <circle cx="528" cy="118" r="3.8" fill={modeConfig.accent2} />
-      <line x1="528" y1="118" x2="624" y2="118" stroke={modeConfig.accent2} strokeWidth="2" />
-      <circle cx="628" cy="118" r="4" fill="#ffffff" stroke={modeConfig.accent2} strokeWidth="2" />
-      <text x="638" y="114" fill={modeConfig.accent2 === '#94a3b8' ? '#475569' : modeConfig.accent2} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vD2', 11.5)}
-      </text>
-      <text x="638" y="129" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation(modeConfig.vd2, 10)}
-      </text>
+        {/* ID1 Current Arrow & Label */}
+        <line
+          x1="312"
+          y1="52"
+          x2="312"
+          y2="90"
+          stroke={modeCfg.m1Off ? '#94a3b8' : modeCfg.c1}
+          strokeWidth={modeCfg.w1}
+          strokeDasharray={modeCfg.m1Off ? '3 2' : undefined}
+        />
+        {!modeCfg.m1Off && (
+          <polygon points="312,96 307,87 317,87" fill={modeCfg.c1} />
+        )}
+        <text
+          x="324"
+          y="75"
+          fill={modeCfg.m1Off ? '#64748b' : modeCfg.c1}
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.id1, 12)}
+        </text>
 
-      {/* Differential Output Callout Between Drains */}
-      <line x1="306" y1="118" x2="514" y2="118" stroke="#059669" strokeWidth="1.5" strokeDasharray="5 4" />
-      <rect x="342" y="103" width="136" height="28" rx="6" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-      <text x="410" y="121" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation(modeConfig.vod, 11)}
-      </text>
+        {/* Drain Output Node VD1 */}
+        <circle cx="290" cy="112" r="4.5" fill={modeCfg.c1} />
+        <line x1="290" y1="112" x2="200" y2="112" stroke={modeCfg.c1} strokeWidth="2.4" />
+        <circle cx="194" cy="112" r="4.5" fill="#ffffff" stroke={modeCfg.c1} strokeWidth="2.4" />
+        <text
+          x="182"
+          y={modeCfg.vd1Note ? '111' : '117'}
+          textAnchor="end"
+          fill={modeCfg.c1 === '#94a3b8' ? '#475569' : modeCfg.c1}
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.vd1, 14)}
+        </text>
+        {modeCfg.vd1Note && (
+          <text
+            x="182"
+            y="128"
+            textAnchor="end"
+            fill="#475569"
+            fontSize="10.5"
+            fontWeight="600"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            {renderSvgNotation(modeCfg.vd1Note, 10.5)}
+          </text>
+        )}
 
-      {/* Current Labels iD1 & iD2 with down arrows */}
-      <line x1="312" y1="68" x2="312" y2="100" stroke={modeConfig.accent1} strokeWidth={1.6 + (modeConfig.bar1Pct / 100) * 1.8} />
-      <polygon points="312,104 307,95 317,95" fill={modeConfig.accent1} />
-      <text x="322" y="83" fill={modeConfig.accent1} fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('iD1', 10.5)}
-      </text>
-      <text x="322" y="96" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation(modeConfig.id1, 10)}
-      </text>
+        {/* NMOS M1 Symbol */}
+        <line x1="158" y1="174" x2="254" y2="174" stroke={modeCfg.c1} strokeWidth="2.6" />
+        <circle cx="152" cy="174" r="5" fill="#ffffff" stroke={modeCfg.c1} strokeWidth="2.6" />
+        <text
+          x="138"
+          y="179"
+          textAnchor="end"
+          fill={modeCfg.c1 === '#94a3b8' ? '#475569' : modeCfg.c1}
+          fontSize="13.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.vg1, 13.5)}
+        </text>
+        <line
+          x1="254"
+          y1="154"
+          x2="254"
+          y2="194"
+          stroke={modeCfg.m1Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="3"
+        />
+        <line
+          x1="264"
+          y1="150"
+          x2="264"
+          y2="198"
+          stroke={modeCfg.m1Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="2.8"
+        />
+        <line
+          x1="264"
+          y1="156"
+          x2="290"
+          y2="156"
+          stroke={modeCfg.m1Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="2.4"
+        />
+        <line
+          x1="264"
+          y1="192"
+          x2="290"
+          y2="192"
+          stroke={modeCfg.m1Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="2.4"
+        />
+        <polygon
+          points="274,187 284,192 274,197"
+          fill={modeCfg.m1Off ? '#94a3b8' : '#0f172a'}
+        />
+        <text
+          x="306"
+          y="179"
+          fill={modeCfg.m1Off ? '#64748b' : '#3730a3'}
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation('M1', 14)}
+          {modeCfg.m1Off ? ' (OFF)' : ''}
+        </text>
 
-      <line x1="508" y1="68" x2="508" y2="100" stroke={modeConfig.accent2} strokeWidth={modeConfig.m2Off ? 1.4 : 1.6 + (modeConfig.bar2Pct / 100) * 1.8} strokeDasharray={modeConfig.m2Off ? '3 2' : undefined} />
-      {!modeConfig.m2Off && <polygon points="508,104 503,95 513,95" fill={modeConfig.accent2} />}
-      <text x="498" y="83" textAnchor="end" fill={modeConfig.m2Off ? '#64748b' : modeConfig.accent2} fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('iD2', 10.5)}
-      </text>
-      <text x="498" y="96" textAnchor="end" fill={modeConfig.m2Off ? '#64748b' : '#334155'} fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation(modeConfig.id2, 10)}
-      </text>
+        {/* RIGHT BRANCH (M2, RD2) at x = 530 */}
+        <line x1="530" y1="22" x2="530" y2="48" stroke="#0f172a" strokeWidth="2.4" />
+        <circle cx="530" cy="22" r="3.6" fill="#b91c1c" />
+        <rect
+          x="519"
+          y="48"
+          width="22"
+          height="44"
+          rx="3"
+          fill="#ffffff"
+          stroke={isLoads ? '#059669' : '#0f172a'}
+          strokeWidth="2.2"
+        />
+        <text
+          x="552"
+          y="75"
+          fill="#0f172a"
+          fontSize="13.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation('RD2', 13.5)}
+        </text>
+        <line x1="530" y1="92" x2="530" y2="156" stroke="#0f172a" strokeWidth="2.4" />
 
-      {/* Left NMOS M1 */}
-      <line x1="198" y1="158" x2="262" y2="158" stroke={modeConfig.accent1} strokeWidth="2.4" />
-      <circle cx="192" cy="158" r="4.2" fill="#eef2ff" stroke={modeConfig.accent1} strokeWidth="2.2" />
-      <text x="182" y="155" textAnchor="end" fill={modeConfig.accent1} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vG1', 11.5)} = {renderSvgNotation(modeConfig.vg1, 11)}
-      </text>
-      <text x="182" y="170" textAnchor="end" fill="#64748b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {modeConfig.bar1Pct}% of {renderSvgNotation('ISS', 9.8)}
-      </text>
-      <line x1="262" y1="142" x2="262" y2="174" stroke="#0f172a" strokeWidth="3.2" />
-      <line x1="270" y1="140" x2="270" y2="176" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="270" y1="144" x2="292" y2="144" stroke="#0f172a" strokeWidth="2.2" />
-      <line x1="292" y1="140" x2="292" y2="144" stroke="#0f172a" strokeWidth="2.2" />
-      <line x1="270" y1="172" x2="292" y2="172" stroke="#0f172a" strokeWidth="2.2" />
-      <polygon points="289,172 280,167 280,177" fill="#0f172a" />
-      <text x="242" y="146" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M1', 11.5)}
-      </text>
+        {/* ID2 Current Arrow & Label */}
+        <line
+          x1="508"
+          y1="52"
+          x2="508"
+          y2="90"
+          stroke={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2}
+          strokeWidth={modeCfg.w2}
+          strokeDasharray={modeCfg.m2Off ? '3 2' : undefined}
+        />
+        {!modeCfg.m2Off && (
+          <polygon points="508,96 503,87 513,87" fill={modeCfg.c2} />
+        )}
+        <text
+          x="496"
+          y="75"
+          textAnchor="end"
+          fill={modeCfg.m2Off ? '#64748b' : modeCfg.c2}
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.id2, 12)}
+        </text>
 
-      {/* Right NMOS M2 (Mirrored) */}
-      <line x1="558" y1="158" x2="622" y2="158" stroke={modeConfig.m2Off ? '#94a3b8' : modeConfig.accent2} strokeWidth="2.4" />
-      <circle cx="628" cy="158" r="4.2" fill="#f8fafc" stroke={modeConfig.m2Off ? '#94a3b8' : modeConfig.accent2} strokeWidth="2.2" />
-      <text x="638" y="155" fill={modeConfig.m2Off ? '#64748b' : modeConfig.accent2} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vG2', 11.5)} = {renderSvgNotation(modeConfig.vg2, 11)}
-      </text>
-      <text x="638" y="170" fill="#64748b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {modeConfig.bar2Pct}% of {renderSvgNotation('ISS', 9.8)}{modeConfig.m2Off ? ' (OFF)' : ''}
-      </text>
-      <line x1="558" y1="142" x2="558" y2="174" stroke={modeConfig.m2Off ? '#94a3b8' : '#0f172a'} strokeWidth="3.2" />
-      <line x1="550" y1="140" x2="550" y2="176" stroke={modeConfig.m2Off ? '#94a3b8' : '#0f172a'} strokeWidth="2.4" />
-      <line x1="550" y1="144" x2="528" y2="144" stroke={modeConfig.m2Off ? '#94a3b8' : '#0f172a'} strokeWidth="2.2" />
-      <line x1="528" y1="140" x2="528" y2="144" stroke={modeConfig.m2Off ? '#94a3b8' : '#0f172a'} strokeWidth="2.2" />
-      <line x1="550" y1="172" x2="528" y2="172" stroke={modeConfig.m2Off ? '#94a3b8' : '#0f172a'} strokeWidth="2.2" />
-      <polygon points="531,172 540,167 540,177" fill={modeConfig.m2Off ? '#94a3b8' : '#0f172a'} />
-      <text x="578" y="146" fill={modeConfig.m2Off ? '#64748b' : '#0f172a'} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M2', 11.5)}
-      </text>
+        {/* Drain Output Node VD2 */}
+        <circle cx="530" cy="112" r="4.5" fill={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2} />
+        <line
+          x1="530"
+          y1="112"
+          x2="620"
+          y2="112"
+          stroke={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2}
+          strokeWidth="2.4"
+        />
+        <circle
+          cx="626"
+          cy="112"
+          r="4.5"
+          fill="#ffffff"
+          stroke={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2}
+          strokeWidth="2.4"
+        />
+        <text
+          x="638"
+          y={modeCfg.vd2Note ? '111' : '117'}
+          fill={modeCfg.c2 === '#94a3b8' ? '#475569' : modeCfg.c2}
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.vd2, 14)}
+        </text>
+        {modeCfg.vd2Note && (
+          <text
+            x="638"
+            y="128"
+            fill="#475569"
+            fontSize="10.5"
+            fontWeight="600"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            {renderSvgNotation(modeCfg.vd2Note, 10.5)}
+          </text>
+        )}
 
-      {/* Common Source Bus (Node S) */}
-      <line x1="292" y1="172" x2="292" y2="188" stroke="#d97706" strokeWidth="2.4" />
-      <line x1="528" y1="172" x2="528" y2="188" stroke="#d97706" strokeWidth="2.4" />
-      <line x1="292" y1="188" x2="528" y2="188" stroke="#d97706" strokeWidth="2.6" />
-      <circle cx="410" cy="188" r="4.5" fill="#d97706" />
-      <text x="396" y="180" textAnchor="end" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vS', 10.5)} = {renderSvgNotation(modeConfig.vs, 10.5)}
-      </text>
-      <text x="424" y="180" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {modeConfig.sLabel}
-      </text>
+        {/* Mirrored NMOS M2 Symbol */}
+        <line
+          x1="566"
+          y1="174"
+          x2="662"
+          y2="174"
+          stroke={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2}
+          strokeWidth="2.6"
+        />
+        <circle
+          cx="668"
+          cy="174"
+          r="5"
+          fill="#ffffff"
+          stroke={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2}
+          strokeWidth="2.6"
+        />
+        <text
+          x="682"
+          y="179"
+          fill={modeCfg.m2Off ? '#64748b' : modeCfg.c2}
+          fontSize="13.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.vg2, 13.5)}
+        </text>
+        <line
+          x1="566"
+          y1="154"
+          x2="566"
+          y2="194"
+          stroke={modeCfg.m2Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="3"
+        />
+        <line
+          x1="556"
+          y1="150"
+          x2="556"
+          y2="198"
+          stroke={modeCfg.m2Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="2.8"
+        />
+        <line
+          x1="530"
+          y1="156"
+          x2="556"
+          y2="156"
+          stroke={modeCfg.m2Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="2.4"
+        />
+        <line
+          x1="530"
+          y1="192"
+          x2="556"
+          y2="192"
+          stroke={modeCfg.m2Off ? '#94a3b8' : '#0f172a'}
+          strokeWidth="2.4"
+        />
+        <polygon
+          points="546,187 536,192 546,197"
+          fill={modeCfg.m2Off ? '#94a3b8' : '#0f172a'}
+        />
+        <text
+          x="514"
+          y="179"
+          textAnchor="end"
+          fill={modeCfg.m2Off ? '#64748b' : '#047857'}
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation('M2', 14)}
+          {modeCfg.m2Off ? ' (OFF)' : ''}
+        </text>
 
-      {/* Tail Current Source ISS -> -VSS */}
-      <line x1="410" y1="188" x2="410" y2="200" stroke="#d97706" strokeWidth="2.4" />
-      <circle cx="410" cy="214" r="14" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
-      <line x1="410" y1="205" x2="410" y2="219" stroke="#b45309" strokeWidth="2" />
-      <polygon points="410,224 405,216 415,216" fill="#b45309" />
-      <text x="434" y="218" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('ISS', 11.5)}
-      </text>
-      <line x1="410" y1="228" x2="410" y2="240" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="360" y1="240" x2="460" y2="240" stroke="#0f172a" strokeWidth="2.6" />
-      <circle cx="410" cy="240" r="3.6" fill="#0f172a" />
-      <text x="470" y="244" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        −{renderSvgNotation('VSS', 11)}
-      </text>
+        {/* Differential Output Callout Between Drains */}
+        <line
+          x1="296"
+          y1="112"
+          x2="524"
+          y2="112"
+          stroke="#059669"
+          strokeWidth="1.4"
+          strokeDasharray="5 4"
+        />
+        <rect
+          x="336"
+          y="97"
+          width="148"
+          height="30"
+          rx="6"
+          fill="#ecfdf5"
+          stroke="#059669"
+          strokeWidth="1.7"
+        />
+        <text
+          x="410"
+          y="116"
+          textAnchor="middle"
+          fill="#065f46"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          {renderSvgNotation(modeCfg.vod, 11.5)}
+        </text>
 
-      {/* Current Share Bars (Compact Bottom Strip) */}
-      <rect x="28" y="204" width="176" height="14" rx="4" fill="#e2e8f0" />
-      <rect x="28" y="204" width={(modeConfig.bar1Pct / 100) * 176} height="14" rx="4" fill={modeConfig.accent1} />
-      <text x="116" y="232" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M1', 10)}: {modeConfig.bar1Pct}% · {renderSvgNotation(modeConfig.id1, 10)}
-      </text>
+        {/* COMMON-SOURCE NODE S */}
+        <line x1="290" y1="192" x2="290" y2="230" stroke="#0f172a" strokeWidth="2.6" />
+        <line x1="530" y1="192" x2="530" y2="230" stroke="#0f172a" strokeWidth="2.6" />
+        <line x1="290" y1="230" x2="530" y2="230" stroke="#d97706" strokeWidth="3.2" />
+        <circle cx="410" cy="230" r="5" fill="#d97706" />
+        <text
+          x="410"
+          y="222"
+          textAnchor="middle"
+          fill="#92400e"
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          Node S ({renderSvgNotation(modeCfg.vs, 12)})
+        </text>
 
-      <rect x="616" y="204" width="176" height="14" rx="4" fill="#e2e8f0" />
-      <rect x="616" y="204" width={(modeConfig.bar2Pct / 100) * 176} height="14" rx="4" fill={modeConfig.accent2} />
-      <text x="704" y="232" textAnchor="middle" fill="#334155" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M2', 10)}: {modeConfig.bar2Pct}% · {renderSvgNotation(modeConfig.id2, 10)}
-      </text>
+        {/* Tail Current Source Voltage VCS with Polarity (+ at Node S, − at −VSS) */}
+        <g aria-label="VCS voltage across tail current source with plus at Node S and minus at negative supply -VSS">
+          <line x1="258" y1="230" x2="290" y2="230" stroke="#92400e" strokeWidth="1.4" strokeDasharray="4 3" />
+          <line x1="258" y1="322" x2="290" y2="322" stroke="#0f172a" strokeWidth="1.4" strokeDasharray="4 3" />
+          <line x1="266" y1="237" x2="266" y2="315" stroke="#0f766e" strokeWidth="1.8" />
+          <polygon points="266,231 262.5,239 269.5,239" fill="#0f766e" />
+          <polygon points="266,321 262.5,313 269.5,313" fill="#0f766e" />
+          <text
+            x="276"
+            y="247"
+            textAnchor="middle"
+            fill="#0f766e"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            +
+          </text>
+          <text
+            x="276"
+            y="316"
+            textAnchor="middle"
+            fill="#0f766e"
+            fontSize="14"
+            fontWeight="700"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            −
+          </text>
+          <text
+            x="252"
+            y="281"
+            textAnchor="end"
+            fill="#0f766e"
+            fontSize="13.5"
+            fontWeight="700"
+            fontFamily="IBM Plex Mono, monospace"
+          >
+            {renderSvgNotation('VCS', 13.5)}
+          </text>
+        </g>
+
+        {/* TAIL CURRENT SOURCE ISS (and optional parallel RSS) */}
+        <line x1="410" y1="230" x2="410" y2="244" stroke="#e11d48" strokeWidth="2.4" />
+        {showRss ? (
+          <>
+            <line x1="368" y1="244" x2="452" y2="244" stroke="#e11d48" strokeWidth="2.4" />
+            {/* Ideal ISS branch */}
+            <line x1="368" y1="244" x2="368" y2="254" stroke="#e11d48" strokeWidth="2.4" />
+            <circle cx="368" cy="276" r="22" fill="#ffffff" stroke="#e11d48" strokeWidth="2.6" />
+            <line x1="368" y1="262" x2="368" y2="288" stroke="#e11d48" strokeWidth="2.6" />
+            <polygon points="362,282 374,282 368,292" fill="#e11d48" />
+            <line x1="368" y1="298" x2="368" y2="308" stroke="#e11d48" strokeWidth="2.4" />
+            <text
+              x="337"
+              y="281"
+              textAnchor="end"
+              fill="#be123c"
+              fontSize="13.5"
+              fontWeight="700"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {renderSvgNotation('ISS', 13.5)}
+            </text>
+
+            {/* Parallel finite tail resistance RSS */}
+            <line
+              x1="452"
+              y1="244"
+              x2="452"
+              y2="255"
+              stroke={isTail ? '#e11d48' : '#475569'}
+              strokeWidth="2.2"
+            />
+            <rect
+              x="441"
+              y="255"
+              width="22"
+              height="42"
+              rx="3"
+              fill="#ffffff"
+              stroke={isTail ? '#e11d48' : '#475569'}
+              strokeWidth="2.2"
+            />
+            <line
+              x1="452"
+              y1="297"
+              x2="452"
+              y2="308"
+              stroke={isTail ? '#e11d48' : '#475569'}
+              strokeWidth="2.2"
+            />
+            <text
+              x="474"
+              y="281"
+              fill={isTail ? '#be123c' : '#334155'}
+              fontSize="13"
+              fontWeight="700"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {renderSvgNotation('RSS', 13)}
+            </text>
+            <line x1="368" y1="308" x2="452" y2="308" stroke="#e11d48" strokeWidth="2.4" />
+            <line x1="410" y1="308" x2="410" y2="322" stroke="#e11d48" strokeWidth="2.4" />
+          </>
+        ) : (
+          <>
+            <line x1="410" y1="244" x2="410" y2="254" stroke="#e11d48" strokeWidth="2.4" />
+            <circle cx="410" cy="276" r="22" fill="#ffffff" stroke="#e11d48" strokeWidth="2.6" />
+            <line x1="410" y1="262" x2="410" y2="288" stroke="#e11d48" strokeWidth="2.6" />
+            <polygon points="404,282 416,282 410,292" fill="#e11d48" />
+            <line x1="410" y1="298" x2="410" y2="322" stroke="#e11d48" strokeWidth="2.4" />
+            <text
+              x="442"
+              y="281"
+              fill="#be123c"
+              fontSize="14"
+              fontWeight="700"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {renderSvgNotation('ISS', 14)}
+            </text>
+          </>
+        )}
+
+        {/* Optional Current Share Bars */}
+        {showCurrentBars && (
+          <g transform="translate(0, 342)">
+            <rect x="40" y="0" width="210" height="14" rx="5" fill="#e2e8f0" />
+            <rect
+              x="40"
+              y="0"
+              width={(modeCfg.pct1 / 100) * 210}
+              height="14"
+              rx="5"
+              fill={modeCfg.m1Off ? '#94a3b8' : modeCfg.c1}
+            />
+            <text
+              x="145"
+              y="29"
+              textAnchor="middle"
+              fill="#334155"
+              fontSize="11"
+              fontWeight="700"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {renderSvgNotation('M1', 11)}: {modeCfg.pct1}% of {renderSvgNotation('ISS', 11)} ({renderSvgNotation(modeCfg.id1, 10.5)})
+            </text>
+
+            <rect x="570" y="0" width="210" height="14" rx="5" fill="#e2e8f0" />
+            <rect
+              x="570"
+              y="0"
+              width={(modeCfg.pct2 / 100) * 210}
+              height="14"
+              rx="5"
+              fill={modeCfg.m2Off ? '#94a3b8' : modeCfg.c2}
+            />
+            <text
+              x="675"
+              y="29"
+              textAnchor="middle"
+              fill="#334155"
+              fontSize="11"
+              fontWeight="700"
+              fontFamily="IBM Plex Mono, monospace"
+            >
+              {renderSvgNotation('M2', 11)}: {modeCfg.pct2}% of {renderSvgNotation('ISS', 11)} ({renderSvgNotation(modeCfg.id2, 10.5)})
+            </text>
+          </g>
+        )}
+      </g>
     </svg>
   );
 };
 
 /* ============================================================================
- * STEP 02: OPERATING MODES & LARGE-SIGNAL ANALYSIS TABS (+ LABORATORY EXERCISE)
+ * STEP TABS METADATA (SECTIONS 4–9 OF TOPIC 1.9)
  * ==========================================================================*/
-type AnalysisStep = 1 | 2 | 3 | 4 | 5;
-
-const ANALYSIS_STEPS: { step: AnalysisStep; shortTitle: string; heading: string }[] = [
-  { step: 1, shortTitle: '1. Balanced DC', heading: 'Balanced DC Operation & Node VS' },
-  { step: 2, shortTitle: '2. Diff-Mode', heading: 'Differential-Mode Input Operation' },
-  { step: 3, shortTitle: '3. Common-Mode', heading: 'Common-Mode Operation & ICMR' },
-  { step: 4, shortTitle: '4. Steering', heading: 'Current Steering: Partial & Complete' },
-  { step: 5, shortTitle: '5. Equations', heading: 'Large-Signal Current Relationships' },
+const ANALYSIS_STEPS: { step: AnalysisStep; shortTitle: string }[] = [
+  { step: 1, shortTitle: '1. Balanced' },
+  { step: 2, shortTitle: '2. Diff-Mode' },
+  { step: 3, shortTitle: '3. Common-Mode' },
+  { step: 4, shortTitle: '4. Steering' },
+  { step: 5, shortTitle: '5. Equations' },
 ];
 
 /* ============================================================================
@@ -583,9 +1005,11 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
 }) => {
   const [activeBlock, setActiveBlock] = useState<MosDiffBlockId>('pair');
   const [analysisTab, setAnalysisTab] = useState<AnalysisStep | 'lab'>(1);
-  const [steeringMode, setSteeringMode] = useState<'partial' | 'full'>('partial');
+  const [diffCase, setDiffCase] = useState<'A' | 'B'>('A');
+  const [steeringMode, setSteeringMode] = useState<'partial' | 'complete'>('partial');
+  const [cmEqTab, setCmEqTab] = useState<'nodeS' | 'vcmMax' | 'vcmMin'>('nodeS');
 
-  // Laboratory Exercise: Current Steering & Common-Mode Range
+  // Laboratory Exercise state
   const [vidV, setVidV] = useState<number>(0.14);
   const [vcmV, setVcmV] = useState<number>(0.0);
   const [vovV, setVovV] = useState<number>(0.25);
@@ -630,13 +1054,13 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
       regionStatus = 'Triode (VCM > VCM(max))';
       regionTone = 'rose';
     } else if (vcmV < vcmMin) {
-      regionStatus = 'Tail Starved (VCM < VCM(min))';
+      regionStatus = 'Tail Needs More Voltage (VCM < VCM(min))';
       regionTone = 'rose';
     } else if (vidV >= vidMax - 0.001) {
-      regionStatus = 'Full Steer Left (M2 ≈ 0, OFF)';
+      regionStatus = 'Complete Steer (M2 OFF)';
       regionTone = 'amber';
     } else if (vidV <= -vidMax + 0.001) {
-      regionStatus = 'Full Steer Right (M1 ≈ 0, OFF)';
+      regionStatus = 'Complete Steer (M1 OFF)';
       regionTone = 'amber';
     } else if (Math.abs(vidV) < 0.01) {
       regionStatus = 'Balanced (Saturated)';
@@ -670,9 +1094,6 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
     }
 
     return {
-      vdd,
-      vss,
-      rdKohm,
       vidMax,
       frac1,
       frac2,
@@ -694,22 +1115,21 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
       negLimX: uToX(-Math.SQRT2),
       posLimX: uToX(Math.SQRT2),
       zeroX: uToX(0),
-      midY: fracToY(0.5),
     };
   }, [vidV, vcmV, vovV, issMa]);
 
-  const applyPreset = (preset: 'balanced' | 'linear' | 'fullsteer' | 'cm') => {
+  const applyPreset = (preset: 'balanced' | 'partial' | 'complete' | 'cm') => {
     if (preset === 'balanced') {
       setVidV(0.0);
       setVcmV(0.0);
       setVovV(0.25);
       setIssMa(1.0);
-    } else if (preset === 'linear') {
+    } else if (preset === 'partial') {
       setVidV(0.14);
       setVcmV(0.0);
       setVovV(0.25);
       setIssMa(1.0);
-    } else if (preset === 'fullsteer') {
+    } else if (preset === 'complete') {
       setVidV(0.42);
       setVcmV(0.0);
       setVovV(0.25);
@@ -729,6 +1149,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
     setIssMa(1.0);
   };
 
+  // Numerical Problems view (preserved from top-bar toggle)
   if (viewMode === 'design') {
     return (
       <div className="space-y-6">
@@ -745,7 +1166,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
             type="button"
             onClick={() =>
               onAskTutor(
-                'Help me solve numerical problems on a MOS differential pair, including VOV, grounded-gate node VS, ICMR, and partial or complete current steering.'
+                'Help me solve numerical problems on a MOS differential pair, including VOV, node VS, ICMR, and partial or complete current steering.'
               )
             }
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
@@ -786,7 +1207,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
             1.9 The MOS Differential Pair
           </h2>
           <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
-            Fundamental circuit configuration, DC biasing, balanced/differential/common-mode operation, and large-signal current steering up to <MathFormula formula="±√2·VOV" />. Small-signal analysis follows in <strong className="font-semibold text-slate-800">Topic 1.10</strong>.
+            How two matched NMOS transistors share a tail current <KatexExpr latex="I_{SS}" className="text-[14px]" /> and steer it according to the input voltage difference <KatexExpr latex="V_{id} = V_{G1} - V_{G2}" className="text-[14px]" />. (Teaching duration: 60 minutes.)
           </p>
         </div>
 
@@ -794,7 +1215,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
           type="button"
           onClick={() =>
             onAskTutor(
-              'Explain how a MOS differential pair divides and steers its tail current ISS across balanced, differential-mode, and common-mode inputs, and why full current steering occurs at |vid| = √2·VOV.'
+              'Explain how a MOS differential pair divides and steers its tail current ISS across balanced, differential-mode, and common-mode inputs, and why complete current steering occurs at |Vid| = √2·VOV.'
             )
           }
           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
@@ -803,104 +1224,96 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
         </button>
       </div>
 
-      {/* ==================== OVERVIEW ==================== */}
-      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+      {/* ==================== SECTION 1: INTRODUCTION ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            Overview: The MOS Differential Pair
+            1. Introduction
           </h3>
         </div>
 
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-3">
             <p className="text-sm text-slate-700 leading-relaxed">
-              A <strong>MOS differential pair</strong> amplifies the <em>difference</em> between two input voltages while rejecting identical noise or DC shifts applied to both inputs simultaneously. Because integrated-circuit (IC) transistors can be fabricated tightly matched side by side, differential pairs form the foundational input stage of modern analog electronics.
+              A <strong>differential amplifier</strong> is a two-input circuit designed to amplify the <em>difference</em> between two input voltages (<KatexExpr latex="V_{G1}" className="text-[13.5px]" /> and <KatexExpr latex="V_{G2}" className="text-[13.5px]" />) while rejecting signals that appear identically on both inputs.
             </p>
-
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-snug">
               <li>
-                <strong>Common-mode rejection:</strong> Equal noise on both inputs cancels at the differential output.
+                <strong>Why it is required:</strong> Real environments add unwanted noise (such as power-line hum or temperature drift) equally to both input wires. A differential pair suppresses this shared interference.
               </li>
               <li>
-                <strong>Direct coupling:</strong> Eliminates large coupling capacitors in monolithic ICs.
+                <strong>Basic operating principle:</strong> Two matched MOSFETs share a fixed tail current <KatexExpr latex="I_{SS}" className="text-[13.5px]" />. Changing the voltage difference between their gates redistributes (steers) this fixed current between the two branches.
               </li>
               <li>
-                <strong>Applications:</strong> Op-amp input stages, voltage comparators, high-speed logic &amp; DACs, and precision sensor amplifiers.
+                <strong>Direct coupling:</strong> Well suited to integrated circuits (ICs) without bulky coupling capacitors.
               </li>
             </ul>
-
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-800">
-              <span className="px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900">
-                <KatexExpr latex="v_{id} = V_{G1} - V_{G2}" className="text-[13px] sm:text-[14px]" />
-              </span>
-              <span className="text-slate-400 font-bold">&amp;</span>
-              <span className="px-2.5 py-1 rounded-md bg-rose-50 border border-rose-200 text-rose-900">
-                <KatexExpr latex="i_{D1} + i_{D2} = I_{SS}" className="text-[13px] sm:text-[14px]" />
-              </span>
-              <span className="text-indigo-500 font-bold">⇒</span>
-              <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900">
-                <KatexExpr latex="v_{od} = v_{D2} - v_{D1}" className="text-[13px] sm:text-[14px]" />
-              </span>
-            </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
-            <h4 className="text-sm font-bold text-[#102a4c] leading-snug">
-              Understanding Threshold Voltage and Overdrive Voltage
-            </h4>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              In DC analysis of a MOS differential amplifier, we need to understand two parts of the gate-to-source voltage (<KatexExpr latex="V_{GS}" className="text-[13.5px]" />):
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <li>
-                <strong>Threshold voltage (<KatexExpr latex="V_{\mathrm{th}}" className="text-[13.5px]" />):</strong> The voltage required to form a conducting channel in the NMOS transistor.
-              </li>
-              <li>
-                <strong>Overdrive voltage (<KatexExpr latex="V_{\mathrm{OV}}" className="text-[13.5px]" />):</strong> The additional voltage applied above the threshold voltage that controls how much drain current flows.
-              </li>
-            </ul>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 pt-1 text-center">
-              <div className="rounded-md border border-sky-200/80 bg-white px-2.5 py-2 flex items-center justify-center">
-                <KatexExpr latex="V_{GS} = V_{\mathrm{th}} + V_{\mathrm{OV}}" className="text-[13.5px] font-semibold text-slate-900" />
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-1">
+              <div className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
+                Differential-Mode Input
               </div>
-              <div className="rounded-md border border-sky-200/80 bg-white px-2.5 py-2 flex items-center justify-center">
-                <KatexExpr latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{\mathrm{OV}}^2" className="text-[13px] font-semibold text-slate-900" />
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
+                Unequal gate voltages — the useful signal we want to respond to.
+              </p>
+              <div className="pt-1">
+                <KatexExpr latex="V_{id} = V_{G1} - V_{G2} \neq 0" className="text-[13.5px] font-semibold text-indigo-950" />
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-3.5 space-y-1">
+              <div className="text-xs font-bold text-sky-950 uppercase tracking-wide">
+                Common-Mode Input
+              </div>
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
+                Identical voltage shift applied to both gates — noise or DC offset to ignore.
+              </p>
+              <div className="pt-1">
+                <KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[13.5px] font-semibold text-sky-950" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ====================================================================
-       * STEP 01: CIRCUIT CONFIGURATION & INTERACTIVE BLOCK INSPECTOR
-       * ==================================================================*/}
+      {/* ==================== SECTION 2: CIRCUIT CONFIGURATION ==================== */}
       <section
         id="t19-step1"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            1. Circuit Diagram: MOS Differential Pair Architecture and Component Roles
+            2. Circuit Configuration
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Select any block below the schematic to highlight its region and inspect its DC and signal-handling role.
+            Select any block below the schematic to highlight its region and inspect the function of each component.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          {/* Full-Width Projector-Clear Schematic */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
             <div className="max-w-5xl mx-auto">
-              <MosDiffSchematicSvg activeBlock={activeBlock} />
+              <MosDiffBaseSchematicSvg activeBlock={activeBlock} mode="base" showRss={true} />
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-slate-200/80 max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px] text-slate-700">
+              <span>
+                <KatexExpr latex="V_{CS}" className="text-[13px] font-semibold text-teal-800" /> is the minimum voltage required across the tail current source to maintain the specified tail current.
+              </span>
+              <span className="inline-flex flex-wrap items-center gap-2 shrink-0">
+                <KatexExpr latex="V_{CS} = V_S - (-V_{SS})" className="text-[13px] font-semibold text-[#102a4c]" />
+                <span className="text-slate-400">⇒</span>
+                <KatexExpr latex="V_S = -V_{SS} + V_{CS}" className="text-[13px] font-bold text-teal-900" />
+              </span>
             </div>
           </div>
 
-          {/* Unified Block Inspector & Fundamental Properties */}
           <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
               className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
-              aria-label="Inspect MOS Differential Pair blocks"
+              aria-label="Inspect MOS Differential Pair components"
             >
               {MOS_DIFF_BLOCKS.map((block) => {
                 const active = activeBlock === block.id;
@@ -917,100 +1330,116 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
-                    {block.tabLabel}
+                    <RichMathText text={block.tabLabel} inline />
                   </button>
                 );
               })}
             </div>
 
-            <div className="p-4 sm:p-5 space-y-1.5">
-              <h4 className="text-sm font-semibold text-slate-900">
-                {formatProseNotation(selectedBlockSpec.title, 't9-bt')}
+            <div className="p-4 sm:p-5 space-y-2">
+              <h4 className="text-sm font-bold text-slate-900">
+                <RichMathText text={selectedBlockSpec.title} inline />
               </h4>
-
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>DC:</strong>{' '}
-                  {selectedBlockSpec.dcRole.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
-                <li>
-                  <strong>Signal:</strong>{' '}
-                  {selectedBlockSpec.signalRole.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
+                {selectedBlockSpec.functionPoints.map((pt) => (
+                  <li key={pt}>
+                    <RichMathText text={pt} inline />
+                  </li>
+                ))}
               </ul>
-
-              {activeBlock === 'tail' && (
-                <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                  <div className="rounded-lg border border-rose-200 bg-rose-50/50 p-3 space-y-1">
-                    <div className="text-xs font-semibold text-rose-900">
-                      Simple Tail Resistor (Limitation)
-                    </div>
-                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                      Shown in parallel with <MathFormula formula="ISS" /> above, a finite tail resistance <MathFormula formula="RSS" /> lets changes in <MathFormula formula="VS" /> alter the total current, shifting both drain voltages and degrading common-mode rejection.
-                    </p>
-                  </div>
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 space-y-1">
-                    <div className="text-xs font-semibold text-emerald-900">
-                      Active Current Source Compliance
-                    </div>
-                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                      Requires minimum headroom <KatexExpr latex="V_S \ge -V_{SS} + V_{CS}" className="text-[12.5px] font-semibold" /> to keep the tail source in saturation and hold <MathFormula formula="ISS" /> constant.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
-              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                FUNDAMENTAL PROPERTIES
-              </div>
-              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>Complementary currents:</strong> An increase <MathFormula formula="+Δi" /> in one branch causes an equal decrease <MathFormula formula="−Δi" /> in the other.
-                </li>
-                <li>
-                  <strong>Common-mode rejection:</strong> Identical gate voltages produce <MathFormula formula="vod = 0 V" /> within the valid common-mode range.
-                </li>
-                <li>
-                  <strong>Complete steering:</strong> All of <MathFormula formula="ISS" /> shifts to one branch when <MathFormula formula="|vid| ≥ √2·VOV" />.
-                </li>
-              </ul>
+              <p className="text-xs sm:text-[13px] text-slate-600 pt-1 border-t border-slate-100">
+                <strong className="text-slate-800">Key note:</strong>{' '}
+                <RichMathText text={selectedBlockSpec.note} inline />
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ====================================================================
-       * STEP 02: OPERATING CONDITIONS, CURRENT STEERING & LABORATORY EXERCISE
-       * ==================================================================*/}
+      {/* ==================== SECTION 3: BASIC MOSFET OPERATING PRINCIPLE ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Basic MOSFET Operating Principle
+          </h3>
+          <p className="mt-1 text-sm text-slate-600">
+            Essential DC relationships required to understand how <MathFormula formula="M1" /> and <MathFormula formula="M2" /> divide the tail current.
+          </p>
+        </div>
+
+        <div className="p-5 sm:p-6 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 space-y-2">
+              <h4 className="text-sm font-bold text-[#102a4c]">Threshold Voltage (<KatexExpr latex="V_{TH}" className="text-[14px]" />)</h4>
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                The minimum gate-to-source voltage needed to form a conducting channel between drain and source. Below <KatexExpr latex="V_{TH}" className="text-[13px]" />, the transistor is cut off (<KatexExpr latex="I_D \approx 0" className="text-[13px]" />).
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-4 space-y-2">
+              <h4 className="text-sm font-bold text-[#102a4c]">Overdrive Voltage (<KatexExpr latex="V_{OV}" className="text-[14px]" />)</h4>
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                The excess gate-to-source voltage above threshold that directly controls how strongly the channel conducts.
+              </p>
+              <div className="pt-1 text-center">
+                <EqBox>
+                  <KatexExpr latex="V_{OV} = V_{GS} - V_{TH}" className="text-[14px] font-semibold" />
+                </EqBox>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 space-y-2">
+              <h4 className="text-sm font-bold text-[#102a4c]">Saturation Region</h4>
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                Saturation is the operating region where the MOSFET acts like a current source controlled by <KatexExpr latex="V_{GS}" className="text-[13px]" /> (and therefore <KatexExpr latex="V_{OV}" className="text-[13px]" />). Both transistors must stay in this region so they amplify the input difference properly.
+              </p>
+              <div className="pt-1 text-center">
+                <EqBox>
+                  <KatexExpr latex="V_{DS} \ge V_{OV}" className="text-[14px] font-semibold" />
+                </EqBox>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-slate-200 bg-white px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-mono font-bold uppercase tracking-wide text-[#102a4c]">
+                Square-Law Drain Current Model (Saturation)
+              </div>
+              <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                Here <KatexExpr latex="k_n'" className="text-[13px]" /> is a constant set during chip manufacturing (<KatexExpr latex="\mu_n C_{ox}" className="text-[13px]" />), <KatexExpr latex="W/L" className="text-[13px]" /> is the channel width-to-length ratio, and <KatexExpr latex="V_{OV} = V_{GS} - V_{TH}" className="text-[13px]" />. For this basic DC model, we ignore the small effect of drain voltage on current (channel-length modulation).
+              </p>
+            </div>
+            <div className="shrink-0 flex justify-center">
+              <EqBox variant="final">
+                <KatexExpr
+                  latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH})^2 = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2"
+                  className="text-[14px] sm:text-[15.5px] font-semibold text-[#102a4c]"
+                />
+              </EqBox>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== SECTIONS 4–9: OPERATING CONDITIONS & SUMMARY ==================== */}
       <section
         id="t19-step2"
         className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
       >
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            2. Operating Modes, Current Steering, and Large-Signal Equations
+            4–9. Operating Modes, Current Steering, Equations &amp; Lab
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through each operating condition one at a time, examine current redistribution, or switch to the{' '}
+            Examine one operating condition at a time using the same circuit diagram, or open the{' '}
             <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            {/* Step Progress Header */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
                 {analysisTab === 'lab' ? (
@@ -1041,7 +1470,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
               )}
             </div>
 
-            {/* 6-Tab Switcher (5 Operating Steps + Laboratory Exercise) */}
+            {/* 6-Tab Switcher */}
             <div
               className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
               role="tablist"
@@ -1083,296 +1512,1188 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
               </button>
             </div>
 
-            {/* ---------- TAB 1: BALANCED DC OPERATION & NODE VS ---------- */}
+            {/* ---------- TAB 1: SECTION 4 — BALANCED OPERATION ---------- */}
             {analysisTab === 1 && (
               <>
                 <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
                   <div className="max-w-5xl mx-auto">
-                    <MosDiffModeDiagram step={1} />
+                    <MosDiffBaseSchematicSvg mode="balanced" showRss={true} showCurrentBars={true} />
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
+                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
                   <div className="text-sm sm:text-base font-bold text-slate-900">
-                    Step 1 — Balanced DC Operation &amp; Grounded-Gate Source Voltage (<KatexExpr latex="V_S" className="text-[15px]" />)
+                    Section 4 — Balanced Operation (<KatexExpr latex="V_{G1} = V_{G2}" className="text-[15px]" />)
                   </div>
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    When both gates are grounded (<KatexExpr latex="v_{id} = 0\text{ V}" className="text-[13.5px]" />), matched transistors <MathFormula formula="M1" /> and <MathFormula formula="M2" /> share identical gate and source potentials. The tail current splits equally between both branches, and node <MathFormula formula="S" /> settles below ground to sustain conduction.
+                    When both gates receive the exact same voltage (for example, both grounded at <KatexExpr latex="0\text{ V}" className="text-[13.5px]" />), symmetry ensures <MathFormula formula="M1" /> and <MathFormula formula="M2" /> share the exact same gate-to-source voltage (<KatexExpr latex="V_{GS1} = V_{GS2}" className="text-[13.5px]" />) and therefore conduct equal drain currents.
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
-                    <div className="rounded-md bg-indigo-50/50 border border-indigo-200/70 px-3 py-2.5 flex flex-col items-center justify-center">
-                      <div className="text-[11px] text-slate-500 mb-0.5">Equal drain currents</div>
-                      <KatexExpr latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[14.5px] sm:text-[15.5px] font-semibold" />
+                  {/* Step-by-step derivation */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 divide-y divide-slate-200 text-sm">
+                    <div className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-medium text-slate-700">1. KCL at common-source node S (total tail current):</span>
+                      <KatexExpr latex="I_{D1} + I_{D2} = I_{SS}" className="text-[14.5px] font-semibold" />
                     </div>
-                    <div className="rounded-md bg-indigo-50/50 border border-indigo-200/70 px-3 py-2.5 flex flex-col items-center justify-center">
-                      <div className="text-[11px] text-slate-500 mb-0.5">Equal drain voltages</div>
-                      <KatexExpr latex="V_{D1} = V_{D2} = V_{DD} - \frac{I_{SS}}{2}R_D" className="text-[14px] sm:text-[15px]" />
+                    <div className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-medium text-slate-700">2. Matched transistors with equal <KatexExpr latex="V_{GS}" className="text-[13.5px]" />:</span>
+                      <KatexExpr latex="I_{D1} = I_{D2}" className="text-[14.5px] font-semibold" />
                     </div>
-                    <div className="rounded-md bg-emerald-50/50 border border-emerald-300 px-3 py-2.5 flex flex-col items-center justify-center">
-                      <div className="text-[11px] text-emerald-800 mb-0.5">Zero differential output</div>
-                      <KatexExpr latex="v_{od} = V_{D2} - V_{D1} = 0\text{ V}" className="text-[14px] sm:text-[15px] font-bold text-emerald-950" />
+                    <div className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-medium text-slate-700">3. Substitute into KCL (tail current divides equally):</span>
+                      <KatexExpr latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[15px] font-bold text-[#102a4c]" />
+                    </div>
+                    <div className="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="font-medium text-slate-700">4. Equal drain voltages for matched loads (<KatexExpr latex="R_{D1} = R_{D2} = R_D" className="text-[13px]" />):</span>
+                      <KatexExpr latex="V_{D1} = V_{D2} = V_{DD} - \frac{I_{SS}}{2}R_D" className="text-[14.5px] font-semibold" />
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div className="text-xs sm:text-sm text-slate-800 leading-relaxed">
-                      <strong className="text-amber-950">Grounded-Gate Source Voltage (<MathFormula formula="VG = 0 V" />):</strong>{' '}
-                      From <KatexExpr latex="V_{GS} = V_G - V_S" className="text-[13.5px]" />, node <MathFormula formula="S" /> sits below ground to keep both NMOS devices ON (<KatexExpr latex="V_{GS} > V_{\mathrm{th}}" className="text-[13px]" />).
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-4 py-3 flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-medium text-emerald-950">Balanced differential output</span>
+                      <KatexExpr latex="V_{od} = V_{D2} - V_{D1} = 0\text{ V}" className="text-[14px] font-bold text-emerald-950" />
                     </div>
-                    <div className="shrink-0 flex justify-center">
-                      <EqBox variant="final">
-                        <KatexExpr latex="V_S = -(V_{\mathrm{th}} + V_{\mathrm{OV}})" className="text-[15px] sm:text-[16px] font-bold text-[#102a4c]" />
-                      </EqBox>
+                    <div className="rounded-lg border border-amber-200 bg-amber-50/60 px-4 py-3 flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-medium text-amber-950">Grounded gates (<KatexExpr latex="V_G = 0" className="text-[12.5px]" />)</span>
+                      <KatexExpr latex="V_S = -(V_{TH} + V_{OV})" className="text-[14px] font-bold text-amber-950" />
                     </div>
                   </div>
+
+                  <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                    <strong>Why drain voltages are equal:</strong> Both matched resistors <MathFormula formula="RD1" /> and <MathFormula formula="RD2" /> carry the exact same current <KatexExpr latex="I_{SS}/2" className="text-[12.5px]" />, producing identical voltage drops <KatexExpr latex="(I_{SS}/2)R_D" className="text-[12.5px]" /> below <KatexExpr latex="V_{DD}" className="text-[12.5px]" />.
+                  </p>
                 </div>
               </>
             )}
 
-            {/* ---------- TAB 2: DIFFERENTIAL-MODE INPUT OPERATION ---------- */}
+            {/* ---------- TAB 2: SECTION 5 — DIFFERENTIAL-MODE OPERATION ---------- */}
             {analysisTab === 2 && (
               <>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs sm:text-sm font-semibold text-slate-800">
+                    Define differential input: <KatexExpr latex="V_{id} = V_{G1} - V_{G2}" className="text-[14.5px] font-bold text-indigo-900" />
+                  </div>
+                  <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setDiffCase('A')}
+                      className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                        diffCase === 'A'
+                          ? 'bg-[#1e3a5f] text-white'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      Case A: <MathFormula formula="VG1 > VG2" className={diffCase === 'A' ? 'text-white' : 'text-slate-700'} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDiffCase('B')}
+                      className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                        diffCase === 'B'
+                          ? 'bg-[#1e3a5f] text-white'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      Case B: <MathFormula formula="VG1 < VG2" className={diffCase === 'B' ? 'text-white' : 'text-slate-700'} />
+                    </button>
+                  </div>
+                </div>
+
                 <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
                   <div className="max-w-5xl mx-auto">
-                    <MosDiffModeDiagram step={3} />
+                    <MosDiffBaseSchematicSvg
+                      mode={diffCase === 'A' ? 'diffA' : 'diffB'}
+                      showRss={true}
+                      showCurrentBars={true}
+                    />
                   </div>
                 </div>
 
                 <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
-                  <div className="text-sm sm:text-base font-bold text-slate-900">
-                    Step 2 — Differential-Mode Input Operation (<KatexExpr latex="v_{id} \ne 0" className="text-[15px]" />)
-                  </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    When unequal voltages are applied to the gates, symmetry is broken. Increasing <MathFormula formula="VG1" /> relative to <MathFormula formula="VG2" /> yields <MathFormula formula="VGS1 > VGS2" />, shifting an extra current <MathFormula formula="+Δi" /> into <MathFormula formula="M1" /> while reducing <MathFormula formula="M2" /> by an equal amount <MathFormula formula="−Δi" />.
-                  </p>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-center">
-                    <div className="rounded-md bg-indigo-50/50 border border-indigo-200/70 px-3 py-2.5 flex items-center justify-center">
-                      <KatexExpr latex="v_{id} = V_{G1} - V_{G2} = V_{GS1} - V_{GS2}" className="text-[13.5px] sm:text-[14.5px]" />
-                    </div>
-                    <div className="rounded-md bg-indigo-50/50 border border-indigo-200/70 px-3 py-2.5 flex items-center justify-center">
-                      <KatexExpr latex="I_{D1} = \frac{I_{SS}}{2} + \Delta i,\; I_{D2} = \frac{I_{SS}}{2} - \Delta i" className="text-[13.5px] sm:text-[14.5px]" />
-                    </div>
-                    <div className="rounded-md bg-emerald-50/50 border border-emerald-200 px-3 py-2.5 flex items-center justify-center">
-                      <KatexExpr latex="v_{od} = V_{D2} - V_{D1} = 2\Delta i\,R_D" className="text-[13.5px] sm:text-[14.5px] font-semibold text-emerald-950" />
-                    </div>
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    As <MathFormula formula="iD1" /> increases, drain voltage <MathFormula formula="vD1" /> drops by <MathFormula formula="Δi·RD" /> while <MathFormula formula="vD2" /> rises by <MathFormula formula="Δi·RD" />. Taking the differential output across both drains doubles the output swing while keeping total current constant at <MathFormula formula="ISS" />.
-                  </p>
+                  {diffCase === 'A' ? (
+                    <>
+                      <div className="text-sm sm:text-base font-bold text-indigo-950">
+                        Case A — <KatexExpr latex="V_{G1} > V_{G2}" className="text-[15px]" /> (<KatexExpr latex="V_{id} > 0" className="text-[15px]" />)
+                      </div>
+                      <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                        <li>
+                          Because <MathFormula formula="M1" /> and <MathFormula formula="M2" /> share node <MathFormula formula="S" />, raising <KatexExpr latex="V_{G1}" className="text-[13.5px]" /> above <KatexExpr latex="V_{G2}" className="text-[13.5px]" /> gives <KatexExpr latex="V_{GS1} > V_{GS2}" className="text-[13.5px]" />.
+                        </li>
+                        <li>
+                          <strong>Current redistribution:</strong> <MathFormula formula="M1" /> drain current <strong>increases</strong> by <KatexExpr latex="+\Delta I" className="text-[13.5px]" />, while <MathFormula formula="M2" /> drain current <strong>decreases</strong> by <KatexExpr latex="-\Delta I" className="text-[13.5px]" /> so the total stays <KatexExpr latex="I_{SS}" className="text-[13.5px]" />.
+                        </li>
+                        <li>
+                          <strong>Drain voltage changes:</strong> Larger current drop across <MathFormula formula="RD1" /> causes <KatexExpr latex="V_{D1}" className="text-[13.5px]" /> to <strong>drop</strong>; smaller drop across <MathFormula formula="RD2" /> causes <KatexExpr latex="V_{D2}" className="text-[13.5px]" /> to <strong>rise</strong>.
+                        </li>
+                      </ul>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-center pt-1">
+                        <div className="rounded-md bg-indigo-50 border border-indigo-200 px-3 py-2">
+                          <KatexExpr latex="I_{D1} = \frac{I_{SS}}{2} + \Delta I" className="text-[13.5px] font-semibold" />
+                        </div>
+                        <div className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2">
+                          <KatexExpr latex="I_{D2} = \frac{I_{SS}}{2} - \Delta I" className="text-[13.5px] font-semibold" />
+                        </div>
+                        <div className="rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2">
+                          <KatexExpr latex="V_{od} = V_{D2} - V_{D1} = +2\Delta I\,R_D" className="text-[13.5px] font-bold text-emerald-950" />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-sm sm:text-base font-bold text-emerald-950">
+                        Case B — <KatexExpr latex="V_{G1} < V_{G2}" className="text-[15px]" /> (<KatexExpr latex="V_{id} < 0" className="text-[15px]" />)
+                      </div>
+                      <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                        <li>
+                          With <KatexExpr latex="V_{G2}" className="text-[13.5px]" /> higher than <KatexExpr latex="V_{G1}" className="text-[13.5px]" />, <KatexExpr latex="V_{GS2} > V_{GS1}" className="text-[13.5px]" /> at the shared common-source node <MathFormula formula="S" />.
+                        </li>
+                        <li>
+                          <strong>Current redistribution:</strong> <MathFormula formula="M1" /> drain current <strong>decreases</strong> by <KatexExpr latex="-\Delta I" className="text-[13.5px]" />, while <MathFormula formula="M2" /> drain current <strong>increases</strong> by <KatexExpr latex="+\Delta I" className="text-[13.5px]" /> (keeping <KatexExpr latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />).
+                        </li>
+                        <li>
+                          <strong>Drain voltage changes:</strong> Smaller drop across <MathFormula formula="RD1" /> causes <KatexExpr latex="V_{D1}" className="text-[13.5px]" /> to <strong>rise</strong>; larger drop across <MathFormula formula="RD2" /> causes <KatexExpr latex="V_{D2}" className="text-[13.5px]" /> to <strong>drop</strong>.
+                        </li>
+                      </ul>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-center pt-1">
+                        <div className="rounded-md bg-slate-50 border border-slate-200 px-3 py-2">
+                          <KatexExpr latex="I_{D1} = \frac{I_{SS}}{2} - \Delta I" className="text-[13.5px] font-semibold" />
+                        </div>
+                        <div className="rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2">
+                          <KatexExpr latex="I_{D2} = \frac{I_{SS}}{2} + \Delta I" className="text-[13.5px] font-semibold" />
+                        </div>
+                        <div className="rounded-md bg-rose-50 border border-rose-200 px-3 py-2">
+                          <KatexExpr latex="V_{od} = V_{D2} - V_{D1} = -2\Delta I\,R_D" className="text-[13.5px] font-bold text-rose-950" />
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </>
             )}
 
-            {/* ---------- TAB 3: COMMON-MODE OPERATION & ICMR ---------- */}
+            {/* ---------- TAB 3: SECTION 6 — COMMON-MODE OPERATION ---------- */}
             {analysisTab === 3 && (
               <>
                 <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
                   <div className="max-w-5xl mx-auto">
-                    <MosDiffModeDiagram step={2} />
+                    <MosDiffBaseSchematicSvg mode="commonMode" showRss={true} showCurrentBars={true} />
+                  </div>
+                  <div className="mt-3 pt-2.5 border-t border-slate-200/80 max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px] text-slate-700">
+                    <span>
+                      <KatexExpr latex="V_{CS}" className="text-[13px] font-semibold text-teal-800" /> is the minimum voltage required across the tail current source to maintain the specified tail current.
+                    </span>
+                    <span className="inline-flex flex-wrap items-center gap-2 shrink-0">
+                      <KatexExpr latex="V_{CS} = V_S - (-V_{SS})" className="text-[13px] font-semibold text-[#102a4c]" />
+                      <span className="text-slate-400">⇒</span>
+                      <KatexExpr latex="V_S = -V_{SS} + V_{CS}" className="text-[13px] font-bold text-teal-900" />
+                    </span>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
+                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
                   <div className="text-sm sm:text-base font-bold text-slate-900">
-                    Step 3 — Common-Mode Input Operation &amp; Input Common-Mode Range (ICMR)
+                    Section 6 — Common-Mode Operation (<KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[15px]" />)
                   </div>
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    When both gates shift together by the same voltage (<KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[13.5px]" />), the differential input stays zero. Because the tail source holds total current constant, node <MathFormula formula="S" /> tracks <MathFormula formula="VCM" /> so both gate-to-source voltages and drain currents remain unchanged.
+                    When both gates change together by the same voltage <KatexExpr latex="V_{CM}" className="text-[13.5px]" />, both matched MOSFETs respond identically. Because an ideal tail current source forces the total current to remain fixed at <KatexExpr latex="I_{SS}" className="text-[13.5px]" />, the common-source node <MathFormula formula="S" /> moves up and down with <KatexExpr latex="V_{CM}" className="text-[13.5px]" /> (<KatexExpr latex="V_S = V_{CM} - V_{GS}" className="text-[13.5px]" />). As a result, current division remains equal at <KatexExpr latex="I_{SS}/2" className="text-[13.5px]" /> and both drain voltages stay unchanged.
                   </p>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-center">
-                    <div className="rounded-md bg-sky-50/60 border border-sky-200 px-3 py-2.5 flex flex-col items-center justify-center">
-                      <div className="text-[11px] text-slate-500 mb-1">Node S tracking relation</div>
-                      <KatexExpr latex="V_S = V_{CM} - V_{GS}" className="text-[14px] sm:text-[15px] font-semibold" />
-                    </div>
-                    <div className="rounded-md bg-sky-50/60 border border-sky-200 px-3 py-2.5 flex flex-col items-center justify-center">
-                      <div className="text-[11px] text-slate-500 mb-1">Upper limit (saturation)</div>
-                      <KatexExpr latex="V_{CM(\max)} = V_{DD} - \frac{I_{SS}}{2}R_D + V_{\mathrm{th}}" className="text-[13.5px] sm:text-[14.5px]" />
-                    </div>
-                    <div className="rounded-md bg-sky-50/60 border border-sky-200 px-3 py-2.5 flex flex-col items-center justify-center">
-                      <div className="text-[11px] text-slate-500 mb-1">Lower limit (active tail)</div>
-                      <KatexExpr latex="V_{CM(\min)} = -V_{SS} + V_{CS} + V_{\mathrm{th}} + V_{\mathrm{OV}}" className="text-[13.5px] sm:text-[14.5px]" />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCmEqTab('nodeS')}
+                      aria-pressed={cmEqTab === 'nodeS'}
+                      className={`rounded-md border px-3 py-2.5 text-center transition-colors cursor-pointer ${
+                        cmEqTab === 'nodeS'
+                          ? 'bg-sky-100 border-[#1e3a5f] ring-1 ring-[#1e3a5f]/30'
+                          : 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/70'
+                      }`}
+                    >
+                      <div className={`text-[11px] mb-0.5 font-medium ${cmEqTab === 'nodeS' ? 'text-[#102a4c]' : 'text-slate-600'}`}>
+                        Node S tracks input
+                      </div>
+                      <KatexExpr latex="V_S = V_{CM} - V_{GS}" className="text-[14px] font-semibold text-slate-900" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCmEqTab('vcmMax')}
+                      aria-pressed={cmEqTab === 'vcmMax'}
+                      className={`rounded-md border px-3 py-2.5 text-center transition-colors cursor-pointer ${
+                        cmEqTab === 'vcmMax'
+                          ? 'bg-sky-100 border-[#1e3a5f] ring-1 ring-[#1e3a5f]/30'
+                          : 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/70'
+                      }`}
+                    >
+                      <div className={`text-[11px] mb-0.5 font-medium ${cmEqTab === 'vcmMax' ? 'text-[#102a4c]' : 'text-slate-600'}`}>
+                        Upper limit (saturation)
+                      </div>
+                      <KatexExpr latex="V_{CM(\max)} = V_{DD} - \frac{I_{SS}}{2}R_D + V_{TH}" className="text-[13px] font-semibold text-slate-900" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCmEqTab('vcmMin')}
+                      aria-pressed={cmEqTab === 'vcmMin'}
+                      className={`rounded-md border px-3 py-2.5 text-center transition-colors cursor-pointer ${
+                        cmEqTab === 'vcmMin'
+                          ? 'bg-sky-100 border-[#1e3a5f] ring-1 ring-[#1e3a5f]/30'
+                          : 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/70'
+                      }`}
+                    >
+                      <div className={`text-[11px] mb-0.5 font-medium ${cmEqTab === 'vcmMin' ? 'text-[#102a4c]' : 'text-slate-600'}`}>
+                        Lower limit (tail source voltage)
+                      </div>
+                      <KatexExpr latex="V_{CM(\min)} = -V_{SS} + V_{CS} + V_{TH} + V_{OV}" className="text-[13px] font-semibold text-slate-900" />
+                    </button>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    Inside <MathFormula formula="VCM(min) ≤ VCM ≤ VCM(max)" />, both transistors stay in saturation, the tail source stays active, and <MathFormula formula="vod = 0 V" />. Above <MathFormula formula="VCM(max)" />, <MathFormula formula="M1" /> and <MathFormula formula="M2" /> enter the triode region; below <MathFormula formula="VCM(min)" />, the tail current source loses headroom and <MathFormula formula="ISS" /> drops.
-                  </p>
+                  {/* Step-by-step two-column DerivationBoard for the selected Common-Mode card */}
+                  {cmEqTab === 'nodeS' && (
+                    <DerivationBoard
+                      heading="Node S Tracking the Common-Mode Input"
+                      subtitle="Definition: Under common-mode input, both gates move together (VG1 = VG2 = VCM) and node S follows."
+                      steps={[
+                        {
+                          label: 'Start with gate voltage.',
+                          equation: <KatexExpr latex="V_{CM} = V_S + V_{GS}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="ns-1a" latex="V_G = V_S + V_{GS}" className="text-[14px]" />,
+                            <KatexExpr key="ns-1b" latex="V_G = V_{CM}" className="text-[14px]" />,
+                          ],
+                        },
+                        {
+                          label: 'Solve for source voltage.',
+                          equation: <KatexExpr latex="V_S = V_{CM} - V_{GS}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="ns-2a" latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[14px]" />,
+                            <KatexExpr key="ns-2b" latex="V_{GS} = V_{TH} + V_{OV} = \text{constant}" className="text-[14px]" />,
+                          ],
+                          supportNote: 'Equal current keeps VGS fixed, so VS rises and falls with VCM.',
+                        },
+                      ]}
+                      finalLabel="Final Result"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr latex="V_S = V_{CM} - V_{GS}" className="text-[15.5px] font-bold text-[#102a4c]" />
+                        </EqBox>
+                      }
+                    />
+                  )}
+
+                  {cmEqTab === 'vcmMax' && (
+                    <DerivationBoard
+                      heading="1. Upper Common-Mode Input Voltage Limit"
+                      subtitle="Definition: The maximum common-mode gate voltage at which both MOSFETs remain in saturation."
+                      steps={[
+                        {
+                          label: 'Start with gate voltage.',
+                          equation: <KatexExpr latex="V_{CM(\max)} = V_S + V_{GS}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="um-1a" latex="V_G = V_S + V_{GS}" className="text-[14px]" />,
+                            <KatexExpr key="um-1b" latex="V_G = V_{CM}" className="text-[14px]" />,
+                          ],
+                        },
+                        {
+                          label: 'Substitute gate-source voltage.',
+                          equation: <KatexExpr latex="V_{CM(\max)} = V_S + V_{TH} + V_{OV}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="um-2a" latex="V_{GS} = V_{TH} + V_{OV}" className="text-[14px]" />,
+                          ],
+                        },
+                        {
+                          label: 'Express source voltage using drain voltage.',
+                          equation: <KatexExpr latex="V_{CM(\max)} = V_D - V_{OV} + V_{TH} + V_{OV}" className="text-[15px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="um-3a" latex="V_{DS} = V_D - V_S" className="text-[14px]" />,
+                            <KatexExpr key="um-3b" latex="\text{At saturation boundary: } V_{DS} = V_{OV}" className="text-[13.5px]" />,
+                            <KatexExpr key="um-3c" latex="\therefore\; V_S = V_D - V_{OV}" className="text-[14px] font-semibold" />,
+                          ],
+                          supportNote: 'This substitution comes from the MOSFET saturation boundary.',
+                        },
+                        {
+                          label: 'Simplify.',
+                          equation: <KatexExpr latex="V_{CM(\max)} = V_D + V_{TH}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="um-4a" latex="-V_{OV} + V_{OV} = 0" className="text-[14px]" />,
+                          ],
+                        },
+                        {
+                          label: 'Substitute drain voltage.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{CM(\max)} = V_{DD} - \left(\frac{I_{SS}}{2}\right)R_D + V_{TH}"
+                              className="text-[15px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="um-5a" latex="V_D = V_{DD} - I_D R_D" className="text-[14px]" />,
+                            <KatexExpr key="um-5b" latex="I_D = \frac{I_{SS}}{2}" className="text-[14px]" />,
+                          ],
+                        },
+                      ]}
+                      finalLabel="Final Result"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr
+                            latex="V_{CM(\max)} = V_{DD} - \left(\frac{I_{SS}}{2}\right)R_D + V_{TH}"
+                            className="text-[15.5px] font-bold text-[#102a4c]"
+                          />
+                        </EqBox>
+                      }
+                    />
+                  )}
+
+                  {cmEqTab === 'vcmMin' && (
+                    <DerivationBoard
+                      heading="2. Lower Common-Mode Input Voltage Limit"
+                      subtitle="Definition: The minimum common-mode gate voltage required to maintain proper operation of the tail current source."
+                      steps={[
+                        {
+                          label: 'Start with gate voltage.',
+                          equation: <KatexExpr latex="V_{CM(\min)} = V_S + V_{GS}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="lm-1a" latex="V_G = V_S + V_{GS}" className="text-[14px]" />,
+                            <KatexExpr key="lm-1b" latex="V_G = V_{CM}" className="text-[14px]" />,
+                          ],
+                        },
+                        {
+                          label: 'Find the minimum source voltage.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{CM(\min)} = -V_{SS} + V_{CS} + V_{GS}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="lm-2a" latex="V_{CS} = V_S - (-V_{SS})" className="text-[14px]" />,
+                            <KatexExpr key="lm-2b" latex="\therefore\; V_S = -V_{SS} + V_{CS}" className="text-[14px] font-semibold" />,
+                          ],
+                          supportNote: 'VCS is the minimum voltage required across the tail current source.',
+                        },
+                        {
+                          label: 'Substitute gate-source voltage.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{CM(\min)} = -V_{SS} + V_{CS} + V_{TH} + V_{OV}"
+                              className="text-[15px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="lm-3a" latex="V_{GS} = V_{TH} + V_{OV}" className="text-[14px]" />,
+                          ],
+                        },
+                      ]}
+                      finalLabel="Final Result"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr
+                            latex="V_{CM(\min)} = -V_{SS} + V_{CS} + V_{TH} + V_{OV}"
+                            className="text-[15.5px] font-bold text-[#102a4c]"
+                          />
+                        </EqBox>
+                      }
+                    />
+                  )}
+
+                  {/* 3. Final Operating Range */}
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 px-4 py-3.5 sm:px-5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        3. Final Operating Range
+                      </span>
+                      <EqBox variant="final">
+                        <KatexExpr
+                          latex="V_{CM(\min)} \le V_{CM} \le V_{CM(\max)}"
+                          className="text-[15px] font-bold text-[#102a4c]"
+                        />
+                      </EqBox>
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                      <li>
+                        The input voltage must not fall below the lower limit because the tail current source needs sufficient voltage to maintain the required current.
+                      </li>
+                      <li>
+                        The input voltage must not exceed the upper limit because the MOSFETs must remain in saturation.
+                      </li>
+                    </ul>
+                  </div>
+
+                  {/* Role of tail current source + contrast table */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <strong className="text-[#102a4c]">Role of the tail current source (<KatexExpr latex="I_{SS}" className="text-[13px]" />):</strong> An ideal tail source holds <KatexExpr latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13px]" /> constant despite changes in <KatexExpr latex="V_{CM}" className="text-[13px]" />. In a practical source, the parallel resistance <KatexExpr latex="R_{SS}" className="text-[13px]" /> is finite, so keeping <KatexExpr latex="R_{SS}" className="text-[13px]" /> large minimizes unwanted current drift.
+                  </div>
+
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                          <th className="px-4 py-2">Property</th>
+                          <th className="px-4 py-2">Common-Mode Input</th>
+                          <th className="px-4 py-2">Differential-Mode Input</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                          <td className="px-4 py-2 font-semibold text-slate-900">Gate voltages</td>
+                          <td className="px-4 py-2"><KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[13px]" /> (move together)</td>
+                          <td className="px-4 py-2"><KatexExpr latex="V_{G1} \neq V_{G2}" className="text-[13px]" /> (move oppositely)</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2 font-semibold text-slate-900">Branch currents</td>
+                          <td className="px-4 py-2">Remain equal (<KatexExpr latex="I_{SS}/2" className="text-[12.5px]" /> each)</td>
+                          <td className="px-4 py-2">Unequal (<KatexExpr latex="I_{SS}/2 \pm \Delta I" className="text-[12.5px]" />)</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2 font-semibold text-slate-900">Node S voltage</td>
+                          <td className="px-4 py-2">Follows <KatexExpr latex="V_{CM}" className="text-[12.5px]" /></td>
+                          <td className="px-4 py-2">Remains nearly fixed for balanced input shifts</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2 font-semibold text-slate-900">Differential output</td>
+                          <td className="px-4 py-2"><KatexExpr latex="V_{od} = 0\text{ V}" className="text-[13px]" /> (ideally rejected)</td>
+                          <td className="px-4 py-2"><KatexExpr latex="V_{od} = 2\Delta I\,R_D" className="text-[13px]" /> (desired output)</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </>
             )}
 
-            {/* ---------- TAB 4: PARTIAL & COMPLETE CURRENT STEERING ---------- */}
+            {/* ---------- TAB 4: SECTION 7 — CURRENT STEERING ---------- */}
             {analysisTab === 4 && (
               <>
-                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                  <div className="max-w-5xl mx-auto">
-                    <MosDiffModeDiagram step={steeringMode === 'partial' ? 4 : 5} />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="text-xs sm:text-sm font-semibold text-slate-800">
+                    Section 7 — Current Steering: Transferring <KatexExpr latex="I_{SS}" className="text-[13.5px]" /> between <MathFormula formula="M1" /> and <MathFormula formula="M2" />
+                  </div>
+                  <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setSteeringMode('partial')}
+                      className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                        steeringMode === 'partial'
+                          ? 'bg-[#1e3a5f] text-white'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      Partial Steering
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSteeringMode('complete')}
+                      className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
+                        steeringMode === 'complete'
+                          ? 'bg-[#1e3a5f] text-white'
+                          : 'text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      Complete Steering
+                    </button>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
-                  <div className="text-sm sm:text-base font-bold text-slate-900">
-                    Step 4 — Current Steering: Partial vs. Complete
+                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <MosDiffBaseSchematicSvg
+                      mode={steeringMode}
+                      showRss={true}
+                      showCurrentBars={true}
+                    />
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    As <KatexExpr latex="|v_{id}|" className="text-[13.5px]" /> grows, the fixed tail current <MathFormula formula="ISS" /> smoothly shifts from one branch to the other. Select either regime below to inspect its diagram and behavior.
-                  </p>
+                </div>
 
+                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => setSteeringMode('partial')}
-                      className={`text-left rounded-lg border p-3.5 space-y-1.5 transition-colors ${
+                      aria-pressed={steeringMode === 'partial'}
+                      className={`rounded-lg border p-3.5 space-y-1.5 text-left transition-colors cursor-pointer ${
                         steeringMode === 'partial'
-                          ? 'border-indigo-400 bg-indigo-50/70 shadow-xs'
-                          : 'border-slate-200 bg-white hover:border-indigo-200'
+                          ? 'border-[#1e3a5f] bg-indigo-50/70 ring-1 ring-[#1e3a5f]/30'
+                          : 'border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-indigo-50/30'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-[#102a4c]">
-                          Partial Current Steering
-                        </span>
-                        <span className="text-[11px] font-mono font-semibold text-indigo-800">
-                          <KatexExpr latex="0 < |v_{id}| < \sqrt{2}\,V_{\mathrm{OV}}" className="text-[12px]" />
-                        </span>
+                        <span className="text-sm font-bold text-[#102a4c]">Partial Current Steering</span>
+                        <KatexExpr latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}" className="text-[12.5px] font-semibold text-indigo-800" />
                       </div>
                       <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                        Both <MathFormula formula="M1" /> and <MathFormula formula="M2" /> remain ON in saturation. The transistor with the higher gate voltage carries more than half of <MathFormula formula="ISS" />, while the other carries the remainder.
+                        Both <MathFormula formula="M1" /> and <MathFormula formula="M2" /> remain ON in saturation. The transistor with the higher gate voltage carries more than <KatexExpr latex="I_{SS}/2" className="text-[12.5px]" />, and the other carries the remainder.
                       </p>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setSteeringMode('full')}
-                      className={`text-left rounded-lg border p-3.5 space-y-1.5 transition-colors ${
-                        steeringMode === 'full'
-                          ? 'border-rose-400 bg-rose-50/70 shadow-xs'
-                          : 'border-slate-200 bg-white hover:border-rose-200'
+                      onClick={() => setSteeringMode('complete')}
+                      aria-pressed={steeringMode === 'complete'}
+                      className={`rounded-lg border p-3.5 space-y-1.5 text-left transition-colors cursor-pointer ${
+                        steeringMode === 'complete'
+                          ? 'border-rose-600 bg-rose-50/70 ring-1 ring-rose-500/30'
+                          : 'border-slate-200 bg-slate-50/50 hover:border-rose-300 hover:bg-rose-50/30'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-bold text-rose-950">
-                          Complete Current Steering
-                        </span>
-                        <span className="text-[11px] font-mono font-semibold text-rose-800">
-                          <KatexExpr latex="|v_{id}| \ge \sqrt{2}\,V_{\mathrm{OV}}" className="text-[12px]" />
-                        </span>
+                        <span className="text-sm font-bold text-rose-950">Complete Current Steering</span>
+                        <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[12.5px] font-semibold text-rose-800" />
                       </div>
                       <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                        For <KatexExpr latex="v_{id} \ge +\sqrt{2}\,V_{\mathrm{OV}}" className="text-[12.5px]" />, <MathFormula formula="M2" /> enters cutoff (<KatexExpr latex="I_{D2} \approx 0" className="text-[12px]" />) and <MathFormula formula="M1" /> carries all of <MathFormula formula="ISS" />. Output clamps at <KatexExpr latex="v_{od} = \pm I_{SS}R_D" className="text-[12px]" />.
+                        When <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[12.5px]" />, <MathFormula formula="M2" /> turns OFF (<KatexExpr latex="I_{D2} = 0" className="text-[12px]" />) and <MathFormula formula="M1" /> carries 100% of <KatexExpr latex="I_{SS}" className="text-[12.5px]" />. The output clamps at <KatexExpr latex="V_{od} = \pm I_{SS}R_D" className="text-[12.5px]" />.
                       </p>
                     </button>
+                  </div>
+
+                  {/* Step-by-step two-column DerivationBoard for the selected steering condition */}
+                  {steeringMode === 'partial' ? (
+                    <DerivationBoard
+                      heading="1. Condition for Partial Current Steering"
+                      subtitle="Definition: Both MOSFETs stay ON in saturation and share ISS unequally."
+                      steps={[
+                        {
+                          label: (
+                            <>
+                              Start with the current condition (take <KatexExpr latex="V_{id} > 0" className="text-[13px]" />, so <KatexExpr latex="M_1" className="text-[13px]" /> carries more than <KatexExpr latex="M_2" className="text-[13px]" />).
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="\frac{I_{SS}}{2} < I_{D1} < I_{SS}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-1a" latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />,
+                            <KatexExpr key="pc-1b" latex="I_{D1} > I_{D2} > 0\;\;(\text{both ON})" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Equal currents (<KatexExpr latex="I_{SS}/2" className="text-[12px]" />) occur at <KatexExpr latex="V_{id} = 0" className="text-[12px]" />. Unequal sharing needs <KatexExpr latex="V_{id} \ne 0" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Divide by the balanced current <KatexExpr latex="I_{SS}/2" className="text-[13px]" />.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="1 < \frac{I_{D1}}{I_{SS}/2} < 2"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-2a" latex="\frac{I_{SS}/2}{I_{SS}/2} = 1,\;\;\frac{I_{SS}}{I_{SS}/2} = 2" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              <KatexExpr latex="M_1" className="text-[12px]" /> carries between 1× and 2× its balanced current.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Substitute the square-law drain current equation.',
+                          equation: (
+                            <KatexExpr
+                              latex="1 < \frac{V_{OV1}^2}{V_{OV}^2} < 2"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-3a" latex="I_{D1} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2" className="text-[13px]" />,
+                            <KatexExpr key="pc-3b" latex="\frac{I_{SS}}{2} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              The common factor <KatexExpr latex="\frac{1}{2}k_n'(W/L)" className="text-[12px]" /> cancels out.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Take the positive square root.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{OV} < V_{OV1} < \sqrt{2}\,V_{OV}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-4a" latex="V_{OV1} > 0,\;\; V_{OV} > 0" className="text-[13.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              <KatexExpr latex="V_{OV}" className="text-[12px]" /> is the overdrive voltage at balanced current <KatexExpr latex="I_{SS}/2" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Now write <KatexExpr latex="V_{id}" className="text-[13px]" /> in terms of overdrive voltages.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = V_{OV1} - V_{OV2}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-5a" latex="V_{id} = V_{G1} - V_{G2} = V_{GS1} - V_{GS2}" className="text-[13px]" />,
+                            <KatexExpr key="pc-5b" latex="V_{GS1} = V_{TH} + V_{OV1},\;\; V_{GS2} = V_{TH} + V_{OV2}" className="text-[12.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Both <KatexExpr latex="V_S" className="text-[12px]" /> and matched <KatexExpr latex="V_{TH}" className="text-[12px]" /> cancel out.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Find the lower limit (why <KatexExpr latex="V_{id} > 0" className="text-[13px]" />).
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = V_{OV1} - V_{OV2} > 0"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-6a" latex="I_{D1} > I_{D2} \;\Rightarrow\; V_{OV1} > V_{OV2}" className="text-[13px]" />,
+                          ],
+                          supportNote: 'A larger number minus a smaller number is always positive.',
+                        },
+                        {
+                          label: (
+                            <>
+                              Compare <KatexExpr latex="V_{id}" className="text-[13px]" /> with <KatexExpr latex="V_{OV1}" className="text-[13px]" /> (since <KatexExpr latex="M_2" className="text-[13px]" /> stays ON).
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = V_{OV1} - V_{OV2} < V_{OV1}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-7a" latex="V_{OV2} > 0\;\;(\text{since } M_2 \text{ is ON})" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Subtracting a positive number always makes a value smaller (example: <KatexExpr latex="5 - 1 = 4 < 5" className="text-[12px]" />).
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Use Step (d) (<KatexExpr latex="V_{OV1} < \sqrt{2}\,V_{OV}" className="text-[13px]" />) to get the upper limit.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} < \sqrt{2}\,V_{OV}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-8a" latex="V_{id} < V_{OV1}\quad\text{and}\quad V_{OV1} < \sqrt{2}\,V_{OV}" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Since <KatexExpr latex="V_{id}" className="text-[12px]" /> is smaller than <KatexExpr latex="V_{OV1}" className="text-[12px]" />, and <KatexExpr latex="V_{OV1}" className="text-[12px]" /> is smaller than <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12px]" />, <KatexExpr latex="V_{id}" className="text-[12px]" /> must be smaller than <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Combine both limits and include <KatexExpr latex="V_{id} < 0" className="text-[13px]" /> by symmetry.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="pc-9a" latex="\text{For } V_{id} > 0:\;\; 0 < V_{id} < \sqrt{2}\,V_{OV}" className="text-[13px]" />,
+                            <KatexExpr key="pc-9b" latex="\text{For } V_{id} < 0:\;\; -\sqrt{2}\,V_{OV} < V_{id} < 0" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Swapping <KatexExpr latex="M_1" className="text-[12px]" /> and <KatexExpr latex="M_2" className="text-[12px]" /> gives the same limit with a minus sign.
+                            </>
+                          ),
+                        },
+                      ]}
+                      finalLabel="Final Result"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr
+                            latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-bold text-[#102a4c]"
+                          />
+                        </EqBox>
+                      }
+                    />
+                  ) : (
+                    <DerivationBoard
+                      heading="2. Condition for Complete Current Steering"
+                      subtitle="Definition: The exact input voltage difference where M2 just turns OFF and M1 carries 100% of ISS."
+                      steps={[
+                        {
+                          label: 'Start with the definition of differential input voltage.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = V_{G1} - V_{G2}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportNote: 'The differential input is the voltage difference between the two gate terminals.',
+                        },
+                        {
+                          label: 'Express it in terms of gate-source voltages.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = V_{GS1} - V_{GS2}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-2a" latex="V_{GS1} = V_{G1} - V_S,\;\; V_{GS2} = V_{G2} - V_S" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Subtracting removes the common-source voltage <KatexExpr latex="V_S" className="text-[12px]" /> so we can work with transistor terminal voltages.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Introduce the exact boundary condition where <KatexExpr latex="M_2" className="text-[13px]" /> is just turning OFF.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{GS2} = V_{TH}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-3a" latex="I_{D2} = 0\;\;\text{at}\;\; V_{GS2} = V_{TH}" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              For positive <KatexExpr latex="V_{id}" className="text-[12px]" />, <KatexExpr latex="M_2" className="text-[12px]" /> stops conducting at <KatexExpr latex="V_{GS2} = V_{TH}" className="text-[12px]" />. This marks the exact start of complete current steering.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Substitute this condition into the differential input equation.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = V_{GS1} - V_{TH}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-4a" latex="V_{GS2} = V_{TH}" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Replaces <KatexExpr latex="V_{GS2}" className="text-[12px]" /> in Step (b) at the exact turn-off boundary.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Express <KatexExpr latex="V_{GS1} = V_{TH} + V_{OV1}" className="text-[13px]" /> and simplify.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id} = (V_{TH} + V_{OV1}) - V_{TH} = V_{OV1}"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-5a" latex="V_{GS1} = V_{TH} + V_{OV1}" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Both <KatexExpr latex="V_{TH}" className="text-[12px]" /> terms cancel, showing we only need <KatexExpr latex="V_{OV1}" className="text-[12px]" /> at this boundary to find <KatexExpr latex="V_{id}" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Apply the boundary current condition.',
+                          equation: (
+                            <KatexExpr
+                              latex="I_{D1} = I_{SS}, \quad I_{D2} = 0"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-6a" latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Because <KatexExpr latex="M_2" className="text-[12px]" /> just turned OFF, all of the tail current <KatexExpr latex="I_{SS}" className="text-[12px]" /> must flow through <KatexExpr latex="M_1" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Substitute the MOSFET square-law equation for <KatexExpr latex="M_1" className="text-[13px]" />.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="I_{SS} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2"
+                              className="text-[15px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-7a" latex="I_{D1} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Connects the boundary current <KatexExpr latex="I_{SS}" className="text-[12px]" /> directly to the needed overdrive voltage <KatexExpr latex="V_{OV1}" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Write the balanced-operation current equation.',
+                          equation: (
+                            <KatexExpr
+                              latex="\frac{I_{SS}}{2} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2"
+                              className="text-[15px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-8a" latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}\;\;\text{at}\;\; V_{id} = 0" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              <KatexExpr latex="V_{OV}" className="text-[12px]" /> is the balanced overdrive voltage. Comparing with Step (g) lets us eliminate the device constants.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Divide the two current equations and simplify.',
+                          equation: (
+                            <KatexExpr
+                              latex="\frac{I_{SS}}{I_{SS}/2} = \frac{\frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2}{\frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2} \;\Rightarrow\; 2 = \frac{V_{OV1}^2}{V_{OV}^2}"
+                              className="text-[13px] sm:text-[14px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-9a" latex="V_{OV1}^2 = 2V_{OV}^2" className="text-[13.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Both <KatexExpr latex="I_{SS}" className="text-[12px]" /> and the common factor <KatexExpr latex="\frac{1}{2}k_n'(W/L)" className="text-[12px]" /> cancel out.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Take the positive square root to obtain <KatexExpr latex="V_{OV1}" className="text-[13px]" />.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="V_{OV1} = \sqrt{2}\,V_{OV}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-10a" latex="V_{OV1} > 0\;\;(\text{since } M_1 \text{ is ON})" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Only the positive root is valid because <KatexExpr latex="M_1" className="text-[12px]" /> is conducting all of <KatexExpr latex="I_{SS}" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Substitute into the differential input equation from Step (e).',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{id(\max)} = \sqrt{2}\,V_{OV}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cc-11a" latex="V_{id} = V_{OV1}" className="text-[13.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Gives the exact boundary input voltage where <KatexExpr latex="M_2" className="text-[12px]" /> just turns OFF.
+                            </>
+                          ),
+                        },
+                      ]}
+                      finalLabel="Exact Turn-Off Boundary"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr
+                            latex="V_{id(\max)} = \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-bold text-[#102a4c]"
+                          />
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <div className="space-y-2">
+                          <p>
+                            <strong>Exact boundary vs. complete current steering:</strong> At <KatexExpr latex="V_{id} = +\sqrt{2}\,V_{OV}" className="text-[12.5px]" />, <KatexExpr latex="M_2" className="text-[12.5px]" /> is <em>just turning OFF</em> (<KatexExpr latex="V_{GS2} = V_{TH}" className="text-[12.5px]" />, <KatexExpr latex="I_{D2} = 0" className="text-[12.5px]" />). Beyond this boundary, <KatexExpr latex="V_{GS2}" className="text-[12.5px]" /> falls below <KatexExpr latex="V_{TH}" className="text-[12.5px]" />, so <KatexExpr latex="M_2" className="text-[12.5px]" /> stays completely OFF and <KatexExpr latex="M_1" className="text-[12.5px]" /> carries all of <KatexExpr latex="I_{SS}" className="text-[12.5px]" />.
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+                            <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-[13px]">
+                              <div className="font-semibold text-[#102a4c]">Positive differential input</div>
+                              <div className="mt-0.5">
+                                <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_2" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D1} = I_{SS}" className="text-[12px]" />
+                              </div>
+                            </div>
+                            <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-[13px]">
+                              <div className="font-semibold text-[#102a4c]">Negative differential input</div>
+                              <div className="mt-0.5">
+                                <KatexExpr latex="V_{id} \le -\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_1" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D2} = I_{SS}" className="text-[12px]" />
+                              </div>
+                            </div>
+                          </div>
+                          <p className="text-xs sm:text-[13px] text-slate-600">
+                            Combined condition for complete current steering in either direction: <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" />.
+                          </p>
+                        </div>
+                      }
+                    />
+                  )}
+
+                  {/* Current Distribution Table */}
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                          <th className="px-4 py-2">Input <KatexExpr latex="V_{id} / V_{OV}" className="text-[12.5px]" /></th>
+                          <th className="px-4 py-2"><KatexExpr latex="I_{D1} / I_{SS}" className="text-[12.5px]" /></th>
+                          <th className="px-4 py-2"><KatexExpr latex="I_{D2} / I_{SS}" className="text-[12.5px]" /></th>
+                          <th className="px-4 py-2">Transistor State</th>
+                          <th className="px-4 py-2">Output <KatexExpr latex="V_{od}" className="text-[12.5px]" /></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-slate-700 font-mono text-xs sm:text-[13px]">
+                        <tr>
+                          <td className="px-4 py-2">≤ −√2</td>
+                          <td className="px-4 py-2">0%</td>
+                          <td className="px-4 py-2 font-bold text-emerald-700">100%</td>
+                          <td className="px-4 py-2 font-sans"><MathFormula formula="M1" /> OFF, <MathFormula formula="M2" /> carries all <MathFormula formula="ISS" /></td>
+                          <td className="px-4 py-2"><KatexExpr latex="-I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2">−0.6</td>
+                          <td className="px-4 py-2">21%</td>
+                          <td className="px-4 py-2">79%</td>
+                          <td className="px-4 py-2 font-sans">Partial steering (both ON)</td>
+                          <td className="px-4 py-2"><KatexExpr latex="-0.58\,I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                        <tr className="bg-indigo-50/40">
+                          <td className="px-4 py-2 font-bold text-indigo-900">0</td>
+                          <td className="px-4 py-2 font-bold text-indigo-900">50%</td>
+                          <td className="px-4 py-2 font-bold text-indigo-900">50%</td>
+                          <td className="px-4 py-2 font-sans font-semibold text-indigo-900">Balanced (equal split)</td>
+                          <td className="px-4 py-2 font-bold text-indigo-900">0</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2">+0.6</td>
+                          <td className="px-4 py-2">79%</td>
+                          <td className="px-4 py-2">21%</td>
+                          <td className="px-4 py-2 font-sans">Partial steering (both ON)</td>
+                          <td className="px-4 py-2"><KatexExpr latex="+0.58\,I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2">≥ +√2</td>
+                          <td className="px-4 py-2 font-bold text-rose-700">100%</td>
+                          <td className="px-4 py-2">0%</td>
+                          <td className="px-4 py-2 font-sans"><MathFormula formula="M2" /> OFF, <MathFormula formula="M1" /> carries all <MathFormula formula="ISS" /></td>
+                          <td className="px-4 py-2"><KatexExpr latex="+I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </>
             )}
 
-            {/* ---------- TAB 5: LARGE-SIGNAL CURRENT RELATIONSHIPS ---------- */}
+            {/* ---------- TAB 5: SECTIONS 8 & 9 — EQUATIONS, SUMMARY & TRANSITION ---------- */}
             {analysisTab === 5 && (
-              <>
-                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                  <div className="max-w-5xl mx-auto">
-                    <MosDiffModeDiagram step={6} />
+              <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
+                <div className="space-y-1">
+                  <div className="text-sm sm:text-base font-bold text-[#102a4c]">
+                    Section 8 — Important Equations
                   </div>
-                </div>
-
-                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
-                  <div className="text-sm sm:text-base font-bold text-slate-900">
-                    Step 5 — Essential Large-Signal Current Relationships
-                  </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    Combining the matched saturation square-law equations with <KatexExpr latex="i_{D1} + i_{D2} = I_{SS}" className="text-[13.5px]" /> gives the essential relationships governing current steering, output clamping, and input common-mode range.
+                  <p className="text-xs sm:text-sm text-slate-600">
+                    Follow these six connected ideas in order to see how input voltage controls current sharing, produces the differential output, and stays within the allowed operating range.
                   </p>
+                </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="md:col-span-2 rounded-lg border border-indigo-200 bg-indigo-50/40 p-4 text-center overflow-x-auto overflow-y-hidden space-y-1.5">
-                      <div className="text-xs font-semibold text-indigo-900">
-                        1. Large-Signal Drain Currents (both transistors in saturation)
+                <div className="space-y-2.5">
+                  {/* 1. Balanced Operation */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:px-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div className="space-y-1">
+                      <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        <span className="font-mono text-slate-500 mr-1.5">1.</span>
+                        Balanced Operation – Equal Current Sharing
                       </div>
-                      <KatexExpr
-                        latex="I_{D1,2} = \frac{I_{SS}}{2} \pm \frac{I_{SS}}{2}\frac{v_{id}}{V_{\mathrm{OV}}}\sqrt{1 - \left(\frac{v_{id}}{2V_{\mathrm{OV}}}\right)^2}"
-                        className="text-[13.5px] sm:text-[16px] font-semibold text-[#102a4c]"
-                      />
-                      <p className="text-xs text-slate-700">
-                        Valid for <KatexExpr latex="|v_{id}| < \sqrt{2}\,V_{\mathrm{OV}}" className="text-[12px]" />; steers current around <KatexExpr latex="I_{SS}/2" className="text-[12px]" /> while keeping the total fixed at <MathFormula formula="ISS" />.
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        When both gate voltages are equal, the two matched MOSFETs share the tail current equally.
                       </p>
                     </div>
+                    <div className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-center md:min-w-[230px]">
+                      <KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[14.5px] font-semibold text-[#102a4c]" />
+                    </div>
+                  </div>
 
-                    <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3.5 text-center space-y-1.5">
-                      <div className="text-xs font-semibold text-rose-900">
-                        2. Full Current-Steering Limit
+                  {/* 2. Tail Current Constraint */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:px-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div className="space-y-1">
+                      <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        <span className="font-mono text-slate-500 mr-1.5">2.</span>
+                        Tail Current Constraint – Current Conservation
                       </div>
-                      <div className="py-0.5">
-                        <KatexExpr latex="|v_{id(\max)}| = \sqrt{2}\,V_{\mathrm{OV}}" className="text-[15.5px] font-bold text-rose-950" />
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Input at which one MOSFET cuts off (<KatexExpr latex="I_D = 0" className="text-[12px]" />) and the other carries all of <MathFormula formula="ISS" />.
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        Even when gate voltages change, the fixed tail current is always shared by both MOSFETs.
                       </p>
                     </div>
+                    <div className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-center md:min-w-[230px]">
+                      <KatexExpr latex="I_{D1} + I_{D2} = I_{SS}" className="text-[14.5px] font-semibold text-[#102a4c]" />
+                    </div>
+                  </div>
 
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3.5 text-center space-y-1.5">
-                      <div className="text-xs font-semibold text-emerald-900">
-                        3. Differential Output Voltage
+                  {/* 3. Overdrive Voltage */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:px-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div className="space-y-1">
+                      <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        <span className="font-mono text-slate-500 mr-1.5">3.</span>
+                        Overdrive Voltage – Current Relationship
                       </div>
-                      <div className="py-0.5">
-                        <KatexExpr latex="v_{od} = v_{D2} - v_{D1} = (i_{D1} - i_{D2})\,R_D" className="text-[14.5px] sm:text-[15px] font-semibold text-emerald-950" />
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Clamps at <KatexExpr latex="\pm I_{SS}R_D" className="text-[12px]" /> under complete current steering.
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        Overdrive voltage measures how far <KatexExpr latex="V_{GS}" className="text-[12px]" /> is above the turn-on voltage <KatexExpr latex="V_{TH}" className="text-[12px]" />. It sets how much drain current each MOSFET carries.
                       </p>
                     </div>
+                    <div className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-center space-y-1 md:min-w-[230px]">
+                      <div>
+                        <KatexExpr latex="V_{OV} = V_{GS} - V_{TH}" className="text-[14px] font-semibold text-[#102a4c]" />
+                      </div>
+                      <div>
+                        <KatexExpr latex="I_D = \frac{1}{2}k_n'(W/L)V_{OV}^2" className="text-[14px] font-semibold text-[#102a4c]" />
+                      </div>
+                    </div>
+                  </div>
 
-                    <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-3.5 text-center space-y-1.5">
-                      <div className="text-xs font-semibold text-sky-900">
-                        4. Upper Common-Mode Limit
+                  {/* 4. Current Steering */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:px-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div className="space-y-1">
+                      <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        <span className="font-mono text-slate-500 mr-1.5">4.</span>
+                        Current Steering – Input Controls Current Sharing
                       </div>
-                      <div className="py-0.5">
-                        <KatexExpr latex="V_{CM(\max)} = V_{DD} - \frac{I_{SS}}{2}R_D + V_{\mathrm{th}}" className="text-[14px] sm:text-[15px] font-semibold text-sky-950" />
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Highest common-mode voltage keeping both <MathFormula formula="M1" /> and <MathFormula formula="M2" /> in saturation.
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        The input difference <KatexExpr latex="V_{id}" className="text-[12px]" /> decides how much of <KatexExpr latex="I_{SS}" className="text-[12px]" /> flows in each branch: both MOSFETs share it during partial steering, or one carries all of <KatexExpr latex="I_{SS}" className="text-[12px]" /> during complete steering.
                       </p>
                     </div>
+                    <div className="rounded-md border border-slate-200 bg-white px-3.5 py-2 space-y-1.5 md:min-w-[230px]">
+                      <div className="text-center border-b border-slate-100 pb-1">
+                        <KatexExpr latex="V_{id} = V_{G1} - V_{G2}" className="text-[14px] font-semibold text-[#102a4c]" />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 text-[12px] text-slate-600">
+                        <span>Partial:</span>
+                        <KatexExpr latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}" className="text-[13px] font-semibold text-[#102a4c]" />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 text-[12px] text-slate-600">
+                        <span>Complete:</span>
+                        <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[13px] font-semibold text-[#102a4c]" />
+                      </div>
+                    </div>
+                  </div>
 
-                    <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3.5 text-center space-y-1.5">
-                      <div className="text-xs font-semibold text-amber-900">
-                        5. Lower Common-Mode Limit
+                  {/* 5. Differential Output Voltage */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:px-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div className="space-y-1">
+                      <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        <span className="font-mono text-slate-500 mr-1.5">5.</span>
+                        Differential Output Voltage
                       </div>
-                      <div className="py-0.5">
-                        <KatexExpr latex="V_{CM(\min)} = -V_{SS} + V_{CS} + V_{\mathrm{th}} + V_{\mathrm{OV}}" className="text-[14px] sm:text-[15px] font-semibold text-amber-950" />
-                      </div>
-                      <p className="text-xs text-slate-700">
-                        Lowest common-mode voltage preserving headroom <MathFormula formula="VCS" /> across the tail source.
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        The difference between the two drain currents creates different voltage drops across the drain resistors, producing the output voltage difference.
                       </p>
+                    </div>
+                    <div className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-center space-y-1 md:min-w-[230px]">
+                      <div>
+                        <KatexExpr latex="V_{od} = V_{D2} - V_{D1}" className="text-[14px] font-semibold text-[#102a4c]" />
+                      </div>
+                      <div>
+                        <KatexExpr latex="V_{od} = (I_{D1} - I_{D2})R_D" className="text-[14px] font-semibold text-[#102a4c]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 6. Input Common-Mode Range (ICMR) */}
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 sm:px-4 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
+                    <div className="space-y-1">
+                      <div className="text-xs sm:text-sm font-bold text-[#102a4c]">
+                        <span className="font-mono text-slate-500 mr-1.5">6.</span>
+                        Input Common-Mode Range (ICMR)
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                        The allowed range of common-mode gate voltage <KatexExpr latex="V_{CM}" className="text-[12px]" /> so the tail current source keeps supplying <KatexExpr latex="I_{SS}" className="text-[12px]" /> (lower limit) and both MOSFETs stay in saturation (upper limit).
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-slate-200 bg-white px-3.5 py-2 space-y-1.5 md:min-w-[230px]">
+                      <div className="text-center border-b border-slate-100 pb-1">
+                        <KatexExpr latex="V_{CM(\min)} \le V_{CM} \le V_{CM(\max)}" className="text-[13.5px] font-semibold text-[#102a4c]" />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 text-[12px] text-slate-600">
+                        <span>Min:</span>
+                        <KatexExpr latex="-V_{SS} + V_{CS} + V_{TH} + V_{OV}" className="text-[12.5px] font-semibold text-[#102a4c]" />
+                      </div>
+                      <div className="flex items-center justify-between gap-3 text-[12px] text-slate-600">
+                        <span>Max:</span>
+                        <KatexExpr latex="V_{DD} - (I_{SS}/2)R_D + V_{TH}" className="text-[12.5px] font-semibold text-[#102a4c]" />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </>
+              </div>
             )}
 
             {/* ---------- TAB 6: LABORATORY EXERCISE ---------- */}
             {analysisTab === 'lab' && (
               <div className="rounded-xl bg-white border border-slate-200 overflow-hidden">
-                <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
-                      Laboratory Exercise: Current Redistribution &amp; ICMR
-                    </h4>
-                    <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
-                      Adjust <MathFormula formula="vid" />, <MathFormula formula="VCM" />, <MathFormula formula="VOV" />, and <MathFormula formula="ISS" /> to observe partial steering, full steering, and ICMR limits (<MathFormula formula="VDD = +2.5 V, VSS = −2.5 V, RD = 2 kΩ" />).
-                    </p>
-                  </div>
+                <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200">
+                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
+                    Laboratory Exercise: Current Redistribution &amp; ICMR
+                  </h4>
+                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
+                    Adjust <KatexExpr latex="V_{id}" className="text-[13px]" />, <KatexExpr latex="V_{CM}" className="text-[13px]" />, <KatexExpr latex="V_{OV}" className="text-[13px]" />, and <KatexExpr latex="I_{SS}" className="text-[13px]" /> to observe partial steering, complete steering, and ICMR limits (<MathFormula formula="VDD = +2.5 V, VSS = −2.5 V, RD = 2 kΩ" />).
+                  </p>
                 </div>
 
                 <div className="p-4 sm:p-5 space-y-4">
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="rounded-xl bg-indigo-50/60 border border-indigo-200 p-3.5">
                       <div className="text-[11px] font-mono font-semibold text-indigo-800 uppercase">
-                        Drain Currents (<MathFormula formula="iD1 / iD2" className="normal-case text-indigo-800" />)
+                        Drain Currents (<MathFormula formula="ID1 / ID2" className="normal-case text-indigo-800" />)
                       </div>
                       <div className="mt-1 text-lg sm:text-xl font-bold font-mono text-indigo-950 tabular-nums">
                         {lab.iD1Ma.toFixed(2)} / {lab.iD2Ma.toFixed(2)} mA
@@ -1384,14 +2705,14 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
 
                     <div className="rounded-xl bg-emerald-50/60 border border-emerald-200 p-3.5">
                       <div className="text-[11px] font-mono font-semibold text-emerald-800 uppercase">
-                        Differential Output <MathFormula formula="vod" className="normal-case text-emerald-800" />
+                        Diff Output <MathFormula formula="Vod" className="normal-case text-emerald-800" />
                       </div>
                       <div className="mt-1 text-lg sm:text-xl font-bold font-mono text-emerald-950 tabular-nums">
                         {lab.vodV >= 0 ? '+' : ''}
                         {lab.vodV.toFixed(2)} V
                       </div>
                       <div className="text-xs font-mono text-emerald-800 tabular-nums">
-                        <MathFormula formula="vD1" className="text-emerald-800" />={lab.vD1V.toFixed(2)}V · <MathFormula formula="vD2" className="text-emerald-800" />={lab.vD2V.toFixed(2)}V
+                        <MathFormula formula="VD1" className="text-emerald-800" />={lab.vD1V.toFixed(2)}V · <MathFormula formula="VD2" className="text-emerald-800" />={lab.vD2V.toFixed(2)}V
                       </div>
                     </div>
 
@@ -1403,7 +2724,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         ±{lab.vidMax.toFixed(2)} V
                       </div>
                       <div className="text-xs font-mono text-amber-800 tabular-nums">
-                        <MathFormula formula="M1" className="text-amber-800" />: {(lab.frac1 * 100).toFixed(0)}% · <MathFormula formula="M2" className="text-amber-800" />: {(lab.frac2 * 100).toFixed(0)}%
+                        M1: {(lab.frac1 * 100).toFixed(0)}% · M2: {(lab.frac2 * 100).toFixed(0)}%
                       </div>
                     </div>
 
@@ -1412,8 +2733,8 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         lab.regionTone === 'emerald'
                           ? 'bg-emerald-50/60 border-emerald-200'
                           : lab.regionTone === 'amber'
-                          ? 'bg-amber-50/70 border-amber-200'
-                          : 'bg-rose-50/70 border-rose-200'
+                            ? 'bg-amber-50/70 border-amber-200'
+                            : 'bg-rose-50/70 border-rose-200'
                       }`}
                     >
                       <div className="text-[11px] font-mono font-semibold text-slate-700 uppercase">
@@ -1424,8 +2745,8 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           lab.regionTone === 'emerald'
                             ? 'text-emerald-900'
                             : lab.regionTone === 'amber'
-                            ? 'text-amber-900'
-                            : 'text-rose-900'
+                              ? 'text-amber-900'
+                              : 'text-rose-900'
                         }`}
                       >
                         {lab.regionTone === 'emerald' ? (
@@ -1446,7 +2767,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                       <span className="font-mono font-bold text-slate-800 inline-flex flex-wrap items-center gap-1.5">
                         <Activity className="w-3.5 h-3.5 text-indigo-600" />
                         <span>
-                          TRANSFER CURVES: <RichMathText text="iD1 / ISS" /> (INDIGO) &amp; <RichMathText text="iD2 / ISS" /> (EMERALD)
+                          TRANSFER CURVES: <RichMathText text="ID1 / ISS" /> (INDIGO) &amp; <RichMathText text="ID2 / ISS" /> (EMERALD)
                         </span>
                       </span>
                       <span className="font-mono text-slate-700 font-semibold tabular-nums">
@@ -1459,7 +2780,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                       viewBox="0 0 680 226"
                       className="w-full max-h-[255px] h-auto block mx-auto"
                       role="img"
-                      aria-label="Normalized MOS differential pair current-steering curves showing iD1/ISS and iD2/ISS versus vid/VOV with live operating point and tail split bars"
+                      aria-label="Normalized MOS differential pair current-steering curves showing ID1/ISS and ID2/ISS versus Vid/VOV with live operating point and tail split bars"
                     >
                       <rect x={lab.negLimX} y="26" width={lab.posLimX - lab.negLimX} height="160" fill="#eef2ff" opacity="0.65" />
 
@@ -1473,7 +2794,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           <g key={g.label}>
                             <line x1="56" y1={y} x2="456" y2={y} stroke="#cbd5e1" strokeWidth="1" strokeDasharray={g.val === 0.5 ? '4 3' : undefined} />
                             <text x="48" y={y + 3.5} textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                              {g.label}
+                              {renderSvgNotation(g.label, 9.5)}
                             </text>
                           </g>
                         );
@@ -1493,7 +2814,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         +√2·{renderSvgNotation('VOV', 9.5)}
                       </text>
                       <text x="456" y="218" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                        Differential Input {renderSvgNotation('vid / VOV', 9.5)} →
+                        Differential Input {renderSvgNotation('Vid / VOV', 9.5)} →
                       </text>
 
                       <line x1="56" y1="186" x2="456" y2="186" stroke="#0f172a" strokeWidth="2" />
@@ -1503,10 +2824,10 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                       <path d={lab.path2} fill="none" stroke="#059669" strokeWidth="3.2" strokeLinejoin="round" />
 
                       <text x="414" y="42" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                        {renderSvgNotation('iD1', 11)}
+                        {renderSvgNotation('ID1', 11)}
                       </text>
                       <text x="86" y="42" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                        {renderSvgNotation('iD2', 11)}
+                        {renderSvgNotation('ID2', 11)}
                       </text>
 
                       <line x1={lab.opX} y1="26" x2={lab.opX} y2="186" stroke="#e11d48" strokeWidth="1.6" strokeDasharray="3 3" />
@@ -1529,7 +2850,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         fill="#4f46e5"
                       />
                       <text x="541" y="186" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                        {renderSvgNotation('iD1', 11.5)}
+                        {renderSvgNotation('ID1', 11.5)}
                       </text>
                       <text x="541" y="203" textAnchor="middle" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                         {(lab.frac1 * 100).toFixed(0)}%
@@ -1545,7 +2866,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         fill="#059669"
                       />
                       <text x="623" y="186" textAnchor="middle" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                        {renderSvgNotation('iD2', 11.5)}
+                        {renderSvgNotation('ID2', 11.5)}
                       </text>
                       <text x="623" y="203" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
                         {(lab.frac2 * 100).toFixed(0)}%
@@ -1570,23 +2891,17 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            setSteeringMode('partial');
-                            applyPreset('linear');
-                          }}
+                          onClick={() => applyPreset('partial')}
                           className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors whitespace-nowrap"
                         >
                           Partial Steer
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            setSteeringMode('full');
-                            applyPreset('fullsteer');
-                          }}
+                          onClick={() => applyPreset('complete')}
                           className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors whitespace-nowrap"
                         >
-                          Full Steer
+                          Complete Steer
                         </button>
                         <button
                           type="button"
@@ -1610,7 +2925,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                       <div>
                         <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
                           <label htmlFor="t19-vid">
-                            Diff Input <MathFormula formula="vid" />
+                            Diff Input <MathFormula formula="Vid" />
                           </label>
                           <span className="font-mono font-bold text-indigo-700 tabular-nums">
                             {vidV >= 0 ? '+' : ''}
@@ -1702,77 +3017,77 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
       </section>
 
       {/* ====================================================================
-       * STEP 03: REVISION SUMMARY, TRANSITION TO TOPIC 1.10 & ASSESSMENT QUIZ
+       * SECTION 8 SUMMARY TABLE & SECTION 9 CONNECTION TO TOPIC 1.10
+       * (Shown ONLY under Tab 5: Equations per user preference)
        * ==================================================================*/}
       {analysisTab === 5 && (
-      <section
-        id="t19-step3"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
-        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Revision Summary and Next Topic
-          </h3>
-        </div>
-
-        <div className="p-5 sm:p-6 space-y-5">
-          {/* Concise Revision Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
-                  <th className="px-4 py-2.5">Operating Mode</th>
-                  <th className="px-4 py-2.5">Input Condition</th>
-                  <th className="px-4 py-2.5">Branch Currents</th>
-                  <th className="px-4 py-2.5">Output &amp; State</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 text-slate-700">
-                <tr>
-                  <td className="px-4 py-2.5 font-semibold text-[#102a4c]">Balanced DC</td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="V_{G1} = V_{G2} = 0" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="v_{od} = 0,\; V_S = -(V_{\mathrm{th}}+V_{\mathrm{OV}})" className="text-[13px]" /></td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2.5 font-semibold text-[#102a4c]">Differential-Mode</td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="v_{id} = V_{G1} - V_{G2} \ne 0" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="I_{SS}/2 \pm \Delta i" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="v_{od} = 2\Delta i\,R_D" className="text-[13px]" /></td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2.5 font-semibold text-[#102a4c]">Common-Mode</td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="v_{od} = 0" className="text-[13px]" /> (within ICMR)</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2.5 font-semibold text-indigo-900">Partial Steering</td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="0 < |v_{id}| < \sqrt{2}\,V_{\mathrm{OV}}" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5">Unequal, sum = <MathFormula formula="ISS" /></td>
-                  <td className="px-4 py-2.5">Both <MathFormula formula="M1, M2" /> saturated</td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-2.5 font-semibold text-rose-900">Complete Steering</td>
-                  <td className="px-4 py-2.5"><KatexExpr latex="|v_{id}| \ge \sqrt{2}\,V_{\mathrm{OV}}" className="text-[13px]" /></td>
-                  <td className="px-4 py-2.5">100% / 0% of <MathFormula formula="ISS" /></td>
-                  <td className="px-4 py-2.5">One OFF; <KatexExpr latex="v_{od} = \pm I_{SS}R_D" className="text-[13px]" /></td>
-                </tr>
-              </tbody>
-            </table>
+        <section
+          id="t19-step3"
+          className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
+        >
+          <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+            <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+              Revision Summary and Next Topic
+            </h3>
           </div>
 
-          {/* Exact Required Transition to Topic 1.10 */}
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-1.5">
-            <div className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
-              Transition to Topic 1.10 — Small-Signal Operation
+          <div className="p-5 sm:p-6 space-y-5">
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                    <th className="px-4 py-2.5">Operating Mode</th>
+                    <th className="px-4 py-2.5">Input Condition</th>
+                    <th className="px-4 py-2.5">Branch Currents</th>
+                    <th className="px-4 py-2.5">Output &amp; State</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-slate-700">
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-[#102a4c]">Balanced Operation</td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="V_{G1} = V_{G2}" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="V_{D1} = V_{D2},\; V_{od} = 0" className="text-[13px]" /></td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-[#102a4c]">Differential-Mode</td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="V_{id} = V_{G1} - V_{G2} \neq 0" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="I_{SS}/2 \pm \Delta I" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="V_{od} = \pm 2\Delta I\,R_D" className="text-[13px]" /></td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-[#102a4c]">Common-Mode</td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="V_{od} = 0" className="text-[13px]" /> (within ICMR)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-indigo-900">Partial Steering</td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5">Unequal, sum = <MathFormula formula="ISS" /></td>
+                    <td className="px-4 py-2.5">Both <MathFormula formula="M1, M2" /> in saturation</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2.5 font-semibold text-rose-900">Complete Steering</td>
+                    <td className="px-4 py-2.5"><KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[13px]" /></td>
+                    <td className="px-4 py-2.5">100% / 0% of <MathFormula formula="ISS" /></td>
+                    <td className="px-4 py-2.5">One OFF; <KatexExpr latex="V_{od} = \pm I_{SS}R_D" className="text-[13px]" /></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <p className="text-sm text-slate-800 leading-relaxed">
-              We have studied how a MOS differential pair divides and steers its tail current according to the input voltage difference. In the next topic, we will examine how small changes around the balanced operating point produce output voltage changes. This is called small-signal analysis.
-            </p>
+
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-1.5">
+              <div className="text-xs font-semibold uppercase tracking-wide text-indigo-900 flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" />
+                Section 9 — Connection to Topic 1.10
+              </div>
+              <p className="text-sm text-slate-800 leading-relaxed">
+                We have studied how the MOS differential pair divides and steers its tail current according to the input voltage difference. We will now examine how small input variations around the balanced operating point produce changes in the output voltage. This is called small-signal analysis.
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       )}
     </div>
   );

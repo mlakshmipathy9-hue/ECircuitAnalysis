@@ -2609,7 +2609,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                   </td>
                   <td className="py-2.5 px-4 text-emerald-800">Low leakage, faster turn-off</td>
                   <td className="py-2.5 px-4 bg-indigo-50/25 text-amber-900">
-                    Amplified leakage &amp; slower turn-off (mitigated by <MathFormula formula="B2–E2" /> bleeder resistor)
+                    Amplified leakage &amp; slower turn-off (reduced by <MathFormula formula="B2–E2" /> bleeder resistor)
                   </td>
                 </tr>
               </tbody>

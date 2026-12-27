@@ -51,7 +51,7 @@ const TOPIC_1_SLIDES: PresentationSlide[] = [
       'Because `Rs` and `RL` form voltage dividers with the amplifier’s input and output ports, impedance compatibility is just as critical as voltage gain.',
     ],
     keyEquation: 'vi1 / vs = Ri1 / (Rs + Ri1)   |   vL / von = RL / (Ron + RL)',
-    equationCaption: 'Input and output port voltage-transfer ratios governing signal loss at the system ends',
+    equationCaption: 'Input and output voltage-divider ratios that control signal loss at both ends',
     speakerNotes:
       'Clarify a common beginner misconception: the "source" in circuit diagrams is not a wall power socket — it is the physical sensor or receiver front-end producing the information signal. Reference the interactive source/load photos in Section 02.',
     boardTip:
@@ -135,7 +135,7 @@ const TOPIC_1_SLIDES: PresentationSlide[] = [
     title: 'Quick Classroom Example & Key Takeaways',
     subtitle: 'Verifying linear multiplication, dB addition, and design principles',
     bullets: [
-      '**Worked Problem:** Three cascaded stages have loaded gains `Av1 = 10`, `Av2 = 20`, and `Av3 = 5` (negligible source loss). Find overall gain in `V/V` and `dB`.',
+      '**Worked Problem:** Three cascaded stages have loaded gains `Av1 = 10`, `Av2 = 20`, and `Av3 = 5` (almost zero source loss). Find overall gain in `V/V` and `dB`.',
       '**Linear Solution:** `Av(total) = 10 × 20 × 5 = 1000 V/V` (never add linear gains!).',
       '**Decibel Verification:** `Av1(dB) = 20 dB`, `Av2(dB) = 26.02 dB`, `Av3(dB) = 13.98 dB` → Sum `= 60.0 dB = 20·log10(1000)`.',
       '**3 Lecture Takeaways:** (1) Cascade for gain + impedance separation; (2) Follow High-`Ri` → High-`Av` → Low-`Ro`; (3) Multiply loaded linear gains or add stage dB.',
@@ -175,7 +175,7 @@ export const Topic1PresentationNotes: React.FC = () => {
             5. Summary Notes and Lecture Slides (7 Slides)
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-            Lecture slides with governing equations, speaker notes, and classroom demonstration cues for Topic 1.1.
+            Lecture slides with key equations, speaker notes, and classroom demonstration cues for Topic 1.1.
           </p>
         </div>
 

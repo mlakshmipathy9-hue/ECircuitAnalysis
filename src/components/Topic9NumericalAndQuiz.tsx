@@ -18,39 +18,39 @@ const NUMERICAL_PROBLEMS: NumericalProblem[] = [
   {
     id: 1,
     title: 'Problem 1 — Overdrive & Gate-to-Source Voltage',
-    tag: 'Vth & VOV',
+    tag: 'VTH & VOV',
     prompt:
-      'A matched NMOS differential pair is biased with a constant tail current ISS = 0.8 mA. If each transistor has kn\'(W/L) = 5 mA/V² and Vth = 0.6 V, find the balanced drain current, overdrive voltage VOV, and required VGS.',
+      'A matched NMOS differential pair is biased with a constant tail current ISS = 0.8 mA. If each transistor has kn\'(W/L) = 5 mA/V² and VTH = 0.6 V, find the balanced drain current, overdrive voltage VOV, and required VGS.',
     given: [
       'I_{SS} = 0.8\\text{ mA}',
       'k_n\'(W/L) = 5\\text{ mA/V}^2',
-      'V_{\\mathrm{th}} = 0.6\\text{ V}',
+      'V_{TH} = 0.6\\text{ V}',
     ],
     steps: [
       { label: 'Balanced drain current', latex: 'I_{D1} = I_{D2} = \\frac{I_{SS}}{2} = \\frac{0.8}{2} = 0.4\\text{ mA}' },
       { label: 'Saturation square-law equation', latex: 'I_D = \\frac{1}{2}k_n\'\\left(\\frac{W}{L}\\right)V_{\\mathrm{OV}}^2' },
       { label: 'Solve for overdrive voltage VOV', latex: 'V_{\\mathrm{OV}} = \\sqrt{\\frac{2I_D}{k_n\'(W/L)}} = \\sqrt{\\frac{2(0.4)}{5}} = \\sqrt{0.16} = 0.40\\text{ V}' },
-      { label: 'Compute total VGS', latex: 'V_{GS} = V_{\\mathrm{th}} + V_{\\mathrm{OV}} = 0.60 + 0.40 = 1.00\\text{ V}' },
+      { label: 'Compute total VGS', latex: 'V_{GS} = V_{TH} + V_{\\mathrm{OV}} = 0.60 + 0.40 = 1.00\\text{ V}' },
     ],
     finalLatex: 'I_D = 0.4\\text{ mA},\\quad V_{\\mathrm{OV}} = 0.40\\text{ V},\\quad V_{GS} = 1.00\\text{ V}',
-    takeaway: 'Vth (0.60 V) establishes channel conduction; VOV (0.40 V) is the additional voltage sustaining ID = 0.4 mA.',
+    takeaway: 'VTH (0.60 V) establishes channel conduction; VOV (0.40 V) is the additional voltage sustaining ID = 0.4 mA.',
   },
   {
     id: 2,
     title: 'Problem 2 — Common-Source Voltage with Grounded Gates',
     tag: 'Node S Bias',
     prompt:
-      'Both gate terminals of an NMOS differential pair are connected to ground (0 V). If Vth = 0.65 V and VOV = 0.30 V, determine the common-source voltage VS and verify that both transistors stay ON.',
+      'Both gate terminals of an NMOS differential pair are connected to ground (0 V). If VTH = 0.65 V and VOV = 0.30 V, determine the common-source voltage VS and verify that both transistors stay ON.',
     given: [
       'V_{G1} = V_{G2} = 0\\text{ V}',
-      'V_{\\mathrm{th}} = 0.65\\text{ V}',
+      'V_{TH} = 0.65\\text{ V}',
       'V_{\\mathrm{OV}} = 0.30\\text{ V}',
     ],
     steps: [
-      { label: 'Required gate-to-source voltage', latex: 'V_{GS} = V_{\\mathrm{th}} + V_{\\mathrm{OV}} = 0.65 + 0.30 = 0.95\\text{ V}' },
+      { label: 'Required gate-to-source voltage', latex: 'V_{GS} = V_{TH} + V_{\\mathrm{OV}} = 0.65 + 0.30 = 0.95\\text{ V}' },
       { label: 'Rearrange VGS = VG − VS', latex: 'V_S = V_G - V_{GS}' },
       { label: 'Substitute VG = 0 V', latex: 'V_S = 0 - 0.95 = -0.95\\text{ V}' },
-      { label: 'Verify ON condition', latex: 'V_{GS} = 0 - (-0.95) = +0.95\\text{ V} > V_{\\mathrm{th}}\\;(0.65\\text{ V})' },
+      { label: 'Verify ON condition', latex: 'V_{GS} = 0 - (-0.95) = +0.95\\text{ V} > V_{TH}\\;(0.65\\text{ V})' },
     ],
     finalLatex: 'V_S = -0.95\\text{ V}',
     takeaway: 'With grounded gates, node S must drop below 0 V so VGS remains positive and above threshold.',
@@ -80,19 +80,19 @@ const NUMERICAL_PROBLEMS: NumericalProblem[] = [
     title: 'Problem 4 — Input Common-Mode Range (ICMR)',
     tag: 'Common-Mode',
     prompt:
-      'Find the allowed common-mode input range [VCM(min), VCM(max)] for a differential pair with VDD = +3.0 V, VSS = 3.0 V, tail headroom VCS = 0.4 V, ISS = 0.8 mA, RD = 2.5 kΩ, Vth = 0.6 V, and VOV = 0.3 V.',
+      'Find the allowed common-mode input range [VCM(min), VCM(max)] for a differential pair with VDD = +3.0 V, VSS = 3.0 V, minimum tail source voltage VCS = 0.4 V, ISS = 0.8 mA, RD = 2.5 kΩ, VTH = 0.6 V, and VOV = 0.3 V.',
     given: [
       'V_{DD} = +3.0\\text{ V},\\;V_{SS} = 3.0\\text{ V}',
       'V_{CS} = 0.4\\text{ V},\\;I_{SS} = 0.8\\text{ mA}',
-      'R_D = 2.5\\text{ k}\\Omega,\\;V_{\\mathrm{th}} = 0.6\\text{ V},\\;V_{\\mathrm{OV}} = 0.3\\text{ V}',
+      'R_D = 2.5\\text{ k}\\Omega,\\;V_{TH} = 0.6\\text{ V},\\;V_{\\mathrm{OV}} = 0.3\\text{ V}',
     ],
     steps: [
       { label: 'Balanced drain voltage', latex: 'V_D = V_{DD} - \\frac{I_{SS}}{2}R_D = 3.0 - (0.4)(2.5) = +2.00\\text{ V}' },
-      { label: 'Upper limit (stay in saturation)', latex: 'V_{CM(\\max)} = V_D + V_{\\mathrm{th}} = 2.00 + 0.60 = +2.60\\text{ V}' },
-      { label: 'Lower limit (keep tail source active)', latex: 'V_{CM(\\min)} = -V_{SS} + V_{CS} + V_{\\mathrm{th}} + V_{\\mathrm{OV}} = -3.0 + 0.4 + 0.6 + 0.3 = -1.70\\text{ V}' },
+      { label: 'Upper limit (stay in saturation)', latex: 'V_{CM(\\max)} = V_D + V_{TH} = 2.00 + 0.60 = +2.60\\text{ V}' },
+      { label: 'Lower limit (keep tail source active)', latex: 'V_{CM(\\min)} = -V_{SS} + V_{CS} + V_{TH} + V_{\\mathrm{OV}} = -3.0 + 0.4 + 0.6 + 0.3 = -1.70\\text{ V}' },
     ],
     finalLatex: '-1.70\\text{ V} \\le V_{CM} \\le +2.60\\text{ V}',
-    takeaway: 'Outside this range, either M1/M2 enter triode (above VCM(max)) or the tail source loses headroom (below VCM(min)).',
+    takeaway: 'Outside this range, either M1/M2 leave saturation (above VCM(max)) or the tail source no longer has enough voltage to keep ISS constant (below VCM(min)).',
   },
   {
     id: 5,
@@ -279,27 +279,27 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
       'In a balanced MOS differential pair with grounded gates (VG1 = VG2 = 0 V), why is the common-source voltage VS negative?',
     options: [
       'Because VDD pulls node S below ground.',
-      'To keep VGS = VG − VS positive and above Vth so both NMOS devices stay ON.',
+      'To keep VGS = VG − VS positive and above VTH so both NMOS devices stay ON.',
       'Because drain resistors RD invert the source voltage.',
       'Because ID1 + ID2 equals zero at balance.',
     ],
     correctIndex: 1,
     explanation:
-      'Since VG = 0 V, rearranging VGS = VG − VS gives VS = −VGS = −(Vth + VOV) < 0 V.',
+      'Since VG = 0 V, rearranging VGS = VG − VS gives VS = −VGS = −(VTH + VOV) < 0 V.',
   },
   {
     id: 2,
     question:
-      'Which statement correctly distinguishes threshold voltage (Vth) from overdrive voltage (VOV)?',
+      'Which statement correctly distinguishes threshold voltage (VTH) from overdrive voltage (VOV)?',
     options: [
-      'Vth depends on drain current ID, while VOV is fixed during fabrication.',
-      'Both Vth and VOV are always equal to 0.7 V in silicon MOSFETs.',
-      'Vth is the fixed minimum VGS required for conduction; VOV = VGS − Vth is the additional voltage governing ID.',
+      'VTH depends on drain current ID, while VOV is fixed during fabrication.',
+      'Both VTH and VOV are always equal to 0.7 V in silicon MOSFETs.',
+      'VTH is the fixed minimum VGS needed to turn the transistor ON; VOV = VGS − VTH is the extra voltage that controls ID.',
       'VOV is negative for an ON NMOS transistor.',
     ],
     correctIndex: 2,
     explanation:
-      'Vth is a fabrication parameter required to form the conducting channel, whereas VOV = VGS − Vth is governed by the bias current (ID ∝ VOV²).',
+      'VTH is a fixed voltage set during chip making to turn the channel ON, while VOV = VGS − VTH is set by the DC current (ID ∝ VOV²).',
   },
   {
     id: 3,
@@ -362,7 +362,7 @@ export const Topic9AssessmentQuiz: React.FC = () => {
             Assessment Quiz
           </div>
           <p className="text-xs text-slate-600 mt-0.5">
-            Five conceptual questions covering DC biasing, <KatexExpr latex="V_{\mathrm{th}}" className="text-[12px]" /> versus <KatexExpr latex="V_{\mathrm{OV}}" className="text-[12px]" />, tail current, and large-signal current steering.
+            Five conceptual questions covering DC biasing, <KatexExpr latex="V_{TH}" className="text-[12px]" /> versus <KatexExpr latex="V_{\mathrm{OV}}" className="text-[12px]" />, tail current, and large-signal current steering.
           </p>
         </div>
         <div className="flex items-center gap-2">

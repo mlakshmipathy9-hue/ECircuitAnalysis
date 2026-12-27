@@ -67,7 +67,7 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
     limitations: [
       'Cannot amplify DC (`0 Hz`) or ultra-low-frequency signals because `CC` blocks DC.',
       'Poor impedance matching when driving low-resistance loads (such as an `8 Ω` speaker).',
-      'Large capacitors (`µF`) cannot be fabricated inside monolithic silicon ICs.',
+      'Large capacitors (`µF`) are too big to build inside tiny single-chip (monolithic) silicon ICs.',
     ],
     applications: 'Discrete audio preamplifiers, voltage-gain stages, stereo tone & microphone amplifiers.',
   },
@@ -101,7 +101,7 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
       'Galvanic isolation protects load and separates ground references cleanly.',
     ],
     limitations: [
-      'Bulky, heavy, and expensive—completely unsuitable for monolithic IC integration.',
+      'Bulky, heavy, and expensive — cannot be built inside tiny single-chip silicon ICs.',
       'Narrow frequency response: low `XL = 2πf·L` drops bass gain; winding capacitance & core losses cut high frequencies.',
       'Susceptible to electromagnetic hum pickup and magnetic core saturation.',
     ],
@@ -133,7 +133,7 @@ const COUPLING_SCHEMES: CouplingSchemeSpec[] = [
     keyFormula: 'ΔVo = |Av1 · Av2| · ΔVBE   (ΔVBE ≈ −2 mV/°C)',
     strengths: [
       'True DC (`0 Hz`) and ultra-low-frequency amplification (thermocouples, ECG, strain gauges).',
-      'Requires no large capacitors or inductors; suitable for monolithic silicon ICs and operational amplifiers.',
+      'Needs no large capacitors or inductors; ideal for single-chip silicon ICs and operational amplifiers.',
       'No low-frequency phase shift or bass roll-off (`fL = 0 Hz`).',
     ],
     limitations: [
@@ -1594,7 +1594,7 @@ export const Topic4CouplingSchemes: React.FC<Topic4CouplingSchemesProps> = ({
                 DIRECT COUPLING
               </div>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Required for <strong>DC (0 Hz) or low-frequency sensor signals</strong>, and for monolithic <strong>operational amplifier / analog IC</strong> fabrication.
+                Required for <strong>DC (0 Hz) or low-frequency sensor signals</strong>, and for building <strong>operational amplifiers and single-chip analog ICs</strong>.
               </p>
             </div>
           </div>

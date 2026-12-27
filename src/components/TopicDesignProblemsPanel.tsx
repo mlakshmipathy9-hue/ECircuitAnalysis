@@ -129,7 +129,7 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
         {
           heading: '1. Stage 1 (Low-Noise Voltage Pre-Amp)',
           formula: 'Small-Signal · Class A · Common-Emitter (CE) · RC Coupled',
-          note: 'Class A guarantees `360°` linear amplification for tiny `5 mV` signals where power draw is negligible.',
+          note: 'Class A guarantees `360°` linear amplification for tiny `5 mV` signals where very little power is used.',
         },
         {
           heading: '2. Stage 2 (Voltage / Driver Stage)',
@@ -737,15 +737,15 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
       level: 'Exam / Lab Design',
       title: 'Determine Input Common-Mode Range (ICMR) & Large-Signal Differential Steering',
       scenario:
-        'Using the differential pair from Problem 1 (`VDD = +2.5 V`, `−VSS = −2.5 V`, `ISS = 0.8 mA`, `RD = 2.5 kΩ`, `Vtn = 0.5 V`, `VOV = 0.25 V`, and tail current source minimum compliance `VCS = 0.4 V`), find the valid Input Common-Mode Range (`VCM(min)` to `VCM(max)`), and calculate exact drain currents `iD1`, `iD2` and differential output `vod = vD2 − vD1` when `vid = +0.20 V` (at `VCM = 0 V`).',
+        'Using the differential pair from Problem 1 (`VDD = +2.5 V`, `−VSS = −2.5 V`, `ISS = 0.8 mA`, `RD = 2.5 kΩ`, `Vtn = 0.5 V`, `VOV = 0.25 V`, and minimum voltage needed across the tail current source `VCS = 0.4 V`), find the valid Input Common-Mode Range (`VCM(min)` to `VCM(max)`), and calculate exact drain currents `iD1`, `iD2` and differential output `vod = vD2 − vD1` when `vid = +0.20 V` (at `VCM = 0 V`).',
       specs: [
         { label: 'Bias & Loads', value: 'VDD = ±2.5 V, ISS = 0.8 mA, RD = 2.5 kΩ' },
         { label: 'Device Parameters', value: 'Vtn = 0.5 V, VOV = 0.25 V, VGS = 0.75 V' },
-        { label: 'Tail Compliance', value: 'VCS = 0.4 V above −VSS' },
+        { label: 'Tail Source Min. Voltage', value: 'VCS = 0.4 V above −VSS' },
         { label: 'Large-Signal Test', value: 'Apply vid = +0.20 V at VCM = 0 V' },
       ],
       deliverables: [
-        'Upper common-mode limit `VCM(max)` (triode boundary) and lower limit `VCM(min)` (tail compliance boundary).',
+        'Upper common-mode limit `VCM(max)` (where M1/M2 leave saturation) and lower limit `VCM(min)` (minimum voltage across tail source).',
         'Exact large-signal drain currents `iD1` and `iD2` at `vid = +0.20 V`.',
         'Resulting drain voltages `vD1`, `vD2`, and differential output `vod = vD2 − vD1`.',
       ],
@@ -1423,7 +1423,7 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
         {
           heading: '2. Evaluate All Three OCTC Delays',
           formula: 'Rgd0 = 9.95 kΩ ⇒ τgd0 = 4.98 ns  |  Rgs0 = (9.95k + 2k)/11 = 1.086 kΩ ⇒ τgs0 = 2.17 ns  |  Rs0 = 2k/11 = 181.8 Ω ⇒ τs0 = 0.27 ns',
-          note: 'Bootstrapping shrinks `Rgs0` by `11×`, and `1/gm ∥ R\'L = 181.8 Ω` keeps `τs0` negligible (`0.27 ns`)!',
+          note: 'Because the source follows the gate (bootstrapping), `Rgs0` shrinks by `11×`, and `1/gm ∥ R\'L = 181.8 Ω` keeps `τs0` very small (`0.27 ns`)!',
         },
         {
           heading: '3. OCTC Cutoff Frequency fH(OCTC) & LHP Zero fZ',

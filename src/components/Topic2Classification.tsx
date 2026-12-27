@@ -166,7 +166,7 @@ const AMP_CLASSES: AmpClassSpec[] = [
     distortion: 'Moderate (Crossover Distortion)',
     application: 'Complementary push-pull output stages',
     explanation:
-      'Biased right at cutoff so zero DC power is burned at idle. A single transistor conducts only during the positive half-cycle (180°), so two complementary transistors are paired to rebuild the full sine wave.',
+      'Biased right at cutoff so zero DC power is burned at idle. A single transistor turns ON only during the positive half-cycle (180°), so a matched NPN and PNP pair (complementary transistors) handle opposite halves to rebuild the full sine wave.',
   },
   {
     id: 'C',
@@ -1117,7 +1117,7 @@ export const Topic2Classification: React.FC<Topic2ClassificationProps> = ({
         observations: [
           `Watch the green dashed \`ICQ\` line drop closer to \`0 mA\` — standby heat waste shrinks dramatically compared to Class A.`,
           `In \`iC(t)\`, the bottom trough clips flat at \`0 mA\` for \`${offAngle}°\` of each cycle, while conduction extends past \`180°\` to bridge the \`0.7 V\` dead zone.`,
-          'Notice `ηmax` climbs into the `50%–78%` range: pairing two complementary Class AB transistors rebuilds a clean sine wave with no crossover distortion.',
+          'Notice `ηmax` climbs into the `50%–78%` range: pairing a matched NPN and PNP transistor (complementary Class AB) rebuilds a clean sine wave with no crossover gap.',
         ],
       };
     }

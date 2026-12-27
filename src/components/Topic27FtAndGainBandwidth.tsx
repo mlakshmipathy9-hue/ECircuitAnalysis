@@ -556,7 +556,7 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
                     equation: (
                       <Eq expr="Ic = (gm − s · Cµ) · vπ ≈ gm · vπ   (since ω ≪ gm / Cµ)" />
                     ),
-                    supportTitle: 'Feedforward term s·Cµ is negligible below fT',
+                    supportTitle: 'Feedforward term s·Cµ is very small below fT (can be ignored)',
                     supportNote:
                       'Even at f = fT, Cµ ≪ gm/ωT whenever Cπ > Cµ, so Ic ≈ gm·vπ holds accurately.',
                   },

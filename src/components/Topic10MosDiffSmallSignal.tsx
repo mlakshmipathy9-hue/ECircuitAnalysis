@@ -3,874 +3,780 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Cpu,
-  Layers,
-  ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
-import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { MathFormula, renderSvgNotation } from './MathFormula';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
+import { MosDiffBaseSchematicSvg } from './Topic9MosDiffPair';
 
 interface Topic10MosDiffSmallSignalProps {
   onAskTutor: (prompt: string) => void;
 }
 
-type SmallSigBlockId = 'virtualGnd' | 'diffHalf' | 'cmHalf' | 'mismatch';
-type SmallSigStep = 1 | 2 | 3 | 4;
 type OutputMode = 'differential' | 'singleEnded';
+type ModelViewTab = 'dc' | 'mosfet' | 'full';
+type AnalysisStep = 1 | 2 | 3 | 4 | 5;
 
-interface BlockSpec {
-  id: SmallSigBlockId;
-  tabLabel: string;
-  title: string;
-  howItWorks: string[];
-  circuitImpact: string[];
-  keyEquation: string;
-}
-
-const SMALL_SIG_BLOCKS: BlockSpec[] = [
-  {
-    id: 'virtualGnd',
-    tabLabel: 'Node S · Virtual AC Ground',
-    title: 'Virtual AC Ground at Node S',
-    howItWorks: [
-      'Opposite gate swings (`±vid/2`) create equal and opposite drain currents, so zero AC current enters `RSS`.',
-    ],
-    circuitImpact: [
-      '`RSS` is omitted for differential signals, enabling decomposition into a single half-circuit.',
-    ],
-    keyEquation: 'vs = 0 V (AC diff)',
-  },
-  {
-    id: 'diffHalf',
-    tabLabel: 'Differential Half-Circuit',
-    title: 'Differential Half-Circuit (Ad)',
-    howItWorks: [
-      'With Node S grounded, each transistor acts as a Common-Source stage driven by `±vid/2`.',
-    ],
-    circuitImpact: [
-      'Differential output (`vd2 − vd1`) restores full CS gain; single-ended output halves it (`−6 dB`).',
-    ],
-    keyEquation: 'Ad = gm·(RD ∥ ro)',
-  },
-  {
-    id: 'cmHalf',
-    tabLabel: 'Common-Mode Half-Circuit',
-    title: 'Common-Mode Half-Circuit (Acm)',
-    howItWorks: [
-      'Equal gate inputs (`vcm`) move both sides identically, splitting `RSS` into two parallel `2·RSS` branches.',
-    ],
-    circuitImpact: [
-      'Each half-circuit sees `2·RSS` source degeneration, suppressing common-mode gain.',
-    ],
-    keyEquation: 'Acm(SE) ≈ −RD / (2·RSS)',
-  },
-  {
-    id: 'mismatch',
-    tabLabel: 'RD Mismatch & CMRR',
-    title: 'Load Mismatch & CMRR',
-    howItWorks: [
-      'Unequal loads (`RD` vs. `RD + ΔRD`) turn equal common-mode currents into unequal drain swings.',
-    ],
-    circuitImpact: [
-      'Converts common-mode noise into differential error, capping real `CMRR`.',
-    ],
-    keyEquation: 'CMRR ≈ (2·gm·RSS) / (ΔRD/RD)',
-  },
-];
-
-interface DerivStepInfo {
-  step: SmallSigStep;
-  shortTitle: string;
-  heading: string;
-  bullets: string[];
-}
-
-const SMALL_SIG_STEPS: DerivStepInfo[] = [
-  {
-    step: 1,
-    shortTitle: '1. Linearize (|vid| ≪ 2VOV)',
-    heading: 'Small-Signal Linearization & Transconductance gm',
-    bullets: [
-      'Keep differential input small (`|vid| ≪ 2·VOV`) so the square-law transfer curve from The MOS Differential Pair behaves linearly around `vid = 0`.',
-      'At the balanced Q-point `ID = ISS / 2`, each MOSFET has transconductance **`gm = 2·ID / VOV = ISS / VOV`**.',
-      'The differential input splits equally across both gates (`vgs1 = +vid/2`, `vgs2 = −vid/2`), producing equal and opposite drain currents **`id1 = +(gm/2)·vid`** and **`id2 = −(gm/2)·vid`**.',
-    ],
-  },
-  {
-    step: 2,
-    shortTitle: '2. Diff Half-Circuit (Ad)',
-    heading: 'Differential Half-Circuit: Virtual AC Ground & Gain Ad',
-    bullets: [
-      'Because `id1 + id2 = +(gm/2)vid − (gm/2)vid = 0`, **zero AC current** flows into the tail resistance `RSS`, locking common-source Node S at **`vs = 0 V` (Virtual Ground)**.',
-      'Slicing along the symmetry axis gives two identical Common-Source half-circuits, each with load `RD ∥ ro` and input `±vid/2`.',
-      'Single-ended outputs are `vd1 = −(gm/2)(RD∥ro)vid` and `vd2 = +(gm/2)(RD∥ro)vid`; taking the difference yields **`Ad = vod / vid = +gm·(RD ∥ ro)`**.',
-    ],
-  },
-  {
-    step: 3,
-    shortTitle: '3. CM Half-Circuit (Acm)',
-    heading: 'Common-Mode Half-Circuit: Splitting RSS into 2·RSS',
-    bullets: [
-      'Apply identical AC noise `vcm` to both gates (`vg1 = vg2 = vcm`). By symmetry, both halves carry identical signal current `icm` downward.',
-      'Rewrite the shared tail resistance as two parallel branches **`RSS = (2·RSS) ∥ (2·RSS)`** so each transistor gets its own `2·RSS` degeneration resistor.',
-      'Each half-circuit is a degenerated Common-Source amplifier with gain **`Acm(SE) = vd / vcm = −RD / (1/gm + 2·RSS) ≈ −RD / (2·RSS)`**.',
-    ],
-  },
-  {
-    step: 4,
-    shortTitle: '4. CMRR & Full Equations',
-    heading: 'Common-Mode Rejection Ratio (CMRR) & Symbolic Formula Summary',
-    bullets: [
-      'For a **single-ended output**, `|Ad| = (1/2)gm·RD` and `|Acm| = RD / (1/gm + 2·RSS)`, giving **`CMRR(SE) = |Ad/Acm| = ½ + gm·RSS ≈ gm·RSS`**.',
-      'For a **differential output** with load mismatch `ΔRD`, common-mode noise converts into differential error `|Acm| = ΔRD / (1/gm + 2·RSS)`, increasing CMRR by `RD / ΔRD`.',
-      'All key small-signal MOS differential pair equations are summarized below (pure symbolic form).',
-    ],
-  },
+const ANALYSIS_STEPS: { step: AnalysisStep; shortTitle: string }[] = [
+  { step: 1, shortTitle: '1. Diff-Mode' },
+  { step: 2, shortTitle: '2. Diff Gains' },
+  { step: 3, shortTitle: '3. Common-Mode' },
+  { step: 4, shortTitle: '4. CMRR' },
+  { step: 5, shortTitle: '5. Configurations' },
 ];
 
 /* ============================================================================
- * STEP 01: HALF-CIRCUIT DECOMPOSITION SCHEMATIC SVG (100% CONNECTED)
+ * SVG CIRCUIT DIAGRAMS (CONSISTENT UNIT 1 STYLE & NOTATION)
  * ==========================================================================*/
-const SmallSignalArchitectureSvg: React.FC<{ activeBlock: SmallSigBlockId }> = ({
-  activeBlock,
-}) => {
-  const isVG = activeBlock === 'virtualGnd';
-  const isDiff = activeBlock === 'diffHalf';
-  const isCm = activeBlock === 'cmHalf';
-  const isMismatch = activeBlock === 'mismatch';
 
+/** Single MOSFET small-signal equivalent model (hybrid-π) */
+const MosfetSmallSignalModelSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 760 220"
+    className="w-full h-auto block"
+    role="img"
+    aria-label="Small-signal equivalent model of an NMOS transistor showing open gate terminal, gate-source voltage vgs, controlled current source gm vgs, and output resistance ro between drain and source"
+  >
+    <rect x="20" y="10" width="720" height="26" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" />
+    <text x="380" y="27" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {'MOSFET SMALL-SIGNAL EQUIVALENT MODEL (HYBRID-π):  '}
+      {renderSvgNotation('ig = 0  |  id = gm·vgs + vds/ro', 11.5)}
+    </text>
+
+    {/* Boundary box representing transistor */}
+    <rect x="150" y="54" width="440" height="128" rx="10" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="6 4" />
+
+    {/* Gate terminal (G) — open circuit */}
+    <circle cx="96" cy="84" r="5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
+    <text x="82" y="88" textAnchor="end" fill="#3730a3" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      G
+    </text>
+    <line x1="101" y1="84" x2="218" y2="84" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="218" cy="84" r="3.6" fill="#4f46e5" />
+    <text x="158" y="75" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ig = 0', 10.5)} (open)
+    </text>
+
+    {/* + vgs - vertical gap */}
+    <line x1="218" y1="96" x2="218" y2="146" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 4" />
+    <text x="200" y="106" textAnchor="end" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +
+    </text>
+    <text x="196" y="127" textAnchor="end" fill="#3730a3" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vgs', 12.5)}
+    </text>
+    <text x="200" y="148" textAnchor="end" fill="#4338ca" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −
+    </text>
+
+    {/* Dependent current source gm * vgs */}
+    <line x1="354" y1="84" x2="354" y2="96" stroke="#059669" strokeWidth="2.2" />
+    <polygon points="354,96 380,122 354,148 328,122" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
+    <line x1="354" y1="108" x2="354" y2="132" stroke="#3730a3" strokeWidth="2.2" />
+    <polygon points="354,138 349,129 359,129" fill="#3730a3" />
+    <text x="354" y="74" textAnchor="middle" fill="#3730a3" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('gm·vgs', 12)}
+    </text>
+    <line x1="354" y1="148" x2="354" y2="162" stroke="#d97706" strokeWidth="2.2" />
+
+    {/* Output resistance ro */}
+    <line x1="354" y1="84" x2="500" y2="84" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="354" cy="84" r="3.6" fill="#059669" />
+    <circle cx="500" cy="84" r="3.6" fill="#475569" />
+    <line x1="500" y1="84" x2="500" y2="100" stroke="#475569" strokeWidth="2.2" />
+    <rect x="490" y="100" width="20" height="44" rx="3" fill="#ffffff" stroke="#475569" strokeWidth="2" />
+    <text x="518" y="126" fill="#334155" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ro', 12.5)}
+    </text>
+    <line x1="500" y1="144" x2="500" y2="162" stroke="#d97706" strokeWidth="2.2" />
+
+    {/* Drain terminal (D) */}
+    <line x1="500" y1="84" x2="640" y2="84" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="645" cy="84" r="5" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
+    <text x="658" y="88" fill="#065f46" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      D
+    </text>
+    <text x="606" y="74" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ← {renderSvgNotation('id', 10.5)}
+    </text>
+
+    {/* Source terminal (S) common rail */}
+    <line x1="218" y1="162" x2="500" y2="162" stroke="#d97706" strokeWidth="2.6" />
+    <circle cx="218" cy="162" r="3.6" fill="#d97706" />
+    <circle cx="354" cy="162" r="3.6" fill="#d97706" />
+    <circle cx="500" cy="162" r="3.6" fill="#d97706" />
+    <line x1="354" y1="162" x2="354" y2="192" stroke="#d97706" strokeWidth="2.4" />
+    <circle cx="354" cy="196" r="5" fill="#fffbeb" stroke="#d97706" strokeWidth="2.2" />
+    <text x="368" y="201" fill="#92400e" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      S (Source)
+    </text>
+  </svg>
+);
+
+/** Full differential-mode small-signal equivalent circuit */
+const FullSmallSignalModelSvg: React.FC<{ highlightVirtualGround?: boolean }> = ({
+  highlightVirtualGround = false,
+}) => (
+  <svg
+    viewBox="0 0 820 278"
+    className="w-full h-auto block"
+    role="img"
+    aria-label="Full AC small-signal equivalent circuit of the MOS differential pair with M1 and M2 replaced by gm vgs and ro, drain resistors RD1 and RD2, and tail resistance RSS"
+  >
+    <rect
+      x="20"
+      y="8"
+      width="780"
+      height="26"
+      rx="6"
+      fill={highlightVirtualGround ? '#fffbeb' : '#eef2ff'}
+      stroke={highlightVirtualGround ? '#fcd34d' : '#a5b4fc'}
+      strokeWidth="1.5"
+    />
+    <text
+      x="410"
+      y="25"
+      textAnchor="middle"
+      fill={highlightVirtualGround ? '#92400e' : '#312e81'}
+      fontSize="11.5"
+      fontWeight="700"
+      fontFamily="IBM Plex Mono, monospace"
+    >
+      {highlightVirtualGround ? (
+        <>
+          {'VIRTUAL AC GROUND:  '}
+          {renderSvgNotation('id1 + id2 = 0  ⇒  vs = 0 V', 11.5)}
+          {'  (NOT A PHYSICAL WIRE)'}
+        </>
+      ) : (
+        <>
+          {'DIFFERENTIAL SMALL-SIGNAL EQUIVALENT:  '}
+          {renderSvgNotation('M1, M2 → (gm·vgs ∥ ro)  |  ISS → RSS  |  VDD → AC GND', 11.5)}
+        </>
+      )}
+    </text>
+
+    {highlightVirtualGround && (
+      <g>
+        <line x1="410" y1="44" x2="410" y2="236" stroke="#d97706" strokeWidth="2" strokeDasharray="6 4" />
+        <rect x="336" y="138" width="148" height="32" rx="7" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
+        <text x="410" y="158" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          VIRTUAL AC GND
+        </text>
+      </g>
+    )}
+
+    {/* Dashed boxes grouping each transistor's small-signal model */}
+    <rect x="104" y="48" width="196" height="140" rx="8" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="5 4" />
+    <text x="114" y="181" fill="#3730a3" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('M1', 10.5)}
+    </text>
+    <rect x="520" y="48" width="196" height="140" rx="8" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="5 4" />
+    <text x="706" y="181" textAnchor="end" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('M2', 10.5)}
+    </text>
+
+    {/* Bottom AC Ground Rail */}
+    <line x1="40" y1="240" x2="780" y2="240" stroke="#0f172a" strokeWidth="2.6" />
+    <text x="328" y="256" textAnchor="middle" fill="#64748b" fontSize="8.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      (was +{renderSvgNotation('VDD)', 8.5)}
+    </text>
+    <text x="410" y="256" textAnchor="middle" fill="#64748b" fontSize="8.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      (was −{renderSvgNotation('VSS)', 8.5)}
+    </text>
+    <text x="492" y="256" textAnchor="middle" fill="#64748b" fontSize="8.5" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      (was +{renderSvgNotation('VDD)', 8.5)}
+    </text>
+    <text x="776" y="260" textAnchor="end" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V)
+    </text>
+
+    {/* LEFT INPUT vg1 = +vid/2 */}
+    <circle cx="64" cy="134" r="16" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
+    <text x="64" y="138" textAnchor="middle" fill="#4f46e5" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +{renderSvgNotation('vid/2', 9)}
+    </text>
+    <line x1="64" y1="150" x2="64" y2="240" stroke="#0f172a" strokeWidth="2" />
+    <circle cx="64" cy="240" r="3.6" fill="#0f172a" />
+    <line x1="64" y1="118" x2="64" y2="82" stroke="#4f46e5" strokeWidth="2.2" />
+    <line x1="64" y1="82" x2="132" y2="82" stroke="#4f46e5" strokeWidth="2.2" />
+    <circle cx="132" cy="82" r="3.8" fill="#4f46e5" />
+    <text x="132" y="72" textAnchor="middle" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('G1', 11)}
+    </text>
+    <line x1="132" y1="86" x2="132" y2="110" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+    <text x="132" y="124" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('+ vgs1 −', 10.5)}
+    </text>
+    <line x1="132" y1="134" x2="132" y2="160" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+
+    {/* M1 Dependent Source gm*vgs1 */}
+    <line x1="208" y1="74" x2="208" y2="96" stroke="#4f46e5" strokeWidth="2.2" />
+    <polygon points="208,96 228,122 208,148 188,122" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.1" />
+    <line x1="208" y1="108" x2="208" y2="132" stroke="#4338ca" strokeWidth="2" />
+    <polygon points="208,138 203,129 213,129" fill="#4338ca" />
+    <text x="208" y="64" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('gm·vgs1', 10.5)}
+    </text>
+    <line x1="208" y1="148" x2="208" y2="174" stroke="#d97706" strokeWidth="2.2" />
+
+    {/* M1 ro branch */}
+    <line x1="208" y1="74" x2="270" y2="74" stroke="#4f46e5" strokeWidth="2.2" />
+    <circle cx="208" cy="74" r="3.6" fill="#4f46e5" />
+    <circle cx="270" cy="74" r="3.4" fill="#64748b" />
+    <line x1="270" y1="74" x2="270" y2="104" stroke="#475569" strokeWidth="1.9" />
+    <rect x="262" y="104" width="16" height="36" rx="2.5" fill="#ffffff" stroke="#475569" strokeWidth="1.8" />
+    <text x="284" y="126" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ro', 10)}
+    </text>
+    <line x1="270" y1="140" x2="270" y2="174" stroke="#d97706" strokeWidth="1.9" />
+    <circle cx="270" cy="174" r="3.2" fill="#d97706" />
+
+    {/* RD1 to AC GND */}
+    <line x1="270" y1="74" x2="328" y2="74" stroke="#059669" strokeWidth="2.2" />
+    <circle cx="328" cy="74" r="3.8" fill="#059669" />
+    <text x="334" y="64" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('D1 (vo1)', 10.5)}
+    </text>
+    <line x1="328" y1="74" x2="328" y2="104" stroke="#0f172a" strokeWidth="2" />
+    <rect x="319" y="104" width="18" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <text x="342" y="126" textAnchor="start" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD', 9.8)}
+    </text>
+    <line x1="328" y1="140" x2="328" y2="240" stroke="#0f172a" strokeWidth="2" />
+    <circle cx="328" cy="240" r="3.6" fill="#0f172a" />
+
+    {/* Common-Source Node S Bus + RSS */}
+    <line x1="132" y1="160" x2="208" y2="160" stroke="#d97706" strokeWidth="2" />
+    <circle cx="208" cy="160" r="3.2" fill="#d97706" />
+    <line x1="208" y1="174" x2="612" y2="174" stroke="#d97706" strokeWidth="2.6" />
+    <circle cx="410" cy="174" r="4.5" fill="#d97706" />
+    {!highlightVirtualGround && (
+      <text x="410" y="164" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Node S ({renderSvgNotation('vs)', 11)}
+      </text>
+    )}
+    <line x1="410" y1="174" x2="410" y2="190" stroke="#d97706" strokeWidth="2.2" />
+    <rect x="400" y="190" width="20" height="32" rx="3" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+    <text x="428" y="211" fill="#b45309" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RSS', 11)}
+    </text>
+    <line x1="410" y1="222" x2="410" y2="240" stroke="#0f172a" strokeWidth="2.2" />
+    <circle cx="410" cy="240" r="3.6" fill="#0f172a" />
+
+    {/* RIGHT BRANCH: RD2 */}
+    <circle cx="492" cy="74" r="3.8" fill="#059669" />
+    <text x="486" y="64" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('D2 (vo2)', 10.5)}
+    </text>
+    <line x1="492" y1="74" x2="492" y2="104" stroke="#0f172a" strokeWidth="2" />
+    <rect x="483" y="104" width="18" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
+    <text x="478" y="126" textAnchor="end" fill="#0f172a" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD', 9.8)}
+    </text>
+    <line x1="492" y1="140" x2="492" y2="240" stroke="#0f172a" strokeWidth="2" />
+    <circle cx="492" cy="240" r="3.6" fill="#0f172a" />
+
+    {/* M2 ro branch */}
+    <line x1="492" y1="74" x2="550" y2="74" stroke="#059669" strokeWidth="2.2" />
+    <circle cx="550" cy="74" r="3.4" fill="#64748b" />
+    <line x1="550" y1="74" x2="550" y2="104" stroke="#475569" strokeWidth="1.9" />
+    <rect x="542" y="104" width="16" height="36" rx="2.5" fill="#ffffff" stroke="#475569" strokeWidth="1.8" />
+    <text x="536" y="126" textAnchor="end" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('ro', 10)}
+    </text>
+    <line x1="550" y1="140" x2="550" y2="174" stroke="#d97706" strokeWidth="1.9" />
+    <circle cx="550" cy="174" r="3.2" fill="#d97706" />
+
+    {/* M2 Dependent Source gm*vgs2 */}
+    <line x1="550" y1="74" x2="612" y2="74" stroke="#059669" strokeWidth="2.2" />
+    <circle cx="612" cy="74" r="3.6" fill="#059669" />
+    <line x1="612" y1="74" x2="612" y2="96" stroke="#059669" strokeWidth="2.2" />
+    <polygon points="612,96 632,122 612,148 592,122" fill="#ecfdf5" stroke="#059669" strokeWidth="2.1" />
+    <line x1="612" y1="108" x2="612" y2="132" stroke="#047857" strokeWidth="2" />
+    <polygon points="612,138 607,129 617,129" fill="#047857" />
+    <text x="612" y="64" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('gm·vgs2', 10.5)}
+    </text>
+    <line x1="612" y1="148" x2="612" y2="174" stroke="#d97706" strokeWidth="2.2" />
+
+    {/* RIGHT INPUT vg2 = -vid/2 */}
+    <line x1="612" y1="160" x2="688" y2="160" stroke="#d97706" strokeWidth="2" />
+    <circle cx="612" cy="160" r="3.2" fill="#d97706" />
+    <line x1="688" y1="134" x2="688" y2="160" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+    <line x1="688" y1="86" x2="688" y2="110" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
+    <text x="688" y="124" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('+ vgs2 −', 10.5)}
+    </text>
+    <circle cx="688" cy="82" r="3.8" fill="#059669" />
+    <text x="688" y="72" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('G2', 11)}
+    </text>
+    <line x1="688" y1="82" x2="756" y2="82" stroke="#059669" strokeWidth="2.2" />
+    <line x1="756" y1="82" x2="756" y2="118" stroke="#059669" strokeWidth="2.2" />
+    <circle cx="756" cy="134" r="16" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
+    <text x="756" y="138" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −{renderSvgNotation('vid/2', 9)}
+    </text>
+    <line x1="756" y1="150" x2="756" y2="240" stroke="#0f172a" strokeWidth="2" />
+    <circle cx="756" cy="240" r="3.6" fill="#0f172a" />
+  </svg>
+);
+
+/** Differential half-circuits */
+const TwoHalfCircuitsSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 820 256"
+    className="w-full h-auto block"
+    role="img"
+    aria-label="Two independent common-source differential half-circuits derived from the virtual AC ground symmetry cut: left M1 driven by +vid/2 and right M2 driven by -vid/2"
+  >
+    {/* Left Half-Circuit */}
+    <rect x="18" y="12" width="380" height="232" rx="12" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
+    <text x="208" y="34" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      LEFT CS HALF-CIRCUIT ({renderSvgNotation('M1)', 11.5)}
+    </text>
+
+    <line x1="168" y1="54" x2="220" y2="54" stroke="#0f172a" strokeWidth="2.4" />
+    <line x1="194" y1="54" x2="194" y2="66" stroke="#0f172a" strokeWidth="2.2" />
+    <rect x="184" y="66" width="20" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+    <text x="212" y="88" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD ∥ ro', 11.5)}
+    </text>
+    <line x1="194" y1="102" x2="194" y2="132" stroke="#0f172a" strokeWidth="2.2" />
+    <circle cx="194" cy="116" r="4" fill="#4f46e5" />
+    <line x1="194" y1="116" x2="282" y2="116" stroke="#4f46e5" strokeWidth="2.2" />
+    <circle cx="288" cy="116" r="4.5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.2" />
+    <text x="298" y="120" fill="#3730a3" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo1', 12)}
+    </text>
+    <text x="298" y="136" fill="#4338ca" fontSize="9.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = −½{renderSvgNotation('gm(RD∥ro)vid', 9.3)}
+    </text>
+
+    {/* M1 */}
+    <line x1="94" y1="148" x2="162" y2="148" stroke="#4f46e5" strokeWidth="2.4" />
+    <circle cx="88" cy="148" r="4.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
+    <text x="76" y="152" textAnchor="end" fill="#4f46e5" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      +{renderSvgNotation('vid/2', 11)}
+    </text>
+    <line x1="162" y1="130" x2="162" y2="166" stroke="#0f172a" strokeWidth="3" />
+    <line x1="170" y1="128" x2="170" y2="168" stroke="#0f172a" strokeWidth="2.4" />
+    <line x1="170" y1="134" x2="194" y2="134" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="194" y1="132" x2="194" y2="134" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="170" y1="162" x2="194" y2="162" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="180,157 189,162 180,167" fill="#0f172a" />
+    <text x="206" y="160" fill="#3730a3" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('M1', 12)}
+    </text>
+
+    {/* Virtual AC Ground at source */}
+    <line x1="194" y1="162" x2="194" y2="192" stroke="#d97706" strokeWidth="2.4" />
+    <line x1="176" y1="192" x2="212" y2="192" stroke="#d97706" strokeWidth="2.6" />
+    <line x1="182" y1="198" x2="206" y2="198" stroke="#d97706" strokeWidth="2" />
+    <line x1="188" y1="204" x2="200" y2="204" stroke="#d97706" strokeWidth="1.6" />
+    <text x="194" y="224" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Virtual AC GND ({renderSvgNotation('vs = 0)', 10.5)}
+    </text>
+
+    {/* Right Half-Circuit */}
+    <rect x="422" y="12" width="380" height="232" rx="12" fill="#ffffff" stroke="#059669" strokeWidth="2" />
+    <text x="612" y="34" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      RIGHT CS HALF-CIRCUIT ({renderSvgNotation('M2)', 11.5)}
+    </text>
+
+    <line x1="572" y1="54" x2="624" y2="54" stroke="#0f172a" strokeWidth="2.4" />
+    <line x1="598" y1="54" x2="598" y2="66" stroke="#0f172a" strokeWidth="2.2" />
+    <rect x="588" y="66" width="20" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+    <text x="616" y="88" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD ∥ ro', 11.5)}
+    </text>
+    <line x1="598" y1="102" x2="598" y2="132" stroke="#0f172a" strokeWidth="2.2" />
+    <circle cx="598" cy="116" r="4" fill="#059669" />
+    <line x1="598" y1="116" x2="686" y2="116" stroke="#059669" strokeWidth="2.2" />
+    <circle cx="692" cy="116" r="4.5" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+    <text x="702" y="120" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo2', 12)}
+    </text>
+    <text x="702" y="136" fill="#059669" fontSize="9.8" fontWeight="600" fontFamily="IBM Plex Mono, monospace">
+      = +½{renderSvgNotation('gm(RD∥ro)vid', 9.3)}
+    </text>
+
+    {/* M2 */}
+    <line x1="498" y1="148" x2="566" y2="148" stroke="#059669" strokeWidth="2.4" />
+    <circle cx="492" cy="148" r="4.5" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
+    <text x="480" y="152" textAnchor="end" fill="#047857" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      −{renderSvgNotation('vid/2', 11)}
+    </text>
+    <line x1="566" y1="130" x2="566" y2="166" stroke="#0f172a" strokeWidth="3" />
+    <line x1="574" y1="128" x2="574" y2="168" stroke="#0f172a" strokeWidth="2.4" />
+    <line x1="574" y1="134" x2="598" y2="134" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="598" y1="132" x2="598" y2="134" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="574" y1="162" x2="598" y2="162" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="584,157 593,162 584,167" fill="#0f172a" />
+    <text x="610" y="160" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('M2', 12)}
+    </text>
+
+    {/* Virtual AC Ground at source */}
+    <line x1="598" y1="162" x2="598" y2="192" stroke="#d97706" strokeWidth="2.4" />
+    <line x1="580" y1="192" x2="616" y2="192" stroke="#d97706" strokeWidth="2.6" />
+    <line x1="586" y1="198" x2="610" y2="198" stroke="#d97706" strokeWidth="2" />
+    <line x1="592" y1="204" x2="604" y2="204" stroke="#d97706" strokeWidth="1.6" />
+    <text x="598" y="224" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Virtual AC GND ({renderSvgNotation('vs = 0)', 10.5)}
+    </text>
+  </svg>
+);
+
+/** Full common-mode equivalent circuit */
+const CommonModeFullEqSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 820 264"
+    className="w-full h-auto block"
+    role="img"
+    aria-label="Full common-mode small-signal equivalent circuit showing vcm applied to both gates, node S moving together at vs = 2 id RSS, and identical drain currents flowing through both transistors"
+  >
+    <rect x="20" y="8" width="780" height="26" rx="6" fill="#fef2f2" stroke="#fca5a5" strokeWidth="1.5" />
+    <text x="410" y="25" textAnchor="middle" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      COMMON-MODE EQUIVALENT:  {renderSvgNotation('vg1 = vg2 = vcm   |   ', 11.5)}NODE S MOVES ({renderSvgNotation('vs = 2·id·RSS ≠ 0)', 11.5)}
+    </text>
+
+    {/* AC ground bottom rail */}
+    <line x1="60" y1="234" x2="760" y2="234" stroke="#0f172a" strokeWidth="2.6" />
+    <text x="756" y="254" textAnchor="end" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      AC GROUND (0 V)
+    </text>
+
+    {/* Shared top AC GND for RD resistors */}
+    <line x1="250" y1="54" x2="570" y2="54" stroke="#0f172a" strokeWidth="2.4" />
+    <text x="410" y="47" textAnchor="middle" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('VDD → ', 10.5)}AC GROUND (0 V)
+    </text>
+
+    {/* Left branch: RD, M1, vcm */}
+    <line x1="296" y1="54" x2="296" y2="66" stroke="#0f172a" strokeWidth="2" />
+    <rect x="286" y="66" width="20" height="32" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+    <text x="278" y="87" textAnchor="end" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD', 11.5)}
+    </text>
+    <line x1="296" y1="98" x2="296" y2="122" stroke="#0f172a" strokeWidth="2.2" />
+    <circle cx="296" cy="110" r="4" fill="#b91c1c" />
+    <line x1="220" y1="110" x2="296" y2="110" stroke="#b91c1c" strokeWidth="2" />
+    <circle cx="214" cy="110" r="4.5" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2" />
+    <text x="204" y="114" textAnchor="end" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo1', 11.5)}
+    </text>
+    {/* Downward id arrow */}
+    <text x="314" y="92" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ↓ {renderSvgNotation('id', 10.5)}
+    </text>
+
+    {/* M1 */}
+    <line x1="264" y1="122" x2="264" y2="156" stroke="#0f172a" strokeWidth="3" />
+    <line x1="272" y1="120" x2="272" y2="158" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="272" y1="124" x2="296" y2="124" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="272" y1="154" x2="296" y2="154" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="282,149 291,154 282,159" fill="#0f172a" />
+    <text x="308" y="144" fill="#1e293b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('M1', 11.5)}
+    </text>
+    {/* Left input vcm */}
+    <line x1="120" y1="139" x2="264" y2="139" stroke="#b91c1c" strokeWidth="2.2" />
+    <circle cx="104" cy="139" r="16" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="104" y="143" textAnchor="middle" fill="#991b1b" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vcm', 10)}
+    </text>
+    <line x1="104" y1="155" x2="104" y2="234" stroke="#0f172a" strokeWidth="2" />
+    <circle cx="104" cy="234" r="3.5" fill="#0f172a" />
+
+    {/* Right branch: RD, M2, vcm */}
+    <line x1="524" y1="54" x2="524" y2="66" stroke="#0f172a" strokeWidth="2" />
+    <rect x="514" y="66" width="20" height="32" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+    <text x="542" y="87" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD', 11.5)}
+    </text>
+    <line x1="524" y1="98" x2="524" y2="122" stroke="#0f172a" strokeWidth="2.2" />
+    <circle cx="524" cy="110" r="4" fill="#b91c1c" />
+    <line x1="524" y1="110" x2="600" y2="110" stroke="#b91c1c" strokeWidth="2" />
+    <circle cx="606" cy="110" r="4.5" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2" />
+    <text x="616" y="114" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo2', 11.5)}
+    </text>
+    <text x="506" y="92" textAnchor="end" fill="#b91c1c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('id', 10.5)} ↓
+    </text>
+
+    {/* M2 */}
+    <line x1="556" y1="122" x2="556" y2="156" stroke="#0f172a" strokeWidth="3" />
+    <line x1="548" y1="120" x2="548" y2="158" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="548" y1="124" x2="524" y2="124" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="548" y1="154" x2="524" y2="154" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="538,149 529,154 538,159" fill="#0f172a" />
+    <text x="512" y="144" textAnchor="end" fill="#1e293b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('M2', 11.5)}
+    </text>
+    {/* Right input vcm */}
+    <line x1="556" y1="139" x2="700" y2="139" stroke="#b91c1c" strokeWidth="2.2" />
+    <circle cx="716" cy="139" r="16" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="716" y="143" textAnchor="middle" fill="#991b1b" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vcm', 10)}
+    </text>
+    <line x1="716" y1="155" x2="716" y2="234" stroke="#0f172a" strokeWidth="2" />
+    <circle cx="716" cy="234" r="3.5" fill="#0f172a" />
+
+    {/* Common-source bus & RSS */}
+    <line x1="296" y1="154" x2="296" y2="170" stroke="#d97706" strokeWidth="2.4" />
+    <line x1="524" y1="154" x2="524" y2="170" stroke="#d97706" strokeWidth="2.4" />
+    <line x1="296" y1="170" x2="524" y2="170" stroke="#d97706" strokeWidth="2.8" />
+    <circle cx="410" cy="170" r="4.5" fill="#d97706" />
+    <text x="410" y="160" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      Node S ({renderSvgNotation('vs ≠ 0', 11)})
+    </text>
+    <line x1="410" y1="170" x2="410" y2="184" stroke="#b91c1c" strokeWidth="2.4" />
+    <rect x="400" y="184" width="20" height="34" rx="3" fill="#fffbeb" stroke="#b91c1c" strokeWidth="2" />
+    <text x="428" y="205" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RSS  (carries 2·id)', 11.5)}
+    </text>
+    <line x1="410" y1="218" x2="410" y2="234" stroke="#0f172a" strokeWidth="2.4" />
+    <circle cx="410" cy="234" r="3.5" fill="#0f172a" />
+  </svg>
+);
+
+/** Common-mode tail split & degenerated half-circuit */
+const CommonModeSplitSvg: React.FC = () => (
+  <svg
+    viewBox="0 0 820 246"
+    className="w-full h-auto block"
+    role="img"
+    aria-label="Common-mode half-circuit showing finite tail resistance RSS split into two parallel 2 RSS branches yielding a source-degenerated common-source amplifier"
+  >
+    <rect x="20" y="8" width="780" height="26" rx="6" fill="#fef2f2" stroke="#fca5a5" strokeWidth="1.5" />
+    <text x="410" y="25" textAnchor="middle" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      COMMON-MODE HALF-CIRCUIT SPLIT:   {renderSvgNotation('RSS = (2·RSS) ∥ (2·RSS)', 11.5)}
+    </text>
+
+    {/* Left: Splitting RSS */}
+    <rect x="24" y="48" width="276" height="184" rx="12" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.6" />
+    <text x="162" y="68" textAnchor="middle" fill="#1e293b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      SYMMETRIC TAIL SPLIT
+    </text>
+    <line x1="78" y1="86" x2="78" y2="106" stroke="#0f172a" strokeWidth="2.2" />
+    <rect x="68" y="106" width="20" height="42" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="78" y="168" textAnchor="middle" fill="#b91c1c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RSS', 12)}
+    </text>
+    <line x1="78" y1="148" x2="78" y2="188" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="64" y1="188" x2="92" y2="188" stroke="#0f172a" strokeWidth="2.2" />
+    <text x="126" y="132" textAnchor="middle" fill="#475569" fontSize="18" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ≡
+    </text>
+
+    <line x1="178" y1="86" x2="248" y2="86" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="178" y1="86" x2="178" y2="106" stroke="#0f172a" strokeWidth="2.2" />
+    <rect x="168" y="106" width="20" height="42" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <line x1="178" y1="148" x2="178" y2="188" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="164" y1="188" x2="192" y2="188" stroke="#0f172a" strokeWidth="2.2" />
+    <text x="178" y="208" textAnchor="middle" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      2·{renderSvgNotation('RSS', 11)}
+    </text>
+
+    <line x1="213" y1="78" x2="213" y2="198" stroke="#4f46e5" strokeWidth="1.8" strokeDasharray="5 4" />
+    <text x="213" y="222" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      ZERO CROSS-CURRENT
+    </text>
+
+    <line x1="248" y1="86" x2="248" y2="106" stroke="#0f172a" strokeWidth="2.2" />
+    <rect x="238" y="106" width="20" height="42" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <line x1="248" y1="148" x2="248" y2="188" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="234" y1="188" x2="262" y2="188" stroke="#0f172a" strokeWidth="2.2" />
+    <text x="248" y="208" textAnchor="middle" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      2·{renderSvgNotation('RSS', 11)}
+    </text>
+
+    {/* Arrow */}
+    <line x1="300" y1="140" x2="340" y2="140" stroke="#b91c1c" strokeWidth="2.8" />
+    <polygon points="334,133 334,147 348,140" fill="#b91c1c" />
+
+    {/* Right: Common-Mode Half-Circuit */}
+    <rect x="348" y="48" width="448" height="184" rx="12" fill="#ffffff" stroke="#b91c1c" strokeWidth="2" />
+    <text x="572" y="68" textAnchor="middle" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      COMMON-MODE HALF-CIRCUIT (SOURCE DEGENERATED)
+    </text>
+
+    <line x1="472" y1="82" x2="528" y2="82" stroke="#0f172a" strokeWidth="2.4" />
+    <line x1="500" y1="82" x2="500" y2="90" stroke="#0f172a" strokeWidth="2.2" />
+    <rect x="490" y="90" width="20" height="30" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+    <text x="518" y="110" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('RD', 12)}
+    </text>
+
+    <line x1="500" y1="120" x2="500" y2="140" stroke="#0f172a" strokeWidth="2.2" />
+    <circle cx="500" cy="130" r="3.8" fill="#b91c1c" />
+    <line x1="500" y1="130" x2="586" y2="130" stroke="#b91c1c" strokeWidth="2.2" />
+    <circle cx="592" cy="130" r="4.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="602" y="134" fill="#991b1b" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vo(cm)', 12)}
+    </text>
+
+    <line x1="422" y1="152" x2="478" y2="152" stroke="#b91c1c" strokeWidth="2.4" />
+    <circle cx="416" cy="152" r="4.5" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="404" y="156" textAnchor="end" fill="#b91c1c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vcm', 12)}
+    </text>
+    <line x1="478" y1="139" x2="478" y2="165" stroke="#0f172a" strokeWidth="3" />
+    <line x1="485" y1="138" x2="485" y2="166" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="485" y1="142" x2="500" y2="142" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="500" y1="140" x2="500" y2="142" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="485" y1="162" x2="500" y2="162" stroke="#0f172a" strokeWidth="2.2" />
+    <polygon points="498,162 491,158 491,166" fill="#0f172a" />
+
+    <line x1="500" y1="162" x2="500" y2="174" stroke="#b91c1c" strokeWidth="2.2" />
+    <rect x="490" y="174" width="20" height="30" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
+    <text x="518" y="194" fill="#b91c1c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      2·{renderSvgNotation('RSS', 11.5)}
+    </text>
+    <line x1="500" y1="204" x2="500" y2="218" stroke="#0f172a" strokeWidth="2.2" />
+    <line x1="486" y1="218" x2="514" y2="218" stroke="#0f172a" strokeWidth="2.4" />
+    <line x1="492" y1="223" x2="508" y2="223" stroke="#0f172a" strokeWidth="1.8" />
+
+    <rect x="598" y="156" width="184" height="58" rx="8" fill="#fef2f2" stroke="#fca5a5" strokeWidth="1.5" />
+    <text x="690" y="178" textAnchor="middle" fill="#991b1b" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('vs = id · (2·RSS)', 10.5)}
+    </text>
+    <text x="690" y="199" textAnchor="middle" fill="#7f1d1d" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+      {renderSvgNotation('Acm(SE) = −gm·RD/(1+2·gm·RSS)', 9.2)}
+    </text>
+  </svg>
+);
+
+/** Reusable compact MOS diff-pair diagram for SE-SE, DE-SE, and DE-DE */
+const ConfigDiagramSvg: React.FC<{ variant: 'se-se' | 'de-se' | 'de-de' }> = ({ variant }) => {
+  const isSeIn = variant === 'se-se';
+  const isDiffOut = variant === 'de-de';
   return (
     <svg
-      viewBox="0 0 840 318"
+      viewBox="0 0 320 198"
       className="w-full h-auto block"
       role="img"
-      aria-label="Small-signal MOS differential pair showing symmetry axis, virtual AC ground at Node S, Differential Half-Circuit on top right, and Common-Mode Half-Circuit with 2 RSS on bottom right"
+      aria-label={
+        variant === 'se-se'
+          ? 'SE-SE configuration: single-ended input at M1, gate 2 grounded, output taken from drain 1'
+          : variant === 'de-se'
+            ? 'DE-SE configuration: differential input across M1 and M2, single-ended output taken from drain 1'
+            : 'DE-DE configuration: differential input across M1 and M2, differential output taken between drain 1 and drain 2'
+      }
     >
-      {/* Left Zone: Full Small-Signal Symmetric Pair */}
-      <rect
-        x="14"
-        y="12"
-        width="408"
-        height="294"
-        rx="12"
-        fill="#ffffff"
-        stroke={isVG || isMismatch ? '#4f46e5' : '#cbd5e1'}
-        strokeWidth={isVG || isMismatch ? '2.4' : '1.6'}
-      />
-      <text x="218" y="33" textAnchor="middle" fill="#1e293b" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        FULL AC SMALL-SIGNAL MOS DIFF PAIR
+      {/* +VDD rail */}
+      <line x1="88" y1="22" x2="232" y2="22" stroke="#b91c1c" strokeWidth="2.2" />
+      <text x="160" y="15" textAnchor="middle" fill="#b91c1c" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        +{renderSvgNotation('VDD', 9.5)}
       </text>
 
-      {/* Symmetry Axis */}
-      <line x1="218" y1="42" x2="218" y2="296" stroke="#94a3b8" strokeWidth="1.8" strokeDasharray="6 4" />
-      <text x="218" y="56" textAnchor="middle" fill="#64748b" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        SYMMETRY AXIS
+      {/* Left RD */}
+      <line x1="114" y1="22" x2="114" y2="34" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="106" y="34" width="16" height="28" rx="2.5" fill="#ffffff" stroke="#0f172a" strokeWidth="1.7" />
+      <text x="100" y="51" textAnchor="end" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RD', 9)}
+      </text>
+      <line x1="114" y1="62" x2="114" y2="86" stroke="#0f172a" strokeWidth="1.8" />
+
+      {/* Right RD */}
+      <line x1="206" y1="22" x2="206" y2="34" stroke="#0f172a" strokeWidth="1.8" />
+      <rect x="198" y="34" width="16" height="28" rx="2.5" fill="#ffffff" stroke="#0f172a" strokeWidth="1.7" />
+      <text x="220" y="51" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('RD', 9)}
+      </text>
+      <line x1="206" y1="62" x2="206" y2="86" stroke="#0f172a" strokeWidth="1.8" />
+
+      {/* Outputs */}
+      <circle cx="114" cy="74" r="3" fill="#059669" />
+      <line x1="114" y1="74" x2="54" y2="74" stroke="#059669" strokeWidth="1.8" />
+      <circle cx="50" cy="74" r="3.5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+      <text x="42" y="77" textAnchor="end" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation(isDiffOut ? 'vo1 (+)' : 'vo1', 9.5)}
       </text>
 
-      {/* AC GND Top Rail (VDD = AC GND) */}
-      <line x1="112" y1="68" x2="324" y2="68" stroke="#0f172a" strokeWidth="2.6" />
-      <text x="218" y="83" textAnchor="middle" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        AC GND ({renderSvgNotation('VDD = 0', 10)})
-      </text>
-
-      {/* Highlight for Mismatch RD */}
-      {isMismatch && (
-        <rect
-          x="104"
-          y="74"
-          width="234"
-          height="58"
-          rx="8"
-          fill="#fef2f2"
-          stroke="#e11d48"
-          strokeWidth="2"
-          strokeDasharray="5 3"
-        />
+      {isDiffOut && (
+        <>
+          <circle cx="206" cy="74" r="3" fill="#059669" />
+          <line x1="206" y1="74" x2="266" y2="74" stroke="#059669" strokeWidth="1.8" />
+          <circle cx="270" cy="74" r="3.5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
+          <text x="278" y="77" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            {renderSvgNotation('vo2 (−)', 9.5)}
+          </text>
+          <text x="160" y="70" textAnchor="middle" fill="#047857" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            {renderSvgNotation('vod = vo1 − vo2', 8.8)}
+          </text>
+        </>
       )}
 
-      {/* Left Branch: RD1 -> D1 -> M1 -> S */}
-      <line x1="138" y1="68" x2="138" y2="86" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="138" cy="68" r="3.5" fill="#0f172a" />
-      <rect x="128" y="86" width="20" height="36" rx="3" fill="#ffffff" stroke={isMismatch ? '#e11d48' : '#0f172a'} strokeWidth="2" />
-      <text x="120" y="108" textAnchor="end" fill={isMismatch ? '#be123c' : '#0f172a'} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD', 11.5)}
-      </text>
-      <line x1="138" y1="122" x2="138" y2="160" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="138" cy="138" r="4" fill="#4f46e5" />
-      <line x1="138" y1="138" x2="88" y2="138" stroke="#4f46e5" strokeWidth="2.2" />
-      <circle cx="83" cy="138" r="4.5" fill="#ffffff" stroke="#4f46e5" strokeWidth="2.2" />
-      <text x="72" y="142" textAnchor="end" fill="#4f46e5" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vd1', 12)}
+      {/* M1 */}
+      <line x1="88" y1="86" x2="88" y2="114" stroke="#0f172a" strokeWidth="2.5" />
+      <line x1="94" y1="84" x2="94" y2="116" stroke="#0f172a" strokeWidth="1.9" />
+      <line x1="94" y1="88" x2="114" y2="88" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="94" y1="112" x2="114" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+      <polygon points="103,108 111,112 103,116" fill="#0f172a" />
+      <text x="122" y="104" fill="#1e293b" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('M1', 9.5)}
       </text>
 
-      {/* M1 NMOS Symbol (connected: D at (138,160), G at (96,178), S at (138,196)) */}
-      <line x1="96" y1="178" x2="116" y2="178" stroke="#4f46e5" strokeWidth="2.4" />
-      <circle cx="91" cy="178" r="4.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
-      <text x="80" y="182" textAnchor="end" fill="#4f46e5" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vg1', 12)}
-      </text>
-      <line x1="116" y1="160" x2="116" y2="196" stroke="#1e293b" strokeWidth="3" />
-      <line x1="123" y1="158" x2="123" y2="198" stroke="#1e293b" strokeWidth="2.4" />
-      <line x1="123" y1="164" x2="138" y2="164" stroke="#1e293b" strokeWidth="2.2" />
-      <line x1="138" y1="160" x2="138" y2="164" stroke="#1e293b" strokeWidth="2.2" />
-      <line x1="123" y1="192" x2="138" y2="192" stroke="#1e293b" strokeWidth="2.2" />
-      {/* NMOS outward arrow on source */}
-      <polygon points="136,192 128,188 128,196" fill="#1e293b" />
-      <text x="150" y="182" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M1', 12)}
-      </text>
-      <line x1="138" y1="192" x2="138" y2="218" stroke="#0f172a" strokeWidth="2.2" />
-
-      {/* Right Branch: RD2 -> D2 -> M2 -> S */}
-      <line x1="298" y1="68" x2="298" y2="86" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="298" cy="68" r="3.5" fill="#0f172a" />
-      <rect x="288" y="86" width="20" height="36" rx="3" fill="#ffffff" stroke={isMismatch ? '#e11d48' : '#0f172a'} strokeWidth="2" />
-      <text x="316" y="108" fill={isMismatch ? '#be123c' : '#0f172a'} fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {isMismatch ? renderSvgNotation('RD+ΔRD', 11) : renderSvgNotation('RD', 11.5)}
-      </text>
-      <line x1="298" y1="122" x2="298" y2="160" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="298" cy="138" r="4" fill="#059669" />
-      <line x1="298" y1="138" x2="348" y2="138" stroke="#059669" strokeWidth="2.2" />
-      <circle cx="353" cy="138" r="4.5" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
-      <text x="364" y="142" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vd2', 12)}
+      {/* M2 */}
+      <line x1="232" y1="86" x2="232" y2="114" stroke="#0f172a" strokeWidth="2.5" />
+      <line x1="226" y1="84" x2="226" y2="116" stroke="#0f172a" strokeWidth="1.9" />
+      <line x1="226" y1="88" x2="206" y2="88" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="226" y1="112" x2="206" y2="112" stroke="#0f172a" strokeWidth="1.8" />
+      <polygon points="217,108 209,112 217,116" fill="#0f172a" />
+      <text x="198" y="104" textAnchor="end" fill="#1e293b" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('M2', 9.5)}
       </text>
 
-      {/* M2 Mirrored NMOS Symbol (D at (298,160), G at (340,178), S at (298,192)) */}
-      <line x1="340" y1="178" x2="320" y2="178" stroke="#059669" strokeWidth="2.4" />
-      <circle cx="345" cy="178" r="4.5" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
-      <text x="356" y="182" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vg2', 12)}
+      {/* Left input */}
+      <line x1="50" y1="100" x2="88" y2="100" stroke="#4f46e5" strokeWidth="1.9" />
+      <circle cx="46" cy="100" r="3.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.9" />
+      <text x="38" y="103" textAnchor="end" fill="#3730a3" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation(isSeIn ? 'vin' : '+vid/2', 9.5)}
       </text>
-      <line x1="320" y1="160" x2="320" y2="196" stroke="#1e293b" strokeWidth="3" />
-      <line x1="313" y1="158" x2="313" y2="198" stroke="#1e293b" strokeWidth="2.4" />
-      <line x1="313" y1="164" x2="298" y2="164" stroke="#1e293b" strokeWidth="2.2" />
-      <line x1="298" y1="160" x2="298" y2="164" stroke="#1e293b" strokeWidth="2.2" />
-      <line x1="313" y1="192" x2="298" y2="192" stroke="#1e293b" strokeWidth="2.2" />
-      {/* NMOS outward arrow pointing left toward source */}
-      <polygon points="300,192 308,188 308,196" fill="#1e293b" />
-      <text x="286" y="182" textAnchor="end" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('M2', 12)}
-      </text>
-      <line x1="298" y1="192" x2="298" y2="218" stroke="#0f172a" strokeWidth="2.2" />
 
-      {/* Common Source Node S Highlight + Bus */}
-      {isVG && (
-        <rect x="128" y="206" width="180" height="24" rx="6" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
+      {/* Right input (either AC GND or -vid/2) */}
+      {isSeIn ? (
+        <>
+          <line x1="232" y1="100" x2="262" y2="100" stroke="#64748b" strokeWidth="1.9" />
+          <line x1="262" y1="100" x2="262" y2="120" stroke="#64748b" strokeWidth="1.9" />
+          <line x1="250" y1="120" x2="274" y2="120" stroke="#0f172a" strokeWidth="2" />
+          <line x1="254" y1="125" x2="270" y2="125" stroke="#0f172a" strokeWidth="1.6" />
+          <line x1="258" y1="130" x2="266" y2="130" stroke="#0f172a" strokeWidth="1.3" />
+          <text x="262" y="143" textAnchor="middle" fill="#475569" fontSize="8.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            GND (0)
+          </text>
+        </>
+      ) : (
+        <>
+          <line x1="232" y1="100" x2="270" y2="100" stroke="#4f46e5" strokeWidth="1.9" />
+          <circle cx="274" cy="100" r="3.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.9" />
+          <text x="282" y="103" fill="#3730a3" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+            {renderSvgNotation('−vid/2', 9.5)}
+          </text>
+        </>
       )}
-      <line x1="138" y1="218" x2="298" y2="218" stroke={isVG ? '#d97706' : '#0f172a'} strokeWidth="2.8" />
-      <circle cx="218" cy="218" r="4.5" fill={isVG ? '#d97706' : '#0f172a'} />
-      <text x="178" y="212" textAnchor="middle" fill="#b45309" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Node S ({renderSvgNotation('vs', 11)})
+
+      {/* Common-source node S + ISS */}
+      <line x1="114" y1="112" x2="114" y2="128" stroke="#d97706" strokeWidth="2" />
+      <line x1="206" y1="112" x2="206" y2="128" stroke="#d97706" strokeWidth="2" />
+      <line x1="114" y1="128" x2="206" y2="128" stroke="#d97706" strokeWidth="2.4" />
+      <circle cx="160" cy="128" r="3.2" fill="#d97706" />
+      <line x1="160" y1="128" x2="160" y2="140" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="160" cy="152" r="12" fill="#fffbeb" stroke="#b91c1c" strokeWidth="1.8" />
+      <line x1="160" y1="145" x2="160" y2="156" stroke="#b91c1c" strokeWidth="1.6" />
+      <polygon points="160,160 156,154 164,154" fill="#b91c1c" />
+      <text x="178" y="156" fill="#991b1b" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        {renderSvgNotation('ISS', 9.5)}
       </text>
-
-      {/* Finite Tail Resistance RSS to AC GND */}
-      <line x1="218" y1="218" x2="218" y2="236" stroke="#0f172a" strokeWidth="2.2" />
-      <rect x="208" y="236" width="20" height="36" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-      <text x="236" y="259" fill="#b91c1c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RSS', 12)}
-      </text>
-      <line x1="218" y1="272" x2="218" y2="290" stroke="#0f172a" strokeWidth="2.2" />
-      {/* Ground symbol */}
-      <line x1="204" y1="290" x2="232" y2="290" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="209" y1="295" x2="227" y2="295" stroke="#0f172a" strokeWidth="2" />
-      <line x1="214" y1="300" x2="222" y2="300" stroke="#0f172a" strokeWidth="1.8" />
-
-      {/* Connecting Split Arrows from Left Full Circuit to Right Half-Circuits */}
-      <path d="M 422 115 L 456 84" fill="none" stroke="#4f46e5" strokeWidth="2.4" />
-      <polygon points="462,79 450,81 456,89" fill="#4f46e5" />
-      <path d="M 422 204 L 456 234" fill="none" stroke="#b91c1c" strokeWidth="2.4" />
-      <polygon points="462,239 456,229 450,237" fill="#b91c1c" />
-
-      {/* Top-Right Zone: Differential Half-Circuit */}
-      <rect
-        x="466"
-        y="12"
-        width="360"
-        height="140"
-        rx="12"
-        fill={isDiff ? '#eef2ff' : '#f8fafc'}
-        stroke={isDiff ? '#4f46e5' : '#cbd5e1'}
-        strokeWidth={isDiff ? '2.6' : '1.6'}
-      />
-      <text x="646" y="31" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        DIFFERENTIAL HALF-CIRCUIT (S = AC GND)
-      </text>
-
-      {/* Mini Diff Half-Circuit Schematic (100% Connected) */}
-      {/* Top AC GND rail */}
-      <line x1="564" y1="42" x2="600" y2="42" stroke="#0f172a" strokeWidth="2.2" />
-      <line x1="582" y1="42" x2="582" y2="52" stroke="#0f172a" strokeWidth="2" />
-      <rect x="574" y="52" width="16" height="26" rx="2.5" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="600" y="69" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD ∥ ro', 10.5)}
-      </text>
-      <line x1="582" y1="78" x2="582" y2="96" stroke="#0f172a" strokeWidth="2" />
-      <circle cx="582" cy="87" r="3.4" fill="#4f46e5" />
-      <line x1="582" y1="87" x2="646" y2="87" stroke="#4f46e5" strokeWidth="2" />
-      <circle cx="650" cy="87" r="4" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
-      <text x="660" y="91" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vd1 = −vod/2', 11)}
-      </text>
-      {/* M1 symbol */}
-      <line x1="538" y1="108" x2="562" y2="108" stroke="#4f46e5" strokeWidth="2.2" />
-      <circle cx="534" cy="108" r="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
-      <text x="524" y="112" textAnchor="end" fill="#4f46e5" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        +{renderSvgNotation('vid/2', 11)}
-      </text>
-      <line x1="562" y1="95" x2="562" y2="121" stroke="#1e293b" strokeWidth="2.6" />
-      <line x1="568" y1="94" x2="568" y2="122" stroke="#1e293b" strokeWidth="2" />
-      <line x1="568" y1="98" x2="582" y2="98" stroke="#1e293b" strokeWidth="2" />
-      <line x1="582" y1="96" x2="582" y2="98" stroke="#1e293b" strokeWidth="2" />
-      <line x1="568" y1="118" x2="582" y2="118" stroke="#1e293b" strokeWidth="2" />
-      <polygon points="580,118 573,115 573,121" fill="#1e293b" />
-      {/* Source straight to Virtual Ground */}
-      <line x1="582" y1="118" x2="582" y2="134" stroke="#d97706" strokeWidth="2.2" />
-      <line x1="570" y1="134" x2="594" y2="134" stroke="#d97706" strokeWidth="2.4" />
-      <line x1="574" y1="139" x2="590" y2="139" stroke="#d97706" strokeWidth="1.8" />
-      <text x="602" y="138" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Virtual GND ({renderSvgNotation('Ad = gm(RD∥ro)', 10.5)})
-      </text>
-
-      {/* Bottom-Right Zone: Common-Mode Half-Circuit */}
-      <rect
-        x="466"
-        y="166"
-        width="360"
-        height="140"
-        rx="12"
-        fill={isCm ? '#fef2f2' : '#f8fafc'}
-        stroke={isCm ? '#b91c1c' : '#cbd5e1'}
-        strokeWidth={isCm ? '2.6' : '1.6'}
-      />
-      <text x="646" y="185" textAnchor="middle" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        COMMON-MODE HALF-CIRCUIT (SPLIT 2·{renderSvgNotation('RSS', 11.5)})
-      </text>
-
-      {/* Mini CM Half-Circuit Schematic (100% Connected) */}
-      <line x1="564" y1="194" x2="600" y2="194" stroke="#0f172a" strokeWidth="2.2" />
-      <line x1="582" y1="194" x2="582" y2="201" stroke="#0f172a" strokeWidth="2" />
-      <rect x="574" y="201" width="16" height="22" rx="2.5" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="598" y="215" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('RD', 10.5)}
-      </text>
-      <line x1="582" y1="223" x2="582" y2="236" stroke="#0f172a" strokeWidth="2" />
-      <circle cx="582" cy="230" r="3.4" fill="#b91c1c" />
-      <line x1="582" y1="230" x2="646" y2="230" stroke="#b91c1c" strokeWidth="2" />
-      <circle cx="650" cy="230" r="4" fill="#ffffff" stroke="#b91c1c" strokeWidth="2" />
-      <text x="660" y="234" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vcm,out', 11)}
-      </text>
-      {/* M1 symbol */}
-      <line x1="538" y1="246" x2="562" y2="246" stroke="#b91c1c" strokeWidth="2.2" />
-      <circle cx="534" cy="246" r="4" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2" />
-      <text x="524" y="250" textAnchor="end" fill="#b91c1c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vcm', 11)}
-      </text>
-      <line x1="562" y1="235" x2="562" y2="257" stroke="#1e293b" strokeWidth="2.6" />
-      <line x1="568" y1="234" x2="568" y2="258" stroke="#1e293b" strokeWidth="2" />
-      <line x1="568" y1="238" x2="582" y2="238" stroke="#1e293b" strokeWidth="2" />
-      <line x1="582" y1="236" x2="582" y2="238" stroke="#1e293b" strokeWidth="2" />
-      <line x1="568" y1="254" x2="582" y2="254" stroke="#1e293b" strokeWidth="2" />
-      <polygon points="580,254 573,251 573,257" fill="#1e293b" />
-      {/* Source down through 2*RSS to AC GND */}
-      <line x1="582" y1="254" x2="582" y2="264" stroke="#b91c1c" strokeWidth="2" />
-      <rect x="574" y="264" width="16" height="22" rx="2.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="1.8" />
-      <text x="600" y="279" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        2·{renderSvgNotation('RSS', 11)}  ({renderSvgNotation('Acm ≈ −RD / 2RSS', 10.5)})
-      </text>
-      <line x1="582" y1="286" x2="582" y2="294" stroke="#0f172a" strokeWidth="2" />
-      <line x1="570" y1="294" x2="594" y2="294" stroke="#0f172a" strokeWidth="2.2" />
-      <line x1="574" y1="299" x2="590" y2="299" stroke="#0f172a" strokeWidth="1.8" />
-    </svg>
-  );
-};
-
-/* ============================================================================
- * STEP 02: 4-STEP VISUAL SMALL-SIGNAL DERIVATION DIAGRAM (100% CONNECTED)
- * ==========================================================================*/
-const SmallSignalDerivationSvg: React.FC<{ step: SmallSigStep }> = ({ step }) => {
-  if (step === 1) {
-    return (
-      <svg
-        viewBox="0 0 820 264"
-        className="w-full h-auto block"
-        role="img"
-        aria-label="Step 1: Symmetrical small-signal MOS differential pair equivalent schematic with M1 and M2 gm vgs dependent sources, shared Node S over RSS, and id1 plus id2 equals 0"
-      >
-        <rect x="18" y="8" width="784" height="26" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
-        <text x="410" y="25" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          SMALL-SIGNAL MODEL (|{renderSvgNotation('vid', 11.5)}| ≪ 2·{renderSvgNotation('VOV', 11.5)}):  {renderSvgNotation('id1 = +(gm/2)·vid', 11.5)}   &amp;   {renderSvgNotation('id2 = −(gm/2)·vid', 11.5)}   ⇒   {renderSvgNotation('vs = 0 V', 11.5)}
-        </text>
-
-        {/* Bottom AC Ground Rail */}
-        <line x1="36" y1="226" x2="784" y2="226" stroke="#0f172a" strokeWidth="2.6" />
-        <text x="780" y="246" textAnchor="end" fill="#334155" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          AC GROUND (0 V)
-        </text>
-
-        {/* Left Gate Input +vid/2 */}
-        <circle cx="66" cy="128" r="16" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
-        <text x="66" y="132" textAnchor="middle" fill="#4f46e5" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          +{renderSvgNotation('vid/2', 9.5)}
-        </text>
-        <line x1="66" y1="144" x2="66" y2="226" stroke="#0f172a" strokeWidth="2" />
-        <circle cx="66" cy="226" r="3.6" fill="#0f172a" />
-        <line x1="66" y1="112" x2="66" y2="82" stroke="#4f46e5" strokeWidth="2.2" />
-        <line x1="66" y1="82" x2="146" y2="82" stroke="#4f46e5" strokeWidth="2.2" />
-        <circle cx="146" cy="82" r="3.6" fill="#4f46e5" />
-        <text x="146" y="72" textAnchor="middle" fill="#3730a3" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('G1', 10.5)}
-        </text>
-        <text x="146" y="114" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          + {renderSvgNotation('vgs1', 10.5)} −
-        </text>
-        <line x1="146" y1="124" x2="146" y2="152" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
-
-        {/* Left Dependent Source gm*vgs1 & RD1 */}
-        <line x1="234" y1="74" x2="234" y2="96" stroke="#4f46e5" strokeWidth="2.2" />
-        <polygon points="234,96 256,122 234,148 212,122" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.1" />
-        <line x1="234" y1="108" x2="234" y2="132" stroke="#4338ca" strokeWidth="2" />
-        <polygon points="234,138 229,129 239,129" fill="#4338ca" />
-        <text x="234" y="64" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('gm·vgs1', 10.5)}
-        </text>
-        <line x1="234" y1="148" x2="234" y2="162" stroke="#d97706" strokeWidth="2.2" />
-        {/* Drain tap RD1 left */}
-        <line x1="234" y1="74" x2="318" y2="74" stroke="#4f46e5" strokeWidth="2.2" />
-        <circle cx="234" cy="74" r="3.6" fill="#4f46e5" />
-        <circle cx="318" cy="74" r="3.8" fill="#059669" />
-        <line x1="318" y1="74" x2="318" y2="98" stroke="#0f172a" strokeWidth="2" />
-        <rect x="309" y="98" width="18" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-        <text x="333" y="120" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RD', 10.5)}
-        </text>
-        <line x1="318" y1="134" x2="318" y2="226" stroke="#0f172a" strokeWidth="2" />
-        <circle cx="318" cy="226" r="3.6" fill="#0f172a" />
-        <text x="292" y="64" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vd1', 10)}
-        </text>
-
-        {/* Center Shared Source Node S -> RSS -> AC GND */}
-        <line x1="146" y1="152" x2="234" y2="152" stroke="#d97706" strokeWidth="2" />
-        <line x1="234" y1="162" x2="586" y2="162" stroke="#d97706" strokeWidth="2.4" />
-        <circle cx="234" cy="152" r="3.2" fill="#d97706" />
-        <circle cx="410" cy="162" r="4.5" fill="#d97706" />
-        <text x="410" y="150" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Node S: {renderSvgNotation('id1 + id2 = 0 ⇒ vs = 0 V', 10.5)}
-        </text>
-        <line x1="410" y1="162" x2="410" y2="176" stroke="#d97706" strokeWidth="2.2" />
-        <rect x="400" y="176" width="20" height="32" rx="3" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
-        <text x="428" y="196" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RSS', 10.5)} (AC)
-        </text>
-        <line x1="410" y1="208" x2="410" y2="226" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="410" cy="226" r="3.6" fill="#0f172a" />
-
-        {/* Right Drain tap RD2 */}
-        <circle cx="502" cy="74" r="3.8" fill="#059669" />
-        <line x1="502" y1="74" x2="502" y2="98" stroke="#0f172a" strokeWidth="2" />
-        <rect x="493" y="98" width="18" height="36" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="1.9" />
-        <text x="487" y="120" textAnchor="end" fill="#0f172a" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RD', 10.5)}
-        </text>
-        <line x1="502" y1="134" x2="502" y2="226" stroke="#0f172a" strokeWidth="2" />
-        <circle cx="502" cy="226" r="3.6" fill="#0f172a" />
-        <text x="528" y="64" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vd2', 10)}
-        </text>
-
-        {/* Right Dependent Source gm*vgs2 */}
-        <line x1="502" y1="74" x2="586" y2="74" stroke="#059669" strokeWidth="2.2" />
-        <circle cx="586" cy="74" r="3.6" fill="#059669" />
-        <line x1="586" y1="74" x2="586" y2="96" stroke="#059669" strokeWidth="2.2" />
-        <polygon points="586,96 608,122 586,148 564,122" fill="#ecfdf5" stroke="#059669" strokeWidth="2.1" />
-        <line x1="586" y1="132" x2="586" y2="108" stroke="#047857" strokeWidth="2" />
-        <polygon points="586,102 581,111 591,111" fill="#047857" />
-        <text x="586" y="64" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('gm·vgs2', 10.5)}
-        </text>
-        <line x1="586" y1="148" x2="586" y2="162" stroke="#d97706" strokeWidth="2.2" />
-        <circle cx="586" cy="152" r="3.2" fill="#d97706" />
-
-        {/* Right Gate Input -vid/2 */}
-        <line x1="586" y1="152" x2="674" y2="152" stroke="#d97706" strokeWidth="2" />
-        <line x1="674" y1="124" x2="674" y2="152" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
-        <text x="674" y="114" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          + {renderSvgNotation('vgs2', 10.5)} −
-        </text>
-        <circle cx="674" cy="82" r="3.6" fill="#059669" />
-        <text x="674" y="72" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('G2', 10.5)}
-        </text>
-        <line x1="674" y1="82" x2="754" y2="82" stroke="#059669" strokeWidth="2.2" />
-        <line x1="754" y1="82" x2="754" y2="112" stroke="#059669" strokeWidth="2.2" />
-        <circle cx="754" cy="128" r="16" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
-        <text x="754" y="132" textAnchor="middle" fill="#047857" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          −{renderSvgNotation('vid/2', 9.5)}
-        </text>
-        <line x1="754" y1="144" x2="754" y2="226" stroke="#0f172a" strokeWidth="2" />
-        <circle cx="754" cy="226" r="3.6" fill="#0f172a" />
-
-        {/* Virtual Ground Dash between drains */}
-        <line x1="330" y1="74" x2="490" y2="74" stroke="#059669" strokeWidth="1.4" strokeDasharray="4 4" />
-        <text x="410" y="64" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vod = vd2 − vd1 = gm·RD·vid', 10)}
-        </text>
-      </svg>
-    );
-  }
-
-  if (step === 2) {
-    return (
-      <svg
-        viewBox="0 0 820 260"
-        className="w-full h-auto block"
-        role="img"
-        aria-label="Step 2: Differential half-circuit hybrid-pi small-signal model showing gm vgs current source driving RD parallel ro to yield Ad equals gm times RD parallel ro"
-      >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#312e81" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DIFFERENTIAL HALF-CIRCUIT:  SOURCE S = VIRTUAL AC GROUND  ⇒  SIMPLE CS AMPLIFIER
-        </text>
-
-        {/* Ground bus */}
-        <line x1="48" y1="224" x2="772" y2="224" stroke="#0f172a" strokeWidth="2.8" />
-        <text x="768" y="244" textAnchor="end" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          VIRTUAL AC GROUND (Node S = 0 V)
-        </text>
-
-        {/* Input +vid/2 at Gate G1 */}
-        <circle cx="88" cy="144" r="18" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
-        <text x="88" y="149" textAnchor="middle" fill="#4f46e5" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          +{renderSvgNotation('vid/2', 11)}
-        </text>
-        <line x1="88" y1="162" x2="88" y2="224" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="88" cy="224" r="3.8" fill="#0f172a" />
-        <line x1="88" y1="126" x2="88" y2="96" stroke="#4f46e5" strokeWidth="2.4" />
-        <line x1="88" y1="96" x2="210" y2="96" stroke="#4f46e5" strokeWidth="2.4" />
-        <circle cx="210" cy="96" r="4" fill="#4f46e5" />
-        <text x="150" y="86" textAnchor="middle" fill="#3730a3" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Gate ({renderSvgNotation('G1', 12)}) · {renderSvgNotation('ig = 0', 12)}
-        </text>
-        {/* vgs annotation */}
-        <text x="210" y="144" textAnchor="middle" fill="#4338ca" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          + {renderSvgNotation('vgs1 = +vid/2', 12)} −
-        </text>
-        <line x1="210" y1="166" x2="210" y2="224" stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 3" />
-
-        {/* Dependent current source gm*vgs1 */}
-        <line x1="342" y1="96" x2="342" y2="122" stroke="#0f172a" strokeWidth="2.4" />
-        <polygon points="342,122 368,150 342,178 316,150" fill="#fffbeb" stroke="#d97706" strokeWidth="2.4" />
-        <line x1="342" y1="134" x2="342" y2="162" stroke="#b45309" strokeWidth="2.2" />
-        <polygon points="342,168 337,158 347,158" fill="#b45309" />
-        <line x1="342" y1="178" x2="342" y2="224" stroke="#0f172a" strokeWidth="2.4" />
-        <circle cx="342" cy="224" r="3.8" fill="#0f172a" />
-        <text x="380" y="155" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('gm·vgs1', 12)}
-        </text>
-
-        {/* Top Drain Node Bus D1 */}
-        <line x1="342" y1="96" x2="672" y2="96" stroke="#059669" strokeWidth="2.6" />
-        <circle cx="342" cy="96" r="4" fill="#059669" />
-
-        {/* ro branch */}
-        <circle cx="486" cy="96" r="4" fill="#059669" />
-        <line x1="486" y1="96" x2="486" y2="128" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="476" y="128" width="20" height="52" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-        <text x="506" y="158" fill="#0f172a" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ro', 12.5)}
-        </text>
-        <line x1="486" y1="180" x2="486" y2="224" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="486" cy="224" r="3.8" fill="#0f172a" />
-
-        {/* RD branch */}
-        <circle cx="586" cy="96" r="4" fill="#059669" />
-        <line x1="586" y1="96" x2="586" y2="128" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="576" y="128" width="20" height="52" rx="3" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
-        <text x="606" y="158" fill="#047857" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RD', 12.5)}
-        </text>
-        <line x1="586" y1="180" x2="586" y2="224" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="586" cy="224" r="3.8" fill="#0f172a" />
-
-        {/* Output Terminal vd1 */}
-        <circle cx="677" cy="96" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.6" />
-        <text x="690" y="92" fill="#047857" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vd1', 13)}
-        </text>
-        <text x="690" y="110" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          = −½{renderSvgNotation('gm(RD∥ro)vid', 11)}
-        </text>
-
-        {/* Differential Result Callout */}
-        <rect x="642" y="138" width="162" height="66" rx="8" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.8" />
-        <text x="723" y="160" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vod = vd2 − vd1', 11.5)}
-        </text>
-        <text x="723" y="182" textAnchor="middle" fill="#047857" fontSize="13" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Ad = +gm(RD∥ro)', 12.5)}
-        </text>
-      </svg>
-    );
-  }
-
-  if (step === 3) {
-    return (
-      <svg
-        viewBox="0 0 820 260"
-        className="w-full h-auto block"
-        role="img"
-        aria-label="Step 3: Common-mode half-circuit showing shared tail resistance RSS split into two parallel 2 RSS resistors yielding degenerated CS gain Acm"
-      >
-        <rect x="18" y="10" width="784" height="28" rx="6" fill="#fef2f2" stroke="#fca5a5" strokeWidth="1.5" />
-        <text x="410" y="29" textAnchor="middle" fill="#991b1b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COMMON-MODE SPLIT TRICK:  {renderSvgNotation('RSS = (2·RSS) ∥ (2·RSS)', 12.5)}   ⇒   SOURCE DEGENERATION BY 2·{renderSvgNotation('RSS', 12.5)}
-        </text>
-
-        {/* Left Box: Splitting RSS Visually */}
-        <rect x="24" y="54" width="270" height="190" rx="12" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.8" />
-        <text x="159" y="75" textAnchor="middle" fill="#1e293b" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          EQUIVALENT TAIL SPLIT
-        </text>
-        {/* Single RSS */}
-        <line x1="74" y1="92" x2="74" y2="112" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="64" y="112" width="20" height="44" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-        <text x="74" y="176" textAnchor="middle" fill="#b91c1c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RSS', 12)}
-        </text>
-        <line x1="74" y1="156" x2="74" y2="196" stroke="#0f172a" strokeWidth="2.2" />
-        <line x1="60" y1="196" x2="88" y2="196" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="122" y="138" textAnchor="middle" fill="#475569" fontSize="18" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          ≡
-        </text>
-        {/* Two parallel 2*RSS with cut line */}
-        <line x1="176" y1="92" x2="246" y2="92" stroke="#0f172a" strokeWidth="2.2" />
-        <line x1="176" y1="92" x2="176" y2="112" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="166" y="112" width="20" height="44" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-        <line x1="176" y1="156" x2="176" y2="196" stroke="#0f172a" strokeWidth="2.2" />
-        <line x1="162" y1="196" x2="190" y2="196" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="176" y="216" textAnchor="middle" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          2·{renderSvgNotation('RSS', 11.5)}
-        </text>
-
-        <line x1="211" y1="84" x2="211" y2="206" stroke="#4f46e5" strokeWidth="2" strokeDasharray="5 4" />
-        <text x="211" y="232" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          ZERO CROSS-CURRENT (CUT!)
-        </text>
-
-        <line x1="246" y1="92" x2="246" y2="112" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="236" y="112" width="20" height="44" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-        <line x1="246" y1="156" x2="246" y2="196" stroke="#0f172a" strokeWidth="2.2" />
-        <line x1="232" y1="196" x2="260" y2="196" stroke="#0f172a" strokeWidth="2.2" />
-        <text x="246" y="216" textAnchor="middle" fill="#991b1b" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          2·{renderSvgNotation('RSS', 11.5)}
-        </text>
-
-        {/* Arrow from Split to Half-Circuit */}
-        <line x1="294" y1="148" x2="334" y2="148" stroke="#b91c1c" strokeWidth="3" />
-        <polygon points="328,141 328,155 342,148" fill="#b91c1c" />
-
-        {/* Right Box: Degenerated CS Common-Mode Half-Circuit (T-model intuition) */}
-        <rect x="342" y="54" width="454" height="190" rx="12" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-        <text x="569" y="75" textAnchor="middle" fill="#991b1b" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DEGENERATED CS HALF-CIRCUIT (T-MODEL VIEW)
-        </text>
-
-        {/* AC GND Top Rail */}
-        <line x1="472" y1="88" x2="528" y2="88" stroke="#0f172a" strokeWidth="2.4" />
-        <line x1="500" y1="88" x2="500" y2="96" stroke="#0f172a" strokeWidth="2.2" />
-        <rect x="490" y="96" width="20" height="30" rx="3" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
-        <text x="518" y="116" fill="#0f172a" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('RD', 12)}
-        </text>
-
-        {/* Drain output tap */}
-        <line x1="500" y1="126" x2="500" y2="146" stroke="#0f172a" strokeWidth="2.2" />
-        <circle cx="500" cy="136" r="3.8" fill="#b91c1c" />
-        <line x1="500" y1="136" x2="586" y2="136" stroke="#b91c1c" strokeWidth="2.2" />
-        <circle cx="591" cy="136" r="4.5" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-        <text x="602" y="140" fill="#991b1b" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vd(cm)', 12.5)}
-        </text>
-
-        {/* M1 NMOS symbol */}
-        <line x1="422" y1="158" x2="478" y2="158" stroke="#b91c1c" strokeWidth="2.4" />
-        <circle cx="417" cy="158" r="4.5" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2.2" />
-        <text x="406" y="162" textAnchor="end" fill="#b91c1c" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vcm', 12.5)}
-        </text>
-        <line x1="478" y1="145" x2="478" y2="171" stroke="#1e293b" strokeWidth="3" />
-        <line x1="485" y1="144" x2="485" y2="172" stroke="#1e293b" strokeWidth="2.2" />
-        <line x1="485" y1="148" x2="500" y2="148" stroke="#1e293b" strokeWidth="2.2" />
-        <line x1="500" y1="146" x2="500" y2="148" stroke="#1e293b" strokeWidth="2.2" />
-        <line x1="485" y1="168" x2="500" y2="168" stroke="#1e293b" strokeWidth="2.2" />
-        <polygon points="498,168 491,164 491,172" fill="#1e293b" />
-
-        {/* Source down through 2*RSS to GND */}
-        <line x1="500" y1="168" x2="500" y2="180" stroke="#b91c1c" strokeWidth="2.2" />
-        <rect x="490" y="180" width="20" height="32" rx="3" fill="#ffffff" stroke="#b91c1c" strokeWidth="2.2" />
-        <text x="518" y="201" fill="#b91c1c" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          2·{renderSvgNotation('RSS', 12)}
-        </text>
-        <line x1="500" y1="212" x2="500" y2="226" stroke="#0f172a" strokeWidth="2.2" />
-        <line x1="486" y1="226" x2="514" y2="226" stroke="#0f172a" strokeWidth="2.4" />
-        <line x1="491" y1="231" x2="509" y2="231" stroke="#0f172a" strokeWidth="1.8" />
-
-        {/* Formula Callout on Right */}
-        <rect x="598" y="162" width="184" height="66" rx="8" fill="#fef2f2" stroke="#fca5a5" strokeWidth="1.6" />
-        <text x="690" y="183" textAnchor="middle" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('icm = vcm / (1/gm + 2·RSS)', 10.5)}
-        </text>
-        <text x="690" y="206" textAnchor="middle" fill="#7f1d1d" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Acm(SE) ≈ −RD / (2·RSS)', 11.5)}
-        </text>
-      </svg>
-    );
-  }
-
-  // Step 4: Three CMRR Output Topology Schematics
-  return (
-    <svg
-      viewBox="0 0 820 264"
-      className="w-full h-auto block"
-      role="img"
-      aria-label="Step 4: Three CMRR schematics comparing single-ended output, matched differential output, and differential output with RD plus delta RD mismatch"
-    >
-      <rect x="18" y="8" width="784" height="26" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
-      <text x="410" y="25" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        CMRR = |{renderSvgNotation('Ad / Acm', 11.5)}|   |   {renderSvgNotation('CMRR(dB) = 20·log10(|Ad / Acm|)', 11.5)}
-      </text>
-
-      {/* Panel 1: Single-Ended Common-Mode Half-Circuit */}
-      <rect x="18" y="44" width="252" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-      <text x="144" y="62" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        1. SINGLE-ENDED OUTPUT
-      </text>
-      {/* AC GND top -> RD -> M1 -> 2*RSS -> GND */}
-      <line x1="126" y1="74" x2="162" y2="74" stroke="#0f172a" strokeWidth="2.2" />
-      <line x1="144" y1="74" x2="144" y2="82" stroke="#0f172a" strokeWidth="2" />
-      <rect x="136" y="82" width="16" height="26" rx="2.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
-      <text x="158" y="99" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9.5)}</text>
-      <line x1="144" y1="108" x2="144" y2="124" stroke="#0f172a" strokeWidth="2" />
-      <circle cx="144" cy="116" r="3.2" fill="#d97706" />
-      <line x1="144" y1="116" x2="196" y2="116" stroke="#d97706" strokeWidth="1.8" />
-      <circle cx="200" cy="116" r="3.5" fill="#ffffff" stroke="#d97706" strokeWidth="1.8" />
-      <text x="208" y="120" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vd1', 9.5)}</text>
-      {/* NMOS */}
-      <line x1="86" y1="134" x2="124" y2="134" stroke="#0f172a" strokeWidth="2" />
-      <text x="80" y="138" textAnchor="end" fill="#334155" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('vcm', 9.5)}</text>
-      <line x1="124" y1="122" x2="124" y2="146" stroke="#0f172a" strokeWidth="2.6" />
-      <line x1="130" y1="121" x2="130" y2="147" stroke="#0f172a" strokeWidth="1.9" />
-      <line x1="130" y1="124" x2="144" y2="124" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="130" y1="144" x2="144" y2="144" stroke="#0f172a" strokeWidth="1.8" />
-      <polygon points="142,144 135,140 135,148" fill="#0f172a" />
-      {/* 2*RSS */}
-      <line x1="144" y1="144" x2="144" y2="152" stroke="#0f172a" strokeWidth="2" />
-      <rect x="136" y="152" width="16" height="24" rx="2.5" fill="#ffffff" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="158" y="168" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">2{renderSvgNotation('RSS', 9)}</text>
-      <line x1="144" y1="176" x2="144" y2="184" stroke="#0f172a" strokeWidth="2" />
-      <line x1="132" y1="184" x2="156" y2="184" stroke="#0f172a" strokeWidth="2" />
-      <text x="144" y="203" textAnchor="middle" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('CMRR = ½ + gm·RSS', 10.5)}
-      </text>
-
-      {/* Panel 2: Matched Differential Pair */}
-      <rect x="284" y="44" width="252" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-      <text x="410" y="62" textAnchor="middle" fill="#065f46" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        2. MATCHED DIFF ({renderSvgNotation('ΔRD = 0', 10)})
-      </text>
-      <line x1="352" y1="74" x2="468" y2="74" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="372" cy="74" r="3" fill="#0f172a" />
-      <circle cx="448" cy="74" r="3" fill="#0f172a" />
-      <line x1="372" y1="74" x2="372" y2="82" stroke="#0f172a" strokeWidth="1.8" />
-      <rect x="364" y="82" width="16" height="24" rx="2.5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-      <text x="358" y="98" textAnchor="end" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9)}</text>
-      <line x1="448" y1="74" x2="448" y2="82" stroke="#0f172a" strokeWidth="1.8" />
-      <rect x="440" y="82" width="16" height="24" rx="2.5" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
-      <text x="462" y="98" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9)}</text>
-      <line x1="372" y1="106" x2="372" y2="122" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="448" y1="106" x2="448" y2="122" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="372" cy="114" r="3" fill="#059669" />
-      <circle cx="448" cy="114" r="3" fill="#059669" />
-      <line x1="372" y1="114" x2="448" y2="114" stroke="#059669" strokeWidth="1.4" strokeDasharray="3 2" />
-      <text x="410" y="109" textAnchor="middle" fill="#047857" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vod=0</text>
-      {/* M1 & M2 compact */}
-      <line x1="330" y1="132" x2="354" y2="132" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="325" y="135" textAnchor="end" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
-      <line x1="354" y1="122" x2="354" y2="142" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="359" y1="121" x2="359" y2="143" stroke="#0f172a" strokeWidth="1.7" />
-      <line x1="359" y1="122" x2="372" y2="122" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="359" y1="142" x2="372" y2="142" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="466" y1="132" x2="490" y2="132" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="494" y="135" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
-      <line x1="466" y1="122" x2="466" y2="142" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="461" y1="121" x2="461" y2="143" stroke="#0f172a" strokeWidth="1.7" />
-      <line x1="461" y1="122" x2="448" y2="122" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="461" y1="142" x2="448" y2="142" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="372" y1="142" x2="372" y2="152" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="448" y1="142" x2="448" y2="152" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="372" y1="152" x2="448" y2="152" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="410" cy="152" r="3" fill="#0f172a" />
-      <line x1="410" y1="152" x2="410" y2="158" stroke="#0f172a" strokeWidth="1.8" />
-      <rect x="402" y="158" width="16" height="19" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="410" y1="177" x2="410" y2="185" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="398" y1="185" x2="422" y2="185" stroke="#0f172a" strokeWidth="2" />
-      <text x="410" y="203" textAnchor="middle" fill="#047857" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Acm = 0  ⇒  CMRR = ∞', 10.5)}
-      </text>
-
-      {/* Panel 3: Mismatched Differential Pair RD vs RD+ΔRD */}
-      <rect x="550" y="44" width="252" height="170" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-      <text x="676" y="62" textAnchor="middle" fill="#312e81" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        3. DIFF + {renderSvgNotation('ΔRD', 10)} MISMATCH
-      </text>
-      <line x1="618" y1="74" x2="734" y2="74" stroke="#0f172a" strokeWidth="2.2" />
-      <circle cx="638" cy="74" r="3" fill="#0f172a" />
-      <circle cx="714" cy="74" r="3" fill="#0f172a" />
-      <line x1="638" y1="74" x2="638" y2="82" stroke="#0f172a" strokeWidth="1.8" />
-      <rect x="630" y="82" width="16" height="24" rx="2.5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
-      <text x="624" y="98" textAnchor="end" fill="#4338ca" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD', 9)}</text>
-      <line x1="714" y1="74" x2="714" y2="82" stroke="#0f172a" strokeWidth="1.8" />
-      <rect x="706" y="82" width="16" height="24" rx="2.5" fill="#fef2f2" stroke="#e11d48" strokeWidth="1.8" />
-      <text x="728" y="98" fill="#be123c" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RD+ΔRD', 8.5)}</text>
-      <line x1="638" y1="106" x2="638" y2="122" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="714" y1="106" x2="714" y2="122" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="638" cy="114" r="3" fill="#4f46e5" />
-      <circle cx="714" cy="114" r="3" fill="#e11d48" />
-      <line x1="638" y1="114" x2="714" y2="114" stroke="#e11d48" strokeWidth="1.4" strokeDasharray="3 2" />
-      <text x="676" y="109" textAnchor="middle" fill="#be123c" fontSize="8.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">icm·ΔRD</text>
-      {/* M1 & M2 compact */}
-      <line x1="596" y1="132" x2="620" y2="132" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="591" y="135" textAnchor="end" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
-      <line x1="620" y1="122" x2="620" y2="142" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="625" y1="121" x2="625" y2="143" stroke="#0f172a" strokeWidth="1.7" />
-      <line x1="625" y1="122" x2="638" y2="122" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="625" y1="142" x2="638" y2="142" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="732" y1="132" x2="756" y2="132" stroke="#0f172a" strokeWidth="1.8" />
-      <text x="760" y="135" fill="#334155" fontSize="8.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">vcm</text>
-      <line x1="732" y1="122" x2="732" y2="142" stroke="#0f172a" strokeWidth="2.4" />
-      <line x1="727" y1="121" x2="727" y2="143" stroke="#0f172a" strokeWidth="1.7" />
-      <line x1="727" y1="122" x2="714" y2="122" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="727" y1="142" x2="714" y2="142" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="638" y1="142" x2="638" y2="152" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="714" y1="142" x2="714" y2="152" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="638" y1="152" x2="714" y2="152" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="676" cy="152" r="3" fill="#0f172a" />
-      <line x1="676" y1="152" x2="676" y2="158" stroke="#0f172a" strokeWidth="1.8" />
-      <rect x="668" y="158" width="16" height="19" rx="2" fill="#ffffff" stroke="#0f172a" strokeWidth="1.6" />
-      <line x1="676" y1="177" x2="676" y2="185" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="664" y1="185" x2="688" y2="185" stroke="#0f172a" strokeWidth="2" />
-      <text x="676" y="203" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('CMRR ≈ (2gmRSS)/(ΔRD/RD)', 9.5)}
-      </text>
-
-      {/* Bottom Takeaway Strip */}
-      <rect x="18" y="226" width="784" height="28" rx="6" fill="#0f172a" />
-      <text x="410" y="244" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        DESIGN RULE:  Double {renderSvgNotation('RSS', 11)} ⇒ +6 dB CMRR   |   Halve {renderSvgNotation('ΔRD/RD', 11)} ⇒ +6 dB CMRR   |   {renderSvgNotation('Ri(diff) = ∞', 11)}
+      <line x1="160" y1="164" x2="160" y2="178" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="132" y1="178" x2="188" y2="178" stroke="#0f172a" strokeWidth="2" />
+      <text x="160" y="191" textAnchor="middle" fill="#334155" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        −{renderSvgNotation('VSS', 9)}
       </text>
     </svg>
   );
@@ -882,58 +788,39 @@ const SmallSignalDerivationSvg: React.FC<{ step: SmallSigStep }> = ({ step }) =>
 export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps> = ({
   onAskTutor,
 }) => {
-  const [activeBlock, setActiveBlock] = useState<SmallSigBlockId>('virtualGnd');
-  const [derivStep, setDerivStep] = useState<SmallSigStep | 'lab'>(1);
+  const [modelTab, setModelTab] = useState<ModelViewTab>('dc');
+  const [analysisTab, setAnalysisTab] = useState<AnalysisStep | 'lab'>(1);
+  const [cmCase, setCmCase] = useState<'finite' | 'ideal'>('finite');
 
-  // Interactive Small-Signal & CMRR Lab State
+  // Interactive Gain & CMRR Lab state
   const [outputMode, setOutputMode] = useState<OutputMode>('differential');
-  const [gmMs, setGmMs] = useState<number>(2.0); // mA/V (mS)
-  const [rdKohm, setRdKohm] = useState<number>(5.0); // kΩ
-  const [rssKohm, setRssKohm] = useState<number>(50.0); // kΩ
-  const [mismatchPct, setMismatchPct] = useState<number>(2.0); // % ΔRD/RD
-
-  const selectedBlockSpec =
-    SMALL_SIG_BLOCKS.find((b) => b.id === activeBlock) ?? SMALL_SIG_BLOCKS[0];
+  const [gmMs, setGmMs] = useState<number>(2.0);
+  const [rdKohm, setRdKohm] = useState<number>(5.0);
+  const [rssKohm, setRssKohm] = useState<number>(50.0);
+  const [mismatchPct, setMismatchPct] = useState<number>(2.0);
 
   const lab = useMemo(() => {
-    // Fixed realistic channel-length modulation ro = 100 kΩ so RD || ro is physical
     const roKohm = 100;
     const rdEffKohm = (rdKohm * roKohm) / (rdKohm + roKohm);
 
-    // gm (mS) * R (kΩ) is dimensionless (V/V)
     const adDiff = gmMs * rdEffKohm;
     const adSE = 0.5 * adDiff;
     const adMag = outputMode === 'differential' ? adDiff : adSE;
 
-    // 1/gm in kΩ = 1 / gmMs
-    const invGmKohm = 1 / gmMs;
-    const denomKohm = invGmKohm + 2 * rssKohm;
-
-    // Common-mode gains
-    const acmSE = rdKohm / denomKohm;
+    const denom = 1 + 2 * gmMs * rssKohm;
+    const acmSE = (gmMs * rdKohm) / denom;
     const deltaRdKohm = (mismatchPct / 100) * rdKohm;
-    // Differential common-mode-to-differential conversion gain due to ΔRD
-    const acmDiff = deltaRdKohm / denomKohm;
-
+    const acmDiff = (gmMs * deltaRdKohm) / denom;
     const acmMag = outputMode === 'differential' ? acmDiff : acmSE;
 
     const isIdealZeroAcm = outputMode === 'differential' && mismatchPct === 0;
-    const cmrrLinear = isIdealZeroAcm
-      ? Infinity
-      : adMag / Math.max(1e-9, acmMag);
+    const cmrrLinear = isIdealZeroAcm ? Infinity : adMag / Math.max(1e-9, acmMag);
 
     const adDb = 20 * Math.log10(Math.max(1e-6, adMag));
-    const acmDb = isIdealZeroAcm
-      ? -Infinity
-      : 20 * Math.log10(Math.max(1e-9, acmMag));
-    const cmrrDb = isIdealZeroAcm
-      ? Infinity
-      : 20 * Math.log10(Math.max(1, cmrrLinear));
+    const cmrrDb = isIdealZeroAcm ? Infinity : 20 * Math.log10(Math.max(1, cmrrLinear));
 
-    // Time-domain waveform:
-    // Clean 10 mV differential audio signal (2 cycles) + huge 200 mV 60 Hz hum (6 cycles)
-    const vidAmpMv = 10; // 10 mV peak
-    const vcmAmpMv = 200; // 200 mV peak common-mode hum (20x bigger than signal!)
+    const vidAmpMv = 10;
+    const vcmAmpMv = 200;
     const sigOutAmpMv = adMag * vidAmpMv;
     const noiseOutAmpMv = acmMag * vcmAmpMv;
 
@@ -955,26 +842,14 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
       const noiseVal = noiseOutAmpMv * Math.sin(2 * Math.PI * 7 * t);
       const totalVal = sigVal + noiseVal;
 
-      const yClean = plotMidY - sigVal * scalePxPerMv;
-      const yTotal = plotMidY - totalVal * scalePxPerMv;
-      const yNoise = plotMidY - noiseVal * scalePxPerMv;
-
-      ptsClean.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yClean.toFixed(1)}`);
-      ptsTotal.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yTotal.toFixed(1)}`);
-      ptsNoise.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yNoise.toFixed(1)}`);
+      ptsClean.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(plotMidY - sigVal * scalePxPerMv).toFixed(1)}`);
+      ptsTotal.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(plotMidY - totalVal * scalePxPerMv).toFixed(1)}`);
+      ptsNoise.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${(plotMidY - noiseVal * scalePxPerMv).toFixed(1)}`);
     }
 
-    const snrRatio = isIdealZeroAcm
-      ? Infinity
-      : sigOutAmpMv / Math.max(1e-6, noiseOutAmpMv);
-
-    // Bar heights for right-side dB meter (0 to 100 dB scale)
     const adBarPct = Math.min(100, Math.max(4, (adDb / 50) * 100));
-    const cmrrBarPct = isIdealZeroAcm
-      ? 100
-      : Math.min(100, Math.max(6, (cmrrDb / 110) * 100));
+    const cmrrBarPct = isIdealZeroAcm ? 100 : Math.min(100, Math.max(6, (cmrrDb / 110) * 100));
 
-    // Dynamic explanation tailored to current settings
     let qualityLabel = 'High Rejection — Clean Output';
     let qualityTone: 'good' | 'warn' | 'bad' = 'good';
     let observeNote = '';
@@ -983,36 +858,30 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
       qualityLabel = 'Ideal Symmetry (CMRR = ∞ dB)';
       qualityTone = 'good';
       observeNote =
-        'With ΔRD = 0% in differential mode, both drains experience the exact same common-mode ripple, so subtracting vd2 − vd1 erases the 200 mV hum completely—even though the hum is 20× larger than the 10 mV signal!';
+        'With ΔRD = 0% in DE–DE mode, both drains see the exact same common-mode shift, so vo1 − vo2 cancels the 200 mV hum completely.';
     } else if (outputMode === 'singleEnded' && cmrrDb < 38) {
-      qualityLabel = 'Heavy Common-Mode Leakage (Single-Ended)';
+      qualityLabel = 'Heavy Common-Mode Leakage (SE)';
       qualityTone = 'bad';
-      observeNote = `In single-ended output mode, common-mode ripple is NOT subtracted out—it is only attenuated by gm·RSS (${cmrrDb.toFixed(1)} dB). Notice the 7× faster hum visibly distorting the green output waveform! Raise RSS or switch to Differential Output to suppress it.`;
+      observeNote = `In single-ended output mode, common-mode hum is reduced by only ${cmrrDb.toFixed(1)} dB. Increase RSS or switch to Differential Output.`;
     } else if (cmrrDb < 50) {
-      qualityLabel = 'Moderate CMRR — Visible Hum Ripple';
+      qualityLabel = 'Moderate CMRR — Visible Hum';
       qualityTone = 'warn';
-      observeNote = `At CMRR = ${cmrrDb.toFixed(1)} dB, the 200 mV common-mode interference couples ${noiseOutAmpMv.toFixed(1)} mV into the output. Increasing tail resistance RSS or reducing resistor mismatch ΔRD/RD toward 0.5% attenuates the residual common-mode component.`;
+      observeNote = `At CMRR = ${cmrrDb.toFixed(1)} dB, the 200 mV hum adds ${noiseOutAmpMv.toFixed(1)} mV to the output. Raise RSS or reduce ΔRD/RD.`;
     } else {
-      qualityLabel = 'Strong IC Rejection (CMRR ≥ 50 dB)';
+      qualityLabel = 'Strong Rejection (CMRR ≥ 50 dB)';
       qualityTone = 'good';
-      observeNote = `Differential subtraction plus a high tail resistance RSS = ${rssKohm.toFixed(0)} kΩ suppresses the 200 mV hum down to just ${noiseOutAmpMv.toFixed(2)} mV (${cmrrDb.toFixed(1)} dB CMRR), keeping the output wave nearly indistinguishable from the ideal dashed sine.`;
+      observeNote = `Differential subtraction with RSS = ${rssKohm.toFixed(0)} kΩ reduces the 200 mV hum to ${noiseOutAmpMv.toFixed(2)} mV (${cmrrDb.toFixed(1)} dB CMRR).`;
     }
 
     return {
-      roKohm,
-      rdEffKohm,
-      adDiff,
-      adSE,
       adMag,
       acmMag,
       adDb,
-      acmDb,
       cmrrLinear,
       cmrrDb,
       isIdealZeroAcm,
       sigOutAmpMv,
       noiseOutAmpMv,
-      snrRatio,
       pathClean: ptsClean.join(' '),
       pathTotal: ptsTotal.join(' '),
       pathNoise: ptsNoise.join(' '),
@@ -1024,9 +893,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
     };
   }, [outputMode, gmMs, rdKohm, rssKohm, mismatchPct]);
 
-  const applyPreset = (
-    preset: 'ideal' | 'realIc' | 'weakTail' | 'singleEndedLeak'
-  ) => {
+  const applyPreset = (preset: 'ideal' | 'realIc' | 'weakTail' | 'singleEndedLeak') => {
     if (preset === 'ideal') {
       setOutputMode('differential');
       setGmMs(2.0);
@@ -1063,7 +930,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
             1.10 Small-Signal Operation of the MOS Differential Pair
           </h2>
           <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
-            Master the <strong className="text-slate-900">Half-Circuit Technique</strong> for small differential inputs (<MathFormula formula="|vid| ≪ 2·VOV" />): see why Node S becomes a virtual AC ground, derive differential gain <MathFormula formula="Ad = gm(RD ∥ ro)" />, split <MathFormula formula="RSS" /> into <MathFormula formula="2·RSS" /> for common-mode gain <MathFormula formula="Acm" />, and quantify real-world <MathFormula formula="CMRR" /> under resistor mismatch.
+            A step-by-step study from the balanced DC operating point and small-signal model to virtual AC ground, differential and common-mode gains, CMRR, and input-output configurations.
           </p>
         </div>
 
@@ -1071,7 +938,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
           type="button"
           onClick={() =>
             onAskTutor(
-              'Explain why Node S acts as a virtual AC ground for differential signals, and why RSS splits into 2·RSS in the common-mode half-circuit of a MOS differential pair.'
+              'Walk me through Topic 1.10 step by step: from the balanced DC operating point and gm, to virtual AC ground, differential gain Ad = −gm RD, common-mode gain Acm(SE), and CMRR.'
             )
           }
           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#102a4c] bg-[#eef3f9] border border-[#c5d4e8] hover:bg-[#e1ebf7] rounded transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
@@ -1080,229 +947,367 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
         </button>
       </div>
 
-      {/* ==================== OVERVIEW ==================== */}
-      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+      {/* ==================== SECTION 1: INTRODUCTION ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            Overview: Differential and Common-Mode Decomposition
+            1. Introduction to Small-Signal Operation
           </h3>
         </div>
 
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-3">
-            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-snug">
-              <li>
-                <strong>Differential Component (<MathFormula formula="vid" />):</strong> The desired signal difference <MathFormula formula="vid = vg1 − vg2" />, applied symmetrically as <MathFormula formula="+vid/2" /> and <MathFormula formula="−vid/2" />.
-              </li>
-              <li>
-                <strong>Common-Mode Component (<MathFormula formula="vcm" />):</strong> The shared average <MathFormula formula="vcm = ½(vg1 + vg2)" /> (e.g., 50/60 Hz hum or supply drift), hitting both gates identically.
-              </li>
-              <li>
-                <strong>Total Linear Output:</strong> By superposition, <MathFormula formula="vo = Ad·vid + Acm·vcm" />, and amplifier quality is measured by <MathFormula formula="CMRR = 20·log10(|Ad / Acm|)" />.
-              </li>
-            </ul>
-
-            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-slate-800">
-              <span className="px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900">
-                <MathFormula formula="vg1 = vcm + vid/2" />
-              </span>
-              <span className="text-slate-400 font-bold">&amp;</span>
-              <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900">
-                <MathFormula formula="vg2 = vcm − vid/2" />
-              </span>
-              <span className="text-indigo-500 font-bold">⇒</span>
-              <span className="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-900">
-                <MathFormula formula="vo = Ad·vid + Acm·vcm" />
-              </span>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Topic 1.9 covered large-signal DC biasing, common-mode limits, and current steering. Here in Topic 1.10, we apply <strong>very small AC variations</strong> around the balanced DC operating point so the curved MOSFET current equation behaves nearly like a straight line.
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                    <th className="px-4 py-2">Aspect</th>
+                    <th className="px-4 py-2">Large-Signal (Topic 1.9)</th>
+                    <th className="px-4 py-2">Small-Signal (Topic 1.10)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 text-slate-700">
+                  <tr>
+                    <td className="px-4 py-2 font-semibold text-slate-900">Input swing</td>
+                    <td className="px-4 py-2">Large (<KatexExpr latex="|V_{id}|" className="text-[12.5px]" /> up to and beyond <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12.5px]" />)</td>
+                    <td className="px-4 py-2">Small AC (<KatexExpr latex="|v_{id}| \ll 2V_{OV}" className="text-[12.5px]" />)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2 font-semibold text-slate-900">Model used</td>
+                    <td className="px-4 py-2">Nonlinear square-law equation</td>
+                    <td className="px-4 py-2">Linear model (<KatexExpr latex="g_m,\; r_o,\; R_{SS}" className="text-[12.5px]" />)</td>
+                  </tr>
+                  <tr>
+                    <td className="px-4 py-2 font-semibold text-slate-900">Main focus</td>
+                    <td className="px-4 py-2">DC bias, ICMR, current steering</td>
+                    <td className="px-4 py-2">Gains (<KatexExpr latex="A_d,\; A_{cm}" className="text-[12.5px]" />), CMRR, configs</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
-            <div className="text-[11px] font-mono font-bold text-slate-700 uppercase">
-              Why the Half-Circuit Shortcut Works
+          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-1">
+              <div className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
+                Total Signal = DC + Small AC
+              </div>
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
+                Small AC signals ride on top of the fixed DC operating point.
+              </p>
+              <div className="pt-1">
+                <KatexExpr latex="v_{G1} = V_{G1} + v_{g1},\quad i_{D1} = I_{D1} + i_{d1}" className="text-[13px] font-semibold text-indigo-950" />
+              </div>
             </div>
-            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-snug">
-              <li>
-                <strong>Differential Mode:</strong> Opposite swings cancel at Node S → slice with <strong>Node S grounded</strong> (<MathFormula formula="vs = 0" />).
-              </li>
-              <li>
-                <strong>Common Mode:</strong> Identical swings carry zero cross-current → split <MathFormula formula="RSS" /> into <strong>two <MathFormula formula="2·RSS" /></strong> branches and slice!
-              </li>
-            </ul>
+
+            <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-3.5 space-y-1">
+              <div className="text-xs font-bold text-sky-950 uppercase tracking-wide">
+                Small-Signal Linearity Condition
+              </div>
+              <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
+                Keeps <KatexExpr latex="g_m" className="text-[12.5px]" /> nearly constant so superposition applies cleanly.
+              </p>
+              <div className="pt-1">
+                <KatexExpr latex="|v_{id}| \ll 2V_{OV}" className="text-[13.5px] font-semibold text-sky-950" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ====================================================================
-       * STEP 01: HALF-CIRCUIT ARCHITECTURE & INTERACTIVE BLOCK INSPECTOR
-       * ==================================================================*/}
-      <section
-        id="t110-step1"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
+      {/* ==================== SECTION 2: BALANCED DC & SMALL-SIGNAL MODELS ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            1. Circuit Diagram: Differential and Common-Mode Half-Circuits
+            2. Balanced DC Point &amp; Small-Signal Model
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Select a mechanism below the schematic to highlight its region and inspect the corresponding small-signal relation.
+            Switch tabs below to step from the balanced DC differential pair to the single MOSFET model and the full AC equivalent circuit.
           </p>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
-          {/* Full-Width Projector-Clear Schematic */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
-            <div className="max-w-5xl mx-auto">
-              <SmallSignalArchitectureSvg activeBlock={activeBlock} />
-            </div>
-          </div>
-
-          {/* Unified Block Inspector & Key Laws */}
+        <div className="p-5 sm:p-6 space-y-4">
           <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
             <div
               className="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2"
               role="tablist"
-              aria-label="Inspect MOS Differential Small-Signal blocks"
+              aria-label="Inspect balanced DC circuit and small-signal equivalent models"
             >
-              {SMALL_SIG_BLOCKS.map((block) => {
-                const active = activeBlock === block.id;
+              {(
+                [
+                  { id: 'dc', label: '1. Balanced DC Pair' },
+                  { id: 'mosfet', label: '2. MOSFET Small-Signal Model' },
+                  { id: 'full', label: '3. Full AC Equivalent Circuit' },
+                ] as { id: ModelViewTab; label: string }[]
+              ).map((tab) => {
+                const active = modelTab === tab.id;
                 return (
                   <button
-                    key={block.id}
+                    key={tab.id}
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setActiveBlock(block.id)}
+                    onClick={() => setModelTab(tab.id)}
                     className={`px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
                       active
                         ? 'border-[#1e3a5f] text-[#102a4c] font-semibold'
                         : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
-                    {block.tabLabel}
+                    {tab.label}
                   </button>
                 );
               })}
             </div>
 
-            <div className="p-4 sm:p-5 space-y-1.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="text-sm font-semibold text-slate-900">
-                  {formatProseNotation(selectedBlockSpec.title, 't10-bt')}
-                </h4>
-                <MathFormula
-                  formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
-                />
-              </div>
+            {modelTab === 'dc' && (
+              <div className="p-4 sm:p-5 space-y-4">
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  Small-signal analysis starts with the circuit biased symmetrically (<KatexExpr latex="V_{G1} = V_{G2}" className="text-[13.5px]" />) so both matched MOSFETs (<KatexExpr latex="M_1 = M_2" className="text-[13.5px]" />) operate in saturation and share the fixed tail current <KatexExpr latex="I_{SS}" className="text-[13.5px]" /> equally.
+                </p>
 
-              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>Mechanism:</strong>{' '}
-                  {selectedBlockSpec.howItWorks.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
-                <li>
-                  <strong>Impact:</strong>{' '}
-                  {selectedBlockSpec.circuitImpact.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
-              </ul>
-            </div>
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <MosDiffBaseSchematicSvg mode="smallSignalStart" showRss={true} />
+                  </div>
+                </div>
 
-            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
-              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                KEY SMALL-SIGNAL PRINCIPLES
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1.5 text-center">
+                    <div className="text-xs font-semibold text-slate-700">Equal Drain Currents at Balance</div>
+                    <KatexExpr latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[16px] font-bold text-[#102a4c]" />
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      <KatexExpr latex="I_{D1}, I_{D2}" className="text-[12px]" /> are the DC drain currents; <KatexExpr latex="I_{SS}" className="text-[12px]" /> is the tail current.
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1.5 text-center">
+                    <div className="text-xs font-semibold text-slate-700">Overdrive Voltage Definition</div>
+                    <KatexExpr latex="V_{OV} = V_{GS} - V_{TH}" className="text-[16px] font-bold text-[#102a4c]" />
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      <KatexExpr latex="V_{GS}" className="text-[12px]" /> is the gate-to-source voltage and <KatexExpr latex="V_{TH}" className="text-[12px]" /> is the turn-on threshold voltage.
+                    </p>
+                  </div>
+                </div>
               </div>
-              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>Superposition:</strong> Split any input pair into differential (<MathFormula formula="vid = vg1 − vg2" />) and common-mode (<MathFormula formula="vcm = ½(vg1 + vg2)" />) parts.
-                </li>
-                <li>
-                  <strong>Infinite gate resistance:</strong> MOSFET gates draw zero midband current, so <MathFormula formula="Rid = ∞" />.
-                </li>
-                <li>
-                  <strong>High CMRR needs both:</strong> Use large tail <MathFormula formula="RSS" /> (e.g., cascode mirror) and tight resistor matching (<MathFormula formula="ΔRD/RD < 1%" />).
-                </li>
-              </ul>
-            </div>
+            )}
+
+            {modelTab === 'mosfet' && (
+              <div className="p-4 sm:p-5 space-y-4">
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  To analyze small AC signals without solving nonlinear equations, we replace each MOSFET with its simple linear small-signal model. Constant DC supply rails (<KatexExpr latex="+V_{DD}" className="text-[13.5px]" />, <KatexExpr latex="-V_{SS}" className="text-[13.5px]" />) are set to AC ground because DC voltages do not change with time.
+                </p>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                  <div className="max-w-4xl mx-auto">
+                    <MosfetSmallSignalModelSvg />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1">
+                    <div className="text-xs font-bold text-[#102a4c]">Open Gate Input</div>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      Gate current is zero (<KatexExpr latex="i_g = 0" className="text-[12px]" />) because the oxide layer insulates the gate from the channel.
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1">
+                    <div className="text-xs font-bold text-[#102a4c]">Controlled Source <KatexExpr latex="g_m v_{gs}" className="text-[12.5px]" /></div>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      Models the drain current change produced by the small gate-to-source input voltage <KatexExpr latex="v_{gs}" className="text-[12px]" />.
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1">
+                    <div className="text-xs font-bold text-[#102a4c]">Output Resistance <KatexExpr latex="r_o" className="text-[12.5px]" /></div>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      Models how drain current slightly increases with drain-to-source voltage (<KatexExpr latex="v_{ds}" className="text-[12px]" />). It sits in parallel with <KatexExpr latex="R_D" className="text-[12px]" /> at AC.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {modelTab === 'full' && (
+              <div className="p-4 sm:p-5 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs text-slate-700">
+                  <div className="rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2">
+                    <div className="font-semibold text-[#102a4c]">1. Replace <KatexExpr latex="M_1, M_2" className="text-[12px]" /></div>
+                    <p className="mt-0.5 leading-snug">Substitute each MOSFET with <KatexExpr latex="g_m v_{gs} \parallel r_o" className="text-[11.5px]" /> (arrow drain → source).</p>
+                  </div>
+                  <div className="rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2">
+                    <div className="font-semibold text-[#102a4c]">2. Short DC supplies</div>
+                    <p className="mt-0.5 leading-snug"><KatexExpr latex="+V_{DD}" className="text-[11.5px]" /> and <KatexExpr latex="-V_{SS}" className="text-[11.5px]" /> become <strong>AC ground (0 V)</strong>. Both <KatexExpr latex="R_D" className="text-[11.5px]" /> tie to ground.</p>
+                  </div>
+                  <div className="rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2">
+                    <div className="font-semibold text-[#102a4c]">3. Replace <KatexExpr latex="I_{SS}" className="text-[12px]" /></div>
+                    <p className="mt-0.5 leading-snug">The tail current source becomes its AC resistance <KatexExpr latex="R_{SS}" className="text-[11.5px]" /> to ground.</p>
+                  </div>
+                  <div className="rounded-md border border-slate-200 bg-slate-50/70 px-3 py-2">
+                    <div className="font-semibold text-[#102a4c]">4. Apply AC inputs</div>
+                    <p className="mt-0.5 leading-snug">Connect <KatexExpr latex="+v_{id}/2" className="text-[11.5px]" /> to <KatexExpr latex="G_1" className="text-[11.5px]" /> and <KatexExpr latex="-v_{id}/2" className="text-[11.5px]" /> to <KatexExpr latex="G_2" className="text-[11.5px]" />.</p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                  <div className="max-w-5xl mx-auto">
+                    <FullSmallSignalModelSvg highlightVirtualGround={false} />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* ====================================================================
-       * STEP 02: 4-STEP SMALL-SIGNAL DERIVATION & SYMBOLIC EQUATIONS
-       * ==================================================================*/}
-      <section
-        id="t110-step2"
-        className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"
-      >
-        <div className="px-5 sm:px-6 py-5 border-b border-slate-200 bg-slate-50">
+      {/* ==================== SECTION 3: MOSFET TRANSCONDUCTANCE (gm) ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            2. Small-Signal Derivations: Differential Gain, Common-Mode Gain, and CMRR
+            3. MOSFET Transconductance (<KatexExpr latex="g_m" className="text-[18px]" />)
+          </h3>
+        </div>
+        <div className="p-5 sm:p-6">
+          <DerivationBoard
+            heading="Derivation of Small-Signal Transconductance"
+            subtitle="Definition: gm tells us how much the drain current changes for a small change in gate-source voltage (units: A/V or mA/V)."
+            steps={[
+              {
+                label: 'Start from the definition of transconductance.',
+                equation: <KatexExpr latex="g_m = \frac{dI_D}{dV_{GS}}" className="text-[16px] font-semibold" />,
+                supportNote: (
+                  <>
+                    Slope of the <KatexExpr latex="I_D" className="text-[12px]" /> versus <KatexExpr latex="V_{GS}" className="text-[12px]" /> curve at the DC operating point.
+                  </>
+                ),
+              },
+              {
+                label: 'Differentiate the MOSFET saturation current equation.',
+                equation: (
+                  <KatexExpr
+                    latex="g_m = k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH}) = k_n'\!\left(\frac{W}{L}\right)V_{OV}"
+                    className="text-[14.5px] font-semibold"
+                  />
+                ),
+                supportEquations: [
+                  <KatexExpr key="gm-sq" latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH})^2" className="text-[13px]" />,
+                ],
+                supportNote: (
+                  <>
+                    <KatexExpr latex="k_n'" className="text-[12px]" /> is the process transconductance parameter and <KatexExpr latex="W/L" className="text-[12px]" /> is the channel width-to-length ratio.
+                  </>
+                ),
+              },
+              {
+                label: (
+                  <>
+                    Substitute <KatexExpr latex="k_n'(W/L)" className="text-[13px]" /> from the <KatexExpr latex="I_D" className="text-[13px]" /> equation into Step (b).
+                  </>
+                ),
+                equation: (
+                  <KatexExpr
+                    latex="g_m = \left(\frac{2I_D}{V_{OV}^2}\right)V_{OV} = \frac{2I_D}{V_{OV}}"
+                    className="text-[15.5px] font-semibold"
+                  />
+                ),
+                supportEquations: [
+                  <KatexExpr key="gm-rearr" latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2 \;\Rightarrow\; k_n'\!\left(\frac{W}{L}\right) = \frac{2I_D}{V_{OV}^2}" className="text-[12.5px]" />,
+                ],
+                supportNote: (
+                  <>
+                    One <KatexExpr latex="V_{OV}" className="text-[12px]" /> in the numerator cancels with <KatexExpr latex="V_{OV}^2" className="text-[12px]" /> in the denominator, leaving <KatexExpr latex="g_m = 2I_D/V_{OV}" className="text-[12px]" />.
+                  </>
+                ),
+              },
+              {
+                label: (
+                  <>
+                    Substitute the balanced drain current <KatexExpr latex="I_D = I_{SS}/2" className="text-[13px]" />.
+                  </>
+                ),
+                equation: <KatexExpr latex="g_m = \frac{2(I_{SS}/2)}{V_{OV}} = \frac{I_{SS}}{V_{OV}}" className="text-[16px] font-semibold" />,
+                supportEquations: [
+                  <KatexExpr key="gm-bal" latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[13px]" />,
+                ],
+                supportNote: 'The factor of 2 cancels with 1/2, giving a simple formula for both matched MOSFETs.',
+              },
+            ]}
+            finalLabel="Final Result"
+            finalExpression={
+              <EqBox variant="final">
+                <KatexExpr latex="g_m = \frac{2I_D}{V_{OV}} = \frac{I_{SS}}{V_{OV}}" className="text-[16px] font-bold text-[#102a4c]" />
+              </EqBox>
+            }
+            physicalInterpretation={
+              <p>
+                A larger tail current <KatexExpr latex="I_{SS}" className="text-[13px]" /> or a smaller overdrive voltage <KatexExpr latex="V_{OV}" className="text-[13px]" /> gives a larger <KatexExpr latex="g_m" className="text-[13px]" />, meaning a small gate signal creates a larger drain current change.
+              </p>
+            }
+          />
+        </div>
+      </section>
+
+      {/* ==================== SECTIONS 4–8: SMALL-SIGNAL ANALYSIS & LAB STUDIO ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            4–8. Differential Mode, Common Mode, CMRR, Configurations &amp; Lab
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through each stage from small-signal linearization to the complete symbolic equations for both single-ended and differential outputs, or switch to the{' '}
+            Examine one small-signal topic at a time using the step tabs below, or open the{' '}
             <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+            {/* Step Progress Header */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs sm:text-sm font-mono font-bold text-indigo-900 inline-flex items-center gap-1.5">
-                {derivStep === 'lab' ? (
+                {analysisTab === 'lab' ? (
                   <>
                     <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
-                    LABORATORY EXERCISE · DIFFERENTIAL GAIN, TAIL RESISTANCE &amp; CMRR
+                    LABORATORY EXERCISE · GAIN &amp; CMRR
                   </>
                 ) : (
                   <>
                     <Cpu className="w-4 h-4 text-indigo-600" />
-                    STEP {derivStep} OF 4 · {SMALL_SIG_STEPS[derivStep - 1].shortTitle.toUpperCase()}
+                    STEP {analysisTab} OF 5 · {ANALYSIS_STEPS[analysisTab - 1].shortTitle.toUpperCase()}
                   </>
                 )}
               </div>
-              {derivStep !== 'lab' && (
+              {analysisTab !== 'lab' && (
                 <button
                   type="button"
                   onClick={() =>
-                    setDerivStep((prev) =>
-                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as SmallSigStep)
+                    setAnalysisTab((prev) =>
+                      prev === 'lab' || prev === 5 ? 1 : ((prev + 1) as AnalysisStep)
                     )
                   }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
                 >
-                  {derivStep === 4 ? 'Replay 1 → 4' : `Next Step (${derivStep + 1}/4)`}
+                  {analysisTab === 5 ? 'Replay 1 → 5' : `Next Step (${analysisTab + 1}/5)`}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* 5-Tab Switcher (4 Derivation Steps + Laboratory Exercise) */}
+            {/* 6-Tab Switcher */}
             <div
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
               role="tablist"
-              aria-label="Step through MOS differential pair small-signal derivation or open Laboratory Exercise"
+              aria-label="Inspect small-signal analysis steps or open Laboratory Exercise"
             >
-              {SMALL_SIG_STEPS.map((item) => {
-                const isActive = derivStep === item.step;
+              {ANALYSIS_STEPS.map((item) => {
+                const isActive = analysisTab === item.step;
                 return (
                   <button
                     key={item.step}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setDerivStep(item.step)}
+                    onClick={() => setAnalysisTab(item.step)}
                     className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
                       isActive
                         ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
@@ -1317,10 +1322,10 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
               <button
                 type="button"
                 role="tab"
-                aria-selected={derivStep === 'lab'}
-                onClick={() => setDerivStep('lab')}
-                className={`col-span-2 sm:col-span-1 px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
-                  derivStep === 'lab'
+                aria-selected={analysisTab === 'lab'}
+                onClick={() => setAnalysisTab('lab')}
+                className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center inline-flex items-center justify-center gap-1.5 ${
+                  analysisTab === 'lab'
                     ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
                     : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                 }`}
@@ -1330,669 +1335,721 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
               </button>
             </div>
 
-            {derivStep !== 'lab' ? (
-              <>
-                {/* Full-Width Projector-Clear Derivation Diagram */}
-                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                  <div className="max-w-5xl mx-auto">
-                    <SmallSignalDerivationSvg step={derivStep} />
+            {/* ---------- TAB 1: DIFFERENTIAL-MODE, VIRTUAL AC GROUND & HALF-CIRCUITS ---------- */}
+            {analysisTab === 1 && (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                  <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">
+                    Differential Excitation &amp; Virtual AC Ground
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-center">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5 space-y-1">
+                      <div className="text-xs font-semibold text-slate-700">Differential Input</div>
+                      <KatexExpr latex="v_{id} = v_{g1} - v_{g2}" className="text-[15px] font-bold text-[#102a4c]" />
+                      <p className="text-xs text-slate-600">Difference between Gate 1 and Gate 2.</p>
+                    </div>
+                    <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-1">
+                      <div className="text-xs font-semibold text-indigo-900">Gate 1 (<KatexExpr latex="M_1" className="text-[12px]" />)</div>
+                      <KatexExpr latex="v_{g1} = +\frac{v_{id}}{2}" className="text-[15px] font-bold text-indigo-950" />
+                      <p className="text-xs text-slate-600">Current rises by <KatexExpr latex="i_{d1} = +\frac{g_m}{2}v_{id}" className="text-[12px]" />.</p>
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-1">
+                      <div className="text-xs font-semibold text-emerald-900">Gate 2 (<KatexExpr latex="M_2" className="text-[12px]" />)</div>
+                      <KatexExpr latex="v_{g2} = -\frac{v_{id}}{2}" className="text-[15px] font-bold text-emerald-950" />
+                      <p className="text-xs text-slate-600">Current drops by <KatexExpr latex="i_{d2} = -\frac{g_m}{2}v_{id}" className="text-[12px]" />.</p>
+                    </div>
                   </div>
-                </div>
 
-                {/* Active Step's Matching Derivation Card */}
-            {SMALL_SIG_STEPS.filter((item) => item.step === derivStep).map((item) => (
-              <div
-                key={item.step}
-                className="rounded-xl bg-white border border-indigo-200 p-4 space-y-3"
-              >
-                <div className="text-sm sm:text-base font-bold text-slate-900">
-                  Step {item.step} — {formatProseNotation(item.heading, `t10-h-${item.step}`)}
-                </div>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
-                  {item.bullets.map((pt) => (
-                    <li key={pt}>
-                      <RichMathText text={pt} inline />
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Step 4: Dedicated Per-Parameter Derivations (Topic 1.5 AC Analysis Style) */}
-                {derivStep === 4 && (
-                  <div className="pt-3 border-t border-slate-200 space-y-4">
-                    {/* Derivation 1: Differential Gain */}
-                    <DerivationBoard
-                      heading="1. Differential Voltage Gain Derivation — Ad and Ad(SE)"
-                      subtitle="Applying the differential half-circuit around the virtual ground at the common source node"
-                      steps={[
-                        {
-                          label: 'Apply anti-symmetric inputs',
-                          equation: <Eq expr="vg1 = +vid / 2   ,   vg2 = −vid / 2" />,
-                          supportTitle: 'Why the source node S is a virtual ground',
-                          supportNote: 'Equal and opposite current changes (+id and −id) cancel at node S, so vs = 0.',
-                        },
-                        {
-                          label: 'Find drain voltages of M1 and M2',
-                          equation: (
-                            <Eq expr="vd1 = −gm·(RD ∥ ro)·(+vid/2)   ,   vd2 = +gm·(RD ∥ ro)·(vid/2)" />
-                          ),
-                          supportTitle: 'Each half is a simple CS amplifier',
-                          supportEquations: [
-                            <span key="a" className="inline-flex items-center">
-                              <Eq expr="gm = " />
-                              <Frac compact num={<Eq expr="2·ID" />} den={<Eq expr="VOV" />} />
-                              <Eq expr=" = " />
-                              <Frac compact num={<Eq expr="ISS" />} den={<Eq expr="VOV" />} />
-                            </span>,
-                          ],
-                        },
-                        {
-                          label: 'Single-ended differential gain Ad(SE)',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Ad(SE) = " />
-                              <Frac num={<Eq expr="vd1" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = −½·gm·(RD ∥ ro)   ,   " />
-                              <Frac num={<Eq expr="vd2" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = +½·gm·(RD ∥ ro)" />
-                            </span>
-                          ),
-                          supportTitle: 'Half-gain penalty',
-                          supportNote: 'Taking output from only one drain discards half of the differential swing.',
-                        },
-                        {
-                          label: 'Differential output gain Ad = vod / vid',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Ad = " />
-                              <Frac num={<Eq expr="vd2 − vd1" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="gm·(RD ∥ ro)·vid" />} den={<Eq expr="vid" />} />
-                              <Eq expr=" = gm·(RD ∥ ro)" />
-                            </span>
-                          ),
-                          supportTitle: 'Full CS gain magnitude',
-                          supportNote: 'Subtracting vd2 − vd1 doubles the signal back to full gm·(RD ∥ ro).',
-                        },
-                      ]}
-                      finalExpression={
-                        <>
-                          <EqBox variant="final">
-                            <Eq expr="Ad = gm·(RD ∥ ro)" />
-                          </EqBox>
-                          <EqBox variant="final">
-                            <Eq expr="Ad(SE) = ±½·gm·(RD ∥ ro)" />
-                          </EqBox>
-                        </>
-                      }
-                      physicalInterpretation={
-                        <p>
-                          Taking a balanced differential output gives the exact same voltage gain as a single common-source stage, while automatically suppressing common-mode supply and interference noise.
-                        </p>
-                      }
-                    />
-
-                    {/* Derivation 2: Common-Mode Gain */}
-                    <DerivationBoard
-                      heading="2. Common-Mode Gain Derivation — Acm(SE)"
-                      subtitle="Splitting tail resistance RSS symmetrically into two parallel 2·RSS half-circuits"
-                      steps={[
-                        {
-                          label: 'Apply equal inputs vg1 = vg2 = vicm',
-                          equation: <Eq expr="vs = 2·id·RSS = id·(2·RSS)" />,
-                          supportTitle: 'Why RSS doubles in each half-circuit',
-                          supportNote: 'Two identical parallel resistors of 2·RSS combine back to RSS.',
-                        },
-                        {
-                          label: 'Analyze one source-degenerated CS half-circuit',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="vicm = vgs + id·(2·RSS) = id·(" />
-                              <Frac num={<Eq expr="1" />} den={<Eq expr="gm" />} />
-                              <Eq expr=" + 2·RSS)" />
-                            </span>
-                          ),
-                          supportTitle: 'Using vgs = id / gm',
-                          supportNote: 'Negative feedback through 2·RSS strongly suppresses common-mode current id.',
-                        },
-                        {
-                          label: 'Solve for single-ended output vd1 = −id·RD',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Acm(SE) = " />
-                              <Frac num={<Eq expr="vd1" />} den={<Eq expr="vicm" />} />
-                              <Eq expr=" = −" />
-                              <Frac num={<Eq expr="RD" />} den={<Eq expr="1/gm + 2·RSS" />} />
-                            </span>
-                          ),
-                          supportTitle: 'Ideal differential output',
-                          supportNote: 'If RD1 = RD2 exactly, vd2 − vd1 = 0 so Acm(diff) = 0.',
-                        },
-                      ]}
-                      finalExpression={
-                        <EqBox variant="final">
-                          <span className="inline-flex items-center">
-                            <Eq expr="Acm(SE) = −" />
-                            <Frac num={<Eq expr="RD" />} den={<Eq expr="1/gm + 2·RSS" />} />
-                          </span>
-                        </EqBox>
-                      }
-                      physicalInterpretation={
-                        <p>
-                          A large tail resistance <MathFormula formula="RSS" /> keeps the common-mode current tiny. An ideal current source (<MathFormula formula="RSS → ∞" />) drives <MathFormula formula="Acm(SE) → 0" />.
-                        </p>
-                      }
-                    />
-
-                    {/* Derivation 3: CMRR */}
-                    <DerivationBoard
-                      heading="3. Common-Mode Rejection Ratio Derivation — CMRR"
-                      subtitle="Comparing desired differential gain to unwanted common-mode gain"
-                      steps={[
-                        {
-                          label: 'Single-ended CMRR definition (ro neglected)',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="CMRR(SE) = " />
-                              <Frac num={<Eq expr="|Ad(SE)|" />} den={<Eq expr="|Acm(SE)|" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="½·gm·RD" />} den={<Eq expr="RD / (1/gm + 2·RSS)" />} />
-                            </span>
-                          ),
-                          supportTitle: 'Substitute Ad(SE) and Acm(SE)',
-                          supportNote: 'RD cancels from numerator and denominator.',
-                        },
-                        {
-                          label: 'Simplify single-ended CMRR',
-                          equation: <Eq expr="CMRR(SE) = ½·(1 + 2·gm·RSS) = ½ + gm·RSS ≈ gm·RSS" />,
-                          supportTitle: 'Strong tail scaling',
-                          supportNote: 'Higher gm and larger RSS both improve rejection linearly.',
-                        },
-                        {
-                          label: 'Differential output CMRR with load mismatch ΔRD',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Acm(diff) = " />
-                              <Frac num={<Eq expr="ΔRD" />} den={<Eq expr="1/gm + 2·RSS" />} />
-                              <Eq expr="  ⇒  CMRR(diff) ≈ " />
-                              <Frac num={<Eq expr="1 + 2·gm·RSS" />} den={<Eq expr="ΔRD / RD" />} />
-                            </span>
-                          ),
-                          supportTitle: 'Real-world finite rejection',
-                          supportNote: 'A small resistor mismatch ΔRD converts common-mode current into a differential error.',
-                        },
-                      ]}
-                      finalExpression={
-                        <>
-                          <EqBox variant="final">
-                            <Eq expr="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" />
-                          </EqBox>
-                          <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Eq expr="CMRR(diff) ≈ " />
-                              <Frac num={<Eq expr="1 + 2·gm·RSS" />} den={<Eq expr="ΔRD / RD" />} />
-                            </span>
-                          </EqBox>
-                        </>
-                      }
-                      physicalInterpretation={
-                        <p>
-                          Taking a differential output boosts CMRR dramatically—typically by <MathFormula formula="RD / ΔRD" /> (e.g., <MathFormula formula="100×" /> or <MathFormula formula="+40 dB" /> for 1% matched loads)—turning tiny 60 Hz hum rejection into true precision performance.
-                        </p>
-                      }
-                    />
-
-                    {/* Derivation 4: Input and Differential Output Resistances */}
-                    <DerivationBoard
-                      heading="4. Input & Output Resistance — Rid, Ricm, and Rod"
-                      subtitle="Evaluating terminal impedances of the symmetrical MOS differential pair"
-                      steps={[
-                        {
-                          label: 'Differential and common-mode input resistances',
-                          equation: <Eq expr="Rid = ∞   ,   Ricm = ∞" />,
-                          supportTitle: 'Insulated MOS gates',
-                          supportNote: 'Zero low-frequency gate current means no loading on the driving source.',
-                        },
-                        {
-                          label: 'Differential output resistance Rod across drains',
-                          equation: <Eq expr="Rod = Ro1 + Ro2 = (RD ∥ ro) + (RD ∥ ro) = 2·(RD ∥ ro)" />,
-                          supportTitle: 'Series combination across D1–D2',
-                          supportNote: 'With vid = 0, each drain looks to AC ground through RD ∥ ro.',
-                        },
-                      ]}
-                      finalExpression={
-                        <>
-                          <EqBox variant="final">
-                            <Eq expr="Rid = Ricm = ∞" />
-                          </EqBox>
-                          <EqBox variant="final">
-                            <Eq expr="Rod = 2·(RD ∥ ro)" />
-                          </EqBox>
-                        </>
-                      }
-                      physicalInterpretation={
-                        <p>
-                          Infinite input resistance makes MOSFET differential pairs ideal front-ends for high-impedance sensors and op-amp inputs, while the two drain nodes add in series for differential output impedance.
-                        </p>
-                      }
-                    />
-
-                    {/* Quick Formula Summary */}
-                    <div className="space-y-2 pt-1">
-                      <div className="text-sm font-bold text-slate-900">
-                        Quick Formula Summary (Derived Above)
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                    <div className="text-xs font-bold text-[#102a4c]">
+                      How this circuit is built from the MOS differential pair (Section 2):
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs text-slate-700">
+                      <div className="rounded-md border border-slate-200 bg-white px-3 py-2">
+                        <div className="font-semibold text-[#102a4c]">1. Replace <KatexExpr latex="M_1, M_2" className="text-[12px]" /></div>
+                        <p className="mt-0.5 leading-snug">Substitute each MOSFET with its Section 2 model (<KatexExpr latex="g_m v_{gs} \parallel r_o" className="text-[11.5px]" />, arrow drain → source).</p>
                       </div>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Transconductance</span>
-                          <MathFormula formula="gm = 2·ID / VOV = ISS / VOV" className="font-bold text-indigo-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Diff Voltage Gain (Diff Out)</span>
-                          <MathFormula formula="Ad = vod / vid = gm · (RD ∥ ro)" className="font-bold text-emerald-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Diff Gain (Single-Ended Out)</span>
-                          <MathFormula formula="Ad(SE) = ± ½ · gm · (RD ∥ ro)" className="font-bold text-indigo-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">CM Gain (Single-Ended Out)</span>
-                          <MathFormula formula="Acm(SE) = −RD / (1/gm + 2·RSS)" className="font-bold text-rose-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">CMRR (Single-Ended Out)</span>
-                          <MathFormula formula="CMRR(SE) = ½ + gm·RSS ≈ gm·RSS" className="font-bold text-amber-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">CMRR (Diff Out, ΔRD Mismatch)</span>
-                          <MathFormula formula="CMRR(diff) ≈ (1 + 2·gm·RSS) / (ΔRD/RD)" className="font-bold text-emerald-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Diff Output Resistance</span>
-                          <MathFormula formula="Rod = 2 · (RD ∥ ro)" className="font-bold text-slate-800" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Input Resistance (MOS Gates)</span>
-                          <MathFormula formula="Rid = ∞   |   Ricm = ∞" className="font-bold text-indigo-700" />
-                        </div>
+                      <div className="rounded-md border border-slate-200 bg-white px-3 py-2">
+                        <div className="font-semibold text-[#102a4c]">2. Short DC supplies</div>
+                        <p className="mt-0.5 leading-snug"><KatexExpr latex="+V_{DD}" className="text-[11.5px]" /> and <KatexExpr latex="-V_{SS}" className="text-[11.5px]" /> are constant, so both become <strong>AC ground (0 V)</strong>. Both <KatexExpr latex="R_D" className="text-[11.5px]" /> connect to ground.</p>
+                      </div>
+                      <div className="rounded-md border border-slate-200 bg-white px-3 py-2">
+                        <div className="font-semibold text-[#102a4c]">3. Replace <KatexExpr latex="I_{SS}" className="text-[12px]" /></div>
+                        <p className="mt-0.5 leading-snug">The constant tail current source becomes its AC resistance <KatexExpr latex="R_{SS}" className="text-[11.5px]" /> from node S to ground.</p>
+                      </div>
+                      <div className="rounded-md border border-slate-200 bg-white px-3 py-2">
+                        <div className="font-semibold text-[#102a4c]">4. Apply AC inputs</div>
+                        <p className="mt-0.5 leading-snug">Connect <KatexExpr latex="+v_{id}/2" className="text-[11.5px]" /> to <KatexExpr latex="G_1" className="text-[11.5px]" /> and <KatexExpr latex="-v_{id}/2" className="text-[11.5px]" /> to <KatexExpr latex="G_2" className="text-[11.5px]" /> (both relative to AC ground).</p>
                       </div>
                     </div>
                   </div>
-                )}
-              </div>
-            ))}
-              </>
-            ) : (
-              <div
-                id="t110-step3"
-                className="rounded-xl bg-white border border-slate-200 overflow-hidden scroll-mt-20"
-              >
-                <div className="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200">
-                  <h4 className="text-base sm:text-lg font-bold text-[#102a4c]">
-                    Laboratory Exercise: Differential Gain, Tail Resistance, and CMRR
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                    <div className="max-w-5xl mx-auto">
+                      <FullSmallSignalModelSvg highlightVirtualGround={true} />
+                    </div>
+                  </div>
+
+                  <ol className="list-decimal pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                    <li>
+                      <strong>Equal and opposite inputs:</strong> <KatexExpr latex="M_1" className="text-[13px]" /> receives <KatexExpr latex="+v_{id}/2" className="text-[13px]" /> while <KatexExpr latex="M_2" className="text-[13px]" /> receives <KatexExpr latex="-v_{id}/2" className="text-[13px]" />.
+                    </li>
+                    <li>
+                      <strong>Currents cancel at node S:</strong> Summing AC currents entering <KatexExpr latex="R_{SS}" className="text-[13px]" /> gives <KatexExpr latex="i_{d1} + i_{d2} = +(g_m/2)v_{id} - (g_m/2)v_{id} = 0" className="text-[13px] font-semibold" />.
+                    </li>
+                    <li>
+                      <strong>Zero AC voltage change:</strong> Because no AC current flows through <KatexExpr latex="R_{SS}" className="text-[13px]" />, node S remains at <KatexExpr latex="v_s = 0\text{ V}" className="text-[13px] font-semibold" />.
+                    </li>
+                  </ol>
+
+                  <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 leading-relaxed flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>Key point:</strong> A <strong>virtual AC ground</strong> is <em>not</em> a physical wire to ground. It stays at <KatexExpr latex="v_s = 0\text{ V}" className="text-[12.5px] font-semibold" /> only because the matched circuit receives equal and opposite differential signals.
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-3">
+                  <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">
+                    Resulting Differential Half-Circuits
                   </h4>
-                  <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
-                    Inject a <MathFormula formula="10 mV" /> desired differential signal with a <MathFormula formula="200 mV" /> common-mode interference component and observe how <MathFormula formula="RSS" />, <MathFormula formula="ΔRD/RD" />, and output mode affect common-mode rejection.
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    Because node S stays at <KatexExpr latex="v_s = 0\text{ V}" className="text-[13.5px]" />, the tail resistance <KatexExpr latex="R_{SS}" className="text-[13.5px]" /> carries zero AC current. We can cut the symmetric circuit down the center and analyze each half as a single <strong>Common-Source (CS) amplifier</strong>.
                   </p>
-                </div>
-
-                <div className="p-4 sm:p-5 space-y-5">
-          {/* Live Telemetry Strip */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5">
-              <div className="text-[11px] font-mono font-semibold text-indigo-700">
-                DIFF GAIN |<MathFormula formula="Ad" />|
-              </div>
-              <div className="mt-1 text-xl font-bold font-mono text-indigo-900 tabular-nums">
-                {lab.adMag.toFixed(2)} V/V
-              </div>
-              <div className="text-xs font-mono text-indigo-700/90 tabular-nums">
-                {lab.adDb.toFixed(1)} dB · {outputMode === 'differential' ? 'Diff Out' : 'Single-Ended'}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3.5">
-              <div className="text-[11px] font-mono font-semibold text-rose-700">
-                CM GAIN |<MathFormula formula="Acm" />|
-              </div>
-              <div className="mt-1 text-xl font-bold font-mono text-rose-900 tabular-nums">
-                {lab.isIdealZeroAcm ? '0.0000' : lab.acmMag.toFixed(4)} V/V
-              </div>
-              <div className="text-xs font-mono text-rose-700/90 tabular-nums">
-                {lab.isIdealZeroAcm ? '−∞ dB (Exact Cancel)' : `${lab.acmDb.toFixed(1)} dB`}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
-              <div className="text-[11px] font-mono font-semibold text-emerald-700">
-                REJECTION <MathFormula formula="CMRR" />
-              </div>
-              <div className="mt-1 text-xl font-bold font-mono text-emerald-900 tabular-nums">
-                {lab.isIdealZeroAcm ? '∞ dB' : `${lab.cmrrDb.toFixed(1)} dB`}
-              </div>
-              <div className="text-xs font-mono text-emerald-700/90 tabular-nums">
-                {lab.isIdealZeroAcm
-                  ? 'Ideal Matched Pair'
-                  : `${lab.cmrrLinear >= 1000 ? `${(lab.cmrrLinear / 1000).toFixed(1)}k` : lab.cmrrLinear.toFixed(0)} V/V ratio`}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-              <div className="text-[11px] font-mono font-semibold text-slate-600">
-                OUTPUT HUM LEAK
-              </div>
-              <div className="mt-1 text-xl font-bold font-mono text-slate-900 tabular-nums">
-                {lab.noiseOutAmpMv.toFixed(2)} mV
-              </div>
-              <div className="text-xs font-mono text-slate-600 tabular-nums">
-                vs {lab.sigOutAmpMv.toFixed(1)} mV desired signal
-              </div>
-            </div>
-          </div>
-
-          {/* Live Scope + CMRR Bar Meter SVG */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-mono font-bold text-slate-800 inline-flex flex-wrap items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-indigo-600" />
-                <span>
-                  LIVE OUTPUT WAVEFORM:{' '}
-                  <RichMathText text="vo(t) = Ad·vid + Acm·vcm" />
-                </span>
-              </span>
-              <div className="inline-flex items-center gap-1.5 font-mono font-semibold text-xs">
-                {lab.qualityTone === 'good' ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                ) : (
-                  <AlertTriangle
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      lab.qualityTone === 'bad' ? 'text-rose-600' : 'text-amber-600'
-                    }`}
-                  />
-                )}
-                <span
-                  className={
-                    lab.qualityTone === 'good'
-                      ? 'text-emerald-700'
-                      : lab.qualityTone === 'bad'
-                        ? 'text-rose-700'
-                        : 'text-amber-700'
-                  }
-                >
-                  {lab.qualityLabel}
-                </span>
-              </div>
-            </div>
-
-            <svg
-              viewBox="0 0 680 226"
-              className="w-full max-h-[260px] h-auto block mx-auto"
-              role="img"
-              aria-label="Live oscilloscope plot comparing ideal amplified differential output against actual output with leaked common-mode hum, alongside CMRR dB meter"
-            >
-              {/* Scope Grid */}
-              <rect x="46" y="24" width="396" height="176" rx="6" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.4" />
-              <line x1="46" y1="68" x2="442" y2="68" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 3" />
-              <line x1="46" y1="112" x2="442" y2="112" stroke="#64748b" strokeWidth="1.4" />
-              <line x1="46" y1="156" x2="442" y2="156" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 3" />
-
-              <text x="38" y="116" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                0 V
-              </text>
-              <text x="54" y="39" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                Dashed: Clean {renderSvgNotation('Ad·vid', 10)}
-              </text>
-              <text x="206" y="39" fill="#059669" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                Solid: Actual {renderSvgNotation('vo(t)', 10)}
-              </text>
-              <text x="348" y="39" fill="#e11d48" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                Red: Hum Leak
-              </text>
-
-              {/* Leaked Common-Mode Hum Trace */}
-              <path d={lab.pathNoise} fill="none" stroke="#f43f5e" strokeWidth="1.6" opacity="0.65" />
-
-              {/* Ideal Clean Differential Output Trace */}
-              <path
-                d={lab.pathClean}
-                fill="none"
-                stroke="#4f46e5"
-                strokeWidth="2.2"
-                strokeDasharray="6 4"
-              />
-
-              {/* Actual Total Output Trace */}
-              <path
-                d={lab.pathTotal}
-                fill="none"
-                stroke="#059669"
-                strokeWidth="2.8"
-                strokeLinejoin="round"
-              />
-
-              <text x="442" y="216" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                Input Test: 10 mV {renderSvgNotation('vid', 9.5)} + 200 mV {renderSvgNotation('vcm', 9.5)} Hum →
-              </text>
-
-              {/* Divider to Right-Side Live dB Meter */}
-              <line x1="468" y1="18" x2="468" y2="208" stroke="#cbd5e1" strokeWidth="1.4" strokeDasharray="4 4" />
-
-              <text x="574" y="24" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                GAIN &amp; CMRR METER
-              </text>
-
-              {/* Ad Bar */}
-              <rect x="498" y="44" width="60" height="124" rx="6" fill="#e2e8f0" />
-              <rect
-                x="498"
-                y={44 + (1 - lab.adBarPct / 100) * 124}
-                width="60"
-                height={Math.max(4, (lab.adBarPct / 100) * 124)}
-                rx="6"
-                fill="#4f46e5"
-              />
-              <text x="528" y="186" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                |{renderSvgNotation('Ad', 11.5)}|
-              </text>
-              <text x="528" y="203" textAnchor="middle" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {lab.adDb.toFixed(1)} dB
-              </text>
-
-              {/* CMRR Bar */}
-              <rect x="588" y="44" width="60" height="124" rx="6" fill="#e2e8f0" />
-              <rect
-                x="588"
-                y={44 + (1 - lab.cmrrBarPct / 100) * 124}
-                width="60"
-                height={Math.max(4, (lab.cmrrBarPct / 100) * 124)}
-                rx="6"
-                fill={
-                  lab.qualityTone === 'good'
-                    ? '#059669'
-                    : lab.qualityTone === 'warn'
-                      ? '#d97706'
-                      : '#e11d48'
-                }
-              />
-              <text x="618" y="186" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                CMRR
-              </text>
-              <text x="618" y="203" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {lab.isIdealZeroAcm ? '∞ dB' : `${lab.cmrrDb.toFixed(1)} dB`}
-              </text>
-            </svg>
-          </div>
-
-          {/* Interactive Controls Directly Below Plot */}
-          <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/30 p-3.5 sm:p-4 space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-indigo-200/60">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="text-xs font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-600" />
-                  OUTPUT MODE:
-                </div>
-                <div
-                  className="inline-flex items-center gap-1 p-0.5 bg-white border border-indigo-200 rounded-lg"
-                  role="tablist"
-                  aria-label="Choose differential or single-ended output"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={outputMode === 'differential'}
-                    onClick={() => setOutputMode('differential')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                      outputMode === 'differential'
-                        ? 'bg-[#1e3a5f] text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    Differential (vD2 − vD1)
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={outputMode === 'singleEnded'}
-                    onClick={() => setOutputMode('singleEnded')}
-                    className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                      outputMode === 'singleEnded'
-                        ? 'bg-[#1e3a5f] text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    Single-Ended (vD2)
-                  </button>
-                </div>
-              </div>
-
-              <div className="inline-flex flex-wrap items-center gap-1 p-0.5 bg-white border border-indigo-200 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => applyPreset('ideal')}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors whitespace-nowrap"
-                >
-                  Ideal Matched
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('realIc')}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors whitespace-nowrap"
-                >
-                  Real IC (1.5% ΔRD)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('weakTail')}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors whitespace-nowrap"
-                >
-                  Weak Tail RSS
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('singleEndedLeak')}
-                  className="px-2.5 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors whitespace-nowrap"
-                >
-                  Single-Ended Leak
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t110-gm">
-                    Transconductance <MathFormula formula="gm" />
-                  </label>
-                  <span className="font-mono font-bold text-indigo-700 tabular-nums">
-                    {gmMs.toFixed(1)} mA/V
-                  </span>
-                </div>
-                <input
-                  id="t110-gm"
-                  type="range"
-                  min={0.5}
-                  max={5.0}
-                  step={0.1}
-                  value={gmMs}
-                  onChange={(e) => setGmMs(parseFloat(e.target.value))}
-                  className="w-full accent-indigo-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t110-rd">
-                    Drain Load <MathFormula formula="RD" />
-                  </label>
-                  <span className="font-mono font-bold text-emerald-700 tabular-nums">
-                    {rdKohm.toFixed(1)} kΩ
-                  </span>
-                </div>
-                <input
-                  id="t110-rd"
-                  type="range"
-                  min={1.0}
-                  max={10.0}
-                  step={0.5}
-                  value={rdKohm}
-                  onChange={(e) => setRdKohm(parseFloat(e.target.value))}
-                  className="w-full accent-emerald-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t110-rss">
-                    Tail Resistance <MathFormula formula="RSS" />
-                  </label>
-                  <span className="font-mono font-bold text-rose-700 tabular-nums">
-                    {rssKohm.toFixed(0)} kΩ
-                  </span>
-                </div>
-                <input
-                  id="t110-rss"
-                  type="range"
-                  min={5}
-                  max={200}
-                  step={5}
-                  value={rssKohm}
-                  onChange={(e) => setRssKohm(parseFloat(e.target.value))}
-                  className="w-full accent-rose-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
-                  <label htmlFor="t110-mismatch">
-                    Load Mismatch <MathFormula formula="ΔRD/RD" />
-                  </label>
-                  <span className="font-mono font-bold text-amber-700 tabular-nums">
-                    {mismatchPct.toFixed(1)}%
-                  </span>
-                </div>
-                <input
-                  id="t110-mismatch"
-                  type="range"
-                  min={0}
-                  max={10}
-                  step={0.5}
-                  value={mismatchPct}
-                  onChange={(e) => setMismatchPct(parseFloat(e.target.value))}
-                  className="w-full accent-amber-600"
-                />
-              </div>
-            </div>
-
-            {/* Live Explanation & What to Observe Callout */}
-            <div className="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <span className="font-mono font-bold text-indigo-700 mr-1.5">
-                WHAT TO OBSERVE:
-              </span>
-              {lab.observeNote}
-            </div>
-          </div>
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                    <div className="max-w-5xl mx-auto">
+                      <TwoHalfCircuitsSvg />
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <strong>Why a single transistor is enough:</strong> Both halves are identical except for the input sign. Solving the left CS half-circuit with <KatexExpr latex="v_{g1} = +v_{id}/2" className="text-[13px]" /> and load <KatexExpr latex="R_D \parallel r_o" className="text-[13px]" /> (or <KatexExpr latex="R_D" className="text-[13px]" /> when <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />) immediately gives the right half-circuit output with the opposite sign.
+                  </div>
                 </div>
               </div>
             )}
+
+            {/* ---------- TAB 2: SINGLE-ENDED & DIFFERENTIAL GAINS ---------- */}
+            {analysisTab === 2 && (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5">
+                  <DerivationBoard
+                    heading="Single-Ended Outputs from Each Differential Half-Circuit"
+                    subtitle="Definition: Output voltage measured from one drain (vo1 or vo2) to ground when a differential input vid is applied."
+                    steps={[
+                      {
+                        label: (
+                          <>
+                            Write <KatexExpr latex="v_{gs1}" className="text-[13px]" /> and <KatexExpr latex="v_{gs2}" className="text-[13px]" /> using virtual AC ground (<KatexExpr latex="v_s = 0" className="text-[13px]" />).
+                          </>
+                        ),
+                        equation: <KatexExpr latex="v_{gs1} = +\frac{v_{id}}{2}, \qquad v_{gs2} = -\frac{v_{id}}{2}" className="text-[15px] font-semibold" />,
+                        supportEquations: [
+                          <KatexExpr key="se-1a" latex="v_{gs} = v_g - v_s" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Because <KatexExpr latex="v_s = 0" className="text-[12px]" />, each gate signal appears directly across its own gate-source junction.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Find the AC drain currents using transconductance.',
+                        equation: <KatexExpr latex="i_{d1} = +g_m\frac{v_{id}}{2}, \qquad i_{d2} = -g_m\frac{v_{id}}{2}" className="text-[15px] font-semibold" />,
+                        supportEquations: [
+                          <KatexExpr key="se-2a" latex="i_d = g_m v_{gs}" className="text-[13px]" />,
+                        ],
+                        supportNote: 'Equal and opposite current changes flow downward from the drains.',
+                      },
+                      {
+                        label: (
+                          <>
+                            Multiply by load resistance <KatexExpr latex="R_D" className="text-[13px]" /> (ideal matched pair, <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />).
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="v_{o1} = -\left(\frac{g_m R_D}{2}\right)v_{id}, \qquad v_{o2} = +\left(\frac{g_m R_D}{2}\right)v_{id}"
+                            className="text-[14px] sm:text-[15px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="se-3a" latex="v_o = -i_d R_D" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            When current through <KatexExpr latex="R_D" className="text-[12px]" /> increases, drain voltage drops (minus sign).
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Include transistor output resistance <KatexExpr latex="r_o" className="text-[13px]" />.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="A_{d(\mathrm{SE})} = \frac{v_{o1}}{v_{id}} = -\frac{g_m(R_D \parallel r_o)}{2}"
+                            className="text-[15px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="se-4a" latex="\frac{v_{o2}}{v_{id}} = +\frac{g_m(R_D \parallel r_o)}{2}" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Since <KatexExpr latex="r_o" className="text-[12px]" /> connects from drain to virtual AC ground, it acts in parallel with <KatexExpr latex="R_D" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                    ]}
+                    finalLabel="Single-Ended Gain Magnitude"
+                    finalExpression={
+                      <EqBox variant="final">
+                        <KatexExpr latex="\left|A_{d(\mathrm{SE})}\right| = \frac{g_m(R_D \parallel r_o)}{2} \approx \frac{g_m R_D}{2}" className="text-[15px] font-bold text-[#102a4c]" />
+                      </EqBox>
+                    }
+                  />
+                </div>
+
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5">
+                  <DerivationBoard
+                    heading="Balanced Differential Voltage Gain (Ad = vod / vid)"
+                    subtitle="Definition: Output voltage taken as the difference between the two drains, vod = vo1 − vo2."
+                    steps={[
+                      {
+                        label: 'Define the differential output voltage.',
+                        equation: <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[15.5px] font-semibold" />,
+                        supportNote: 'Measuring between drain 1 and drain 2 combines both opposite swings.',
+                      },
+                      {
+                        label: (
+                          <>
+                            Substitute <KatexExpr latex="v_{o1}" className="text-[13px]" /> and <KatexExpr latex="v_{o2}" className="text-[13px]" /> from above (ideal pair, <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />).
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="v_{od} = -\left(\frac{g_m R_D}{2}\right)v_{id} - \left(+\frac{g_m R_D}{2}\right)v_{id}"
+                            className="text-[14px] sm:text-[15px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="dg-2a" latex="v_{o1} = -\frac{g_m R_D}{2}v_{id},\;\; v_{o2} = +\frac{g_m R_D}{2}v_{id}" className="text-[12.5px]" />,
+                        ],
+                        supportNote: 'Subtracting a positive swing from a negative swing adds their magnitudes.',
+                      },
+                      {
+                        label: 'Combine terms and divide by vid.',
+                        equation: <KatexExpr latex="A_d = \frac{v_{od}}{v_{id}} = -g_m R_D" className="text-[16px] font-semibold" />,
+                        supportEquations: [
+                          <KatexExpr key="dg-3a" latex="v_{od} = -g_m R_D v_{id}" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Twice the single-ended gain (<KatexExpr latex="+6\text{ dB}" className="text-[12px]" />). The minus sign comes from <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Include transistor output resistance <KatexExpr latex="r_o" className="text-[13px]" />.
+                          </>
+                        ),
+                        equation: <KatexExpr latex="A_d = -g_m(R_D \parallel r_o)" className="text-[16px] font-semibold" />,
+                        supportNote: (
+                          <>
+                            Replace <KatexExpr latex="R_D" className="text-[12px]" /> with <KatexExpr latex="R_D \parallel r_o" className="text-[12px]" /> whenever <KatexExpr latex="r_o" className="text-[12px]" /> is comparable to <KatexExpr latex="R_D" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                    ]}
+                    finalLabel="Differential Output Gain"
+                    finalExpression={
+                      <>
+                        <EqBox variant="final">
+                          <KatexExpr latex="A_d = -g_m R_D\;\;(\text{ideal } r_o \to \infty)" className="text-[14.5px] font-bold text-[#102a4c]" />
+                        </EqBox>
+                        <EqBox variant="final">
+                          <KatexExpr latex="A_d = -g_m(R_D \parallel r_o)" className="text-[15px] font-bold text-[#102a4c]" />
+                        </EqBox>
+                      </>
+                    }
+                    physicalInterpretation={
+                      <p>
+                        <strong>Single-ended vs. differential gain:</strong> Using only one drain gives <KatexExpr latex="|A_{d(\mathrm{SE})}| = g_m(R_D \parallel r_o)/2" className="text-[13px]" />, while taking the difference across both drains recovers the full gain <KatexExpr latex="|A_d| = g_m(R_D \parallel r_o)" className="text-[13px]" />.
+                      </p>
+                    }
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* ---------- TAB 3: COMMON-MODE OPERATION & GAIN ---------- */}
+            {analysisTab === 3 && (
+              <div className="space-y-4">
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    Apply the exact same small AC signal to both gates simultaneously (<KatexExpr latex="v_{g1} = v_{g2} = v_{cm}" className="text-[13.5px] font-semibold" />). This represents unwanted shared signals such as power-line hum or pickup noise.
+                  </p>
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                    <div className="max-w-5xl mx-auto">
+                      <CommonModeFullEqSvg />
+                    </div>
+                  </div>
+
+                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
+                    <li>
+                      <strong>Node S is NOT a virtual AC ground:</strong> Both MOSFETs change current in the <em>same</em> direction, so their AC currents add (<KatexExpr latex="i_{d1} + i_{d2} = 2i_d" className="text-[13px]" />) instead of canceling.
+                    </li>
+                    <li>
+                      <strong>Movement of node S:</strong> The combined current <KatexExpr latex="2i_d" className="text-[13px]" /> flows through <KatexExpr latex="R_{SS}" className="text-[13px]" />, moving node S with <KatexExpr latex="v_s = 2i_d R_{SS}" className="text-[13px]" />.
+                    </li>
+                    <li>
+                      <strong>Effect of tail current source:</strong> A larger <KatexExpr latex="R_{SS}" className="text-[13px]" /> makes node S follow <KatexExpr latex="v_{cm}" className="text-[13px]" /> more closely, keeping <KatexExpr latex="v_{gs} = v_{cm} - v_s" className="text-[13px]" /> very small.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h4 className="text-sm sm:text-base font-bold text-[#102a4c]">
+                      Common-Mode Gain Derivation
+                    </h4>
+                    <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setCmCase('finite')}
+                        className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                          cmCase === 'finite' ? 'bg-[#1e3a5f] text-white' : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        Finite <MathFormula formula="RSS" className={cmCase === 'finite' ? 'text-white' : 'text-slate-700'} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCmCase('ideal')}
+                        className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
+                          cmCase === 'ideal' ? 'bg-[#1e3a5f] text-white' : 'text-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        Ideal (<MathFormula formula="RSS → ∞" className={cmCase === 'ideal' ? 'text-white' : 'text-slate-700'} />)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                    <div className="max-w-5xl mx-auto">
+                      <CommonModeSplitSvg />
+                    </div>
+                  </div>
+
+                  {cmCase === 'finite' ? (
+                    <DerivationBoard
+                      heading="Practical Tail Source — Finite Small-Signal Resistance RSS"
+                      subtitle="Assumptions: Matched transistors (M1 = M2), matched drain resistors (RD1 = RD2 = RD), finite tail resistance RSS, channel-length modulation neglected (ro → ∞), body effect neglected."
+                      steps={[
+                        {
+                          label: (
+                            <>
+                              Split the shared tail resistance <KatexExpr latex="R_{SS}" className="text-[13px]" /> into two symmetric half-circuits.
+                            </>
+                          ),
+                          equation: <KatexExpr latex="R_{SS} = (2R_{SS}) \parallel (2R_{SS})" className="text-[15px] font-semibold" />,
+                          supportNote: (
+                            <>
+                              No current crosses between the two identical halves, so each transistor sees <KatexExpr latex="2R_{SS}" className="text-[12px]" /> in its source lead.
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Write the gate-to-source KVL equation for one half-circuit.',
+                          equation: <KatexExpr latex="v_{cm} = v_{gs} + v_s" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="cm-2a" latex="v_s = i_d(2R_{SS})" className="text-[13px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              The input voltage divides between <KatexExpr latex="v_{gs}" className="text-[12px]" /> and the drop <KatexExpr latex="v_s" className="text-[12px]" /> across <KatexExpr latex="2R_{SS}" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Substitute <KatexExpr latex="i_d = g_m v_{gs}" className="text-[13px]" /> into <KatexExpr latex="v_s" className="text-[13px]" /> and solve for <KatexExpr latex="v_{gs}" className="text-[13px]" />.
+                            </>
+                          ),
+                          equation: <KatexExpr latex="v_{gs} = \frac{v_{cm}}{1 + 2g_m R_{SS}}" className="text-[15.5px] font-semibold" />,
+                          supportEquations: [
+                            <KatexExpr key="cm-3a" latex="v_{cm} = v_{gs} + 2g_m R_{SS}\,v_{gs} = v_{gs}(1 + 2g_m R_{SS})" className="text-[12.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              The source resistor <KatexExpr latex="2R_{SS}" className="text-[12px]" /> shrinks <KatexExpr latex="v_{gs}" className="text-[12px]" /> by the factor <KatexExpr latex="1 + 2g_m R_{SS}" className="text-[12px]" /> (negative feedback).
+                            </>
+                          ),
+                        },
+                        {
+                          label: 'Find the single-ended AC output voltage.',
+                          equation: (
+                            <KatexExpr
+                              latex="v_{o1} = v_{o2} = -i_d R_D = -\frac{g_m R_D}{1 + 2g_m R_{SS}}\,v_{cm}"
+                              className="text-[14.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cm-4a" latex="i_d = g_m v_{gs} = \frac{g_m}{1 + 2g_m R_{SS}}\,v_{cm}" className="text-[12.5px]" />,
+                          ],
+                          supportNote: 'Both drains move by the exact same small amount in the same direction.',
+                        },
+                        {
+                          label: (
+                            <>
+                              Divide by <KatexExpr latex="v_{cm}" className="text-[13px]" /> to obtain the single-ended common-mode gain.
+                            </>
+                          ),
+                          equation: (
+                            <KatexExpr
+                              latex="A_{cm(\mathrm{SE})} = \frac{v_{o1}}{v_{cm}} \approx -\frac{g_m R_D}{1 + 2g_m R_{SS}}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportEquations: [
+                            <KatexExpr key="cm-5a" latex="\text{If } 2g_m R_{SS} \gg 1:\;\; A_{cm(\mathrm{SE})} \approx -\frac{R_D}{2R_{SS}}" className="text-[12.5px]" />,
+                          ],
+                          supportNote: (
+                            <>
+                              Approximate because <KatexExpr latex="r_o" className="text-[12px]" /> and body effect are neglected.
+                            </>
+                          ),
+                        },
+                      ]}
+                      finalLabel="Single-Ended Common-Mode Gain"
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr latex="A_{cm(\mathrm{SE})} \approx -\frac{g_m R_D}{1 + 2g_m R_{SS}}" className="text-[15.5px] font-bold text-[#102a4c]" />
+                        </EqBox>
+                      }
+                    />
+                  ) : (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-5 space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                      <div className="font-bold text-emerald-950">
+                        Ideal Tail Current Source (<KatexExpr latex="R_{SS} \to \infty" className="text-[14px]" />)
+                      </div>
+                      <p>
+                        An ideal tail current source has infinite small-signal resistance (open circuit at AC), so no AC current change can flow through it (<KatexExpr latex="i_d = 0" className="text-[13px]" />). Node S follows <KatexExpr latex="v_{cm}" className="text-[13px]" /> exactly (<KatexExpr latex="v_s = v_{cm}" className="text-[13px]" />), keeping <KatexExpr latex="v_{gs} = 0" className="text-[13px]" />.
+                      </p>
+                      <div className="pt-1 flex justify-center">
+                        <EqBox variant="final">
+                          <KatexExpr latex="A_{cm(\mathrm{SE})} = 0, \qquad A_{cm(\mathrm{diff})} = 0" className="text-[15px] font-bold text-emerald-950" />
+                        </EqBox>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ---------- TAB 4: COMMON-MODE REJECTION RATIO (CMRR) ---------- */}
+            {analysisTab === 4 && (
+              <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
+                <DerivationBoard
+                  heading="Measuring How Well Shared Noise Is Rejected"
+                  subtitle="Definition: CMRR compares the desired differential gain to the unwanted common-mode gain."
+                  steps={[
+                    {
+                      label: 'Linear CMRR definition.',
+                      equation: <KatexExpr latex="\mathrm{CMRR} = \left|\frac{A_d}{A_{cm}}\right|" className="text-[16px] font-semibold" />,
+                      supportNote: 'A larger ratio means the desired differential signal is amplified much more strongly than shared noise.',
+                    },
+                    {
+                      label: 'CMRR in decibels (dB).',
+                      equation: <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(\mathrm{CMRR})" className="text-[15.5px] font-semibold" />,
+                      supportNote: 'Decibels express very large ratios (1,000× to 100,000×) as easy numbers (60 dB to 100 dB).',
+                    },
+                    {
+                      label: 'Single-ended CMRR (finite RSS, ro neglected).',
+                      equation: (
+                        <KatexExpr
+                          latex="\mathrm{CMRR}_{(\mathrm{SE})} = \left|\frac{-g_m R_D / 2}{-g_m R_D / (1 + 2g_m R_{SS})}\right| = \frac{1}{2} + g_m R_{SS}"
+                          className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                        />
+                      ),
+                      supportEquations: [
+                        <KatexExpr key="cmrr-3a" latex="\text{If } g_m R_{SS} \gg \frac{1}{2}:\;\; \mathrm{CMRR}_{(\mathrm{SE})} \approx g_m R_{SS}" className="text-[12.5px]" />,
+                      ],
+                      supportNote: (
+                        <>
+                          Higher <KatexExpr latex="R_{SS}" className="text-[12px]" /> directly increases CMRR. For a perfectly matched DE–DE pair, <KatexExpr latex="A_{cm(\mathrm{diff})} = 0" className="text-[12px]" /> so <KatexExpr latex="\mathrm{CMRR} \to \infty" className="text-[12px]" /> ideally.
+                        </>
+                      ),
+                    },
+                  ]}
+                  finalLabel="CMRR Formulas"
+                  finalExpression={
+                    <>
+                      <EqBox variant="final">
+                        <KatexExpr latex="\mathrm{CMRR} = \left|\frac{A_d}{A_{cm}}\right|" className="text-[15px] font-bold text-[#102a4c]" />
+                      </EqBox>
+                      <EqBox variant="final">
+                        <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(\mathrm{CMRR})" className="text-[15px] font-bold text-[#102a4c]" />
+                      </EqBox>
+                    </>
+                  }
+                />
+
+                <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  <div className="font-bold text-[#102a4c]">Quick Numerical Example</div>
+                  <p>
+                    Suppose a matched MOS pair has <KatexExpr latex="g_m = 2.0\text{ mA/V}" className="text-[12.5px]" />, <KatexExpr latex="R_D = 5\text{ k}\Omega" className="text-[12.5px]" />, and <KatexExpr latex="R_{SS} = 50\text{ k}\Omega" className="text-[12.5px]" /> (neglect <KatexExpr latex="r_o" className="text-[12.5px]" />).
+                  </p>
+                  <div className="flex flex-wrap gap-x-6 gap-y-1 pt-0.5">
+                    <KatexExpr latex="|A_{d(\mathrm{SE})}| = \frac{2.0 \times 5}{2} = 5.0\text{ V/V}" className="text-[13px]" />
+                    <KatexExpr latex="A_{cm(\mathrm{SE})} = -\frac{2.0 \times 5}{1 + 2(2.0)(50)} = -0.04975\text{ V/V}" className="text-[13px]" />
+                    <KatexExpr latex="\mathrm{CMRR} = \left|\frac{5.0}{0.04975}\right| = \mathbf{100.5}" className="text-[13px]" />
+                    <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(100.5) = \mathbf{40.04\text{ dB}}" className="text-[13px]" />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- TAB 5: SE–SE, DE–SE AND DE–DE CONFIGURATIONS ---------- */}
+            {analysisTab === 5 && (
+              <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-5">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  {/* SE-SE */}
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5 flex flex-col">
+                    <div className="text-sm font-bold text-[#102a4c]">1. SE–SE (Single-Ended In, Single-Ended Out)</div>
+                    <div className="rounded-lg border border-slate-200 bg-white p-2">
+                      <ConfigDiagramSvg variant="se-se" />
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      Input <KatexExpr latex="v_{in}" className="text-[12px]" /> enters Gate 1 while Gate 2 is grounded. Equivalent to <KatexExpr latex="v_{id} = v_{in}" className="text-[12px]" /> and <KatexExpr latex="v_{cm} = v_{in}/2" className="text-[12px]" />. Output is taken from one drain.
+                    </p>
+                    <div className="mt-auto rounded-md border border-slate-200 bg-white px-3 py-2 text-center">
+                      <KatexExpr latex="A_v \approx -\frac{g_m R_D}{2}" className="text-[13.5px] font-bold text-[#102a4c]" />
+                    </div>
+                  </div>
+
+                  {/* DE-SE */}
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5 flex flex-col">
+                    <div className="text-sm font-bold text-[#102a4c]">2. DE–SE (Differential In, Single-Ended Out)</div>
+                    <div className="rounded-lg border border-slate-200 bg-white p-2">
+                      <ConfigDiagramSvg variant="de-se" />
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      Balanced differential signal drives both gates (<KatexExpr latex="\pm v_{id}/2" className="text-[12px]" />), and output is taken from only one drain (<KatexExpr latex="v_{o1}" className="text-[12px]" /> or <KatexExpr latex="v_{o2}" className="text-[12px]" />).
+                    </p>
+                    <div className="mt-auto rounded-md border border-slate-200 bg-white px-3 py-2 text-center">
+                      <KatexExpr latex="A_{d(\mathrm{SE})} = \frac{v_{o1}}{v_{id}} = -\frac{g_m R_D}{2}" className="text-[13.5px] font-bold text-[#102a4c]" />
+                    </div>
+                  </div>
+
+                  {/* DE-DE */}
+                  <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-3.5 space-y-2.5 flex flex-col">
+                    <div className="text-sm font-bold text-[#102a4c]">3. DE–DE (Differential In, Differential Out)</div>
+                    <div className="rounded-lg border border-indigo-100 bg-white p-2">
+                      <ConfigDiagramSvg variant="de-de" />
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
+                      Balanced differential signal drives both gates, and output is taken across both drains (<KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[12px]" />).
+                    </p>
+                    <div className="mt-auto rounded-md border border-indigo-200 bg-white px-3 py-2 text-center">
+                      <KatexExpr latex="A_d = \frac{v_{od}}{v_{id}} = -g_m R_D" className="text-[13.5px] font-bold text-[#102a4c]" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                        <th className="px-4 py-2">Configuration</th>
+                        <th className="px-4 py-2">Ideal Gain (<KatexExpr latex="r_o \to \infty" className="text-[12px]" />)</th>
+                        <th className="px-4 py-2">With <KatexExpr latex="r_o" className="text-[12px]" /> Included</th>
+                        <th className="px-4 py-2">Common-Mode Rejection</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-slate-700">
+                      <tr>
+                        <td className="px-4 py-2 font-semibold text-slate-900">SE–SE</td>
+                        <td className="px-4 py-2"><KatexExpr latex="\approx -g_m R_D / 2" className="text-[12.5px]" /></td>
+                        <td className="px-4 py-2"><KatexExpr latex="\approx -g_m(R_D \parallel r_o)/2" className="text-[12.5px]" /></td>
+                        <td className="px-4 py-2">Limited (input itself adds <KatexExpr latex="v_{cm} = v_{in}/2" className="text-[12px]" />)</td>
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2 font-semibold text-slate-900">DE–SE</td>
+                        <td className="px-4 py-2"><KatexExpr latex="-g_m R_D / 2" className="text-[12.5px]" /> (magnitude <KatexExpr latex="g_m R_D / 2" className="text-[12px]" />)</td>
+                        <td className="px-4 py-2"><KatexExpr latex="-g_m(R_D \parallel r_o)/2" className="text-[12.5px]" /></td>
+                        <td className="px-4 py-2">Moderate (<KatexExpr latex="\mathrm{CMRR} \approx g_m R_{SS}" className="text-[12px]" />)</td>
+                      </tr>
+                      <tr className="bg-indigo-50/40">
+                        <td className="px-4 py-2 font-semibold text-[#102a4c]">DE–DE</td>
+                        <td className="px-4 py-2 font-semibold text-[#102a4c]"><KatexExpr latex="-g_m R_D" className="text-[12.5px]" /> (double gain)</td>
+                        <td className="px-4 py-2 font-semibold text-[#102a4c]"><KatexExpr latex="-g_m(R_D \parallel r_o)" className="text-[12.5px]" /></td>
+                        <td className="px-4 py-2 font-semibold text-[#102a4c]">Highest (ideal <KatexExpr latex="\infty" className="text-[12px]" /> when matched)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* ---------- TAB 6: LABORATORY EXERCISE ---------- */}
+            {analysisTab === 'lab' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="rounded-xl border border-indigo-200 bg-white p-3">
+                    <div className="text-[11px] font-mono font-semibold text-indigo-700">DIFF GAIN |<MathFormula formula="Ad" />|</div>
+                    <div className="mt-1 text-lg font-bold font-mono text-indigo-900 tabular-nums">{lab.adMag.toFixed(2)} V/V</div>
+                    <div className="text-xs font-mono text-indigo-700/90 tabular-nums">{lab.adDb.toFixed(1)} dB · {outputMode === 'differential' ? 'DE–DE' : 'DE–SE'}</div>
+                  </div>
+                  <div className="rounded-xl border border-rose-200 bg-white p-3">
+                    <div className="text-[11px] font-mono font-semibold text-rose-700">CM GAIN |<MathFormula formula="Acm" />|</div>
+                    <div className="mt-1 text-lg font-bold font-mono text-rose-900 tabular-nums">{lab.isIdealZeroAcm ? '0.0000' : lab.acmMag.toFixed(4)} V/V</div>
+                  </div>
+                  <div className="rounded-xl border border-emerald-200 bg-white p-3">
+                    <div className="text-[11px] font-mono font-semibold text-emerald-700">REJECTION <MathFormula formula="CMRR" /></div>
+                    <div className="mt-1 text-lg font-bold font-mono text-emerald-900 tabular-nums">{lab.isIdealZeroAcm ? '∞ dB' : `${lab.cmrrDb.toFixed(1)} dB`}</div>
+                    <div className="text-xs font-mono text-emerald-700/90 tabular-nums">{lab.isIdealZeroAcm ? 'Ideal Matched' : `${lab.cmrrLinear >= 1000 ? `${(lab.cmrrLinear / 1000).toFixed(1)}k` : lab.cmrrLinear.toFixed(0)} V/V`}</div>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <div className="text-[11px] font-mono font-semibold text-slate-600">HUM LEAK</div>
+                    <div className="mt-1 text-lg font-bold font-mono text-slate-900 tabular-nums">{lab.noiseOutAmpMv.toFixed(2)} mV</div>
+                    <div className="text-xs font-mono text-slate-600 tabular-nums">vs {lab.sigOutAmpMv.toFixed(1)} mV signal</div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-mono font-bold text-slate-800 inline-flex items-center gap-1.5">
+                      <Activity className="w-3.5 h-3.5 text-indigo-600" />
+                      OUTPUT: <MathFormula formula="vo(t) = Ad·vid + Acm·vcm" className="text-xs font-bold text-slate-800" />
+                    </span>
+                    <span className={`font-mono font-semibold text-xs ${lab.qualityTone === 'good' ? 'text-emerald-700' : lab.qualityTone === 'bad' ? 'text-rose-700' : 'text-amber-700'}`}>
+                      {lab.qualityLabel}
+                    </span>
+                  </div>
+
+                  <svg viewBox="0 0 680 226" className="w-full max-h-[245px] h-auto block mx-auto" role="img" aria-label="Interactive oscilloscope plot showing differential output with common-mode hum leakage and CMRR bar meter">
+                    <rect x="46" y="24" width="396" height="176" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.4" />
+                    <line x1="46" y1="68" x2="442" y2="68" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 3" />
+                    <line x1="46" y1="112" x2="442" y2="112" stroke="#64748b" strokeWidth="1.4" />
+                    <line x1="46" y1="156" x2="442" y2="156" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4 3" />
+                    <text x="54" y="39" fill="#4f46e5" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Dashed: Clean {renderSvgNotation('Ad·vid', 10)}</text>
+                    <text x="206" y="39" fill="#059669" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Solid: Actual {renderSvgNotation('vo(t)', 10)}</text>
+                    <text x="348" y="39" fill="#e11d48" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">Red: Hum Leak</text>
+                    <path d={lab.pathNoise} fill="none" stroke="#f43f5e" strokeWidth="1.6" opacity="0.65" />
+                    <path d={lab.pathClean} fill="none" stroke="#4f46e5" strokeWidth="2.2" strokeDasharray="6 4" />
+                    <path d={lab.pathTotal} fill="none" stroke="#059669" strokeWidth="2.8" strokeLinejoin="round" />
+                    <line x1="468" y1="18" x2="468" y2="208" stroke="#cbd5e1" strokeWidth="1.4" strokeDasharray="4 4" />
+                    <text x="574" y="24" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">GAIN &amp; CMRR</text>
+                    <rect x="498" y="44" width="60" height="124" rx="6" fill="#e2e8f0" />
+                    <rect x="498" y={44 + (1 - lab.adBarPct / 100) * 124} width="60" height={Math.max(4, (lab.adBarPct / 100) * 124)} rx="6" fill="#4f46e5" />
+                    <text x="528" y="186" textAnchor="middle" fill="#3730a3" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('|Ad|', 11.5)}</text>
+                    <text x="528" y="203" textAnchor="middle" fill="#3730a3" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{lab.adDb.toFixed(1)} dB</text>
+                    <rect x="588" y="44" width="60" height="124" rx="6" fill="#e2e8f0" />
+                    <rect x="588" y={44 + (1 - lab.cmrrBarPct / 100) * 124} width="60" height={Math.max(4, (lab.cmrrBarPct / 100) * 124)} rx="6" fill={lab.qualityTone === 'good' ? '#059669' : lab.qualityTone === 'warn' ? '#d97706' : '#e11d48'} />
+                    <text x="618" y="186" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">CMRR</text>
+                    <text x="618" y="203" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{lab.isIdealZeroAcm ? '∞ dB' : `${lab.cmrrDb.toFixed(1)} dB`}</text>
+                  </svg>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                    <div className="inline-flex items-center gap-1 p-0.5 bg-slate-50 border border-slate-200 rounded-lg">
+                      <button type="button" onClick={() => setOutputMode('differential')} className={`px-2.5 py-1 rounded-md text-xs font-semibold ${outputMode === 'differential' ? 'bg-[#1e3a5f] text-white' : 'text-slate-700 hover:bg-slate-100'}`}>DE–DE</button>
+                      <button type="button" onClick={() => setOutputMode('singleEnded')} className={`px-2.5 py-1 rounded-md text-xs font-semibold ${outputMode === 'singleEnded' ? 'bg-[#1e3a5f] text-white' : 'text-slate-700 hover:bg-slate-100'}`}>DE–SE</button>
+                    </div>
+                    <div className="inline-flex flex-wrap items-center gap-1 p-0.5 bg-slate-50 border border-slate-200 rounded-lg">
+                      <button type="button" onClick={() => applyPreset('ideal')} className="px-2 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-200/70">Ideal</button>
+                      <button type="button" onClick={() => applyPreset('realIc')} className="px-2 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-200/70">Real IC</button>
+                      <button type="button" onClick={() => applyPreset('weakTail')} className="px-2 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-200/70">Weak RSS</button>
+                      <button type="button" onClick={() => applyPreset('singleEndedLeak')} className="px-2 py-1 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-200/70">SE Leak</button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div>
+                      <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <label htmlFor="t110-gm"><MathFormula formula="gm" /></label>
+                        <span className="font-mono font-bold text-indigo-700">{gmMs.toFixed(1)} mA/V</span>
+                      </div>
+                      <input id="t110-gm" type="range" min={0.5} max={5.0} step={0.1} value={gmMs} onChange={(e) => setGmMs(parseFloat(e.target.value))} className="w-full accent-indigo-600" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <label htmlFor="t110-rd"><MathFormula formula="RD" /></label>
+                        <span className="font-mono font-bold text-emerald-700">{rdKohm.toFixed(1)} kΩ</span>
+                      </div>
+                      <input id="t110-rd" type="range" min={1.0} max={10.0} step={0.5} value={rdKohm} onChange={(e) => setRdKohm(parseFloat(e.target.value))} className="w-full accent-emerald-600" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <label htmlFor="t110-rss"><MathFormula formula="RSS" /></label>
+                        <span className="font-mono font-bold text-rose-700">{rssKohm.toFixed(0)} kΩ</span>
+                      </div>
+                      <input id="t110-rss" type="range" min={5} max={200} step={5} value={rssKohm} onChange={(e) => setRssKohm(parseFloat(e.target.value))} className="w-full accent-rose-600" />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <label htmlFor="t110-mismatch"><MathFormula formula="ΔRD/RD" /></label>
+                        <span className="font-mono font-bold text-amber-700">{mismatchPct.toFixed(1)}%</span>
+                      </div>
+                      <input id="t110-mismatch" type="range" min={0} max={10} step={0.5} value={mismatchPct} onChange={(e) => setMismatchPct(parseFloat(e.target.value))} className="w-full accent-amber-600" />
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <strong className="text-[#102a4c] mr-1">Observe:</strong>
+                    {lab.observeNote}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== SECTION 9: IMPORTANT EQUATIONS SUMMARY ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            9. Important Equations Summary
+          </h3>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-center">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Balanced DC Current</div>
+              <KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[14px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Transconductance</div>
+              <KatexExpr latex="g_m = \frac{2I_D}{V_{OV}} = \frac{I_{SS}}{V_{OV}}" className="text-[14px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Single-Ended Gain</div>
+              <KatexExpr latex="A_{d(\mathrm{SE})} = -\frac{g_m(R_D \parallel r_o)}{2}" className="text-[14px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-indigo-900">Differential Gain (<KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[10.5px]" />)</div>
+              <KatexExpr latex="A_d = -g_m(R_D \parallel r_o)" className="text-[14px] font-bold text-indigo-950" />
+            </div>
+            <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-rose-900">Common-Mode Gain</div>
+              <KatexExpr latex="A_{cm(\mathrm{SE})} \approx -\frac{g_m R_D}{1 + 2g_m R_{SS}}" className="text-[13.5px] font-bold text-rose-950" />
+            </div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-emerald-900">CMRR</div>
+              <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}\!\left|\frac{A_d}{A_{cm}}\right|" className="text-[13.5px] font-bold text-emerald-950" />
+            </div>
           </div>
         </div>
       </section>

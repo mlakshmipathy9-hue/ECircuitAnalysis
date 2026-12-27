@@ -6,11 +6,10 @@ import {
   CheckCircle2,
   Cpu,
   Layers,
-  ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic12DiffNonidealProps {
   onAskTutor: (prompt: string) => void;
@@ -114,18 +113,18 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
     heading: 'Canceling Input Bias Current Error by Matching Source Resistances',
     bullets: [
       'In BJT pairs, DC base currents `IB1` and `IB2` flow through source resistors `RS1` and `RS2`, generating input error **`ΔV(bias) = IB1·RS1 − IB2·RS2`**.',
-      'If `RS2 = 0` while `RS1 = RS`, the full **`IB · RS`** drop appears as an extra DC offset voltage!',
+      'If `RS2 = 0` while `RS1 = RS`, the full **`IB · RS`** drop appears as an extra DC offset voltage.',
       'Matching **`RS1 = RS2 = RS`** reduces the error to **`(IB1 − IB2)·RS = IOS·RS`**, lowering bias-induced offset by approximately `5×` to `10×`.',
     ],
   },
   {
     step: 4,
     shortTitle: '4. Drift, Fixes & Equations',
-    heading: 'Thermal Drift, IC Mitigation Techniques & Symbolic Formula Summary',
+    heading: 'Thermal Drift, IC Mitigation Techniques & Step-by-Step Derivations',
     bullets: [
-      'Even after nulling `VOS` at `25 °C`, temperature changes cause **offset drift** (`dVOS/dT ≈ VOS / T` for BJTs, plus `−2 mV/°C` per `°C` of thermal gradient across the die).',
-      'Modern precision ICs fight nonidealities via **common-centroid layout**, **large-area input MOSFETs**, **matched base resistors**, **laser wafer trimming**, and **chopper stabilization**.',
-      'All key nonideal differential amplifier equations are summarized below (pure symbolic form).',
+      'Even after nulling `VOS` at `25 °C`, temperature changes cause **offset drift** (`dVOS/dT ≈ VOS / T` for PTAT BJT mismatches with `T` in Kelvin, plus `≈ 2 mV` offset per `1 °C` temperature difference between `Q1` and `Q2`).',
+      'Modern precision ICs reduce nonidealities via **common-centroid layout**, **large-area input MOSFETs**, **matched base resistors**, **laser wafer trimming**, and **chopper stabilization**.',
+      'Work through the three complete symbolic derivations below. A compact summary appears in Section 3.',
     ],
   },
 ];
@@ -298,7 +297,7 @@ const NonidealModelSchematicSvg: React.FC<{ activeBlock: NonidealBlockId }> = ({
       <line x1="584" y1="150" x2="646" y2="150" stroke="#059669" strokeWidth="2.8" />
       <circle cx="651" cy="150" r="5" fill="#ffffff" stroke="#059669" strokeWidth="2.6" />
       <text x="664" y="138" fill="#047857" fontSize="13.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vo', 13.5)} (Total)
+        {renderSvgNotation('vo', 13.5)} <tspan dy="-3.2" fontSize="11.5">(Total)</tspan>
       </text>
       <text x="664" y="158" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         = {renderSvgNotation('Ad·(vid ± VOS)', 11.5)}
@@ -394,7 +393,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* Result strip */}
         <rect x="36" y="198" width="344" height="28" rx="6" fill="#ffffff" stroke="#fda4af" strokeWidth="1.4" />
         <text x="208" y="216" textAnchor="middle" fill="#9f1239" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Mismatch ⇒ Real Output {renderSvgNotation('VOD = vC2 − vC1 ≠ 0', 10.2)}!
+          Mismatch ⇒ {renderSvgNotation('VOD = vC2 − vC1 ≠ 0', 10.2)}
         </text>
 
         {/* Center Equals / Model Arrow */}
@@ -416,7 +415,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         <text x="518" y="109" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−</text>
         <text x="530" y="109" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">+</text>
         <text x="524" y="84" textAnchor="middle" fill="#92400e" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS', 10)} (Null!)
+          {renderSvgNotation('VOS (Null)', 10)}
         </text>
         <line x1="540" y1="106" x2="594" y2="106" stroke="#d97706" strokeWidth="2.2" />
         <text x="567" y="99" textAnchor="middle" fill="#b45309" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -440,18 +439,18 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         <line x1="690" y1="130" x2="736" y2="130" stroke="#059669" strokeWidth="2.4" />
         <circle cx="740" cy="130" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
         <text x="748" y="126" textAnchor="start" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VOD</text>
-        <text x="748" y="140" textAnchor="start" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">= 0 V!</text>
+        <text x="748" y="140" textAnchor="start" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">= 0 V</text>
 
         {/* Result strip */}
         <rect x="440" y="198" width="344" height="28" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
-        <text x="612" y="216" textAnchor="middle" fill="#065f46" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = VOD / Ad', 10.2)}  (Independent of {renderSvgNotation('Ad', 10.2)} — Sign is ±)
+        <text x="612" y="216" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('VOS = VOD / Ad', 10)}<tspan dy="-2.4">  (independent of </tspan>{renderSvgNotation('Ad)', 10)} · sign is ±
         </text>
 
         {/* Bottom Strip */}
         <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
-        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          INTUITION:  If your sensor signal is 1 mV and your amplifier has {renderSvgNotation('VOS = 5 mV', 11.5)}, the DC error is 5× bigger than your signal!
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          INTUITION:  With a 1 mV sensor signal and {renderSvgNotation('VOS = 5 mV,', 11.2)} the DC error is 5× larger than the signal
         </text>
       </svg>
     );
@@ -467,14 +466,14 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
       >
         {/* Top Banner */}
         <rect x="18" y="8" width="784" height="24" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
-        <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          WHY BJT PAIRS HAVE LOWER OFFSET THAN MOS PAIRS:   {renderSvgNotation('VT (25 mV) ≪ VOV/2 (150 mV)', 11.5)} + NO {renderSvgNotation('ΔVt', 11.5)}!
+        <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          WHY BJT PAIRS HAVE LOWER OFFSET:  {renderSvgNotation('VT (25 mV) ≪ VOV/2 (150 mV)', 11.2)}  +  NO {renderSvgNotation('ΔVt', 11.2)}
         </text>
 
         {/* --- LEFT SCHEMATIC: BJT Mismatch Pair --- */}
         <rect x="18" y="38" width="384" height="198" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
         <text x="210" y="56" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          BJT MISMATCH PAIR ({renderSvgNotation('VOS', 11)} ≈ 0.5–3 mV)
+          BJT MISMATCH PAIR ({renderSvgNotation('VOS ≈ 0.5–3 mV)', 11)}
         </text>
         {/* +VCC */}
         <line x1="114" y1="68" x2="306" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
@@ -500,7 +499,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* VOS source at B1 */}
         <line x1="100" y1="126" x2="130" y2="126" stroke="#d97706" strokeWidth="1.8" />
         <circle cx="88" cy="126" r="11" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
-        <text x="88" y="129" textAnchor="middle" fill="#b45309" fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VOS</text>
+        <text x="88" y="129" textAnchor="middle" fill="#b45309" fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VOS', 7.8)}</text>
         <line x1="56" y1="126" x2="77" y2="126" stroke="#0f172a" strokeWidth="1.8" />
         <line x1="56" y1="126" x2="56" y2="142" stroke="#0f172a" strokeWidth="1.6" />
         <line x1="48" y1="142" x2="64" y2="142" stroke="#0f172a" strokeWidth="1.6" />
@@ -528,13 +527,13 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
           {renderSvgNotation('VOS = VT·(ΔRC/RC) + VT·(ΔIS/IS)', 9.8)}
         </text>
         <text x="210" y="221" textAnchor="middle" fill="#065f46" fontSize="9.1" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          1% mismatch adds only 0.25 mV!
+          1% mismatch adds only 0.25 mV
         </text>
 
         {/* --- RIGHT SCHEMATIC: MOS Mismatch Pair --- */}
         <rect x="418" y="38" width="384" height="198" rx="10" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
         <text x="610" y="56" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          MOS MISMATCH PAIR ({renderSvgNotation('VOS', 11)} ≈ 2–15 mV)
+          MOS MISMATCH PAIR ({renderSvgNotation('VOS ≈ 2–15 mV)', 11)}
         </text>
         {/* +VDD */}
         <line x1="514" y1="68" x2="706" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
@@ -560,7 +559,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* ΔVt series source at G1 */}
         <line x1="500" y1="126" x2="528" y2="126" stroke="#d97706" strokeWidth="1.8" />
         <circle cx="488" cy="126" r="11" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
-        <text x="488" y="129" textAnchor="middle" fill="#b45309" fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">ΔVt</text>
+        <text x="488" y="129" textAnchor="middle" fill="#b45309" fontSize="7.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('ΔVt', 7.8)}</text>
         <line x1="456" y1="126" x2="477" y2="126" stroke="#0f172a" strokeWidth="1.8" />
         <line x1="456" y1="126" x2="456" y2="142" stroke="#0f172a" strokeWidth="1.6" />
         <line x1="448" y1="142" x2="464" y2="142" stroke="#0f172a" strokeWidth="1.6" />
@@ -588,7 +587,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
           {renderSvgNotation('VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt', 9.3)}
         </text>
         <text x="610" y="221" textAnchor="middle" fill="#312e81" fontSize="9.1" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ΔVt', 9.1)} adds 1:1 — fix with large {renderSvgNotation('W·L', 9.1)} &amp; small {renderSvgNotation('VOV', 9.1)}!
+          {renderSvgNotation('ΔVt', 9.1)}<tspan dy="-2.2"> adds 1:1 — use large W·L &amp; small </tspan>{renderSvgNotation('VOV', 9.1)}
         </text>
 
         {/* Bottom Strip */}
@@ -624,7 +623,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         </text>
         <line x1="148" y1="88" x2="232" y2="88" stroke="#e11d48" strokeWidth="2.4" />
         <text x="190" y="79" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('IB1', 11)} →
+          {renderSvgNotation('IB1 →', 11)}
         </text>
 
         {/* Direct ground to - input */}
@@ -632,7 +631,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         <line x1="60" y1="142" x2="60" y2="164" stroke="#0f172a" strokeWidth="2.2" />
         <line x1="48" y1="164" x2="72" y2="164" stroke="#0f172a" strokeWidth="2.2" />
         <text x="122" y="134" textAnchor="middle" fill="#475569" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          0 Ω (Short!)
+          0 Ω (Short)
         </text>
 
         {/* Mini Amp Triangle */}
@@ -647,14 +646,14 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         <text x="206" y="201" textAnchor="middle" fill="#9f1239" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           EXTRA OFFSET = {renderSvgNotation('IB1 · RS ≈ IB · RS', 12)}
         </text>
-        <text x="206" y="218" textAnchor="middle" fill="#be123c" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          HUGE ERROR! (5–10× worse!)
+        <text x="206" y="218" textAnchor="middle" fill="#be123c" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Large bias error (5–10× higher)
         </text>
 
         {/* Right Zone: Matched RS1 = RS2 = RS */}
         <rect x="426" y="14" width="376" height="228" rx="12" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
         <text x="614" y="36" textAnchor="middle" fill="#065f46" fontSize="12.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          MATCHED BASES ({renderSvgNotation('RS1 = RS2 = RS', 12)})
+          MATCHED BASES ({renderSvgNotation('RS1 = RS2 = RS)', 12)}
         </text>
 
         {/* Top RS */}
@@ -667,7 +666,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         </text>
         <line x1="556" y1="88" x2="640" y2="88" stroke="#059669" strokeWidth="2.4" />
         <text x="598" y="79" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('IB1', 11)} →
+          {renderSvgNotation('IB1 →', 11)}
         </text>
 
         {/* Bottom Matching RS */}
@@ -680,7 +679,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         </text>
         <line x1="556" y1="142" x2="640" y2="142" stroke="#059669" strokeWidth="2.4" />
         <text x="598" y="133" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('IB2', 11)} →
+          {renderSvgNotation('IB2 →', 11)}
         </text>
 
         {/* Mini Amp Triangle Right */}
@@ -695,8 +694,8 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         <text x="614" y="201" textAnchor="middle" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           ERROR = {renderSvgNotation('(IB1 − IB2)·RS = IOS · RS', 12)}
         </text>
-        <text x="614" y="218" textAnchor="middle" fill="#047857" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Common {renderSvgNotation('IB·RS', 11)} cancels! (5–10× cleaner!)
+        <text x="614" y="218" textAnchor="middle" fill="#047857" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Common {renderSvgNotation('IB·RS', 10.8)}<tspan dy="-2.6"> cancels (5–10× lower)</tspan>
         </text>
       </svg>
     );
@@ -837,13 +836,13 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
       </text>
       <rect x="564" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.2" />
       <text x="677" y="216" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Trims {renderSvgNotation('VOS', 9.2)} to µV (+ chopper kills drift)
+        Trims {renderSvgNotation('VOS', 9.2)}<tspan dy="-2.2"> to µV (chopper reduces drift)</tspan>
       </text>
 
       {/* Bottom Takeaway Strip */}
       <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
-      <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        THERMAL DRIFT:  BJT {renderSvgNotation('dVOS/dT ≈ VOS / T', 11.5)} (~3.3 µV/°C per mV)  |  Every 1 °C temp mismatch across {renderSvgNotation('Q1, Q2', 11.5)} adds ~2 mV!
+      <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        THERMAL DRIFT:  BJT {renderSvgNotation('dVOS/dT ≈ VOS / T', 11)} (~3.3 µV/°C per mV)  |  1 °C diff across {renderSvgNotation('Q1, Q2', 11)}<tspan dy="-2.6"> adds ~2 mV</tspan>
       </text>
     </svg>
   );
@@ -922,22 +921,22 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
     const maxBarMv = Math.max(8, vosWorstMv * 1.15);
     const barPct = (mv: number) => Math.min(100, Math.max(2, (mv / maxBarMv) * 100));
 
-    let statusLabel = 'Clean Linear Headroom';
+    let statusLabel = 'Plenty of Output Swing Left';
     let statusTone: 'good' | 'warn' | 'bad' = 'good';
     let observeNote = '';
 
     if (isClipped) {
-      statusLabel = 'Output Saturated at +5 V Rail';
+      statusLabel = 'Output Hit +5 V Limit';
       statusTone = 'bad';
-      observeNote = `Worst-case offset VOS = ${vosWorstMv.toFixed(2)} mV multiplied by Ad = ${adGain} V/V requires ${vodIdealV.toFixed(2)} V of DC output, saturating against the +5.0 V supply rail. Reducing Ad, lowering device mismatch, or ${family === 'bjt' ? 'matching base resistors (ΔRS → 0 kΩ)' : 'reducing ΔVt with larger gate area W·L'} restores linear headroom.`;
+      observeNote = `Worst-case offset VOS = ${vosWorstMv.toFixed(2)} mV multiplied by Ad = ${adGain} V/V tries to push the DC output to ${vodIdealV.toFixed(2)} V, hitting the +5.0 V supply limit. Lowering Ad, reducing part mismatch, or ${family === 'bjt' ? 'matching base resistors (ΔRS → 0 kΩ)' : 'reducing ΔVt with larger gate area W·L'} brings the output back into the normal range.`;
     } else if (vodActualV > 2.0) {
-      statusLabel = 'Significant DC Output Shift (>40% Rail)';
+      statusLabel = 'Large DC Output Shift (>40% of +5 V)';
       statusTone = 'warn';
-      observeNote = `At Ad = ${adGain} V/V, the ${vosWorstMv.toFixed(2)} mV input offset consumes ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}%) of the 5.0 V output headroom prior to any AC signal. ${family === 'bjt' && thirdParam > 5 ? 'The IB·ΔRS term dominates the offset breakdown; setting ΔRS to 0 kΩ illustrates the benefit of bias-current matching.' : 'Compare the worst-case sum with the RMS statistical offset.'}`;
+      observeNote = `At Ad = ${adGain} V/V, the ${vosWorstMv.toFixed(2)} mV input offset uses up ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}%) of the 5.0 V available output swing before any AC signal arrives. ${family === 'bjt' && thirdParam > 5 ? 'The IB·ΔRS term causes most of this shift; setting ΔRS to 0 kΩ shows why matching input resistors helps.' : 'Compare the worst-case sum with the RMS (typical) statistical offset.'}`;
     } else {
-      statusLabel = 'Adequate Offset Margin';
+      statusLabel = 'Good Output Swing Margin';
       statusTone = 'good';
-      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV (RMS ${vosRmsMv.toFixed(2)} mV) shifts the DC output by ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}% of the 5 V rail). ${family === 'bjt' ? `The small thermal voltage VT = 25 mV keeps BJT mismatch terms low (${term1Mv.toFixed(2)} mV + ${term2Mv.toFixed(2)} mV), whereas a MOS pair multiplies the same percentage mismatch by VOV/2 = 125 mV (5× larger).` : 'Compare with the BJT configuration at identical mismatch percentages to observe its approximately 5× lower resistor/geometry offset.'}`;
+      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV (RMS ${vosRmsMv.toFixed(2)} mV) shifts the DC output by ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}% of the 5 V supply). ${family === 'bjt' ? `The small thermal voltage VT = 25 mV keeps BJT mismatch errors low (${term1Mv.toFixed(2)} mV + ${term2Mv.toFixed(2)} mV), whereas a MOS pair multiplies the same percent mismatch by VOV/2 = 125 mV (5× larger).` : 'Switch to the BJT pair at the same mismatch percentages to see its roughly 5× smaller offset error.'}`;
     }
 
     return {
@@ -1023,58 +1022,60 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
       </div>
 
       {/* ==================== OVERVIEW ==================== */}
-      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
             Overview: DC Precision Parameters
           </h3>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500 font-mono text-[11px] uppercase">
-                <th className="py-2 pr-4 font-bold">Parameter</th>
-                <th className="py-2 px-4 font-bold text-indigo-700">BJT Diff Pair</th>
-                <th className="py-2 px-4 font-bold text-emerald-700">MOS Diff Pair</th>
-                <th className="py-2 pl-4 font-bold text-slate-700">Primary Fix</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">
-                  Input Offset Voltage (<MathFormula formula="VOS" />)
-                </td>
-                <td className="py-2.5 px-4">Low (0.5–3 mV) — scales with <MathFormula formula="VT = 25 mV" /></td>
-                <td className="py-2.5 px-4">Higher (2–15 mV) — <MathFormula formula="VOV/2" /> + <MathFormula formula="ΔVt" /></td>
-                <td className="py-2.5 pl-4">Common-centroid layout, large <MathFormula formula="W·L" />, trim</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">
-                  Input Bias Current (<MathFormula formula="IB" />)
-                </td>
-                <td className="py-2.5 px-4">Significant (nA–µA): <MathFormula formula="IC / β" /></td>
-                <td className="py-2.5 px-4">Near zero (fA–pA gate leakage only!)</td>
-                <td className="py-2.5 pl-4">Match <MathFormula formula="RS1 = RS2" /> (or use MOS/JFET input)</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">
-                  Input Offset Current (<MathFormula formula="IOS" />)
-                </td>
-                <td className="py-2.5 px-4"><MathFormula formula="|IB1 − IB2| ≈ IB·(Δβ/β)" /> (10–20% of <MathFormula formula="IB" />)</td>
-                <td className="py-2.5 px-4">Negligible (fA–pA)</td>
-                <td className="py-2.5 pl-4">High-<MathFormula formula="β" /> matched input BJTs + moderate <MathFormula formula="RS" /></td>
-              </tr>
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">
-                  Thermal Offset Drift (<MathFormula formula="dVOS/dT" />)
-                </td>
-                <td className="py-2.5 px-4"><MathFormula formula="≈ VOS / T" /> (~3.3 µV/°C per mV)</td>
-                <td className="py-2.5 px-4">Varies with <MathFormula formula="ΔVt(T)" /> &amp; mobility</td>
-                <td className="py-2.5 pl-4">Isothermal layout / chopper stabilization</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="p-5 sm:p-6">
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                  <th className="px-4 py-2.5">Parameter</th>
+                  <th className="px-4 py-2.5 text-indigo-800">BJT Diff Pair</th>
+                  <th className="px-4 py-2.5 text-emerald-800">MOS Diff Pair</th>
+                  <th className="px-4 py-2.5 text-slate-700">Primary Fix</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-slate-700">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">
+                    Input Offset Voltage (<MathFormula formula="VOS" />)
+                  </td>
+                  <td className="px-4 py-2.5">Low (0.5–3 mV) — scales with <MathFormula formula="VT = 25 mV" /></td>
+                  <td className="px-4 py-2.5">Higher (2–15 mV) — <MathFormula formula="VOV/2" /> + <MathFormula formula="ΔVt" /></td>
+                  <td className="px-4 py-2.5">Common-centroid layout, large <MathFormula formula="W·L" />, trim</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">
+                    Input Bias Current (<MathFormula formula="IB" />)
+                  </td>
+                  <td className="px-4 py-2.5">Significant (nA–µA): <MathFormula formula="IC / β" /></td>
+                  <td className="px-4 py-2.5">Near zero (fA–pA gate leakage only)</td>
+                  <td className="px-4 py-2.5">Match <MathFormula formula="RS1 = RS2" /> (or use MOS/JFET input)</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">
+                    Input Offset Current (<MathFormula formula="IOS" />)
+                  </td>
+                  <td className="px-4 py-2.5"><MathFormula formula="|IB1 − IB2| ≈ IB·(Δβ/β)" /> (10–20% of <MathFormula formula="IB" />)</td>
+                  <td className="px-4 py-2.5">Negligible (fA–pA)</td>
+                  <td className="px-4 py-2.5">High-<MathFormula formula="β" /> matched input BJTs + moderate <MathFormula formula="RS" /></td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">
+                    Thermal Offset Drift (<MathFormula formula="dVOS/dT" />)
+                  </td>
+                  <td className="px-4 py-2.5"><MathFormula formula="≈ VOS / T" /> (~3.3 µV/°C per mV)</td>
+                  <td className="px-4 py-2.5">Varies with <MathFormula formula="ΔVt(T)" /> &amp; mobility</td>
+                  <td className="px-4 py-2.5">Isothermal layout / chopper stabilization</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -1090,7 +1091,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             1. Circuit Diagram: Equivalent Nonideal Error Model
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Select an error mechanism below the equivalent model to highlight its point of entry and corresponding mitigation technique.
+            Select an error source below the model to see where it enters the circuit and how to reduce it.
           </p>
         </div>
 
@@ -1301,264 +1302,200 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                   ))}
                 </ul>
 
-                {/* Step 4: Pure Symbolic Equations Only */}
+                {/* Step 4: KaTeX Symbolic Derivations */}
                 {derivStep === 4 && (
                   <div className="pt-3 border-t border-slate-200 space-y-4">
                     {/* Derivation 1: MOS Input-Referred Offset Voltage */}
                     <DerivationBoard
-                      heading="1. MOS Input-Referred Offset Voltage — VOS and RMS Combination"
-                      subtitle="Referring grounded-input mismatch errors back to the differential gate input"
+                      heading="1. MOS Input-Referred Offset Voltage"
+                      subtitle="Referring grounded-input mismatch errors back to the differential gate input."
                       steps={[
                         {
-                          label: 'Definition of input-referred offset voltage',
+                          label: 'Start from the definition of input-referred offset voltage.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS = " />
-                              <Frac num={<Eq expr="VOD" />} den={<Eq expr="Ad" />} />
-                            </span>
+                            <KatexExpr
+                              latex="V_{OS} = \frac{V_{OD}}{A_d}"
+                              className="text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Zero-input test',
                           supportNote: 'DC differential input needed to cancel the output error VOD.',
                         },
                         {
-                          label: 'Contribution from drain-resistor mismatch ΔRD',
+                          label: 'Find the contribution from drain-resistor mismatch ΔRD.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS(RD) = " />
-                              <Frac num={<Eq expr="(ISS/2)·ΔRD" />} den={<Eq expr="(ISS/VOV)·RD" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
-                              <Eq expr="·" />
-                              <Frac num={<Eq expr="ΔRD" />} den={<Eq expr="RD" />} />
-                            </span>
+                            <KatexExpr
+                              latex="V_{OS(R_D)} = \frac{(I_{SS}/2)\,\Delta R_D}{(I_{SS}/V_{OV})\,R_D} = \frac{V_{OV}}{2}\cdot\frac{\Delta R_D}{R_D}"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Using VOD = (ISS/2)·ΔRD and Ad = gm·RD',
                           supportEquations: [
-                            <span key="a" className="inline-flex items-center">
-                              <Eq expr="gm = " />
-                              <Frac compact num={<Eq expr="ISS" />} den={<Eq expr="VOV" />} />
-                            </span>,
+                            <KatexExpr key="gm" latex="g_m = \frac{I_{SS}}{V_{OV}}" className="text-[13px]" />,
                           ],
                         },
                         {
-                          label: 'Contribution from W/L geometry & threshold Vt mismatch',
+                          label: 'Add W/L geometry and threshold voltage ΔVt mismatches.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS(W/L) = " />
-                              <Frac num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
-                              <Eq expr="·" />
-                              <Frac num={<Eq expr="Δ(W/L)" />} den={<Eq expr="W/L" />} />
-                              <Eq expr="   ,   VOS(Vt) = ΔVt" />
-                            </span>
+                            <KatexExpr
+                              latex="V_{OS(W/L)} = \frac{V_{OV}}{2}\cdot\frac{\Delta(W/L)}{W/L}, \quad V_{OS(V_t)} = \Delta V_t"
+                              className="text-[14px] sm:text-[15px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Independent fabrication errors',
-                          supportNote: 'ΔVt adds directly to the gate input without dividing by gain.',
+                          supportNote: 'Threshold mismatch ΔVt adds directly to the gate input without dividing by gain.',
                         },
                         {
-                          label: 'Worst-case sum vs. statistical RMS total',
+                          label: 'Compare worst-case sum with statistical RMS total.',
                           equation: (
-                            <Eq expr="VOS(rms) = √(VOS1^2 + VOS2^2 + VOS3^2)" />
+                            <KatexExpr
+                              latex="V_{OS(\mathrm{rms})} = \sqrt{V_{OS1}^2 + V_{OS2}^2 + V_{OS3}^2}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Uncorrelated random mismatches',
-                          supportNote: 'Random errors rarely peak in the same direction simultaneously.',
+                          supportNote: 'Adding magnitudes gives the worst-case bound; because random errors rarely peak together in the same direction, RMS gives the typical total.',
                         },
                       ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Eq expr="VOS(MOS) = (" />
-                              <Frac compact num={<Eq expr="VOV" />} den={<Eq expr="2" />} />
-                              <Eq expr=")·[" />
-                              <Frac compact num={<Eq expr="ΔRD" />} den={<Eq expr="RD" />} />
-                              <Eq expr=" + " />
-                              <Frac compact num={<Eq expr="Δ(W/L)" />} den={<Eq expr="W/L" />} />
-                              <Eq expr="] + ΔVt" />
-                            </span>
+                            <KatexExpr
+                              latex="V_{OS(\mathrm{MOS})} = \frac{V_{OV}}{2}\!\left[\frac{\Delta R_D}{R_D} + \frac{\Delta(W/L)}{W/L}\right] + \Delta V_t"
+                              className="text-[14px] sm:text-[15px] font-bold text-[#102a4c]"
+                            />
                           </EqBox>
                         </>
                       }
                       physicalInterpretation={
                         <p>
-                          Lowering overdrive voltage <MathFormula formula="VOV" /> reduces MOS resistor and <MathFormula formula="W/L" /> offset errors proportionally—yet <MathFormula formula="ΔVt" /> remains a hard floor set by silicon matching.
+                          Lowering overdrive voltage <KatexExpr latex="V_{OV}" className="text-[12.5px]" /> reduces MOS resistor and <KatexExpr latex="W/L" className="text-[12.5px]" /> offset terms proportionally, while <KatexExpr latex="\Delta V_t" className="text-[12.5px]" /> remains a floor set by device matching (reduced by enlarging gate area <KatexExpr latex="W \cdot L" className="text-[12.5px]" />).
                         </p>
                       }
                     />
 
                     {/* Derivation 2: BJT Offset Voltage & Thermal Drift */}
                     <DerivationBoard
-                      heading="2. BJT Offset Voltage (VOS) and Thermal Drift (dVOS / dT)"
-                      subtitle="Using the BJT exponential relation gm = IC / VT to refer load and area mismatches"
+                      heading="2. BJT Offset Voltage and Thermal Drift"
+                      subtitle="Using the BJT exponential relation gm = IC / VT to refer load and emitter-area mismatches."
                       steps={[
                         {
-                          label: 'Collector-resistor mismatch offset VOS(RC)',
+                          label: 'Collector-resistor mismatch offset VOS(RC).',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS(RC) = " />
-                              <Frac num={<Eq expr="IC·ΔRC" />} den={<Eq expr="(IC/VT)·RC" />} />
-                              <Eq expr=" = VT·" />
-                              <Frac num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
-                            </span>
+                            <KatexExpr
+                              latex="V_{OS(R_C)} = \frac{I_C\,\Delta R_C}{(I_C/V_T)\,R_C} = V_T\,\frac{\Delta R_C}{R_C}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Using IC = IEE/2 and Ad = gm·RC',
-                          supportNote: 'Note the smaller coefficient VT ≈ 25 mV compared to VOV/2 ≈ 100–150 mV in MOSFETs!',
+                          supportNote: 'Note the smaller factor VT ≈ 25 mV compared to VOV/2 ≈ 100–150 mV in MOSFETs.',
                         },
                         {
-                          label: 'Emitter-area / saturation current mismatch VOS(IS)',
+                          label: 'Emitter-area / saturation current mismatch VOS(IS).',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="VOS(IS) = VT·ln(" />
-                              <Frac num={<Eq expr="IS1" />} den={<Eq expr="IS2" />} />
-                              <Eq expr=") ≈ VT·" />
-                              <Frac num={<Eq expr="ΔIS" />} den={<Eq expr="IS" />} />
-                            </span>
+                            <KatexExpr
+                              latex="V_{OS(I_S)} = V_T\ln\!\left(\frac{I_{S1}}{I_{S2}}\right) \approx V_T\,\frac{\Delta I_S}{I_S}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Since ln(1 + x) ≈ x for small x',
                           supportNote: 'Area mismatch shifts VBE between Q1 and Q2 by VT·(ΔIS/IS).',
                         },
                         {
-                          label: 'Temperature drift of BJT offset voltage',
+                          label: 'Temperature drift of PTAT BJT offset voltage.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Frac num={<Eq expr="dVOS" />} den={<Eq expr="dT" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="d(kT/q)" />} den={<Eq expr="dT" />} />
-                              <Eq expr="·(" />
-                              <Frac num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
-                              <Eq expr=" + " />
-                              <Frac num={<Eq expr="ΔIS" />} den={<Eq expr="IS" />} />
-                              <Eq expr=") = " />
-                              <Frac num={<Eq expr="VOS" />} den={<Eq expr="T" />} />
-                            </span>
+                            <KatexExpr
+                              latex="\frac{dV_{OS}}{dT} = \frac{d(kT/q)}{dT}\!\left(\frac{\Delta R_C}{R_C} + \frac{\Delta I_S}{I_S}\right) = \frac{V_{OS}}{T}"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
                           ),
-                          supportTitle: 'Linear in Kelvin temperature T',
-                          supportNote: 'For VOS = 1 mV at T = 300 K, drift is ≈ 3.3 µV/°C.',
+                          supportTitle: 'Assumes PTAT mismatch scaling (T in Kelvin)',
+                          supportNote: 'Holds when VOS scales directly with VT = kT/q. For VOS = 1 mV at T = 300 K, drift is ≈ 3.3 µV/°C.',
                         },
                       ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Eq expr="VOS(BJT) = VT·(" />
-                              <Frac compact num={<Eq expr="ΔRC" />} den={<Eq expr="RC" />} />
-                              <Eq expr=" + " />
-                              <Frac compact num={<Eq expr="ΔIS" />} den={<Eq expr="IS" />} />
-                              <Eq expr=")" />
-                            </span>
+                            <KatexExpr latex="V_{OS(\mathrm{BJT})} = V_T\!\left(\frac{\Delta R_C}{R_C} + \frac{\Delta I_S}{I_S}\right)" className="text-[14.5px] font-bold text-[#102a4c]" />
                           </EqBox>
                           <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Frac compact num={<Eq expr="dVOS" />} den={<Eq expr="dT" />} />
-                              <Eq expr=" = " />
-                              <Frac compact num={<Eq expr="VOS" />} den={<Eq expr="T" />} />
-                            </span>
+                            <KatexExpr latex="\frac{dV_{OS}}{dT} = \frac{V_{OS}}{T}" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                         </>
                       }
                       physicalInterpretation={
                         <p>
-                          BJTs naturally achieve much lower input offset voltage than MOSFETs because thermal voltage <MathFormula formula="VT" /> is small and there is no random <MathFormula formula="ΔVt" /> threshold term—plus trimming <MathFormula formula="VOS" /> to zero also minimizes thermal drift.
+                          BJTs naturally achieve lower input offset voltage than MOSFETs because thermal voltage <KatexExpr latex="V_T" className="text-[12.5px]" /> is small and there is no random <KatexExpr latex="\Delta V_t" className="text-[12.5px]" /> threshold term—and trimming <KatexExpr latex="V_{OS}" className="text-[12.5px]" /> toward zero also reduces its PTAT thermal drift.
                         </p>
                       }
                     />
 
                     {/* Derivation 3: Input Bias & Offset Currents & Output Error */}
                     <DerivationBoard
-                      heading="3. Input Bias Currents (IB, IOS) and Amplified Output Error (VOD)"
-                      subtitle="Computing base-current voltage drops and total DC output headroom loss"
+                      heading="3. Input Bias Currents (IB, IOS) and Output Error (VOD)"
+                      subtitle="Calculating base-current voltage drops and how much output voltage swing is consumed."
                       steps={[
                         {
-                          label: 'Average input bias current IB (BJT pair)',
+                          label: 'Average input bias current IB (BJT pair).',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="IB = ½(IB1 + IB2) ≈ " />
-                              <Frac num={<Eq expr="IEE" />} den={<Eq expr="2·(β + 1)" />} />
-                            </span>
+                            <KatexExpr
+                              latex="I_B = \frac{1}{2}(I_{B1} + I_{B2}) \approx \frac{I_{EE}}{2(\beta + 1)}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
-                          supportTitle: 'MOS pairs have IB = 0',
+                          supportTitle: 'MOS pairs have IB ≈ 0',
                           supportNote: 'Each BJT base draws quiescent DC current IE / (β + 1).',
                         },
                         {
-                          label: 'Input offset current IOS from β mismatch',
+                          label: 'Input offset current IOS from β mismatch.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="IOS = |IB1 − IB2| ≈ IB·" />
-                              <Frac num={<Eq expr="Δβ" />} den={<Eq expr="β" />} />
-                            </span>
+                            <KatexExpr
+                              latex="I_{OS} = |I_{B1} - I_{B2}| \approx I_B\,\frac{\Delta\beta}{\beta}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Typical mismatch 5–20%',
-                          supportNote: 'Even when Q1 and Q2 share identical currents, unequal β values cause unequal base currents.',
+                          supportNote: 'Even when Q1 and Q2 carry equal emitter currents, unequal β values cause unequal base currents.',
                         },
                         {
-                          label: 'Bias-induced differential input error ΔV(bias)',
-                          equation: <Eq expr="ΔV(bias) = IB1·RS1 − IB2·RS2  →  IOS·RS  (if RS1 = RS2 = RS)" />,
-                          supportTitle: 'Compensation trick',
-                          supportNote: 'Matching source resistances converts the large IB·RS drop into the much smaller IOS·RS error.',
+                          label: 'Bias-induced differential input error ΔV(bias).',
+                          equation: (
+                            <KatexExpr
+                              latex="\Delta V_{(\mathrm{bias})} = I_{B1}R_{S1} - I_{B2}R_{S2} \;\xrightarrow{R_{S1}=R_{S2}=R_S}\; I_{OS}R_S"
+                              className="text-[14px] sm:text-[15px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Source-resistance matching',
+                          supportNote: 'Matching source resistances replaces the large IB·RS drop with the smaller IOS·RS error.',
                         },
                         {
-                          label: 'Amplified DC output error VOD',
-                          equation: <Eq expr="VOD = Ad · VOS(total)" />,
-                          supportTitle: 'Headroom penalty',
+                          label: 'Amplified DC output error VOD.',
+                          equation: (
+                            <KatexExpr
+                              latex="V_{OD} = A_d \cdot V_{OS(\mathrm{total})}"
+                              className="text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Headroom limit',
                           supportNote: 'High differential gain magnifies millivolt offsets into volts at the output, risking saturation.',
                         },
                       ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <Eq expr="ΔV(bias) = IOS·RS" />
+                            <KatexExpr latex="\Delta V_{(\mathrm{bias})} = I_{OS}R_S" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                           <EqBox variant="final">
-                            <Eq expr="VOD = Ad·VOS(total)" />
+                            <KatexExpr latex="V_{OD} = A_d\,V_{OS(\mathrm{total})}" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                         </>
                       }
                       physicalInterpretation={
                         <p>
-                          Always match the DC resistances seen by both inputs of a BJT differential amplifier or op-amp: this cancels the large <MathFormula formula="IB·RS" /> drop so only the far smaller <MathFormula formula="IOS·RS" /> error reaches the output.
+                          Match the DC resistances seen by both inputs of a BJT differential amplifier or op-amp so the large <KatexExpr latex="I_B R_S" className="text-[12.5px]" /> drop cancels and only the smaller <KatexExpr latex="I_{OS} R_S" className="text-[12.5px]" /> error remains.
                         </p>
                       }
                     />
-
-                    {/* Quick Formula Summary */}
-                    <div className="space-y-2 pt-1">
-                      <div className="text-sm font-bold text-slate-900">
-                        Quick Formula Summary (Derived Above)
-                      </div>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">MOS Offset Voltage</span>
-                          <MathFormula formula="VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt" className="font-bold text-indigo-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">BJT Offset Voltage</span>
-                          <MathFormula formula="VOS = VT · (ΔRC/RC + ΔIS/IS)" className="font-bold text-emerald-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Statistical RMS Offset</span>
-                          <MathFormula formula="VOS(rms) = √(VOS1² + VOS2² + VOS3²)" className="font-bold text-indigo-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Input Bias Current (BJT)</span>
-                          <MathFormula formula="IB = ½(IB1 + IB2) ≈ IEE / [2(β + 1)]" className="font-bold text-rose-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Input Offset Current (BJT)</span>
-                          <MathFormula formula="IOS = |IB1 − IB2| ≈ IB · (Δβ / β)" className="font-bold text-rose-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Bias-Induced Offset</span>
-                          <MathFormula formula="ΔV(bias) = IB1·RS1 − IB2·RS2  →  IOS·RS" className="font-bold text-amber-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Amplified DC Output Error</span>
-                          <MathFormula formula="VOD = Ad · VOS(total)" className="font-bold text-slate-800" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">BJT Thermal Drift</span>
-                          <MathFormula formula="dVOS / dT = VOS / T" className="font-bold text-emerald-700" />
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 )}
               </div>
@@ -1574,7 +1511,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                     Laboratory Exercise: Offset Voltage and DC Error Budget
                   </h4>
                   <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
-                    Select BJT (<MathFormula formula="VT = 25 mV, IB = 5 µA" />) or MOS (<MathFormula formula="VOV = 250 mV, IB = 0" />), adjust fabrication tolerances, and observe how <MathFormula formula="VOS" /> reduces the <MathFormula formula="±5 V" /> output headroom.
+                    Select BJT (<MathFormula formula="VT = 25 mV, IB = 5 µA" />) or MOS (<MathFormula formula="VOV = 250 mV, IB = 0" />), adjust part mismatch, and see how <MathFormula formula="VOS" /> reduces the available <MathFormula formula="±5 V" /> output voltage swing.
                   </p>
                 </div>
 
@@ -1602,7 +1539,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
               </div>
               <div className="text-xs font-mono text-emerald-700/90 tabular-nums">
                 {lab.isClipped
-                  ? `Clipped! (Ideal ${lab.vodIdealV.toFixed(1)} V)`
+                  ? `Clipped (Ideal ${lab.vodIdealV.toFixed(1)} V)`
                   : `${lab.headroomPct.toFixed(0)}% of +5.0 V rail`}
               </div>
             </div>
@@ -1758,7 +1695,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
 
               {/* Right Panel: Output Headroom Gauge (0 to +5.0 V Rail) */}
               <text x="574" y="34" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                DC OUTPUT ({renderSvgNotation('Ad·VOS', 11)})
+                DC OUTPUT ({renderSvgNotation('Ad·VOS)', 11)}
               </text>
 
               {/* +5 V Supply Rail Ceiling Line */}
@@ -1786,7 +1723,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                 {lab.vodActualV.toFixed(2)} V
               </text>
               <text x="574" y="205" textAnchor="middle" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                {lab.isClipped ? 'RAIL SATURATED!' : `${lab.headroomPct.toFixed(0)}% of Rail`}
+                {lab.isClipped ? 'HIT +5 V LIMIT' : `${lab.headroomPct.toFixed(0)}% of +5 V`}
               </text>
             </svg>
           </div>
@@ -1967,17 +1904,61 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
               </div>
             </div>
 
-            {/* Live Explanation & What to Observe Callout */}
-            <div className="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <span className="font-mono font-bold text-indigo-700 mr-1.5">
-                WHAT TO OBSERVE:
-              </span>
+            {/* Live Explanation & Observe Callout */}
+            <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <strong className="text-[#102a4c] mr-1">Observe:</strong>
               {lab.observeNote}
             </div>
           </div>
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== SECTION 3: IMPORTANT EQUATIONS SUMMARY ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Important Equations Summary
+          </h3>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-center">
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1 sm:col-span-2 lg:col-span-2">
+              <div className="text-[11px] font-semibold text-indigo-900">MOS Input Offset Voltage</div>
+              <KatexExpr latex="V_{OS(\mathrm{MOS})} = \frac{V_{OV}}{2}\!\left[\frac{\Delta R_D}{R_D} + \frac{\Delta(W/L)}{W/L}\right] + \Delta V_t" className="text-[13px] font-bold text-indigo-950" />
+            </div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-emerald-900">BJT Input Offset Voltage</div>
+              <KatexExpr latex="V_{OS(\mathrm{BJT})} = V_T\!\left(\frac{\Delta R_C}{R_C} + \frac{\Delta I_S}{I_S}\right)" className="text-[13px] font-bold text-emerald-950" />
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Statistical RMS Offset</div>
+              <KatexExpr latex="V_{OS(\mathrm{rms})} = \sqrt{V_{OS1}^2 + V_{OS2}^2 + V_{OS3}^2}" className="text-[12.5px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-rose-900">Input Bias Current (BJT)</div>
+              <KatexExpr latex="I_B = \frac{I_{B1} + I_{B2}}{2} \approx \frac{I_{EE}}{2(\beta + 1)}" className="text-[13px] font-bold text-rose-950" />
+            </div>
+            <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-rose-900">Input Offset Current (BJT)</div>
+              <KatexExpr latex="I_{OS} = |I_{B1} - I_{B2}| \approx I_B\,\frac{\Delta\beta}{\beta}" className="text-[13px] font-bold text-rose-950" />
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-amber-900">Matched-Source Bias Error</div>
+              <KatexExpr latex="\Delta V_{(\mathrm{bias})} = I_{OS}R_S" className="text-[14px] font-bold text-amber-950" />
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Amplified Output Error</div>
+              <KatexExpr latex="V_{OD} = A_d\,V_{OS(\mathrm{total})}" className="text-[14px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-emerald-900">BJT PTAT Thermal Drift</div>
+              <KatexExpr latex="\frac{dV_{OS}}{dT} = \frac{V_{OS}}{T}" className="text-[14px] font-bold text-emerald-950" />
+            </div>
           </div>
         </div>
       </section>

@@ -337,7 +337,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
                   <span className="font-semibold text-rose-800">
                     Any unwanted change in the waveform shape between the input and the amplified output is called distortion.
                   </span>{' '}
-                  Whenever constant gain, uniform delay, or straight-line linearity breaks down, the output deviates from{' '}
+                  Whenever constant gain, uniform delay, or straight-line behavior breaks down, the output differs from{' '}
                   <MathFormula formula="Av · vi(t)" />.
                 </p>
               </div>
@@ -1121,7 +1121,7 @@ export const Topic3Distortion: React.FC<Topic3DistortionProps> = ({
             4. Two-Tone Intermodulation Distortion (IMD)
           </h3>
           <p className="text-sm text-slate-600">
-            Step 03 tested <strong>one</strong> sine wave (<MathFormula formula="f1" />). Now feed <strong>two close frequencies</strong> (<MathFormula formula="f1" /> and <MathFormula formula="f2" />) simultaneously into a nonlinear amplifier: the curved characteristic cross-multiplies them into sum/difference beats (<MathFormula formula="f1 ± f2" />) and dangerous <strong>3rd-order sidebands</strong> (<MathFormula formula="2f1 − f2" /> and <MathFormula formula="2f2 − f1" />).
+            Step 03 tested <strong>one</strong> sine wave (<MathFormula formula="f1" />). Now feed <strong>two close frequencies</strong> (<MathFormula formula="f1" /> and <MathFormula formula="f2" />) at the same time into a nonlinear amplifier: its curved (non-straight) input-output curve mixes them into sum and difference tones (<MathFormula formula="f1 ± f2" />) and unwanted <strong>3rd-order sidebands</strong> (<MathFormula formula="2f1 − f2" /> and <MathFormula formula="2f2 − f1" />).
           </p>
         </div>
 

@@ -6,11 +6,10 @@ import {
   CheckCircle2,
   Cpu,
   Layers,
-  ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic11BjtDiffPairProps {
   onAskTutor: (prompt: string) => void;
@@ -94,7 +93,7 @@ const BJT_DIFF_STEPS: DerivStepInfo[] = [
     bullets: [
       'Around the base-emitter loop, **`vBE1 − vBE2 = vid`**. Using `iE = (IS/α)·e^(vBE/VT)` gives the ratio `iE1 / iE2 = e^(vid/VT)`.',
       'Combining with KCL (`iE1 + iE2 = IEE`) yields **`iC1 = α·IEE / (1 + e^(−vid/VT))`** and **`iC2 = α·IEE / (1 + e^(+vid/VT))`**.',
-      'Subtracting gives the iconic S-curve **`iC1 − iC2 = α·IEE · tanh(vid / 2VT)`**: at `|vid| = 4·VT ≈ 100 mV`, `98%` of `IEE` is already switched to one transistor!',
+      'Subtracting gives the S-curve **`iC1 − iC2 = α·IEE · tanh(vid / 2VT)`**: at `|vid| = 4·VT ≈ 100 mV`, `98%` of `IEE` is already steered to one transistor.',
     ],
   },
   {
@@ -114,17 +113,17 @@ const BJT_DIFF_STEPS: DerivStepInfo[] = [
     bullets: [
       'In the **Differential Half-Circuit**, Node E is a virtual AC ground (`ve = 0`), giving a standard CE stage with `rπ` at input (`Rid = 2·rπ`) and **`Ad = vod / vid = gm·(RC ∥ ro)`** (`|Ad(SE)| = ½·gm·(RC ∥ ro)`).',
       'In the **Common-Mode Half-Circuit**, tail resistance splits into **`2·REE`**, giving degenerated CE gain **`Acm(SE) = −α·RC / (re + 2·REE) ≈ −RC / (2·REE)`**.',
-      'Common-mode input resistance is boosted by emitter degeneration to **`Ricm ≈ (β + 1)·(2·REE)`** (typically multi-MΩ!).',
+      'Common-mode input resistance is boosted by emitter degeneration to **`Ricm ≈ (β + 1)·(2·REE)`** (typically several MΩ).',
     ],
   },
   {
     step: 4,
     shortTitle: '4. Degeneration & Equations',
-    heading: 'Emitter Degeneration (Re), CMRR & Pure Symbolic Formula Summary',
+    heading: 'Emitter Degeneration (Re), CMRR & Step-by-Step Derivations',
     bullets: [
-      'Adding small matched emitter resistors **`Re`** trades excess gain for dramatically wider linear range (`|vid(lin)| ≈ IEE·Re + 2·VT`) and higher input resistance **`Rid = 2(β + 1)(re + Re)`**.',
-      'Differential gain becomes **`Ad = α·RC / (re + Re) ≈ gm·RC / (1 + gm·Re)`**, independent of `VT` when `Re ≫ re`!',
-      'All core BJT differential pair equations are summarized below (pure symbolic form).',
+      'Adding small matched emitter resistors **`Re`** trades excess gain for a wider linear range (`|vid(lin)| ≈ IEE·Re + 2·VT`) and higher input resistance **`Rid = 2(β + 1)(re + Re)`**.',
+      'Differential gain becomes **`Ad = α·RC / (re + Re) ≈ gm·RC / (1 + gm·Re)`**, independent of `VT` when `Re ≫ re`.',
+      'Work through the three complete symbolic derivations below. A compact summary appears in Section 3.',
     ],
   },
 ];
@@ -236,11 +235,11 @@ const BjtDiffSchematicSvg: React.FC<{ activeBlock: BjtDiffBlockId }> = ({
       <line x1="168" y1="172" x2="260" y2="172" stroke="#4f46e5" strokeWidth="2.6" />
       <circle cx="163" cy="172" r="5" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
       <text x="150" y="177" textAnchor="end" fill="#4f46e5" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vB1', 14)} (+)
+        {renderSvgNotation('vB1 (+)', 14)}
       </text>
       {isRid && (
         <text x="210" y="164" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ib1', 11.5)} → ({renderSvgNotation('rπ1', 11.5)})
+          {renderSvgNotation('ib1 → (rπ1)', 11.5)}
         </text>
       )}
       <circle cx="274" cy="172" r="24" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.2" />
@@ -274,7 +273,7 @@ const BjtDiffSchematicSvg: React.FC<{ activeBlock: BjtDiffBlockId }> = ({
         {renderSvgNotation('vC2', 14)}
       </text>
       <text x="516" y="136" textAnchor="end" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('iC2', 12)} ↓
+        {renderSvgNotation('iC2 ↓', 12)}
       </text>
 
       {/* Q2 Mirrored IEEE NPN BJT Symbol (center 546, 172, r=24) */}
@@ -282,11 +281,11 @@ const BjtDiffSchematicSvg: React.FC<{ activeBlock: BjtDiffBlockId }> = ({
       <line x1="652" y1="172" x2="560" y2="172" stroke="#059669" strokeWidth="2.6" />
       <circle cx="657" cy="172" r="5" fill="#ecfdf5" stroke="#059669" strokeWidth="2.4" />
       <text x="670" y="177" fill="#047857" fontSize="14" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('vB2', 14)} (−)
+        {renderSvgNotation('vB2 (−)', 14)}
       </text>
       {isRid && (
         <text x="610" y="164" textAnchor="middle" fill="#b45309" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          ({renderSvgNotation('rπ2', 11.5)}) ← {renderSvgNotation('ib2', 11.5)}
+          {renderSvgNotation('(rπ2) ← ib2', 11.5)}
         </text>
       )}
       <circle cx="546" cy="172" r="24" fill="#ecfdf5" stroke="#059669" strokeWidth="2.2" />
@@ -314,7 +313,7 @@ const BjtDiffSchematicSvg: React.FC<{ activeBlock: BjtDiffBlockId }> = ({
       <line x1="292" y1="230" x2="528" y2="230" stroke={isNodeE ? '#d97706' : '#0f172a'} strokeWidth="2.8" />
       <circle cx="410" cy="230" r="4.8" fill={isNodeE ? '#d97706' : '#0f172a'} />
       <text x="352" y="222" textAnchor="middle" fill="#b45309" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Node E ({renderSvgNotation('vE', 12)})
+        Node E ({renderSvgNotation('vE)', 12)}
       </text>
 
       {/* Tail Current Source IEE (center 392, 280) + parallel REE (456, 280) */}
@@ -454,11 +453,11 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {/* vBE1 & vBE2 loop annotation */}
         <path d="M 150 144 C 150 162, 166 164, 184 162" fill="none" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 2" />
         <text x="148" y="170" textAnchor="end" fill="#b45309" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          +{renderSvgNotation('vBE1', 9.8)}−
+          {renderSvgNotation('+vBE1−', 9.8)}
         </text>
         <path d="M 386 144 C 386 162, 370 164, 352 162" fill="none" stroke="#d97706" strokeWidth="1.4" strokeDasharray="3 2" />
         <text x="388" y="170" textAnchor="start" fill="#b45309" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          −{renderSvgNotation('vBE2', 9.8)}+
+          {renderSvgNotation('−vBE2+', 9.8)}
         </text>
         {/* vid span between B1 and B2 */}
         <text x="268" y="150" textAnchor="middle" fill="#b45309" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -503,16 +502,16 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         </text>
         <rect x="546" y="160" width="242" height="38" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
         <text x="667" y="183" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iC1−iC2 = α·IEE·tanh(vid/2VT)', 10.8)}
+          {renderSvgNotation('iC1−iC2 = α·IEE·tanh(vid/(2·VT))', 10.6)}
         </text>
-        <text x="667" y="218" textAnchor="middle" fill="#be123c" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          At |{renderSvgNotation('vid', 10.5)}| = 4·{renderSvgNotation('VT', 10.5)} ≈ 100 mV → 98% steered!
+        <text x="667" y="218" textAnchor="middle" fill="#be123c" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('|vid| = 4·VT ≈ 100 mV → 98% steered', 10.2)}
         </text>
 
         {/* Bottom Strip */}
         <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
-        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COMPARE:  MOS Full Steer = ±√2·{renderSvgNotation('VOV', 11.5)} (~350 mV)   vs.   BJT Hard Steer ≈ ±4·{renderSvgNotation('VT', 11.5)} (~100 mV — Much Sharper!)
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          COMPARE:  MOS Full Steer = {renderSvgNotation('±√2·VOV', 11.2)} (~350 mV)   vs.   BJT ≈ {renderSvgNotation('±4·VT', 11.2)} (~100 mV, sharper)
         </text>
       </svg>
     );
@@ -528,8 +527,8 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
       >
         {/* Top Banner */}
         <rect x="18" y="8" width="784" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
-        <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COUPLED HYBRID-π MODEL (|{renderSvgNotation('vid', 11.5)}| ≪ 2·{renderSvgNotation('VT', 11.5)}):   {renderSvgNotation('gm = IC/VT = α·IEE/2VT', 11.5)}   ·   {renderSvgNotation('rπ = β/gm', 11.5)}   ·   {renderSvgNotation('ib1 = +vid/2rπ', 11.5)}
+        <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          COUPLED HYBRID-π ({renderSvgNotation('|vid| ≪ 2·VT):', 11.2)}   {renderSvgNotation('gm = IC/VT = α·IEE/(2·VT)', 11.2)}   ·   {renderSvgNotation('rπ = β/gm', 11.2)}   ·   {renderSvgNotation('ib1 = +vid/(2·rπ)', 11.2)}
         </text>
 
         {/* Main Schematic Container */}
@@ -555,7 +554,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         <line x1="64" y1="129" x2="64" y2="88" stroke="#4f46e5" strokeWidth="2" />
         <line x1="64" y1="88" x2="146" y2="88" stroke="#4f46e5" strokeWidth="2" />
         <text x="105" y="80" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ib1', 9.8)} →
+          {renderSvgNotation('ib1 →', 9.8)}
         </text>
         <text x="146" y="76" textAnchor="middle" fill="#312e81" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">B1</text>
         <circle cx="146" cy="88" r="3.4" fill="#4f46e5" />
@@ -565,7 +564,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
           {renderSvgNotation('rπ', 10.5)}
         </text>
         <text x="163" y="144" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          +{renderSvgNotation('vbe1', 9.5)}−
+          {renderSvgNotation('+vbe1−', 9.5)}
         </text>
         <line x1="146" y1="152" x2="146" y2="178" stroke="#0f172a" strokeWidth="2" />
 
@@ -594,7 +593,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
           {renderSvgNotation('vc1', 10)}
         </text>
         <text x="278" y="74" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic1=+(gm/2)vid', 9.2)}
+          {renderSvgNotation('ic1 = +(gm/2)·vid', 9.2)}
         </text>
 
         {/* --- SHARED EMITTER NODE E (VIRTUAL GND) --- */}
@@ -632,14 +631,14 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         <line x1="508" y1="160" x2="508" y2="208" stroke="#0f172a" strokeWidth="2" />
         <circle cx="508" cy="208" r="3.4" fill="#0f172a" />
         <text x="543" y="74" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic2=−(gm/2)vid', 9.2)}
+          {renderSvgNotation('ic2 = −(gm/2)·vid', 9.2)}
         </text>
 
-        {/* gm*vbe2 dependent source */}
+        {/* gm*vbe2 dependent source (arrow downward collector -> emitter, matching Q1) */}
         <line x1="578" y1="88" x2="578" y2="112" stroke="#0f172a" strokeWidth="2" />
         <polygon points="578,112 598,132 578,152 558,132" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
-        <line x1="578" y1="140" x2="578" y2="120" stroke="#b45309" strokeWidth="1.8" />
-        <polygon points="578,115 573,123 583,123" fill="#b45309" />
+        <line x1="578" y1="120" x2="578" y2="140" stroke="#b45309" strokeWidth="1.8" />
+        <polygon points="578,145 573,137 583,137" fill="#b45309" />
         <text x="578" y="167" textAnchor="middle" fill="#b45309" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('gm·vbe2', 9.5)}
         </text>
@@ -654,7 +653,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
           {renderSvgNotation('rπ', 10.5)}
         </text>
         <text x="657" y="144" textAnchor="end" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          +{renderSvgNotation('vbe2', 9.5)}−
+          {renderSvgNotation('+vbe2−', 9.5)}
         </text>
         <line x1="674" y1="152" x2="674" y2="178" stroke="#0f172a" strokeWidth="2" />
 
@@ -681,8 +680,8 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
 
         {/* Bottom Strip */}
         <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
-        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          LINEAR WINDOW:  |{renderSvgNotation('vid', 11.5)}| ≤ ~10–20 mV   |   {renderSvgNotation('Ad = gm·RC', 11.5)}   |   {renderSvgNotation('Rid = 2·rπ', 11.5)}   (Add {renderSvgNotation('Re', 11.5)} to widen!)
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          LINEAR WINDOW:  {renderSvgNotation('|vid| ≤ ~10–20 mV', 11.2)}   |   {renderSvgNotation('Ad = gm·RC', 11.2)}   |   {renderSvgNotation('Rid = 2·rπ', 11.2)}   (add {renderSvgNotation('Re', 11.2)} to widen)
         </text>
       </svg>
     );
@@ -762,7 +761,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {/* Right Zone: Common-Mode Half-Circuit (100% connected NPN + 2*REE) */}
         <rect x="456" y="12" width="348" height="236" rx="12" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2.2" />
         <text x="630" y="33" textAnchor="middle" fill="#991b1b" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COMMON-MODE HALF-CIRCUIT (2·{renderSvgNotation('REE', 12)})
+          COMMON-MODE HALF-CIRCUIT ({renderSvgNotation('2·REE)', 12)}
         </text>
 
         {/* Top AC GND rail */}
@@ -805,14 +804,14 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
 
         {/* CM Formulas Box */}
         <rect x="652" y="136" width="138" height="72" rx="8" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.6" />
-        <text x="721" y="158" textAnchor="middle" fill="#991b1b" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Acm(SE) ≈ −RC/2REE', 10.5)}
+        <text x="721" y="158" textAnchor="middle" fill="#991b1b" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Acm(SE) ≈ −RC/(2·REE)', 10.2)}
         </text>
-        <text x="721" y="180" textAnchor="middle" fill="#7f1d1d" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Ricm ≈ 2(β+1)REE', 10.5)}
+        <text x="721" y="180" textAnchor="middle" fill="#7f1d1d" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('Ricm ≈ 2·(β+1)·REE', 10.2)}
         </text>
-        <text x="721" y="198" textAnchor="middle" fill="#475569" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          (Multi-MΩ!)
+        <text x="721" y="198" textAnchor="middle" fill="#475569" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          (Typically several MΩ)
         </text>
       </svg>
     );
@@ -885,7 +884,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {renderSvgNotation('Ad = gm·RC = α·RC/re', 10)}   |   {renderSvgNotation('Rid = 2·rπ', 10)}
       </text>
       <text x="206" y="223" textAnchor="middle" fill="#be123c" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Narrow Linear Range: |{renderSvgNotation('vid', 9.2)}| ≪ 50 mV
+        Narrow Linear Range: {renderSvgNotation('|vid| ≪ 50 mV', 9.2)}
       </text>
 
       {/* Center Transition Arrow */}
@@ -955,13 +954,13 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {renderSvgNotation('Ad = α·RC/(re+Re)', 10)}   |   {renderSvgNotation('Rid = 2(β+1)(re+Re)', 10)}
       </text>
       <text x="614" y="223" textAnchor="middle" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Linear Range Expanded by (1 + {renderSvgNotation('gm·Re', 9.2)})!
+        Linear Range Expanded by {renderSvgNotation('(1 + gm·Re)', 9.2)}
       </text>
 
       {/* Bottom Takeaway Strip */}
       <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
-      <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        BJT vs MOS:  BJT Gives Higher {renderSvgNotation('gm', 11.5)} &amp; Gain per mA  |  MOS Gives {renderSvgNotation('Rid = ∞', 11.5)} &amp; Wider Native Linear Range!
+      <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        BJT vs MOS:  BJT gives higher {renderSvgNotation('gm', 11.2)} &amp; gain per mA  |  MOS gives {renderSvgNotation('Rid = ∞', 11.2)} &amp; wider native linear range
       </text>
     </svg>
   );
@@ -1091,15 +1090,15 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
     if (Math.abs(vidMv) <= linearHalfMv * 0.6) {
       regimeLabel = 'Linear Amplification Region';
       regimeTone = 'good';
-      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the operating points lie along the dashed small-signal tangent (iC1 = ${ic1Ma.toFixed(2)} mA, iC2 = ${ic2Ma.toFixed(2)} mA, vod = ${vodV >= 0 ? '+' : ''}${vodV.toFixed(2)} V). ${reDegOhm > 0 ? `Emitter degeneration Re = ${reDegOhm} Ω extends the linear range to ±${linearHalfMv.toFixed(0)} mV and increases Rid to ${ridKohm.toFixed(1)} kΩ.` : 'Increasing |vid| beyond ±50 mV introduces exponential tanh compression; adding Re extends the linear range.'}`;
+      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the operating points stay close to the dashed straight-line gain curve (iC1 = ${ic1Ma.toFixed(2)} mA, iC2 = ${ic2Ma.toFixed(2)} mA, vod = ${vodV >= 0 ? '+' : ''}${vodV.toFixed(2)} V). ${reDegOhm > 0 ? `Emitter resistor Re = ${reDegOhm} Ω widens the straight-line range to ±${linearHalfMv.toFixed(0)} mV and raises input resistance Rid to ${ridKohm.toFixed(1)} kΩ.` : 'If |vid| grows past ±50 mV, the S-shaped tanh curve begins to flatten (compress) the output; adding Re widens the linear range.'}`;
     } else if (Math.abs(vidMv) < switchBoundaryMv) {
       regimeLabel = 'Nonlinear Exponential Steering';
       regimeTone = 'warn';
-      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the transfer curve deviates noticeably from the linear tangent due to exponential tanh compression. Increasing emitter degeneration Re linearizes the characteristic toward the tangent.`;
+      observeNote = `At vid = ${vidMv >= 0 ? '+' : ''}${vidMv} mV, the curve bends clearly away from the straight line because of the S-shaped tanh response. Adding emitter resistor Re keeps the curve closer to a straight line over a wider input range.`;
     } else {
       regimeLabel = 'Hard Current Switching (>98% Steered)';
       regimeTone = 'bad';
-      observeNote = `Because |vid| (${Math.abs(vidMv)} mV) exceeds ~4·VT${reDegOhm > 0 ? ' + IEE·Re' : ''} (${switchBoundaryMv.toFixed(0)} mV), nearly 100% of IEE is steered into ${vidMv > 0 ? 'Q1' : 'Q2'} while ${vidMv > 0 ? 'Q2' : 'Q1'} approaches cutoff. This sharp transition is utilized in high-speed ECL logic and RF mixers.`;
+      observeNote = `Because |vid| (${Math.abs(vidMv)} mV) is larger than ~4·VT${reDegOhm > 0 ? ' + IEE·Re' : ''} (${switchBoundaryMv.toFixed(0)} mV), almost 100% of IEE flows through ${vidMv > 0 ? 'Q1' : 'Q2'} while ${vidMv > 0 ? 'Q2' : 'Q1'} nearly turns OFF. This fast switching is used in high-speed ECL digital logic and RF mixers.`;
     }
 
     return {
@@ -1172,7 +1171,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             1.11 The BJT Differential Pair
           </h2>
           <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
-            Analyze the matched NPN BJT differential pair (<MathFormula formula="Q1, Q2" /> + tail current source <MathFormula formula="IEE" />): derive its exponential <MathFormula formula="tanh(vid / 2VT)" /> current steering, finite differential input resistance <MathFormula formula="Rid = 2·rπ" />, high transconductance gain <MathFormula formula="Ad = gm(RC ∥ ro)" />, and how emitter degeneration <MathFormula formula="Re" /> expands its linear range.
+            Analyze the matched NPN BJT differential pair (<MathFormula formula="Q1, Q2" /> + tail current source <MathFormula formula="IEE" />): derive its exponential <MathFormula formula="tanh(vid / 2VT)" /> current steering, finite differential input resistance <MathFormula formula="Rid = 2·rπ" />, high differential gain <MathFormula formula="Ad = vod/vid = gm(RC ∥ ro)" /> (with <MathFormula formula="vod = vC2 − vC1" />), and how emitter degeneration <MathFormula formula="Re" /> expands its linear range.
           </p>
         </div>
 
@@ -1190,52 +1189,54 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
       </div>
 
       {/* ==================== OVERVIEW ==================== */}
-      <section className="bg-white rounded border border-slate-200 overflow-hidden">
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
             Overview: BJT vs. MOS Differential Pairs
           </h3>
         </div>
 
-        <div className="p-5 sm:p-6 overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500 font-mono text-[11px] uppercase">
-                <th className="py-2 pr-4 font-bold">Property</th>
-                <th className="py-2 px-4 font-bold text-indigo-700">The BJT Differential Pair</th>
-                <th className="py-2 pl-4 font-bold text-slate-700">The MOS Differential Pair (DC &amp; Small-Signal)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">Large-Signal Steering</td>
-                <td className="py-2.5 px-4">
-                  Exponential <MathFormula formula="tanh(vid / 2VT)" /> — 98% switched at <MathFormula formula="±4·VT ≈ ±100 mV" />
-                </td>
-                <td className="py-2.5 pl-4">
-                  Square-law — 100% switched at <MathFormula formula="±√2·VOV" /> (~300–500 mV)
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">Small-Signal Gain (<MathFormula formula="Ad" />)</td>
-                <td className="py-2.5 px-4">
-                  <MathFormula formula="gm(RC ∥ ro)" /> with high <MathFormula formula="gm = IC / VT" /> (~5–10× larger per mA)
-                </td>
-                <td className="py-2.5 pl-4">
-                  <MathFormula formula="gm(RD ∥ ro)" /> with <MathFormula formula="gm = 2·ID / VOV" />
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 pr-4 font-semibold text-slate-900">Diff Input Resistance (<MathFormula formula="Rid" />)</td>
-                <td className="py-2.5 px-4">
-                  <strong>Finite:</strong> <MathFormula formula="Rid = 2·rπ = 2(β + 1)·re" /> (draws base current <MathFormula formula="IB" />)
-                </td>
-                <td className="py-2.5 pl-4">
-                  <strong>Infinite:</strong> <MathFormula formula="Rid = ∞" /> (insulated gate draws zero DC current)
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="p-5 sm:p-6">
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                  <th className="px-4 py-2.5">Property</th>
+                  <th className="px-4 py-2.5 text-indigo-800">The BJT Differential Pair</th>
+                  <th className="px-4 py-2.5 text-slate-700">The MOS Differential Pair (DC &amp; Small-Signal)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-slate-700">
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Large-Signal Steering</td>
+                  <td className="px-4 py-2.5">
+                    Exponential <MathFormula formula="tanh(vid / 2VT)" /> — 98% switched at <MathFormula formula="±4·VT ≈ ±100 mV" />
+                  </td>
+                  <td className="px-4 py-2.5">
+                    Square-law — 100% switched at <MathFormula formula="±√2·VOV" /> (~300–500 mV)
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Small-Signal Gain (<MathFormula formula="Ad" />)</td>
+                  <td className="px-4 py-2.5">
+                    <MathFormula formula="gm(RC ∥ ro)" /> with high <MathFormula formula="gm = IC / VT" /> (~5–10× larger per mA)
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <MathFormula formula="gm(RD ∥ ro)" /> with <MathFormula formula="gm = 2·ID / VOV" />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Diff Input Resistance (<MathFormula formula="Rid" />)</td>
+                  <td className="px-4 py-2.5">
+                    <strong>Finite:</strong> <MathFormula formula="Rid = 2·rπ = 2(β + 1)·re" /> (draws base current <MathFormula formula="IB" />)
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <strong>Infinite:</strong> <MathFormula formula="Rid = ∞" /> (insulated gate draws zero DC current)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -1462,87 +1463,79 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                   ))}
                 </ul>
 
-                {/* Step 4: Pure Symbolic Equations Only */}
+                {/* Step 4: KaTeX Symbolic Derivations */}
                 {derivStep === 4 && (
                   <div className="pt-3 border-t border-slate-200 space-y-4">
                     {/* Derivation 1: Large-Signal Exponential Current Steering */}
                     <DerivationBoard
-                      heading="1. Large-Signal Steering & Transconductance — iC1 − iC2 and gm"
-                      subtitle="Deriving the hyperbolic tangent transfer law from matched BJT exponential equations"
+                      heading="1. Large-Signal Steering & Transconductance"
+                      subtitle="Deriving the hyperbolic tangent transfer law from matched BJT exponential equations."
                       steps={[
                         {
-                          label: 'Write collector currents and take their ratio',
+                          label: 'Write collector currents and take their ratio.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Frac num={<Eq expr="iC1" />} den={<Eq expr="iC2" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="α·IS·e^(vBE1/VT)" />} den={<Eq expr="α·IS·e^(vBE2/VT)" />} />
-                              <Eq expr=" = e^(vid/VT)" />
-                            </span>
+                            <KatexExpr
+                              latex="\frac{i_{C1}}{i_{C2}} = \frac{\alpha I_S e^{v_{BE1}/V_T}}{\alpha I_S e^{v_{BE2}/V_T}} = e^{v_{id}/V_T}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'KVL around B1–E1–E2–B2',
-                          supportEquations: [<Eq key="a" expr="vid = vBE1 − vBE2" />],
-                          supportNote: 'Matching cancels α and saturation current IS cleanly.',
+                          supportEquations: [
+                            <KatexExpr key="kvl" latex="v_{id} = v_{BE1} - v_{BE2}" className="text-[13px]" />,
+                          ],
+                          supportNote: 'Matching cancels α and saturation current IS.',
                         },
                         {
-                          label: 'Combine with tail current KCL (iC1 + iC2 = α·IEE)',
+                          label: 'Combine with tail current KCL.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="iC1 = " />
-                              <Frac num={<Eq expr="α·IEE" />} den={<Eq expr="1 + e^(−vid/VT)" />} />
-                              <Eq expr="   ,   iC2 = " />
-                              <Frac num={<Eq expr="α·IEE" />} den={<Eq expr="1 + e^(+vid/VT)" />} />
-                            </span>
+                            <KatexExpr
+                              latex="i_{C1} = \frac{\alpha I_{EE}}{1 + e^{-v_{id}/V_T}}, \quad i_{C2} = \frac{\alpha I_{EE}}{1 + e^{+v_{id}/V_T}}"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Total emitter current',
-                          supportEquations: [<Eq key="a" expr="iE1 + iE2 = IEE" />],
+                          supportEquations: [
+                            <KatexExpr key="kcl" latex="i_{E1} + i_{E2} = I_{EE}, \quad i_{C1} + i_{C2} = \alpha I_{EE}" className="text-[12.5px]" />,
+                          ],
                         },
                         {
-                          label: 'Subtract iC1 − iC2 to get the tanh form',
+                          label: 'Subtract collector currents to obtain the tanh form.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="iC1 − iC2 = α·IEE·" />
-                              <Frac
-                                num={<Eq expr="e^(vid/2VT) − e^(−vid/2VT)" />}
-                                den={<Eq expr="e^(vid/2VT) + e^(−vid/2VT)" />}
-                              />
-                              <Eq expr=" = α·IEE·tanh(" />
-                              <Frac num={<Eq expr="vid" />} den={<Eq expr="2·VT" />} />
-                              <Eq expr=")" />
-                            </span>
+                            <KatexExpr
+                              latex="i_{C1} - i_{C2} = \alpha I_{EE}\,\frac{e^{v_{id}/2V_T} - e^{-v_{id}/2V_T}}{e^{v_{id}/2V_T} + e^{-v_{id}/2V_T}} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)"
+                              className="text-[14px] sm:text-[15px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Symmetric exponential identity',
-                          supportNote: 'Full steering (~96%) occurs by |vid| ≈ 4·VT ≈ 100 mV.',
+                          supportNote: 'About 98% of the tail current is steered once |vid| ≈ 4·VT ≈ 100 mV.',
                         },
                         {
-                          label: 'Linearize for small inputs (|vid| ≪ 2·VT)',
+                          label: 'Linearize for small inputs (|vid| ≪ 2·VT).',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="iC1 − iC2 ≈ α·IEE·" />
-                              <Frac num={<Eq expr="vid" />} den={<Eq expr="2·VT" />} />
-                              <Eq expr=" = gm·vid   ⇒   gm = " />
-                              <Frac num={<Eq expr="IC" />} den={<Eq expr="VT" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="α·IEE" />} den={<Eq expr="2·VT" />} />
-                            </span>
+                            <KatexExpr
+                              latex="i_{C1} - i_{C2} \approx \alpha I_{EE}\frac{v_{id}}{2V_T} = g_m v_{id} \;\Rightarrow\; g_m = \frac{I_C}{V_T} = \frac{\alpha I_{EE}}{2V_T}"
+                              className="text-[14px] sm:text-[15px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Since tanh(x) ≈ x for small x',
-                          supportEquations: [<Eq key="a" expr="Quiescent IC = α·IEE / 2" />],
+                          supportEquations: [
+                            <KatexExpr key="icq" latex="I_C = \frac{\alpha I_{EE}}{2}" className="text-[13px]" />,
+                          ],
                         },
                       ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <Eq expr="iC1 − iC2 = α·IEE·tanh(vid / 2VT)" />
+                            <KatexExpr latex="i_{C1} - i_{C2} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                           <EqBox variant="final">
-                            <Eq expr="gm = IC / VT = α·IEE / (2·VT)" />
+                            <KatexExpr latex="g_m = \frac{I_C}{V_T} = \frac{\alpha I_{EE}}{2V_T}" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                         </>
                       }
                       physicalInterpretation={
                         <p>
-                          Because BJTs have exponential I–V curves, a plain BJT pair switches far more sharply than a MOS pair—linear only within about <MathFormula formula="±25 mV" /> (<MathFormula formula="±VT" />). Adding emitter degeneration resistors <MathFormula formula="Re" /> widens this linear range.
+                          Because BJTs have exponential I–V curves, a plain BJT pair switches more sharply than a MOS pair—linear only within about <KatexExpr latex="\pm 25\text{ mV}" className="text-[12.5px]" /> (<KatexExpr latex="\pm V_T" className="text-[12.5px]" />). Adding emitter degeneration resistors <KatexExpr latex="R_e" className="text-[12.5px]" /> widens this linear window.
                         </p>
                       }
                     />
@@ -1550,65 +1543,71 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                     {/* Derivation 2: Differential Input Resistance & Gain (with Re) */}
                     <DerivationBoard
                       heading="2. Differential Input Resistance (Rid) and Gain (Ad with Re)"
-                      subtitle="Using KVL across the symmetrical BJT differential half-circuit with emitter degeneration Re"
+                      subtitle="Using KVL across the symmetrical BJT differential half-circuit with emitter degeneration Re (vod = vc2 − vc1)."
                       steps={[
                         {
-                          label: 'Differential input voltage across both emitter junctions',
-                          equation: <Eq expr="vid = ie1·(re + Re) − ie2·(re + Re) = 2·ie1·(re + Re)" />,
+                          label: 'Write differential input voltage across both emitter junctions.',
+                          equation: (
+                            <KatexExpr
+                              latex="v_{id} = i_{e1}(r_e + R_e) - i_{e2}(r_e + R_e) = 2i_{e1}(r_e + R_e)"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
+                          ),
                           supportTitle: 'Differential virtual ground',
-                          supportEquations: [<Eq key="a" expr="ie2 = −ie1   ,   ie1 = (β + 1)·ib1" />],
+                          supportEquations: [
+                            <KatexExpr key="ie" latex="i_{e2} = -i_{e1}, \quad i_{e1} = (\beta + 1)i_{b1}" className="text-[12.5px]" />,
+                          ],
                           supportNote: 'The common tail node E stays at 0 V AC under pure differential drive.',
                         },
                         {
-                          label: 'Compute differential input resistance Rid',
+                          label: 'Compute differential input resistance Rid.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Rid = " />
-                              <Frac num={<Eq expr="vid" />} den={<Eq expr="ib1" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="2·ib1·(β + 1)·(re + Re)" />} den={<Eq expr="ib1" />} />
-                              <Eq expr=" = 2·(β + 1)·(re + Re)" />
-                            </span>
+                            <KatexExpr
+                              latex="R_{id} = \frac{v_{id}}{i_{b1}} = \frac{2i_{b1}(\beta + 1)(r_e + R_e)}{i_{b1}} = 2(\beta + 1)(r_e + R_e)"
+                              className="text-[14px] sm:text-[15px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Base-to-base input loop',
                           supportNote: 'For Re = 0, this simplifies directly to Rid = 2·rπ.',
                         },
                         {
-                          label: 'Find differential output voltage vod = vc2 − vc1',
-                          equation: <Eq expr="vod = vc2 − vc1 = (−ic2·RC) − (−ic1·RC) = (ic1 − ic2)·RC = 2·α·ie1·RC" />,
+                          label: 'Find differential output voltage vod = vc2 − vc1.',
+                          equation: (
+                            <KatexExpr
+                              latex="v_{od} = v_{c2} - v_{c1} = (-i_{c2} R_C) - (-i_{c1} R_C) = (i_{c1} - i_{c2})R_C = 2\alpha i_{e1} R_C"
+                              className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                            />
+                          ),
                           supportTitle: 'Anti-symmetric collector currents',
-                          supportEquations: [<Eq key="a" expr="ic1 = α·ie1   ,   ic2 = −α·ie1" />],
+                          supportEquations: [
+                            <KatexExpr key="ic" latex="i_{c1} = \alpha i_{e1}, \quad i_{c2} = -\alpha i_{e1}" className="text-[12.5px]" />,
+                          ],
                         },
                         {
-                          label: 'Divide vod by vid for differential gain Ad',
+                          label: 'Divide vod by vid for differential gain Ad.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Ad = " />
-                              <Frac num={<Eq expr="2·α·ie1·RC" />} den={<Eq expr="2·ie1·(re + Re)" />} />
-                              <Eq expr=" = " />
-                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re" />} />
-                            </span>
+                            <KatexExpr
+                              latex="A_d = \frac{2\alpha i_{e1} R_C}{2i_{e1}(r_e + R_e)} = \frac{\alpha R_C}{r_e + R_e}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Plain pair check (Re = 0)',
-                          supportNote: 'When Re = 0, α/re = gm so Ad = gm·RC (or gm·(RC ∥ ro) with Early effect).',
+                          supportNote: 'When Re = 0, α/re = gm so Ad = gm·RC (or gm(RC ∥ ro) with Early effect).',
                         },
                       ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <Eq expr="Rid = 2·(β + 1)·(re + Re)" />
+                            <KatexExpr latex="R_{id} = 2(\beta + 1)(r_e + R_e)" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                           <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Eq expr="Ad = " />
-                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re" />} />
-                            </span>
+                            <KatexExpr latex="A_d = \frac{\alpha R_C}{r_e + R_e}" className="text-[15px] font-bold text-[#102a4c]" />
                           </EqBox>
                         </>
                       }
                       physicalInterpretation={
                         <p>
-                          Adding <MathFormula formula="Re" /> trades gain for performance: voltage gain drops by <MathFormula formula="(re + Re)/re" />, while both <MathFormula formula="Rid" /> and the linear input voltage range increase by the exact same factor.
+                          Adding <KatexExpr latex="R_e" className="text-[12.5px]" /> trades gain for linearity: voltage gain drops by <KatexExpr latex="(r_e + R_e)/r_e" className="text-[12.5px]" />, while both <KatexExpr latex="R_{id}" className="text-[12.5px]" /> and the linear input voltage range increase by the exact same factor.
                         </p>
                       }
                     />
@@ -1616,103 +1615,61 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                     {/* Derivation 3: Common-Mode Parameters & CMRR */}
                     <DerivationBoard
                       heading="3. Common-Mode Gain, Ricm, and Mismatch CMRR"
-                      subtitle="Analyzing the symmetrical common-mode half-circuit with split tail resistance 2·REE"
+                      subtitle="Analyzing the symmetrical common-mode half-circuit with split tail resistance 2·REE."
                       steps={[
                         {
-                          label: 'Common-mode half-circuit gain Acm(SE)',
+                          label: 'Common-mode half-circuit gain Acm(SE).',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Acm(SE) = −" />
-                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re + 2·REE" />} />
-                            </span>
+                            <KatexExpr
+                              latex="A_{cm(\mathrm{SE})} = -\frac{\alpha R_C}{r_e + R_e + 2R_{EE}}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
                           supportTitle: 'Tail splits into 2·REE',
                           supportNote: 'Large 2·REE strongly limits common-mode emitter current.',
                         },
                         {
-                          label: 'Common-mode input resistance Ricm',
-                          equation: <Eq expr="Ricm ≈ (β + 1)·(re + 2·REE)" />,
+                          label: 'Common-mode input resistance Ricm.',
+                          equation: (
+                            <KatexExpr
+                              latex="R_{icm} \approx (\beta + 1)(r_e + 2R_{EE})"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
+                          ),
                           supportTitle: 'Reflected tail resistance',
-                          supportNote: 'Typically much larger than Rid because 2·REE ≫ Re.',
+                          supportNote: 'Much larger than Rid because 2·REE ≫ Re.',
                         },
                         {
-                          label: 'Differential CMRR with collector mismatch ΔRC',
+                          label: 'Differential CMRR with collector resistor mismatch ΔRC.',
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="CMRR = " />
-                              <Frac num={<Eq expr="|Ad|" />} den={<Eq expr="|Acm(diff)|" />} />
-                              <Eq expr=" ≈ " />
-                              <Frac num={<Eq expr="2·gm·REE" />} den={<Eq expr="ΔRC / RC" />} />
-                            </span>
+                            <KatexExpr
+                              latex="\mathrm{CMRR} = \frac{|A_d|}{|A_{cm(\mathrm{diff})}|} \approx \frac{2g_m R_{EE}}{\Delta R_C / R_C}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
+                            />
                           ),
-                          supportTitle: 'Re = 0 high-REE limit',
-                          supportEquations: [<Eq key="a" expr="Acm(diff) ≈ ΔRC / (2·REE)" />],
-                          supportNote: 'With matched resistors and high REE, CMRR reaches 80–120 dB.',
+                          supportTitle: 'Assumptions: Re = 0, α ≈ 1, 2·REE ≫ re',
+                          supportEquations: [
+                            <KatexExpr key="acmd" latex="A_{cm(\mathrm{diff})} \approx \frac{\Delta R_C}{2R_{EE}}" className="text-[13px]" />,
+                          ],
+                          supportNote: 'With tightly matched resistors and high REE, CMRR reaches 80–120 dB.',
                         },
                       ]}
                       finalExpression={
                         <>
                           <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Eq expr="Acm(SE) = −" />
-                              <Frac num={<Eq expr="α·RC" />} den={<Eq expr="re + Re + 2·REE" />} />
-                            </span>
+                            <KatexExpr latex="A_{cm(\mathrm{SE})} = -\frac{\alpha R_C}{r_e + R_e + 2R_{EE}}" className="text-[14.5px] font-bold text-[#102a4c]" />
                           </EqBox>
                           <EqBox variant="final">
-                            <span className="inline-flex items-center">
-                              <Eq expr="CMRR ≈ " />
-                              <Frac num={<Eq expr="2·gm·REE" />} den={<Eq expr="ΔRC / RC" />} />
-                            </span>
+                            <KatexExpr latex="\mathrm{CMRR} \approx \frac{2g_m R_{EE}}{\Delta R_C / R_C}" className="text-[14.5px] font-bold text-[#102a4c]" />
                           </EqBox>
                         </>
                       }
                       physicalInterpretation={
                         <p>
-                          High <MathFormula formula="gm" /> and tightly matched collector loads give BJT differential pairs outstanding CMRR, making them a staple of precision instrumentation and analog front-end ICs.
+                          High <KatexExpr latex="g_m" className="text-[12.5px]" /> and closely matched collector loads give BJT differential pairs high CMRR, making them well suited for precision instrumentation and analog front-end ICs.
                         </p>
                       }
                     />
-
-                    {/* Quick Formula Summary */}
-                    <div className="space-y-2 pt-1">
-                      <div className="text-sm font-bold text-slate-900">
-                        Quick Formula Summary (Derived Above)
-                      </div>
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 text-xs sm:text-sm">
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Large-Signal Diff Current</span>
-                          <MathFormula formula="iC1 − iC2 = α·IEE · tanh(vid / 2VT)" className="font-bold text-indigo-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Transconductance</span>
-                          <MathFormula formula="gm = IC / VT = α·IEE / (2·VT)" className="font-bold text-indigo-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Diff Gain (Plain Pair)</span>
-                          <MathFormula formula="Ad = gm · (RC ∥ ro)   |   |Ad(SE)| = ½·Ad" className="font-bold text-emerald-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Diff Gain (With Re)</span>
-                          <MathFormula formula="Ad = α·RC / (re + Re)" className="font-bold text-emerald-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">Diff Input Resistance</span>
-                          <MathFormula formula="Rid = 2·rπ = 2(β + 1)(re + Re)" className="font-bold text-amber-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">CM Input Resistance</span>
-                          <MathFormula formula="Ricm ≈ (β + 1)(re + 2·REE)" className="font-bold text-amber-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">CM Gain (Single-Ended)</span>
-                          <MathFormula formula="Acm(SE) = −α·RC / (re + Re + 2·REE)" className="font-bold text-rose-700" />
-                        </div>
-                        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-700">CMRR (Diff + ΔRC Mismatch)</span>
-                          <MathFormula formula="CMRR ≈ (2·gm·REE) / (ΔRC / RC)" className="font-bold text-emerald-700" />
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 )}
               </div>
@@ -1893,7 +1850,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                 );
               })}
               <text x="456" y="218" textAnchor="end" fill="#475569" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">
-                Differential Input {renderSvgNotation('vid', 9.5)} (mV) →
+                Differential Input {renderSvgNotation('vid (mV) →', 9.5)}
               </text>
 
               {/* Axes */}
@@ -2102,17 +2059,61 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
               </div>
             </div>
 
-            {/* Live Explanation & What to Observe Callout */}
-            <div className="rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              <span className="font-mono font-bold text-indigo-700 mr-1.5">
-                WHAT TO OBSERVE:
-              </span>
+            {/* Live Explanation & Observe Callout */}
+            <div className="rounded-lg bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <strong className="text-[#102a4c] mr-1">Observe:</strong>
               {lab.observeNote}
             </div>
           </div>
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== SECTION 3: IMPORTANT EQUATIONS SUMMARY ==================== */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
+            3. Important Equations Summary
+          </h3>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-center">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Large-Signal Current Steering</div>
+              <KatexExpr latex="i_{C1} - i_{C2} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)" className="text-[13px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-slate-600">Transconductance</div>
+              <KatexExpr latex="g_m = \frac{I_C}{V_T} = \frac{\alpha I_{EE}}{2V_T}" className="text-[14px] font-bold text-[#102a4c]" />
+            </div>
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-indigo-900">Differential Gain (<KatexExpr latex="R_e = 0" className="text-[10.5px]" />)</div>
+              <KatexExpr latex="A_d = g_m(R_C \parallel r_o)" className="text-[14px] font-bold text-indigo-950" />
+            </div>
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-indigo-900">Diff Gain with <KatexExpr latex="R_e" className="text-[10.5px]" /></div>
+              <KatexExpr latex="A_d = \frac{\alpha R_C}{r_e + R_e}" className="text-[14px] font-bold text-indigo-950" />
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-amber-900">Diff Input Resistance</div>
+              <KatexExpr latex="R_{id} = 2(\beta + 1)(r_e + R_e)" className="text-[13.5px] font-bold text-amber-950" />
+            </div>
+            <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-amber-900">CM Input Resistance</div>
+              <KatexExpr latex="R_{icm} \approx (\beta + 1)(r_e + 2R_{EE})" className="text-[13.5px] font-bold text-amber-950" />
+            </div>
+            <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
+              <div className="text-[11px] font-semibold text-rose-900">Common-Mode Gain (SE)</div>
+              <KatexExpr latex="A_{cm(\mathrm{SE})} = -\frac{\alpha R_C}{r_e + R_e + 2R_{EE}}" className="text-[13px] font-bold text-rose-950" />
+            </div>
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1 sm:col-span-2 lg:col-span-2">
+              <div className="text-[11px] font-semibold text-emerald-900">CMRR (<KatexExpr latex="R_e = 0,\; \Delta R_C" className="text-[10.5px]" /> mismatch)</div>
+              <KatexExpr latex="\mathrm{CMRR} \approx \frac{2g_m R_{EE}}{\Delta R_C / R_C}" className="text-[14px] font-bold text-emerald-950" />
+            </div>
           </div>
         </div>
       </section>
