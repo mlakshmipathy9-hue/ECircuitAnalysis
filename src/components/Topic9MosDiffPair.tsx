@@ -31,7 +31,7 @@ export type MosDiffSchematicMode =
   | 'complete'
   | 'smallSignalStart';
 
-type AnalysisStep = 1 | 2 | 3 | 4 | 5;
+type AnalysisStep = 1 | 2 | 3 | 4;
 
 interface BlockSpec {
   id: MosDiffBlockId;
@@ -992,8 +992,7 @@ const ANALYSIS_STEPS: { step: AnalysisStep; shortTitle: string }[] = [
   { step: 1, shortTitle: '1. Balanced' },
   { step: 2, shortTitle: '2. Diff-Mode' },
   { step: 3, shortTitle: '3. Common-Mode' },
-  { step: 4, shortTitle: '4. Steering' },
-  { step: 5, shortTitle: '5. Equations' },
+  { step: 4, shortTitle: '4. Equations' },
 ];
 
 /* ============================================================================
@@ -1007,7 +1006,6 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
   const [activeBlock, setActiveBlock] = useState<MosDiffBlockId>('pair');
   const [analysisTab, setAnalysisTab] = useState<AnalysisStep | 'lab'>(1);
   const [diffCase, setDiffCase] = useState<'A' | 'B'>('A');
-  const [steeringMode, setSteeringMode] = useState<'partial' | 'complete'>('partial');
   const [cmEqTab, setCmEqTab] = useState<'nodeS' | 'vcmMax' | 'vcmMin'>('nodeS');
 
   // Laboratory Exercise state
@@ -1430,7 +1428,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
       >
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50">
           <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            4–9. Operating Modes, Current Steering, Equations &amp; Lab
+            4–9. Operating Modes, Equations &amp; Lab
           </h3>
           <p className="mt-1 text-sm text-slate-600">
             Examine one operating condition at a time using the same circuit diagram, or open the{' '}
@@ -1451,7 +1449,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                 ) : (
                   <>
                     <Cpu className="w-4 h-4 text-indigo-600" />
-                    STEP {analysisTab} OF 5 · {ANALYSIS_STEPS[analysisTab - 1].shortTitle.toUpperCase()}
+                    STEP {analysisTab} OF 4 · {ANALYSIS_STEPS[analysisTab - 1].shortTitle.toUpperCase()}
                   </>
                 )}
               </div>
@@ -1460,20 +1458,20 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                   type="button"
                   onClick={() =>
                     setAnalysisTab((prev) =>
-                      prev === 'lab' || prev === 5 ? 1 : ((prev + 1) as AnalysisStep)
+                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as AnalysisStep)
                     )
                   }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
                 >
-                  {analysisTab === 5 ? 'Replay 1 → 5' : `Next Step (${analysisTab + 1}/5)`}
+                  {analysisTab === 4 ? 'Replay 1 → 4' : `Next Step (${analysisTab + 1}/4)`}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* 6-Tab Switcher */}
+            {/* 5-Tab Switcher */}
             <div
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
               role="tablist"
               aria-label="Inspect MOS differential pair operating conditions or open Laboratory Exercise"
             >
@@ -1568,7 +1566,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
               </>
             )}
 
-            {/* ---------- TAB 2: SECTION 5 — DIFFERENTIAL-MODE OPERATION ---------- */}
+            {/* ---------- TAB 2: SECTION 5 — DIFFERENTIAL-MODE OPERATION (WITH CURRENT STEERING) ---------- */}
             {analysisTab === 2 && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1585,7 +1583,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >
-                      Case A: <MathFormula formula="VG1 > VG2" className={diffCase === 'A' ? 'text-white' : 'text-slate-700'} />
+                      Case 1: <MathFormula formula="VG1 > VG2" className={diffCase === 'A' ? 'text-white' : 'text-slate-700'} />
                     </button>
                     <button
                       type="button"
@@ -1596,7 +1594,7 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >
-                      Case B: <MathFormula formula="VG1 < VG2" className={diffCase === 'B' ? 'text-white' : 'text-slate-700'} />
+                      Case 2: <MathFormula formula="VG1 < VG2" className={diffCase === 'B' ? 'text-white' : 'text-slate-700'} />
                     </button>
                   </div>
                 </div>
@@ -1614,11 +1612,30 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
-                  {diffCase === 'A' ? (
-                    <>
+                {/* ===== SUBSECTION A: PARTIAL CURRENT STEERING ===== */}
+                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
+                  <div className="rounded-lg border border-[#1e3a5f] bg-indigo-50/70 p-3.5 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm sm:text-base font-bold text-[#102a4c]">Partial Current Steering</span>
+                      <KatexExpr latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}" className="text-[12.5px] font-semibold text-indigo-800" />
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                      Both <MathFormula formula="M1" /> and <MathFormula formula="M2" /> remain ON in saturation. The transistor with the higher gate voltage carries more than <KatexExpr latex="I_{SS}/2" className="text-[12.5px]" />, and the other carries the remainder.
+                    </p>
+                  </div>
+
+                  {/* Case 1: VG1 > VG2 & Case 2: VG1 < VG2 */}
+                  <div className="grid grid-cols-1 gap-3.5">
+                    <div
+                      onClick={() => setDiffCase('A')}
+                      className={`rounded-xl border p-4 space-y-3 transition-colors cursor-pointer ${
+                        diffCase === 'A'
+                          ? 'bg-indigo-50/30 border-indigo-400 ring-1 ring-indigo-300/60'
+                          : 'bg-slate-50/40 border-slate-200 hover:border-indigo-300'
+                      }`}
+                    >
                       <div className="text-sm sm:text-base font-bold text-indigo-950">
-                        Case A — <KatexExpr latex="V_{G1} > V_{G2}" className="text-[15px]" /> (<KatexExpr latex="V_{id} > 0" className="text-[15px]" />)
+                        Case 1: <KatexExpr latex="V_{G1} > V_{G2}" className="text-[15px]" /> (<KatexExpr latex="V_{id} > 0" className="text-[15px]" />)
                       </div>
                       <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
                         <li>
@@ -1642,11 +1659,18 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           <KatexExpr latex="V_{od} = V_{D2} - V_{D1} = +2\Delta I\,R_D" className="text-[13.5px] font-bold text-emerald-950" />
                         </div>
                       </div>
-                    </>
-                  ) : (
-                    <>
+                    </div>
+
+                    <div
+                      onClick={() => setDiffCase('B')}
+                      className={`rounded-xl border p-4 space-y-3 transition-colors cursor-pointer ${
+                        diffCase === 'B'
+                          ? 'bg-emerald-50/30 border-emerald-400 ring-1 ring-emerald-300/60'
+                          : 'bg-slate-50/40 border-slate-200 hover:border-emerald-300'
+                      }`}
+                    >
                       <div className="text-sm sm:text-base font-bold text-emerald-950">
-                        Case B — <KatexExpr latex="V_{G1} < V_{G2}" className="text-[15px]" /> (<KatexExpr latex="V_{id} < 0" className="text-[15px]" />)
+                        Case 2: <KatexExpr latex="V_{G1} < V_{G2}" className="text-[15px]" /> (<KatexExpr latex="V_{id} < 0" className="text-[15px]" />)
                       </div>
                       <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 leading-relaxed">
                         <li>
@@ -1670,8 +1694,546 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                           <KatexExpr latex="V_{od} = V_{D2} - V_{D1} = -2\Delta I\,R_D" className="text-[13.5px] font-bold text-rose-950" />
                         </div>
                       </div>
-                    </>
-                  )}
+                    </div>
+                  </div>
+
+                  {/* Partial Current Steering Schematic */}
+                  <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                    <div className="max-w-5xl mx-auto">
+                      <MosDiffBaseSchematicSvg
+                        mode="partial"
+                        showRss={true}
+                        showCurrentBars={true}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Existing Partial Current Steering Derivation (preserved verbatim) */}
+                  <DerivationBoard
+                    heading="1. Condition for Partial Current Steering"
+                    subtitle="Definition: Both MOSFETs stay ON in saturation and share ISS unequally."
+                    steps={[
+                      {
+                        label: (
+                          <>
+                            Start with the current condition (take <KatexExpr latex="V_{id} > 0" className="text-[13px]" />, so <KatexExpr latex="M_1" className="text-[13px]" /> carries more than <KatexExpr latex="M_2" className="text-[13px]" />).
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="\frac{I_{SS}}{2} < I_{D1} < I_{SS}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-1a" latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />,
+                          <KatexExpr key="pc-1b" latex="I_{D1} > I_{D2} > 0\;\;(\text{both ON})" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Equal currents (<KatexExpr latex="I_{SS}/2" className="text-[12px]" />) occur at <KatexExpr latex="V_{id} = 0" className="text-[12px]" />. Unequal sharing needs <KatexExpr latex="V_{id} \ne 0" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Divide by the balanced current <KatexExpr latex="I_{SS}/2" className="text-[13px]" />.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="1 < \frac{I_{D1}}{I_{SS}/2} < 2"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-2a" latex="\frac{I_{SS}/2}{I_{SS}/2} = 1,\;\;\frac{I_{SS}}{I_{SS}/2} = 2" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            <KatexExpr latex="M_1" className="text-[12px]" /> carries between 1× and 2× its balanced current.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Substitute the square-law drain current equation.',
+                        equation: (
+                          <KatexExpr
+                            latex="1 < \frac{V_{OV1}^2}{V_{OV}^2} < 2"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-3a" latex="I_{D1} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2" className="text-[13px]" />,
+                          <KatexExpr key="pc-3b" latex="\frac{I_{SS}}{2} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            The common factor <KatexExpr latex="\frac{1}{2}k_n'(W/L)" className="text-[12px]" /> cancels out.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Take the positive square root.',
+                        equation: (
+                          <KatexExpr
+                            latex="V_{OV} < V_{OV1} < \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-4a" latex="V_{OV1} > 0,\;\; V_{OV} > 0" className="text-[13.5px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            <KatexExpr latex="V_{OV}" className="text-[12px]" /> is the overdrive voltage at balanced current <KatexExpr latex="I_{SS}/2" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Now write <KatexExpr latex="V_{id}" className="text-[13px]" /> in terms of overdrive voltages.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = V_{OV1} - V_{OV2}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-5a" latex="V_{id} = V_{G1} - V_{G2} = V_{GS1} - V_{GS2}" className="text-[13px]" />,
+                          <KatexExpr key="pc-5b" latex="V_{GS1} = V_{TH} + V_{OV1},\;\; V_{GS2} = V_{TH} + V_{OV2}" className="text-[12.5px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Both <KatexExpr latex="V_S" className="text-[12px]" /> and matched <KatexExpr latex="V_{TH}" className="text-[12px]" /> cancel out.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Find the lower limit (why <KatexExpr latex="V_{id} > 0" className="text-[13px]" />).
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = V_{OV1} - V_{OV2} > 0"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-6a" latex="I_{D1} > I_{D2} \;\Rightarrow\; V_{OV1} > V_{OV2}" className="text-[13px]" />,
+                        ],
+                        supportNote: 'A larger number minus a smaller number is always positive.',
+                      },
+                      {
+                        label: (
+                          <>
+                            Compare <KatexExpr latex="V_{id}" className="text-[13px]" /> with <KatexExpr latex="V_{OV1}" className="text-[13px]" /> (since <KatexExpr latex="M_2" className="text-[13px]" /> stays ON).
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = V_{OV1} - V_{OV2} < V_{OV1}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-7a" latex="V_{OV2} > 0\;\;(\text{since } M_2 \text{ is ON})" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Subtracting a positive number always makes a value smaller (example: <KatexExpr latex="5 - 1 = 4 < 5" className="text-[12px]" />).
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Use Step (d) (<KatexExpr latex="V_{OV1} < \sqrt{2}\,V_{OV}" className="text-[13px]" />) to get the upper limit.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} < \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-8a" latex="V_{id} < V_{OV1}\quad\text{and}\quad V_{OV1} < \sqrt{2}\,V_{OV}" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Since <KatexExpr latex="V_{id}" className="text-[12px]" /> is smaller than <KatexExpr latex="V_{OV1}" className="text-[12px]" />, and <KatexExpr latex="V_{OV1}" className="text-[12px]" /> is smaller than <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12px]" />, <KatexExpr latex="V_{id}" className="text-[12px]" /> must be smaller than <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Combine both limits and include <KatexExpr latex="V_{id} < 0" className="text-[13px]" /> by symmetry.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="pc-9a" latex="\text{For } V_{id} > 0:\;\; 0 < V_{id} < \sqrt{2}\,V_{OV}" className="text-[13px]" />,
+                          <KatexExpr key="pc-9b" latex="\text{For } V_{id} < 0:\;\; -\sqrt{2}\,V_{OV} < V_{id} < 0" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Swapping <KatexExpr latex="M_1" className="text-[12px]" /> and <KatexExpr latex="M_2" className="text-[12px]" /> gives the same limit with a minus sign.
+                          </>
+                        ),
+                      },
+                    ]}
+                    finalLabel="Final Result"
+                    finalExpression={
+                      <EqBox variant="final">
+                        <KatexExpr
+                          latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}"
+                          className="text-[15.5px] font-bold text-[#102a4c]"
+                        />
+                      </EqBox>
+                    }
+                  />
+                </div>
+
+                {/* ===== SUBSECTION B: COMPLETE CURRENT STEERING ===== */}
+                <div className="rounded-xl bg-white border border-rose-200 p-4 sm:p-5 space-y-4">
+                  <div className="rounded-lg border border-rose-600 bg-rose-50/70 p-3.5 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm sm:text-base font-bold text-rose-950">Complete Current Steering</span>
+                      <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[12.5px] font-semibold text-rose-800" />
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+                      When <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[12.5px]" />, <MathFormula formula="M2" /> turns OFF (<KatexExpr latex="I_{D2} = 0" className="text-[12px]" />) and <MathFormula formula="M1" /> carries 100% of <KatexExpr latex="I_{SS}" className="text-[12.5px]" />. The output clamps at <KatexExpr latex="V_{od} = \pm I_{SS}R_D" className="text-[12.5px]" />.
+                    </p>
+                  </div>
+
+                  {/* Case 1 & Case 2 Overview */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-lg border border-rose-200 bg-rose-50/40 px-3.5 py-2.5 text-xs sm:text-[13px]">
+                      <div className="font-bold text-rose-950">Case 1: <KatexExpr latex="M_1" className="text-[13px]" /> carries the entire tail current.</div>
+                      <div className="mt-1 text-slate-700">
+                        <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_2" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D1} = I_{SS}" className="text-[12px]" />, <KatexExpr latex="I_{D2} = 0" className="text-[12px]" />
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 px-3.5 py-2.5 text-xs sm:text-[13px]">
+                      <div className="font-bold text-emerald-950">Case 2: <KatexExpr latex="M_2" className="text-[13px]" /> carries the entire tail current.</div>
+                      <div className="mt-1 text-slate-700">
+                        <KatexExpr latex="V_{id} \le -\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_1" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D2} = I_{SS}" className="text-[12px]" />, <KatexExpr latex="I_{D1} = 0" className="text-[12px]" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Complete Current Steering Schematic */}
+                  <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
+                    <div className="max-w-5xl mx-auto">
+                      <MosDiffBaseSchematicSvg
+                        mode="complete"
+                        showRss={true}
+                        showCurrentBars={true}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Existing Complete Current Steering Derivation (preserved verbatim) */}
+                  <DerivationBoard
+                    heading="2. Condition for Complete Current Steering"
+                    subtitle="Definition: The exact input voltage difference where M2 just turns OFF and M1 carries 100% of ISS."
+                    steps={[
+                      {
+                        label: 'Start with the definition of differential input voltage.',
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = V_{G1} - V_{G2}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportNote: 'The differential input is the voltage difference between the two gate terminals.',
+                      },
+                      {
+                        label: 'Express it in terms of gate-source voltages.',
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = V_{GS1} - V_{GS2}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-2a" latex="V_{GS1} = V_{G1} - V_S,\;\; V_{GS2} = V_{G2} - V_S" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Subtracting removes the common-source voltage <KatexExpr latex="V_S" className="text-[12px]" /> so we can work with transistor terminal voltages.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Introduce the exact boundary condition where <KatexExpr latex="M_2" className="text-[13px]" /> is just turning OFF.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{GS2} = V_{TH}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-3a" latex="I_{D2} = 0\;\;\text{at}\;\; V_{GS2} = V_{TH}" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            For positive <KatexExpr latex="V_{id}" className="text-[12px]" />, <KatexExpr latex="M_2" className="text-[12px]" /> stops conducting at <KatexExpr latex="V_{GS2} = V_{TH}" className="text-[12px]" />. This marks the exact start of complete current steering.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Substitute this condition into the differential input equation.',
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = V_{GS1} - V_{TH}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-4a" latex="V_{GS2} = V_{TH}" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Replaces <KatexExpr latex="V_{GS2}" className="text-[12px]" /> in Step (b) at the exact turn-off boundary.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Express <KatexExpr latex="V_{GS1} = V_{TH} + V_{OV1}" className="text-[13px]" /> and simplify.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id} = (V_{TH} + V_{OV1}) - V_{TH} = V_{OV1}"
+                            className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-5a" latex="V_{GS1} = V_{TH} + V_{OV1}" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Both <KatexExpr latex="V_{TH}" className="text-[12px]" /> terms cancel, showing we only need <KatexExpr latex="V_{OV1}" className="text-[12px]" /> at this boundary to find <KatexExpr latex="V_{id}" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Apply the boundary current condition.',
+                        equation: (
+                          <KatexExpr
+                            latex="I_{D1} = I_{SS}, \quad I_{D2} = 0"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-6a" latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Because <KatexExpr latex="M_2" className="text-[12px]" /> just turned OFF, all of the tail current <KatexExpr latex="I_{SS}" className="text-[12px]" /> must flow through <KatexExpr latex="M_1" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Substitute the MOSFET square-law equation for <KatexExpr latex="M_1" className="text-[13px]" />.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="I_{SS} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2"
+                            className="text-[15px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-7a" latex="I_{D1} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Connects the boundary current <KatexExpr latex="I_{SS}" className="text-[12px]" /> directly to the needed overdrive voltage <KatexExpr latex="V_{OV1}" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Write the balanced-operation current equation.',
+                        equation: (
+                          <KatexExpr
+                            latex="\frac{I_{SS}}{2} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2"
+                            className="text-[15px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-8a" latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}\;\;\text{at}\;\; V_{id} = 0" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            <KatexExpr latex="V_{OV}" className="text-[12px]" /> is the balanced overdrive voltage. Comparing with Step (g) lets us eliminate the device constants.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Divide the two current equations and simplify.',
+                        equation: (
+                          <KatexExpr
+                            latex="\frac{I_{SS}}{I_{SS}/2} = \frac{\frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2}{\frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2} \;\Rightarrow\; 2 = \frac{V_{OV1}^2}{V_{OV}^2}"
+                            className="text-[13px] sm:text-[14px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-9a" latex="V_{OV1}^2 = 2V_{OV}^2" className="text-[13.5px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Both <KatexExpr latex="I_{SS}" className="text-[12px]" /> and the common factor <KatexExpr latex="\frac{1}{2}k_n'(W/L)" className="text-[12px]" /> cancel out.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Take the positive square root to obtain <KatexExpr latex="V_{OV1}" className="text-[13px]" />.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="V_{OV1} = \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-10a" latex="V_{OV1} > 0\;\;(\text{since } M_1 \text{ is ON})" className="text-[13px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Only the positive root is valid because <KatexExpr latex="M_1" className="text-[12px]" /> is conducting all of <KatexExpr latex="I_{SS}" className="text-[12px]" />.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Substitute into the differential input equation from Step (e).',
+                        equation: (
+                          <KatexExpr
+                            latex="V_{id(\max)} = \sqrt{2}\,V_{OV}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportEquations: [
+                          <KatexExpr key="cc-11a" latex="V_{id} = V_{OV1}" className="text-[13.5px]" />,
+                        ],
+                        supportNote: (
+                          <>
+                            Gives the exact boundary input voltage where <KatexExpr latex="M_2" className="text-[12px]" /> just turns OFF.
+                          </>
+                        ),
+                      },
+                    ]}
+                    finalLabel="Exact Turn-Off Boundary"
+                    finalExpression={
+                      <EqBox variant="final">
+                        <KatexExpr
+                          latex="V_{id(\max)} = \sqrt{2}\,V_{OV}"
+                          className="text-[15.5px] font-bold text-[#102a4c]"
+                        />
+                      </EqBox>
+                    }
+                    physicalInterpretation={
+                      <div className="space-y-2">
+                        <p>
+                          <strong>Exact boundary vs. complete current steering:</strong> At <KatexExpr latex="V_{id} = +\sqrt{2}\,V_{OV}" className="text-[12.5px]" />, <KatexExpr latex="M_2" className="text-[12.5px]" /> is <em>just turning OFF</em> (<KatexExpr latex="V_{GS2} = V_{TH}" className="text-[12.5px]" />, <KatexExpr latex="I_{D2} = 0" className="text-[12.5px]" />). Beyond this boundary, <KatexExpr latex="V_{GS2}" className="text-[12.5px]" /> falls below <KatexExpr latex="V_{TH}" className="text-[12.5px]" />, so <KatexExpr latex="M_2" className="text-[12.5px]" /> stays completely OFF and <KatexExpr latex="M_1" className="text-[12.5px]" /> carries all of <KatexExpr latex="I_{SS}" className="text-[12.5px]" />.
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+                          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-[13px]">
+                            <div className="font-semibold text-[#102a4c]">Positive differential input</div>
+                            <div className="mt-0.5">
+                              <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_2" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D1} = I_{SS}" className="text-[12px]" />
+                            </div>
+                          </div>
+                          <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-[13px]">
+                            <div className="font-semibold text-[#102a4c]">Negative differential input</div>
+                            <div className="mt-0.5">
+                              <KatexExpr latex="V_{id} \le -\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_1" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D2} = I_{SS}" className="text-[12px]" />
+                            </div>
+                          </div>
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-slate-600">
+                          Combined condition for complete current steering in either direction: <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" />.
+                        </p>
+                      </div>
+                    }
+                  />
+
+                  {/* Current Distribution Table */}
+                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                          <th className="px-4 py-2">Input <KatexExpr latex="V_{id} / V_{OV}" className="text-[12.5px]" /></th>
+                          <th className="px-4 py-2"><KatexExpr latex="I_{D1} / I_{SS}" className="text-[12.5px]" /></th>
+                          <th className="px-4 py-2"><KatexExpr latex="I_{D2} / I_{SS}" className="text-[12.5px]" /></th>
+                          <th className="px-4 py-2">Transistor State</th>
+                          <th className="px-4 py-2">Output <KatexExpr latex="V_{od}" className="text-[12.5px]" /></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-slate-700 font-mono text-xs sm:text-[13px]">
+                        <tr>
+                          <td className="px-4 py-2">≤ −√2</td>
+                          <td className="px-4 py-2">0%</td>
+                          <td className="px-4 py-2 font-bold text-emerald-700">100%</td>
+                          <td className="px-4 py-2 font-sans"><MathFormula formula="M1" /> OFF, <MathFormula formula="M2" /> carries all <MathFormula formula="ISS" /></td>
+                          <td className="px-4 py-2"><KatexExpr latex="-I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2">−0.6</td>
+                          <td className="px-4 py-2">21%</td>
+                          <td className="px-4 py-2">79%</td>
+                          <td className="px-4 py-2 font-sans">Partial steering (both ON)</td>
+                          <td className="px-4 py-2"><KatexExpr latex="-0.58\,I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                        <tr className="bg-indigo-50/40">
+                          <td className="px-4 py-2 font-bold text-indigo-900">0</td>
+                          <td className="px-4 py-2 font-bold text-indigo-900">50%</td>
+                          <td className="px-4 py-2 font-bold text-indigo-900">50%</td>
+                          <td className="px-4 py-2 font-sans font-semibold text-indigo-900">Balanced (equal split)</td>
+                          <td className="px-4 py-2 font-bold text-indigo-900">0</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2">+0.6</td>
+                          <td className="px-4 py-2">79%</td>
+                          <td className="px-4 py-2">21%</td>
+                          <td className="px-4 py-2 font-sans">Partial steering (both ON)</td>
+                          <td className="px-4 py-2"><KatexExpr latex="+0.58\,I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-2">≥ +√2</td>
+                          <td className="px-4 py-2 font-bold text-rose-700">100%</td>
+                          <td className="px-4 py-2">0%</td>
+                          <td className="px-4 py-2 font-sans"><MathFormula formula="M2" /> OFF, <MathFormula formula="M1" /> carries all <MathFormula formula="ISS" /></td>
+                          <td className="px-4 py-2"><KatexExpr latex="+I_{SS}R_D" className="text-[12.5px]" /></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </>
             )}
@@ -1967,583 +2529,8 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
               </>
             )}
 
-            {/* ---------- TAB 4: SECTION 7 — CURRENT STEERING ---------- */}
+            {/* ---------- TAB 4: SECTIONS 8 & 9 — EQUATIONS, SUMMARY & TRANSITION ---------- */}
             {analysisTab === 4 && (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs sm:text-sm font-semibold text-slate-800">
-                    Section 7 — Current Steering: Transferring <KatexExpr latex="I_{SS}" className="text-[13.5px]" /> between <MathFormula formula="M1" /> and <MathFormula formula="M2" />
-                  </div>
-                  <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setSteeringMode('partial')}
-                      className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
-                        steeringMode === 'partial'
-                          ? 'bg-[#1e3a5f] text-white'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Partial Steering
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSteeringMode('complete')}
-                      className={`px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-colors ${
-                        steeringMode === 'complete'
-                          ? 'bg-[#1e3a5f] text-white'
-                          : 'text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      Complete Steering
-                    </button>
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                  <div className="max-w-5xl mx-auto">
-                    <MosDiffBaseSchematicSvg
-                      mode={steeringMode}
-                      showRss={true}
-                      showCurrentBars={true}
-                    />
-                  </div>
-                </div>
-
-                <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setSteeringMode('partial')}
-                      aria-pressed={steeringMode === 'partial'}
-                      className={`rounded-lg border p-3.5 space-y-1.5 text-left transition-colors cursor-pointer ${
-                        steeringMode === 'partial'
-                          ? 'border-[#1e3a5f] bg-indigo-50/70 ring-1 ring-[#1e3a5f]/30'
-                          : 'border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-indigo-50/30'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-[#102a4c]">Partial Current Steering</span>
-                        <KatexExpr latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}" className="text-[12.5px] font-semibold text-indigo-800" />
-                      </div>
-                      <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                        Both <MathFormula formula="M1" /> and <MathFormula formula="M2" /> remain ON in saturation. The transistor with the higher gate voltage carries more than <KatexExpr latex="I_{SS}/2" className="text-[12.5px]" />, and the other carries the remainder.
-                      </p>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSteeringMode('complete')}
-                      aria-pressed={steeringMode === 'complete'}
-                      className={`rounded-lg border p-3.5 space-y-1.5 text-left transition-colors cursor-pointer ${
-                        steeringMode === 'complete'
-                          ? 'border-rose-600 bg-rose-50/70 ring-1 ring-rose-500/30'
-                          : 'border-slate-200 bg-slate-50/50 hover:border-rose-300 hover:bg-rose-50/30'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-rose-950">Complete Current Steering</span>
-                        <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[12.5px] font-semibold text-rose-800" />
-                      </div>
-                      <p className="text-xs sm:text-[13px] text-slate-700 leading-relaxed">
-                        When <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[12.5px]" />, <MathFormula formula="M2" /> turns OFF (<KatexExpr latex="I_{D2} = 0" className="text-[12px]" />) and <MathFormula formula="M1" /> carries 100% of <KatexExpr latex="I_{SS}" className="text-[12.5px]" />. The output clamps at <KatexExpr latex="V_{od} = \pm I_{SS}R_D" className="text-[12.5px]" />.
-                      </p>
-                    </button>
-                  </div>
-
-                  {/* Step-by-step two-column DerivationBoard for the selected steering condition */}
-                  {steeringMode === 'partial' ? (
-                    <DerivationBoard
-                      heading="1. Condition for Partial Current Steering"
-                      subtitle="Definition: Both MOSFETs stay ON in saturation and share ISS unequally."
-                      steps={[
-                        {
-                          label: (
-                            <>
-                              Start with the current condition (take <KatexExpr latex="V_{id} > 0" className="text-[13px]" />, so <KatexExpr latex="M_1" className="text-[13px]" /> carries more than <KatexExpr latex="M_2" className="text-[13px]" />).
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="\frac{I_{SS}}{2} < I_{D1} < I_{SS}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-1a" latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />,
-                            <KatexExpr key="pc-1b" latex="I_{D1} > I_{D2} > 0\;\;(\text{both ON})" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Equal currents (<KatexExpr latex="I_{SS}/2" className="text-[12px]" />) occur at <KatexExpr latex="V_{id} = 0" className="text-[12px]" />. Unequal sharing needs <KatexExpr latex="V_{id} \ne 0" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Divide by the balanced current <KatexExpr latex="I_{SS}/2" className="text-[13px]" />.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="1 < \frac{I_{D1}}{I_{SS}/2} < 2"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-2a" latex="\frac{I_{SS}/2}{I_{SS}/2} = 1,\;\;\frac{I_{SS}}{I_{SS}/2} = 2" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              <KatexExpr latex="M_1" className="text-[12px]" /> carries between 1× and 2× its balanced current.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Substitute the square-law drain current equation.',
-                          equation: (
-                            <KatexExpr
-                              latex="1 < \frac{V_{OV1}^2}{V_{OV}^2} < 2"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-3a" latex="I_{D1} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2" className="text-[13px]" />,
-                            <KatexExpr key="pc-3b" latex="\frac{I_{SS}}{2} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              The common factor <KatexExpr latex="\frac{1}{2}k_n'(W/L)" className="text-[12px]" /> cancels out.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Take the positive square root.',
-                          equation: (
-                            <KatexExpr
-                              latex="V_{OV} < V_{OV1} < \sqrt{2}\,V_{OV}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-4a" latex="V_{OV1} > 0,\;\; V_{OV} > 0" className="text-[13.5px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              <KatexExpr latex="V_{OV}" className="text-[12px]" /> is the overdrive voltage at balanced current <KatexExpr latex="I_{SS}/2" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Now write <KatexExpr latex="V_{id}" className="text-[13px]" /> in terms of overdrive voltages.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = V_{OV1} - V_{OV2}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-5a" latex="V_{id} = V_{G1} - V_{G2} = V_{GS1} - V_{GS2}" className="text-[13px]" />,
-                            <KatexExpr key="pc-5b" latex="V_{GS1} = V_{TH} + V_{OV1},\;\; V_{GS2} = V_{TH} + V_{OV2}" className="text-[12.5px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Both <KatexExpr latex="V_S" className="text-[12px]" /> and matched <KatexExpr latex="V_{TH}" className="text-[12px]" /> cancel out.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Find the lower limit (why <KatexExpr latex="V_{id} > 0" className="text-[13px]" />).
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = V_{OV1} - V_{OV2} > 0"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-6a" latex="I_{D1} > I_{D2} \;\Rightarrow\; V_{OV1} > V_{OV2}" className="text-[13px]" />,
-                          ],
-                          supportNote: 'A larger number minus a smaller number is always positive.',
-                        },
-                        {
-                          label: (
-                            <>
-                              Compare <KatexExpr latex="V_{id}" className="text-[13px]" /> with <KatexExpr latex="V_{OV1}" className="text-[13px]" /> (since <KatexExpr latex="M_2" className="text-[13px]" /> stays ON).
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = V_{OV1} - V_{OV2} < V_{OV1}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-7a" latex="V_{OV2} > 0\;\;(\text{since } M_2 \text{ is ON})" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Subtracting a positive number always makes a value smaller (example: <KatexExpr latex="5 - 1 = 4 < 5" className="text-[12px]" />).
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Use Step (d) (<KatexExpr latex="V_{OV1} < \sqrt{2}\,V_{OV}" className="text-[13px]" />) to get the upper limit.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} < \sqrt{2}\,V_{OV}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-8a" latex="V_{id} < V_{OV1}\quad\text{and}\quad V_{OV1} < \sqrt{2}\,V_{OV}" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Since <KatexExpr latex="V_{id}" className="text-[12px]" /> is smaller than <KatexExpr latex="V_{OV1}" className="text-[12px]" />, and <KatexExpr latex="V_{OV1}" className="text-[12px]" /> is smaller than <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12px]" />, <KatexExpr latex="V_{id}" className="text-[12px]" /> must be smaller than <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Combine both limits and include <KatexExpr latex="V_{id} < 0" className="text-[13px]" /> by symmetry.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="pc-9a" latex="\text{For } V_{id} > 0:\;\; 0 < V_{id} < \sqrt{2}\,V_{OV}" className="text-[13px]" />,
-                            <KatexExpr key="pc-9b" latex="\text{For } V_{id} < 0:\;\; -\sqrt{2}\,V_{OV} < V_{id} < 0" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Swapping <KatexExpr latex="M_1" className="text-[12px]" /> and <KatexExpr latex="M_2" className="text-[12px]" /> gives the same limit with a minus sign.
-                            </>
-                          ),
-                        },
-                      ]}
-                      finalLabel="Final Result"
-                      finalExpression={
-                        <EqBox variant="final">
-                          <KatexExpr
-                            latex="0 < |V_{id}| < \sqrt{2}\,V_{OV}"
-                            className="text-[15.5px] font-bold text-[#102a4c]"
-                          />
-                        </EqBox>
-                      }
-                    />
-                  ) : (
-                    <DerivationBoard
-                      heading="2. Condition for Complete Current Steering"
-                      subtitle="Definition: The exact input voltage difference where M2 just turns OFF and M1 carries 100% of ISS."
-                      steps={[
-                        {
-                          label: 'Start with the definition of differential input voltage.',
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = V_{G1} - V_{G2}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportNote: 'The differential input is the voltage difference between the two gate terminals.',
-                        },
-                        {
-                          label: 'Express it in terms of gate-source voltages.',
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = V_{GS1} - V_{GS2}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-2a" latex="V_{GS1} = V_{G1} - V_S,\;\; V_{GS2} = V_{G2} - V_S" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Subtracting removes the common-source voltage <KatexExpr latex="V_S" className="text-[12px]" /> so we can work with transistor terminal voltages.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Introduce the exact boundary condition where <KatexExpr latex="M_2" className="text-[13px]" /> is just turning OFF.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{GS2} = V_{TH}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-3a" latex="I_{D2} = 0\;\;\text{at}\;\; V_{GS2} = V_{TH}" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              For positive <KatexExpr latex="V_{id}" className="text-[12px]" />, <KatexExpr latex="M_2" className="text-[12px]" /> stops conducting at <KatexExpr latex="V_{GS2} = V_{TH}" className="text-[12px]" />. This marks the exact start of complete current steering.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Substitute this condition into the differential input equation.',
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = V_{GS1} - V_{TH}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-4a" latex="V_{GS2} = V_{TH}" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Replaces <KatexExpr latex="V_{GS2}" className="text-[12px]" /> in Step (b) at the exact turn-off boundary.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Express <KatexExpr latex="V_{GS1} = V_{TH} + V_{OV1}" className="text-[13px]" /> and simplify.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id} = (V_{TH} + V_{OV1}) - V_{TH} = V_{OV1}"
-                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-5a" latex="V_{GS1} = V_{TH} + V_{OV1}" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Both <KatexExpr latex="V_{TH}" className="text-[12px]" /> terms cancel, showing we only need <KatexExpr latex="V_{OV1}" className="text-[12px]" /> at this boundary to find <KatexExpr latex="V_{id}" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Apply the boundary current condition.',
-                          equation: (
-                            <KatexExpr
-                              latex="I_{D1} = I_{SS}, \quad I_{D2} = 0"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-6a" latex="I_{D1} + I_{D2} = I_{SS}" className="text-[13.5px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Because <KatexExpr latex="M_2" className="text-[12px]" /> just turned OFF, all of the tail current <KatexExpr latex="I_{SS}" className="text-[12px]" /> must flow through <KatexExpr latex="M_1" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Substitute the MOSFET square-law equation for <KatexExpr latex="M_1" className="text-[13px]" />.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="I_{SS} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2"
-                              className="text-[15px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-7a" latex="I_{D1} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Connects the boundary current <KatexExpr latex="I_{SS}" className="text-[12px]" /> directly to the needed overdrive voltage <KatexExpr latex="V_{OV1}" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Write the balanced-operation current equation.',
-                          equation: (
-                            <KatexExpr
-                              latex="\frac{I_{SS}}{2} = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2"
-                              className="text-[15px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-8a" latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}\;\;\text{at}\;\; V_{id} = 0" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              <KatexExpr latex="V_{OV}" className="text-[12px]" /> is the balanced overdrive voltage. Comparing with Step (g) lets us eliminate the device constants.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Divide the two current equations and simplify.',
-                          equation: (
-                            <KatexExpr
-                              latex="\frac{I_{SS}}{I_{SS}/2} = \frac{\frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV1}^2}{\frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2} \;\Rightarrow\; 2 = \frac{V_{OV1}^2}{V_{OV}^2}"
-                              className="text-[13px] sm:text-[14px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-9a" latex="V_{OV1}^2 = 2V_{OV}^2" className="text-[13.5px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Both <KatexExpr latex="I_{SS}" className="text-[12px]" /> and the common factor <KatexExpr latex="\frac{1}{2}k_n'(W/L)" className="text-[12px]" /> cancel out.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Take the positive square root to obtain <KatexExpr latex="V_{OV1}" className="text-[13px]" />.
-                            </>
-                          ),
-                          equation: (
-                            <KatexExpr
-                              latex="V_{OV1} = \sqrt{2}\,V_{OV}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-10a" latex="V_{OV1} > 0\;\;(\text{since } M_1 \text{ is ON})" className="text-[13px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Only the positive root is valid because <KatexExpr latex="M_1" className="text-[12px]" /> is conducting all of <KatexExpr latex="I_{SS}" className="text-[12px]" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Substitute into the differential input equation from Step (e).',
-                          equation: (
-                            <KatexExpr
-                              latex="V_{id(\max)} = \sqrt{2}\,V_{OV}"
-                              className="text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportEquations: [
-                            <KatexExpr key="cc-11a" latex="V_{id} = V_{OV1}" className="text-[13.5px]" />,
-                          ],
-                          supportNote: (
-                            <>
-                              Gives the exact boundary input voltage where <KatexExpr latex="M_2" className="text-[12px]" /> just turns OFF.
-                            </>
-                          ),
-                        },
-                      ]}
-                      finalLabel="Exact Turn-Off Boundary"
-                      finalExpression={
-                        <EqBox variant="final">
-                          <KatexExpr
-                            latex="V_{id(\max)} = \sqrt{2}\,V_{OV}"
-                            className="text-[15.5px] font-bold text-[#102a4c]"
-                          />
-                        </EqBox>
-                      }
-                      physicalInterpretation={
-                        <div className="space-y-2">
-                          <p>
-                            <strong>Exact boundary vs. complete current steering:</strong> At <KatexExpr latex="V_{id} = +\sqrt{2}\,V_{OV}" className="text-[12.5px]" />, <KatexExpr latex="M_2" className="text-[12.5px]" /> is <em>just turning OFF</em> (<KatexExpr latex="V_{GS2} = V_{TH}" className="text-[12.5px]" />, <KatexExpr latex="I_{D2} = 0" className="text-[12.5px]" />). Beyond this boundary, <KatexExpr latex="V_{GS2}" className="text-[12.5px]" /> falls below <KatexExpr latex="V_{TH}" className="text-[12.5px]" />, so <KatexExpr latex="M_2" className="text-[12.5px]" /> stays completely OFF and <KatexExpr latex="M_1" className="text-[12.5px]" /> carries all of <KatexExpr latex="I_{SS}" className="text-[12.5px]" />.
-                          </p>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
-                            <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-[13px]">
-                              <div className="font-semibold text-[#102a4c]">Positive differential input</div>
-                              <div className="mt-0.5">
-                                <KatexExpr latex="V_{id} \ge +\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_2" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D1} = I_{SS}" className="text-[12px]" />
-                              </div>
-                            </div>
-                            <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs sm:text-[13px]">
-                              <div className="font-semibold text-[#102a4c]">Negative differential input</div>
-                              <div className="mt-0.5">
-                                <KatexExpr latex="V_{id} \le -\sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" /> — <KatexExpr latex="M_1" className="text-[12px]" /> OFF, <KatexExpr latex="I_{D2} = I_{SS}" className="text-[12px]" />
-                              </div>
-                            </div>
-                          </div>
-                          <p className="text-xs sm:text-[13px] text-slate-600">
-                            Combined condition for complete current steering in either direction: <KatexExpr latex="|V_{id}| \ge \sqrt{2}\,V_{OV}" className="text-[13px] font-semibold" />.
-                          </p>
-                        </div>
-                      }
-                    />
-                  )}
-
-                  {/* Current Distribution Table */}
-                  <div className="overflow-x-auto rounded-lg border border-slate-200">
-                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                      <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
-                          <th className="px-4 py-2">Input <KatexExpr latex="V_{id} / V_{OV}" className="text-[12.5px]" /></th>
-                          <th className="px-4 py-2"><KatexExpr latex="I_{D1} / I_{SS}" className="text-[12.5px]" /></th>
-                          <th className="px-4 py-2"><KatexExpr latex="I_{D2} / I_{SS}" className="text-[12.5px]" /></th>
-                          <th className="px-4 py-2">Transistor State</th>
-                          <th className="px-4 py-2">Output <KatexExpr latex="V_{od}" className="text-[12.5px]" /></th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 text-slate-700 font-mono text-xs sm:text-[13px]">
-                        <tr>
-                          <td className="px-4 py-2">≤ −√2</td>
-                          <td className="px-4 py-2">0%</td>
-                          <td className="px-4 py-2 font-bold text-emerald-700">100%</td>
-                          <td className="px-4 py-2 font-sans"><MathFormula formula="M1" /> OFF, <MathFormula formula="M2" /> carries all <MathFormula formula="ISS" /></td>
-                          <td className="px-4 py-2"><KatexExpr latex="-I_{SS}R_D" className="text-[12.5px]" /></td>
-                        </tr>
-                        <tr>
-                          <td className="px-4 py-2">−0.6</td>
-                          <td className="px-4 py-2">21%</td>
-                          <td className="px-4 py-2">79%</td>
-                          <td className="px-4 py-2 font-sans">Partial steering (both ON)</td>
-                          <td className="px-4 py-2"><KatexExpr latex="-0.58\,I_{SS}R_D" className="text-[12.5px]" /></td>
-                        </tr>
-                        <tr className="bg-indigo-50/40">
-                          <td className="px-4 py-2 font-bold text-indigo-900">0</td>
-                          <td className="px-4 py-2 font-bold text-indigo-900">50%</td>
-                          <td className="px-4 py-2 font-bold text-indigo-900">50%</td>
-                          <td className="px-4 py-2 font-sans font-semibold text-indigo-900">Balanced (equal split)</td>
-                          <td className="px-4 py-2 font-bold text-indigo-900">0</td>
-                        </tr>
-                        <tr>
-                          <td className="px-4 py-2">+0.6</td>
-                          <td className="px-4 py-2">79%</td>
-                          <td className="px-4 py-2">21%</td>
-                          <td className="px-4 py-2 font-sans">Partial steering (both ON)</td>
-                          <td className="px-4 py-2"><KatexExpr latex="+0.58\,I_{SS}R_D" className="text-[12.5px]" /></td>
-                        </tr>
-                        <tr>
-                          <td className="px-4 py-2">≥ +√2</td>
-                          <td className="px-4 py-2 font-bold text-rose-700">100%</td>
-                          <td className="px-4 py-2">0%</td>
-                          <td className="px-4 py-2 font-sans"><MathFormula formula="M2" /> OFF, <MathFormula formula="M1" /> carries all <MathFormula formula="ISS" /></td>
-                          <td className="px-4 py-2"><KatexExpr latex="+I_{SS}R_D" className="text-[12.5px]" /></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* ---------- TAB 5: SECTIONS 8 & 9 — EQUATIONS, SUMMARY & TRANSITION ---------- */}
-            {analysisTab === 5 && (
               <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-4">
                 <div className="space-y-1">
                   <div className="text-sm sm:text-base font-bold text-[#102a4c]">
@@ -3025,9 +3012,9 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
 
       {/* ====================================================================
        * SECTION 8 SUMMARY TABLE & SECTION 9 CONNECTION TO TOPIC 1.10
-       * (Shown ONLY under Tab 5: Equations per user preference)
+       * (Shown ONLY under Tab 4: Equations per user preference)
        * ==================================================================*/}
-      {analysisTab === 5 && (
+      {analysisTab === 4 && (
         <section
           id="t19-step3"
           className="bg-white rounded-xl border border-slate-200 overflow-hidden scroll-mt-20"

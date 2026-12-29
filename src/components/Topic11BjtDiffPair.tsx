@@ -22,8 +22,7 @@ interface BlockSpec {
   id: BjtDiffBlockId;
   tabLabel: string;
   title: string;
-  dcRole: string[];
-  acRole: string[];
+  explanation: string;
   keyEquation: string;
 }
 
@@ -32,48 +31,32 @@ const BJT_DIFF_BLOCKS: BlockSpec[] = [
     id: 'pair',
     tabLabel: 'Q1 & Q2 · Matched NPN Pair',
     title: 'Matched NPN Pair Q1 & Q2',
-    dcRole: [
-      'Both matched transistors share the tail current equally at `vid = 0`, and each base draws a small DC current `IB = IC / β`.',
-    ],
-    acRole: [
-      'The input difference steers the tail current sharply: about `98%` of `IEE` moves to one transistor within `|vid| ≈ 4·VT` (`≈ 100 mV`).',
-    ],
+    explanation:
+      'Transistors `Q1` and `Q2` are fabricated identically so that they exhibit matched electrical characteristics. When both base inputs are equal (`vid = 0`), the tail current divides equally between the two branches, and each base draws a small DC current (`IB = IC / β`). Applying a voltage difference between the bases shifts the base-emitter voltages in opposite directions, steering more of the tail current toward the transistor with the higher base voltage.',
     keyEquation: 'iC1 − iC2 = α·IEE·tanh(vid / 2VT)',
   },
   {
     id: 'tail',
     tabLabel: 'IEE & REE · Tail Source',
     title: 'Constant Tail Source IEE & REE',
-    dcRole: [
-      'Keeps the total emitter current constant (`iE1 + iE2 = IEE`) even if `β` changes.',
-    ],
-    acRole: [
-      'For equal (common-mode) inputs, `REE` acts like `2·REE` in each half-circuit, which keeps common-mode gain very small.',
-    ],
+    explanation:
+      'The tail current source establishes a fixed total emitter current (`iE1 + iE2 = IEE`) shared by the transistor pair. Because the sum of the two branch currents remains constant, an increase in one emitter current causes an equal decrease in the other. Its high output resistance (`REE`) also opposes simultaneous changes in both currents, reducing the response to common-mode signals.',
     keyEquation: 'Acm(SE) ≈ −α·RC / (re + 2·REE)',
   },
   {
     id: 'nodeE',
     tabLabel: 'Node E · Common Emitter',
     title: 'Shared Emitter Node E',
-    dcRole: [
-      'Sits one diode drop below the base common-mode voltage (`vE = VCM − 0.7 V`).',
-    ],
-    acRole: [
-      'Stays at `0 V` AC (virtual ground) when equal and opposite differential signals are applied.',
-    ],
+    explanation:
+      'Node `E` connects the emitters of `Q1` and `Q2` to the tail current source, so its DC potential sits one base-emitter voltage drop below the common-mode input level (`vE = VCM − VBE`). When equal and opposite differential signals are applied, the current increase in one transistor cancels the current decrease in the other. As a result, the net AC voltage at node `E` remains zero, forming a differential virtual ground.',
     keyEquation: 'vE = VCM − VBE',
   },
   {
     id: 'rid',
     tabLabel: 'Rid = 2·rπ · Input Resistance',
     title: 'Finite Differential Input Resistance',
-    dcRole: [
-      'Because a BJT needs base current, the two base-emitter resistances `rπ1` and `rπ2` sit in series between the two inputs.',
-    ],
-    acRole: [
-      'This makes `Rid` finite. Adding small emitter resistors `Re` increases `Rid` and widens the linear input range.',
-    ],
+    explanation:
+      'Unlike MOSFETs, bipolar junction transistors require a continuous base current to operate, so the input terminals draw finite current from the signal source. Between the two bases, the small-signal base-emitter resistances of `Q1` and `Q2` appear in series, establishing a finite differential input resistance (`Rid`). Adding emitter degeneration resistors (`Re`) raises this input resistance and widens the linear input voltage range.',
     keyEquation: 'Rid = 2·(β + 1)(re + Re)',
   },
 ];
@@ -88,42 +71,41 @@ interface DerivStepInfo {
 const BJT_DIFF_STEPS: DerivStepInfo[] = [
   {
     step: 1,
-    shortTitle: '1. Large-Signal Sharing',
-    heading: 'Large-Signal Operation: Sharing the Tail Current',
+    shortTitle: '1. Current Sharing',
+    heading: 'Large-Signal Operation: Current Sharing',
     bullets: [
-      'The input difference **`vid = vBE1 − vBE2`** controls how `IEE` splits between `Q1` and `Q2`. When `vid = 0`, each transistor carries half of `IEE`.',
-      'Since total current stays fixed (`iE1 + iE2 = IEE`), increasing `vB1` increases `iC1` and decreases `iC2` by the same amount.',
-      'The difference follows **`iC1 − iC2 = α·IEE · tanh(vid / 2VT)`**. Once `|vid| ≈ 4·VT ≈ 100 mV`, about `98%` of the tail current flows in one transistor.',
+      'Both transistors share the tail current (`IEE`) equally when their input voltages are equal.',
+      'Increasing the input voltage of one transistor increases its collector current, while the other transistor\'s collector current decreases.',
+      'Because the total tail current remains nearly constant, the input difference shifts current from one branch to the other. This action is called **current steering**.',
     ],
   },
   {
     step: 2,
     shortTitle: '2. Small-Signal Gain',
-    heading: 'Small-Signal Operation: Basic Model & Differential Gain',
+    heading: 'Small-Signal Operation: Voltage Gain',
     bullets: [
-      'For small inputs (`|vid| ≪ 2·VT ≈ 50 mV`), the `tanh` curve is nearly a straight line (`tanh(x) ≈ x`), so the amplifier works linearly.',
-      'Each transistor has transconductance **`gm = IC / VT`** (with `IC = α·IEE / 2`) and emitter resistance `re = α / gm`.',
-      'With `vbe1 = +vid/2` and `vbe2 = −vid/2`, collector currents change equally and oppositely: **`ic1 = +(gm/2)·vid`** and **`ic2 = −(gm/2)·vid`**.',
+      'Small changes in the input voltages produce small changes in the collector currents of `Q1` and `Q2`.',
+      'These current changes flow through the collector resistors (`RC`) and produce output voltage changes. This is the basic principle of amplification.',
+      'Transconductance relates the change in collector current to the change in base-emitter voltage: **`gm = IC / VT`**.',
     ],
   },
   {
     step: 3,
-    shortTitle: '3. Diff & CM Half-Circuits',
-    heading: 'Half-Circuits: Virtual Ground, Input Resistance & Common Mode',
+    shortTitle: '3. Diff & Common Mode',
+    heading: 'Differential and Common-Mode Operation',
     bullets: [
-      'For **differential signals**, Node E stays at `0 V` AC (virtual ground), so each side is a simple CE stage with **`Ad = vod / vid = gm·(RC ∥ ro)`** and single-ended gain `|Ad(SE)| = ½·gm·(RC ∥ ro)`.',
-      'Because base current flows into `rπ` of each BJT, the **differential input resistance is finite**: **`Rid = 2·rπ = 2(β + 1)·re`**.',
-      'For **common-mode signals**, `REE` splits into **`2·REE`** per side, giving small gain **`Acm(SE) = −α·RC / (re + 2·REE)`** and large input resistance **`Ricm ≈ (β + 1)·(2·REE)`**.',
+      '**Differential mode:** One input increases while the other decreases. The amplifier responds to the difference between the two inputs.',
+      '**Common mode:** Both inputs increase or decrease together. An ideal differential amplifier rejects this common input signal.',
     ],
   },
   {
     step: 4,
-    shortTitle: '4. Degeneration & Equations',
-    heading: 'Emitter Degeneration (Re) & Step-by-Step Derivations',
+    shortTitle: '4. Emitter Degeneration',
+    heading: 'Emitter Degeneration',
     bullets: [
-      'Adding equal resistors **`Re`** at both emitters widens the linear input range to **`|vid(lin)| ≈ IEE·Re + 2·VT`** and raises input resistance to **`Rid = 2(β + 1)(re + Re)`**.',
-      'Voltage gain drops to **`Ad = α·RC / (re + Re)`**, trading excess gain for cleaner linear amplification and less dependence on `VT`.',
-      'Follow the three step-by-step derivations below. Key formulas are collected in Section 3.',
+      'Equal emitter resistors (`RE`) are added to the two emitter branches to improve linear operation.',
+      'These resistors increase the differential input resistance while reducing voltage gain.',
+      'Step-by-step derivations for current sharing, small-signal gain, emitter degeneration, common-mode gain, and CMRR are presented below.',
     ],
   },
 ];
@@ -362,7 +344,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {/* Top banner */}
         <rect x="18" y="8" width="784" height="24" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
         <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          LARGE-SIGNAL BJT PAIR:  {renderSvgNotation('vBE1 − vBE2 = vid', 11.5)}   ⇒   {renderSvgNotation('iE1 / iE2 = exp(vid / VT)', 11.5)}   &amp;   {renderSvgNotation('iE1 + iE2 = IEE', 11.5)}
+          LARGE-SIGNAL OPERATION:  EQUAL INPUTS SHARE {renderSvgNotation('IEE', 11.5)}   ·   UNEQUAL INPUTS STEER CURRENT
         </text>
 
         {/* Schematic background frame */}
@@ -487,31 +469,31 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
           −VEE
         </text>
 
-        {/* Right Side: Exact Equations Panel */}
+        {/* Right Side: Current Sharing Summary Panel */}
         <rect x="532" y="38" width="270" height="198" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
         <text x="667" y="60" textAnchor="middle" fill="#0f172a" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          EXACT STEERING EQUATIONS
+          CURRENT SHARING
         </text>
         <rect x="546" y="72" width="242" height="36" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
-        <text x="667" y="94" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iC1 = α·IEE / (1 + e^(−vid/VT))', 11)}
+        <text x="667" y="94" textAnchor="middle" fill="#312e81" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vB1 = vB2  ⇒  iC1 = iC2', 10.8)}
         </text>
         <rect x="546" y="116" width="242" height="36" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
-        <text x="667" y="138" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iC2 = α·IEE / (1 + e^(+vid/VT))', 11)}
+        <text x="667" y="138" textAnchor="middle" fill="#065f46" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('vB1 ↑  ⇒  iC1 ↑,  iC2 ↓', 10.8)}
         </text>
         <rect x="546" y="160" width="242" height="38" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
-        <text x="667" y="183" textAnchor="middle" fill="#92400e" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('iC1−iC2 = α·IEE·tanh(vid/(2·VT))', 10.6)}
+        <text x="667" y="183" textAnchor="middle" fill="#92400e" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('iE1 + iE2 = IEE', 10.5)} (nearly constant)
         </text>
-        <text x="667" y="218" textAnchor="middle" fill="#be123c" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('|vid| = 4·VT ≈ 100 mV → 98% steered', 10.2)}
+        <text x="667" y="218" textAnchor="middle" fill="#4338ca" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Known as current steering
         </text>
 
         {/* Bottom Strip */}
         <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
         <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COMPARE:  MOS Full Steer = {renderSvgNotation('±√2·VOV', 11.2)} (~350 mV)   vs.   BJT ≈ {renderSvgNotation('±4·VT', 11.2)} (~100 mV, sharper)
+          KEY IDEA:  The input voltage difference shifts the tail current between {renderSvgNotation('Q1', 11.2)} and {renderSvgNotation('Q2', 11.2)}
         </text>
       </svg>
     );
@@ -528,7 +510,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {/* Top Banner */}
         <rect x="18" y="8" width="784" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
         <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COUPLED HYBRID-π ({renderSvgNotation('|vid| ≪ 2·VT):', 11.2)}   {renderSvgNotation('gm = IC/VT = α·IEE/(2·VT)', 11.2)}   ·   {renderSvgNotation('rπ = β/gm', 11.2)}   ·   {renderSvgNotation('ib1 = +vid/(2·rπ)', 11.2)}
+          SMALL-SIGNAL MODEL:  SMALL INPUT CHANGES PRODUCE OUTPUT VOLTAGE CHANGES
         </text>
 
         {/* Main Schematic Container */}
@@ -592,8 +574,8 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         <text x="352" y="76" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vc1', 10)}
         </text>
-        <text x="278" y="74" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic1 = +(gm/2)·vid', 9.2)}
+        <text x="278" y="74" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ic1', 9.8)}
         </text>
 
         {/* --- SHARED EMITTER NODE E (VIRTUAL GND) --- */}
@@ -630,8 +612,8 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         </text>
         <line x1="508" y1="160" x2="508" y2="208" stroke="#0f172a" strokeWidth="2" />
         <circle cx="508" cy="208" r="3.4" fill="#0f172a" />
-        <text x="543" y="74" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ic2 = −(gm/2)·vid', 9.2)}
+        <text x="543" y="74" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          {renderSvgNotation('ic2', 9.8)}
         </text>
 
         {/* gm*vbe2 dependent source (arrow downward collector -> emitter, matching Q1) */}
@@ -675,13 +657,13 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {/* Differential output indicator between vc1 and vc2 */}
         <path d="M 358 64 L 358 52 L 462 52 L 462 64" fill="none" stroke="#059669" strokeWidth="1.8" strokeDasharray="4 2" />
         <text x="410" y="49" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('vod = vc2 − vc1 = gm·RC·vid', 10)}
+          {renderSvgNotation('vod = vc2 − vc1', 10)}
         </text>
 
         {/* Bottom Strip */}
         <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
         <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          LINEAR WINDOW:  {renderSvgNotation('|vid| ≤ ~10–20 mV', 11.2)}   |   {renderSvgNotation('Ad = gm·RC', 11.2)}   |   {renderSvgNotation('Rid = 2·rπ', 11.2)}   (add {renderSvgNotation('Re', 11.2)} to widen)
+          AMPLIFICATION:  Small input change  →  collector current change  →  output voltage across {renderSvgNotation('RC', 11.2)}
         </text>
       </svg>
     );
@@ -698,7 +680,7 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         {/* Left Zone: Differential Half-Circuit (Hybrid-pi, 100% connected) */}
         <rect x="16" y="12" width="424" height="236" rx="12" fill="#f8fafc" stroke="#4f46e5" strokeWidth="2.2" />
         <text x="228" y="33" textAnchor="middle" fill="#312e81" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DIFFERENTIAL HALF-CIRCUIT (Node E = Virtual GND)
+          DIFFERENTIAL MODE (Opposite Inputs)
         </text>
 
         {/* Ground bus inside Left Zone */}
@@ -724,8 +706,8 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         </text>
         <line x1="152" y1="166" x2="152" y2="212" stroke="#0f172a" strokeWidth="2" />
         <circle cx="152" cy="212" r="3.5" fill="#0f172a" />
-        <text x="114" y="80" textAnchor="middle" fill="#b45309" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Rid = 2·rπ', 10.5)}
+        <text x="114" y="80" textAnchor="middle" fill="#b45309" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Input resistance
         </text>
 
         {/* Dependent current source gm*vbe1 */}
@@ -754,14 +736,14 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         <text x="410" y="94" fill="#047857" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           {renderSvgNotation('vc1', 12)}
         </text>
-        <text x="340" y="76" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Ad = gm(RC∥ro)', 11)}
+        <text x="340" y="76" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Amplifies input difference
         </text>
 
         {/* Right Zone: Common-Mode Half-Circuit (100% connected NPN + 2*REE) */}
         <rect x="456" y="12" width="348" height="236" rx="12" fill="#fef2f2" stroke="#b91c1c" strokeWidth="2.2" />
         <text x="630" y="33" textAnchor="middle" fill="#991b1b" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          COMMON-MODE HALF-CIRCUIT ({renderSvgNotation('2·REE)', 12)}
+          COMMON MODE (Equal Inputs)
         </text>
 
         {/* Top AC GND rail */}
@@ -802,16 +784,16 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
         <line x1="576" y1="216" x2="604" y2="216" stroke="#0f172a" strokeWidth="2.4" />
         <line x1="581" y1="221" x2="599" y2="221" stroke="#0f172a" strokeWidth="1.8" />
 
-        {/* CM Formulas Box */}
+        {/* CM Summary Box */}
         <rect x="652" y="136" width="138" height="72" rx="8" fill="#ffffff" stroke="#fca5a5" strokeWidth="1.6" />
-        <text x="721" y="158" textAnchor="middle" fill="#991b1b" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Acm(SE) ≈ −RC/(2·REE)', 10.2)}
+        <text x="721" y="158" textAnchor="middle" fill="#991b1b" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Inputs move together
         </text>
-        <text x="721" y="180" textAnchor="middle" fill="#7f1d1d" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('Ricm ≈ 2·(β+1)·REE', 10.2)}
+        <text x="721" y="177" textAnchor="middle" fill="#7f1d1d" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          2·{renderSvgNotation('REE', 9.8)} opposes change
         </text>
-        <text x="721" y="198" textAnchor="middle" fill="#475569" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          (Typically several MΩ)
+        <text x="721" y="196" textAnchor="middle" fill="#475569" fontSize="9.6" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Ideal output = 0
         </text>
       </svg>
     );
@@ -828,13 +810,13 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
       {/* Top Banner */}
       <rect x="18" y="8" width="784" height="24" rx="6" fill="#ecfdf5" stroke="#6ee7b7" strokeWidth="1.4" />
       <text x="410" y="24" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        EMITTER DEGENERATION ({renderSvgNotation('Re', 11.5)}):   TRADE EXCESS GAIN FOR WIDE LINEARITY &amp; HIGH {renderSvgNotation('Rid', 11.5)}
+        EMITTER DEGENERATION ({renderSvgNotation('RE', 11.5)}):  EQUAL RESISTORS IN BOTH EMITTER BRANCHES
       </text>
 
-      {/* --- LEFT SCHEMATIC: Plain BJT Pair (Re = 0) --- */}
+      {/* --- LEFT SCHEMATIC: Plain BJT Pair (RE = 0) --- */}
       <rect x="18" y="38" width="376" height="198" rx="10" fill="#eef2ff" stroke="#4f46e5" strokeWidth="1.8" />
       <text x="206" y="56" textAnchor="middle" fill="#312e81" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        PLAIN BJT PAIR ({renderSvgNotation('Re = 0', 11)})
+        WITHOUT EMITTER RESISTORS ({renderSvgNotation('RE = 0', 11)})
       </text>
       {/* +VCC rail */}
       <line x1="112" y1="68" x2="300" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
@@ -868,36 +850,39 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
       <line x1="286" y1="130" x2="324" y2="130" stroke="#4f46e5" strokeWidth="1.8" />
       <circle cx="328" cy="130" r="3.4" fill="#ffffff" stroke="#4f46e5" strokeWidth="1.8" />
       <text x="335" y="133" textAnchor="start" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−{renderSvgNotation('vid/2', 9.5)}</text>
-      {/* Direct tie to Node E */}
-      <line x1="146" y1="144" x2="146" y2="160" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="266" y1="144" x2="266" y2="160" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="146" y1="160" x2="266" y2="160" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="206" cy="160" r="3.4" fill="#d97706" />
-      <line x1="206" y1="160" x2="206" y2="168" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="206" cy="179" r="11" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
-      <line x1="206" y1="173" x2="206" y2="183" stroke="#b45309" strokeWidth="1.6" />
-      <polygon points="206,187 202,180 210,180" fill="#b45309" />
-      <text x="223" y="183" fill="#92400e" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.8)}</text>
+      {/* Direct tie to Node E + IEE to -VEE */}
+      <line x1="146" y1="144" x2="146" y2="153" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="266" y1="144" x2="266" y2="153" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="146" y1="153" x2="266" y2="153" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="206" cy="153" r="3.4" fill="#d97706" />
+      <line x1="206" y1="153" x2="206" y2="160" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="206" cy="169" r="9" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+      <line x1="206" y1="164" x2="206" y2="172" stroke="#b45309" strokeWidth="1.6" />
+      <polygon points="206,176 202.5,170 209.5,170" fill="#b45309" />
+      <text x="221" y="172.5" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.5)}</text>
+      <line x1="206" y1="178" x2="206" y2="186" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="180" y1="186" x2="232" y2="186" stroke="#0f172a" strokeWidth="2.2" />
+      <text x="174" y="189" textAnchor="end" fill="#0f172a" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−{renderSvgNotation('VEE', 9.2)}</text>
       {/* Metrics strip inside left card */}
       <rect x="30" y="196" width="352" height="32" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.4" />
-      <text x="206" y="210" textAnchor="middle" fill="#4338ca" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Ad = gm·RC = α·RC/re', 10)}   |   {renderSvgNotation('Rid = 2·rπ', 10)}
+      <text x="206" y="210" textAnchor="middle" fill="#4338ca" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Higher voltage gain  |  Lower input resistance
       </text>
       <text x="206" y="223" textAnchor="middle" fill="#be123c" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Narrow Linear Range: {renderSvgNotation('|vid| ≪ 50 mV', 9.2)}
+        Smaller linear input range
       </text>
 
       {/* Center Transition Arrow */}
       <line x1="395" y1="132" x2="419" y2="132" stroke="#059669" strokeWidth="2.8" />
       <polygon points="415,126 415,138 426,132" fill="#059669" />
       <text x="410" y="119" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        +{renderSvgNotation('Re', 9.8)}
+        +{renderSvgNotation('RE', 9.8)}
       </text>
 
-      {/* --- RIGHT SCHEMATIC: Emitter-Degenerated BJT Pair (Re > 0) --- */}
+      {/* --- RIGHT SCHEMATIC: Emitter-Degenerated BJT Pair (RE > 0) --- */}
       <rect x="426" y="38" width="376" height="198" rx="10" fill="#ecfdf5" stroke="#059669" strokeWidth="1.8" />
       <text x="614" y="56" textAnchor="middle" fill="#065f46" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        DEGENERATED BJT PAIR ({renderSvgNotation('Re > 0', 11)})
+        WITH EMITTER RESISTORS ({renderSvgNotation('RE > 0', 11)})
       </text>
       {/* +VCC rail */}
       <line x1="520" y1="68" x2="708" y2="68" stroke="#b91c1c" strokeWidth="2.2" />
@@ -931,36 +916,39 @@ const BjtDiffDerivationSvg: React.FC<{ step: BjtDiffStep }> = ({ step }) => {
       <line x1="694" y1="123" x2="732" y2="123" stroke="#059669" strokeWidth="1.8" />
       <circle cx="736" cy="123" r="3.4" fill="#ffffff" stroke="#059669" strokeWidth="1.8" />
       <text x="743" y="126" textAnchor="start" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−{renderSvgNotation('vid/2', 9.5)}</text>
-      {/* Emitter degeneration resistors Re, Re */}
-      <line x1="554" y1="136" x2="554" y2="142" stroke="#059669" strokeWidth="1.8" />
-      <rect x="546" y="142" width="16" height="19" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
-      <text x="540" y="155" textAnchor="end" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('Re', 9.8)}</text>
-      <line x1="554" y1="161" x2="554" y2="167" stroke="#0f172a" strokeWidth="1.8" />
-      <line x1="674" y1="136" x2="674" y2="142" stroke="#059669" strokeWidth="1.8" />
-      <rect x="666" y="142" width="16" height="19" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
-      <text x="688" y="155" textAnchor="start" fill="#065f46" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('Re', 9.8)}</text>
-      <line x1="674" y1="161" x2="674" y2="167" stroke="#0f172a" strokeWidth="1.8" />
-      {/* Tie to Node E + IEE */}
-      <line x1="554" y1="167" x2="674" y2="167" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="614" cy="167" r="3.4" fill="#d97706" />
-      <line x1="614" y1="167" x2="614" y2="173" stroke="#0f172a" strokeWidth="1.8" />
-      <circle cx="614" cy="182" r="9.5" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
-      <line x1="614" y1="177" x2="614" y2="185" stroke="#b45309" strokeWidth="1.5" />
-      <polygon points="614,189 610,183 618,183" fill="#b45309" />
-      <text x="629" y="186" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.5)}</text>
+      {/* Emitter degeneration resistors RE, RE */}
+      <line x1="554" y1="136" x2="554" y2="141" stroke="#059669" strokeWidth="1.8" />
+      <rect x="546" y="141" width="16" height="15" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="540" y="152" textAnchor="end" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RE', 9.5)}</text>
+      <line x1="554" y1="156" x2="554" y2="161" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="674" y1="136" x2="674" y2="141" stroke="#059669" strokeWidth="1.8" />
+      <rect x="666" y="141" width="16" height="15" rx="2" fill="#d1fae5" stroke="#059669" strokeWidth="2" />
+      <text x="688" y="152" textAnchor="start" fill="#065f46" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('RE', 9.5)}</text>
+      <line x1="674" y1="156" x2="674" y2="161" stroke="#0f172a" strokeWidth="1.8" />
+      {/* Tie to Node E + IEE to -VEE */}
+      <line x1="554" y1="161" x2="674" y2="161" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="614" cy="161" r="3.2" fill="#d97706" />
+      <line x1="614" y1="161" x2="614" y2="165" stroke="#0f172a" strokeWidth="1.8" />
+      <circle cx="614" cy="173" r="8" fill="#fffbeb" stroke="#d97706" strokeWidth="1.8" />
+      <line x1="614" y1="168.5" x2="614" y2="175.5" stroke="#b45309" strokeWidth="1.5" />
+      <polygon points="614,179 610.8,173.5 617.2,173.5" fill="#b45309" />
+      <text x="628" y="176.5" fill="#92400e" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('IEE', 9.5)}</text>
+      <line x1="614" y1="181" x2="614" y2="186" stroke="#0f172a" strokeWidth="1.8" />
+      <line x1="588" y1="186" x2="640" y2="186" stroke="#0f172a" strokeWidth="2.2" />
+      <text x="582" y="189" textAnchor="end" fill="#0f172a" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">−{renderSvgNotation('VEE', 9.2)}</text>
       {/* Metrics strip inside right card */}
       <rect x="438" y="196" width="352" height="32" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
-      <text x="614" y="210" textAnchor="middle" fill="#047857" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('Ad = α·RC/(re+Re)', 10)}   |   {renderSvgNotation('Rid = 2(β+1)(re+Re)', 10)}
+      <text x="614" y="210" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+        Lower voltage gain  |  Higher input resistance
       </text>
       <text x="614" y="223" textAnchor="middle" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Linear Range Expanded by {renderSvgNotation('(1 + gm·Re)', 9.2)}
+        Improved linear operation
       </text>
 
       {/* Bottom Takeaway Strip */}
       <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
       <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        BJT vs MOS:  BJT gives higher {renderSvgNotation('gm', 11.2)} &amp; gain per mA  |  MOS gives {renderSvgNotation('Rid = ∞', 11.2)} &amp; wider native linear range
+        SUMMARY:  Adding {renderSvgNotation('RE', 11.2)} improves linear operation and input resistance while reducing voltage gain
       </text>
     </svg>
   );
@@ -1196,43 +1184,49 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
           </h3>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="p-5 sm:p-6 space-y-4">
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Both BJT and MOS differential pairs amplify the difference between two input voltages. The main difference is the type of transistor used and how the input controls the current.
+          </p>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
                   <th className="px-4 py-2.5">Property</th>
-                  <th className="px-4 py-2.5 text-indigo-800">The BJT Differential Pair</th>
-                  <th className="px-4 py-2.5 text-slate-700">The MOS Differential Pair (DC &amp; Small-Signal)</th>
+                  <th className="px-4 py-2.5 text-indigo-800">BJT Differential Pair</th>
+                  <th className="px-4 py-2.5 text-slate-700">MOS Differential Pair</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-slate-700">
                 <tr>
-                  <td className="px-4 py-2.5 font-semibold text-slate-900">Current Steering</td>
-                  <td className="px-4 py-2.5">
-                    Exponential (<MathFormula formula="tanh" />) — switches fast within <MathFormula formula="±100 mV" />
-                  </td>
-                  <td className="px-4 py-2.5">
-                    Square-law — switches more slowly over <MathFormula formula="±300–500 mV" />
-                  </td>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Transistor used</td>
+                  <td className="px-4 py-2.5">BJT</td>
+                  <td className="px-4 py-2.5">MOSFET</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-2.5 font-semibold text-slate-900">Small-Signal Gain (<MathFormula formula="Ad" />)</td>
-                  <td className="px-4 py-2.5">
-                    High gain per mA: <MathFormula formula="gm(RC ∥ ro)" /> with <MathFormula formula="gm = IC / VT" />
-                  </td>
-                  <td className="px-4 py-2.5">
-                    Lower gain per mA: <MathFormula formula="gm(RD ∥ ro)" /> with <MathFormula formula="gm = 2·ID / VOV" />
-                  </td>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Input terminal</td>
+                  <td className="px-4 py-2.5">Base</td>
+                  <td className="px-4 py-2.5">Gate</td>
                 </tr>
                 <tr>
-                  <td className="px-4 py-2.5 font-semibold text-slate-900">Input Resistance (<MathFormula formula="Rid" />)</td>
-                  <td className="px-4 py-2.5">
-                    <strong>Finite:</strong> <MathFormula formula="Rid = 2·rπ" /> (base draws current <MathFormula formula="IB" />)
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <strong>Infinite:</strong> <MathFormula formula="Rid = ∞" /> (insulated gate draws no DC current)
-                  </td>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Current control</td>
+                  <td className="px-4 py-2.5">Base-emitter voltage</td>
+                  <td className="px-4 py-2.5">Gate-source voltage</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Input current</td>
+                  <td className="px-4 py-2.5">Small current flows into the base</td>
+                  <td className="px-4 py-2.5">Almost no current flows into the gate</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Input resistance</td>
+                  <td className="px-4 py-2.5">Lower</td>
+                  <td className="px-4 py-2.5">Very high</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">Current response</td>
+                  <td className="px-4 py-2.5">Changes rapidly with input voltage</td>
+                  <td className="px-4 py-2.5">Changes according to MOSFET characteristics</td>
                 </tr>
               </tbody>
             </table>
@@ -1286,7 +1280,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                         : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
-                    {block.tabLabel}
+                    {formatProseNotation(block.tabLabel, `t11-tab-${block.id}`)}
                   </button>
                 );
               })}
@@ -1303,26 +1297,9 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                 />
               </div>
 
-              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>DC:</strong>{' '}
-                  {selectedBlockSpec.dcRole.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
-                <li>
-                  <strong>AC:</strong>{' '}
-                  {selectedBlockSpec.acRole.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
-              </ul>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <RichMathText text={selectedBlockSpec.explanation} inline />
+              </p>
             </div>
 
             <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
@@ -1332,13 +1309,16 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
               </div>
               <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  <strong>Narrow linear range:</strong> Without <MathFormula formula="Re" />, the pair stays linear only for small inputs (<MathFormula formula="|vid| ≪ 2·VT" />).
+                  <strong>Linear Input Range:</strong> Without emitter resistors (<MathFormula formula="RE" />), the differential pair operates linearly only for small input voltage differences. Larger input differences cause significant changes in current sharing.
                 </li>
                 <li>
-                  <strong>High gain per mA:</strong> Since <MathFormula formula="VT" /> is only <MathFormula formula="25 mV" />, <MathFormula formula="gm = IC/VT" /> gives higher gain than a MOSFET at the same current.
+                  <strong>Voltage Gain:</strong> A BJT differential pair can provide higher voltage gain because its transconductance is relatively high for a given collector current.
+                  <div className="mt-1">
+                    <MathFormula formula="gm = IC / VT" className="text-xs sm:text-sm font-semibold text-[#102a4c]" />
+                  </div>
                 </li>
                 <li>
-                  <strong>Input resistance:</strong> <MathFormula formula="Rid" /> is finite because of base current, while <MathFormula formula="Ricm ≈ 2(β + 1)·REE" /> is much larger.
+                  <strong>Input Resistance:</strong> The BJT differential pair has finite input resistance because a small base current flows into each transistor. Adding emitter resistors increases the input resistance.
                 </li>
               </ul>
             </div>
@@ -1358,7 +1338,7 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
             2. Large-Signal and Small-Signal Derivations
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Follow each step from tail current sharing to small-signal gain, input resistance, and emitter degeneration, or open the{' '}
+            Follow each step from current sharing to small-signal gain, differential and common-mode operation, and emitter degeneration, or open the{' '}
             <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
@@ -1455,221 +1435,252 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
                 <div className="text-sm sm:text-base font-bold text-slate-900">
                   Step {item.step} — {formatProseNotation(item.heading, `t11-h-${item.step}`)}
                 </div>
-                <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
-                  {item.bullets.map((pt) => (
-                    <li key={pt}>
-                      <RichMathText text={pt} inline />
-                    </li>
-                  ))}
-                </ul>
+                {item.step === 3 ? (
+                  <div className="space-y-3 text-sm text-slate-800 leading-relaxed">
+                    <div>
+                      <p className="font-semibold text-indigo-900 mb-1">
+                        Differential Mode
+                      </p>
+                      <p>
+                        The differential input signal <KatexExpr latex="v_{id}/2" className="text-[13.5px]" /> is applied to the transistor base across the input resistance <KatexExpr latex="r_\pi" className="text-[13.5px]" />, which represents the base-emitter input resistance. This input voltage controls the dependent current source <KatexExpr latex="g_m v_{be1}" className="text-[13.5px]" />, representing the change in collector current caused by the input signal. The collector load <KatexExpr latex="R_C \parallel r_o" className="text-[13.5px]" /> converts this current change into the output voltage <KatexExpr latex="v_{c1}" className="text-[13.5px]" />. During differential-mode operation, emitter node E remains at <KatexExpr latex="0\text{ V}" className="text-[13px]" /> and acts as a virtual AC ground. Thus, the differential amplifier produces an output in response to the difference between its two input signals.
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-rose-900 mb-1">
+                        Common Mode
+                      </p>
+                      <p>
+                        The same common-mode input voltage <KatexExpr latex="v_{cm}" className="text-[13.5px]" /> is applied to both transistor bases, so the common emitter voltage changes along with the input voltage. In the half-circuit, the shared tail resistance is represented by <KatexExpr latex="2R_{EE}" className="text-[13.5px]" /> in the emitter branch. This resistance opposes changes in emitter current and reduces the common-mode output voltage <KatexExpr latex="v_{c(cm)}" className="text-[13.5px]" /> across <KatexExpr latex="R_C" className="text-[13.5px]" />. With an ideal tail current source, the common-mode gain approaches zero. Therefore, a differential amplifier is designed to amplify the difference between its inputs while rejecting signals common to both inputs.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-snug">
+                    {item.bullets.map((pt) => (
+                      <li key={pt}>
+                        <RichMathText text={pt} inline />
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 {/* Step 4: KaTeX Symbolic Derivations */}
                 {derivStep === 4 && (
                   <div className="pt-3 border-t border-slate-200 space-y-4">
-                    {/* Derivation 1: Large-Signal Exponential Current Steering */}
+                    {/* Derivation 1: Large-Signal Current Sharing */}
                     <DerivationBoard
-                      heading="1. Large-Signal Sharing & Transconductance"
-                      subtitle="How the input voltage difference splits the tail current IEE between Q1 and Q2."
+                      heading="1. Large-Signal Current Sharing"
+                      subtitle="How the fixed tail current IEE is shared between Q1 and Q2."
                       steps={[
                         {
-                          label: 'Take the ratio of the two collector currents.',
+                          label: 'Start with equal input voltages.',
                           equation: (
                             <KatexExpr
-                              latex="\frac{i_{C1}}{i_{C2}} = \frac{\alpha I_S e^{v_{BE1}/V_T}}{\alpha I_S e^{v_{BE2}/V_T}} = e^{v_{id}/V_T}"
-                              className="text-[15px] sm:text-[16px] font-semibold"
-                            />
-                          ),
-                          supportTitle: 'Input loop rule',
-                          supportEquations: [
-                            <KatexExpr key="kvl" latex="v_{id} = v_{BE1} - v_{BE2}" className="text-[13px]" />,
-                          ],
-                          supportNote: 'Since Q1 and Q2 are matched, α and IS cancel out.',
-                        },
-                        {
-                          label: 'Use the fixed tail current sum.',
-                          equation: (
-                            <KatexExpr
-                              latex="i_{C1} = \frac{\alpha I_{EE}}{1 + e^{-v_{id}/V_T}}, \quad i_{C2} = \frac{\alpha I_{EE}}{1 + e^{+v_{id}/V_T}}"
+                              latex="I_{E1} = I_{E2} = \frac{I_{EE}}{2}, \quad I_{C1} = I_{C2} = \frac{\alpha I_{EE}}{2}"
                               className="text-[14.5px] sm:text-[15.5px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Tail current KCL',
-                          supportEquations: [
-                            <KatexExpr key="kcl" latex="i_{E1} + i_{E2} = I_{EE}, \quad i_{C1} + i_{C2} = \alpha I_{EE}" className="text-[12.5px]" />,
-                          ],
-                          supportNote: 'These two equations give the exact current in each transistor for any input voltage.',
+                          supportTitle: 'Symmetry at equal inputs',
+                          supportNote: 'Because Q1 and Q2 are matched, equal base voltages divide the tail current equally between the two branches.',
                         },
                         {
-                          label: 'Subtract to find the difference current.',
+                          label: 'Apply the constant tail current condition.',
                           equation: (
                             <KatexExpr
-                              latex="i_{C1} - i_{C2} = \alpha I_{EE}\,\frac{e^{v_{id}/2V_T} - e^{-v_{id}/2V_T}}{e^{v_{id}/2V_T} + e^{-v_{id}/2V_T}} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)"
-                              className="text-[14px] sm:text-[15px] font-semibold"
+                              latex="i_{E1} + i_{E2} = I_{EE}"
+                              className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'S-shaped tanh curve',
-                          supportNote: 'This equation shows smooth current steering. At |vid| ≈ 100 mV, about 98% of IEE flows in one side.',
+                          supportTitle: 'Current steering',
+                          supportNote: 'When one base voltage increases, its emitter and collector currents rise while the other transistor\'s currents decrease by the same amount.',
                         },
                         {
-                          label: 'Simplify for very small inputs (|vid| ≪ 2·VT).',
+                          label: 'Write the collector current difference.',
                           equation: (
                             <KatexExpr
-                              latex="i_{C1} - i_{C2} \approx \alpha I_{EE}\frac{v_{id}}{2V_T} = g_m v_{id} \;\Rightarrow\; g_m = \frac{I_C}{V_T} = \frac{\alpha I_{EE}}{2V_T}"
-                              className="text-[14px] sm:text-[15px] font-semibold"
+                              latex="i_{C1} - i_{C2} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Linear approximation',
-                          supportEquations: [
-                            <KatexExpr key="icq" latex="I_C = \frac{\alpha I_{EE}}{2}" className="text-[13px]" />,
-                          ],
-                          supportNote: 'For small signals, tanh(x) ≈ x, so current change is directly proportional to vid.',
+                          supportTitle: 'Differential input voltage',
+                          supportNote: 'Here vid = vBE1 − vBE2 is the difference between the two input voltages, and VT is the thermal voltage.',
                         },
                       ]}
                       finalExpression={
-                        <>
-                          <EqBox variant="final">
-                            <KatexExpr latex="i_{C1} - i_{C2} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)" className="text-[15px] font-bold text-[#102a4c]" />
-                          </EqBox>
-                          <EqBox variant="final">
-                            <KatexExpr latex="g_m = \frac{I_C}{V_T} = \frac{\alpha I_{EE}}{2V_T}" className="text-[15px] font-bold text-[#102a4c]" />
-                          </EqBox>
-                        </>
+                        <EqBox variant="final">
+                          <KatexExpr latex="i_{C1} - i_{C2} = \alpha I_{EE}\tanh\!\left(\frac{v_{id}}{2V_T}\right)" className="text-[15px] font-bold text-[#102a4c]" />
+                        </EqBox>
+                      }
+                      physicalInterpretation={
+                        <div className="space-y-2">
+                          <p>
+                            When both input voltages are equal, <KatexExpr latex="Q_1" className="text-[12.5px]" /> and <KatexExpr latex="Q_2" className="text-[12.5px]" /> carry equal collector currents. Therefore, their current difference is zero.
+                          </p>
+                          <p>
+                            When the base voltage of <KatexExpr latex="Q_1" className="text-[12.5px]" /> increases, its collector current (<KatexExpr latex="i_{C1}" className="text-[12.5px]" />) increases, while the collector current of <KatexExpr latex="Q_2" className="text-[12.5px]" /> (<KatexExpr latex="i_{C2}" className="text-[12.5px]" />) decreases. When the base voltage of <KatexExpr latex="Q_2" className="text-[12.5px]" /> increases, the opposite occurs.
+                          </p>
+                          <p>
+                            The total collector current remains approximately constant:
+                          </p>
+                          <p>
+                            <KatexExpr latex="i_{C1} + i_{C2} = \alpha I_{EE}" className="text-[13px] font-semibold" />
+                          </p>
+                          <p>
+                            The input voltage difference determines how the total collector current is divided between <KatexExpr latex="Q_1" className="text-[12.5px]" /> and <KatexExpr latex="Q_2" className="text-[12.5px]" />. The derived equation gives the difference between their collector currents.
+                          </p>
+                        </div>
+                      }
+                    />
+
+                    {/* Derivation 2: Small-Signal Differential Voltage Gain */}
+                    <DerivationBoard
+                      heading="2. Small-Signal Differential Voltage Gain"
+                      subtitle="Step-by-step sequence from transconductance to differential voltage gain."
+                      steps={[
+                        {
+                          label: 'Start with the definition of transconductance.',
+                          equation: (
+                            <KatexExpr
+                              latex="g_m = \frac{I_C}{V_T}"
+                              className="text-[15.5px] sm:text-[16.5px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Meaning of gm',
+                          supportNote: 'Transconductance measures how strongly a small base-emitter voltage change alters collector current.',
+                        },
+                        {
+                          label: 'Write the small-signal collector current change.',
+                          equation: (
+                            <KatexExpr
+                              latex="i_{c1} = g_m\!\left(+\frac{v_{id}}{2}\right), \quad i_{c2} = g_m\!\left(-\frac{v_{id}}{2}\right)"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Equal and opposite inputs',
+                          supportNote: 'Applying +vid/2 and −vid/2 to the two bases produces equal and opposite collector current changes.',
+                        },
+                        {
+                          label: 'Find the collector output voltage change.',
+                          equation: (
+                            <KatexExpr
+                              latex="v_{od} = v_{c2} - v_{c1} = (-i_{c2}R_C) - (-i_{c1}R_C) = g_m R_C v_{id}"
+                              className="text-[14px] sm:text-[15px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Substituting ic1 and ic2',
+                          supportNote: 'Each current change produces a voltage change across RC; taking the difference combines both collector outputs.',
+                        },
+                        {
+                          label: 'Obtain the differential voltage gain.',
+                          equation: (
+                            <KatexExpr
+                              latex="A_d = \frac{v_{od}}{v_{id}} = g_m R_C"
+                              className="text-[15.5px] sm:text-[16.5px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'With finite output resistance ro',
+                          supportNote: 'When transistor output resistance ro is included, RC is replaced by the parallel combination RC ∥ ro.',
+                        },
+                      ]}
+                      finalExpression={
+                        <EqBox variant="final">
+                          <KatexExpr latex="A_d = g_m(R_C \parallel r_o)" className="text-[15px] font-bold text-[#102a4c]" />
+                        </EqBox>
                       }
                       physicalInterpretation={
                         <p>
-                          A plain BJT pair switches sharply and stays linear only for small inputs near <KatexExpr latex="\pm 25\text{ mV}" className="text-[12.5px]" />. Adding small emitter resistors <KatexExpr latex="R_e" className="text-[12.5px]" /> widens this linear range.
+                          Small input voltage changes create collector current changes that are converted into output voltages across <KatexExpr latex="R_C \parallel r_o" className="text-[12.5px]" />. Higher bias current increases <KatexExpr latex="g_m" className="text-[12.5px]" /> and voltage gain.
                         </p>
                       }
                     />
 
-                    {/* Derivation 2: Differential Input Resistance & Gain (with Re) */}
+                    {/* Derivation 3: Emitter Degeneration (RE) */}
                     <DerivationBoard
-                      heading="2. Differential Input Resistance (Rid) and Gain (Ad with Re)"
-                      subtitle="Finding input resistance and differential gain (vod = vc2 − vc1) using emitter resistors Re."
+                      heading="3. Emitter Degeneration (RE)"
+                      subtitle="How equal emitter resistors RE improve linearity, raise input resistance, and reduce gain."
                       steps={[
                         {
-                          label: 'Write input voltage across both emitter branches.',
+                          label: 'Write the input voltage across both emitter branches.',
                           equation: (
                             <KatexExpr
-                              latex="v_{id} = i_{e1}(r_e + R_e) - i_{e2}(r_e + R_e) = 2i_{e1}(r_e + R_e)"
-                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
-                            />
-                          ),
-                          supportTitle: 'Virtual AC ground',
-                          supportEquations: [
-                            <KatexExpr key="ie" latex="i_{e2} = -i_{e1}, \quad i_{e1} = (\beta + 1)i_{b1}" className="text-[12.5px]" />,
-                          ],
-                          supportNote: 'Node E stays at 0 V AC, so both halves carry equal and opposite currents.',
-                        },
-                        {
-                          label: 'Find differential input resistance Rid.',
-                          equation: (
-                            <KatexExpr
-                              latex="R_{id} = \frac{v_{id}}{i_{b1}} = \frac{2i_{b1}(\beta + 1)(r_e + R_e)}{i_{b1}} = 2(\beta + 1)(r_e + R_e)"
-                              className="text-[14px] sm:text-[15px] font-semibold"
-                            />
-                          ),
-                          supportTitle: 'Why Rid is finite',
-                          supportNote: 'Input base current flows through both base-emitter junctions. With Re = 0, this gives Rid = 2·rπ.',
-                        },
-                        {
-                          label: 'Find the differential output voltage vod = vc2 − vc1.',
-                          equation: (
-                            <KatexExpr
-                              latex="v_{od} = v_{c2} - v_{c1} = (-i_{c2} R_C) - (-i_{c1} R_C) = (i_{c1} - i_{c2})R_C = 2\alpha i_{e1} R_C"
-                              className="text-[13.5px] sm:text-[14.5px] font-semibold"
-                            />
-                          ),
-                          supportTitle: 'Equal and opposite outputs',
-                          supportEquations: [
-                            <KatexExpr key="ic" latex="i_{c1} = \alpha i_{e1}, \quad i_{c2} = -\alpha i_{e1}" className="text-[12.5px]" />,
-                          ],
-                          supportNote: 'Subtracting the two collector voltages doubles the single-ended output swing.',
-                        },
-                        {
-                          label: 'Divide output voltage by input voltage for Ad.',
-                          equation: (
-                            <KatexExpr
-                              latex="A_d = \frac{2\alpha i_{e1} R_C}{2i_{e1}(r_e + R_e)} = \frac{\alpha R_C}{r_e + R_e}"
+                              latex="v_{id} = 2i_{e1}(r_e + R_E)"
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Without Re (Re = 0)',
-                          supportNote: 'When Re = 0, α/re = gm, so gain becomes Ad = gm·RC (or gm(RC ∥ ro) including ro).',
+                          supportTitle: 'Virtual AC ground at node E',
+                          supportNote: 'Because node E stays at 0 V AC, the two emitter currents are equal and opposite (ie2 = −ie1), so the input spans both re + RE branches.',
+                        },
+                        {
+                          label: 'Find the increased differential input resistance.',
+                          equation: (
+                            <KatexExpr
+                              latex="R_{id} = \frac{v_{id}}{i_{b1}} = 2(\beta + 1)(r_e + R_E)"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Substituting ie1 = (β + 1)ib1',
+                          supportNote: 'Adding RE directly increases the input resistance seen between the two bases.',
+                        },
+                        {
+                          label: 'Find the reduced differential voltage gain.',
+                          equation: (
+                            <KatexExpr
+                              latex="A_d = \frac{v_{od}}{v_{id}} = \frac{2\alpha i_{e1} R_C}{2i_{e1}(r_e + R_E)} = \frac{\alpha R_C}{r_e + R_E}"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                            />
+                          ),
+                          supportTitle: 'Using ic1 = α·ie1 and ic2 = −α·ie1',
+                          supportNote: 'The common factor 2ie1 cancels out, showing that increasing RE reduces gain while extending the linear input range.',
                         },
                       ]}
                       finalExpression={
-                        <>
-                          <EqBox variant="final">
-                            <KatexExpr latex="R_{id} = 2(\beta + 1)(r_e + R_e)" className="text-[15px] font-bold text-[#102a4c]" />
-                          </EqBox>
-                          <EqBox variant="final">
-                            <KatexExpr latex="A_d = \frac{\alpha R_C}{r_e + R_e}" className="text-[15px] font-bold text-[#102a4c]" />
-                          </EqBox>
-                        </>
+                        <EqBox variant="final">
+                          <KatexExpr latex="A_d = \frac{\alpha R_C}{r_e + R_E}" className="text-[15px] font-bold text-[#102a4c]" />
+                        </EqBox>
                       }
                       physicalInterpretation={
                         <p>
-                          Adding <KatexExpr latex="R_e" className="text-[12.5px]" /> trades gain for better linearity: gain drops by <KatexExpr latex="(r_e + R_e)/r_e" className="text-[12.5px]" />, while input resistance <KatexExpr latex="R_{id}" className="text-[12.5px]" /> and the linear input range grow by the same factor.
+                          Adding equal emitter resistors <KatexExpr latex="R_E" className="text-[12.5px]" /> improves linear operation and raises <KatexExpr latex="R_{id}" className="text-[12.5px]" />, at the cost of lower voltage gain.
                         </p>
                       }
                     />
 
-                    {/* Derivation 3: Common-Mode Parameters & CMRR */}
+                    {/* Derivation 4: Common-Mode Gain and CMRR */}
                     <DerivationBoard
-                      heading="3. Common-Mode Gain, Ricm, and CMRR"
-                      subtitle="How the pair responds when both inputs receive the exact same voltage."
+                      heading="4. Common-Mode Gain and CMRR"
+                      subtitle="Response to a signal common to both inputs and the measure of common-mode rejection."
                       steps={[
                         {
-                          label: 'Common-mode gain (single-ended output).',
+                          label: 'Write the single-ended common-mode voltage gain.',
                           equation: (
                             <KatexExpr
-                              latex="A_{cm(\mathrm{SE})} = -\frac{\alpha R_C}{r_e + R_e + 2R_{EE}}"
-                              className="text-[15px] sm:text-[16px] font-semibold"
+                              latex="A_{cm} = \frac{v_{c(cm)}}{v_{cm}} = -\frac{\alpha R_C}{r_e + R_E + 2R_{EE}}"
+                              className="text-[14.5px] sm:text-[15.5px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Split tail resistance',
-                          supportNote: 'Each half-circuit sees 2·REE in series with its emitter. A large REE makes common-mode gain very small.',
+                          supportTitle: 'Tail resistance in the emitter branch',
+                          supportNote: 'In the common-mode half-circuit, 2REE opposes changes in emitter current, keeping the common-mode output small.',
                         },
                         {
-                          label: 'Common-mode input resistance Ricm.',
+                          label: 'Define the common-mode rejection ratio (CMRR).',
                           equation: (
                             <KatexExpr
-                              latex="R_{icm} \approx (\beta + 1)(r_e + 2R_{EE})"
-                              className="text-[15px] sm:text-[16px] font-semibold"
+                              latex="\mathrm{CMRR} = \frac{|A_d|}{|A_{cm}|}"
+                              className="text-[15.5px] sm:text-[16.5px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Large resistance to common signals',
-                          supportNote: 'Because 2·REE is much larger than re and Re, Ricm is much higher than Rid.',
-                        },
-                        {
-                          label: 'CMRR when collector resistors have a small mismatch ΔRC.',
-                          equation: (
-                            <KatexExpr
-                              latex="\mathrm{CMRR} = \frac{|A_d|}{|A_{cm(\mathrm{diff})}|} \approx \frac{2g_m R_{EE}}{\Delta R_C / R_C}"
-                              className="text-[15px] sm:text-[16px] font-semibold"
-                            />
-                          ),
-                          supportTitle: 'For Re = 0, α ≈ 1, and 2·REE ≫ re',
-                          supportEquations: [
-                            <KatexExpr key="acmd" latex="A_{cm(\mathrm{diff})} \approx \frac{\Delta R_C}{2R_{EE}}" className="text-[13px]" />,
-                          ],
-                          supportNote: 'Tightly matched resistors and a large tail resistance keep CMRR very high (80–120 dB).',
+                          supportTitle: 'Meaning of each symbol',
+                          supportNote: 'Ad is the differential gain for the input difference, and Acm is the common-mode gain for signals shared by both inputs.',
                         },
                       ]}
                       finalExpression={
-                        <>
-                          <EqBox variant="final">
-                            <KatexExpr latex="A_{cm(\mathrm{SE})} = -\frac{\alpha R_C}{r_e + R_e + 2R_{EE}}" className="text-[14.5px] font-bold text-[#102a4c]" />
-                          </EqBox>
-                          <EqBox variant="final">
-                            <KatexExpr latex="\mathrm{CMRR} \approx \frac{2g_m R_{EE}}{\Delta R_C / R_C}" className="text-[14.5px] font-bold text-[#102a4c]" />
-                          </EqBox>
-                        </>
+                        <EqBox variant="final">
+                          <KatexExpr latex="\mathrm{CMRR} = \frac{|A_d|}{|A_{cm}|}" className="text-[15px] font-bold text-[#102a4c]" />
+                        </EqBox>
                       }
                       physicalInterpretation={
                         <p>
-                          High <KatexExpr latex="g_m" className="text-[12.5px]" />, large <KatexExpr latex="R_{EE}" className="text-[12.5px]" />, and matched collector loads help the BJT pair amplify small differences while rejecting shared noise.
+                          A higher tail resistance <KatexExpr latex="R_{EE}" className="text-[12.5px]" /> lowers <KatexExpr latex="A_{cm}" className="text-[12.5px]" /> and increases <KatexExpr latex="\mathrm{CMRR}" className="text-[12.5px]" />, allowing the amplifier to amplify differences while rejecting common signals.
                         </p>
                       }
                     />
@@ -2094,28 +2105,28 @@ export const Topic11BjtDiffPair: React.FC<Topic11BjtDiffPairProps> = ({
               <KatexExpr latex="g_m = \frac{I_C}{V_T} = \frac{\alpha I_{EE}}{2V_T}" className="text-[14px] font-bold text-[#102a4c]" />
             </div>
             <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-indigo-900">Differential Gain (<KatexExpr latex="R_e = 0" className="text-[10.5px]" />)</div>
+              <div className="text-[11px] font-semibold text-indigo-900">Differential Gain (<KatexExpr latex="R_E = 0" className="text-[10.5px]" />)</div>
               <KatexExpr latex="A_d = g_m(R_C \parallel r_o)" className="text-[14px] font-bold text-indigo-950" />
             </div>
             <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-indigo-900">Diff Gain with <KatexExpr latex="R_e" className="text-[10.5px]" /></div>
-              <KatexExpr latex="A_d = \frac{\alpha R_C}{r_e + R_e}" className="text-[14px] font-bold text-indigo-950" />
+              <div className="text-[11px] font-semibold text-indigo-900">Diff Gain with <KatexExpr latex="R_E" className="text-[10.5px]" /></div>
+              <KatexExpr latex="A_d = \frac{\alpha R_C}{r_e + R_E}" className="text-[14px] font-bold text-indigo-950" />
             </div>
             <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
               <div className="text-[11px] font-semibold text-amber-900">Diff Input Resistance</div>
-              <KatexExpr latex="R_{id} = 2(\beta + 1)(r_e + R_e)" className="text-[13.5px] font-bold text-amber-950" />
+              <KatexExpr latex="R_{id} = 2(\beta + 1)(r_e + R_E)" className="text-[13.5px] font-bold text-amber-950" />
             </div>
             <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
               <div className="text-[11px] font-semibold text-amber-900">CM Input Resistance</div>
               <KatexExpr latex="R_{icm} \approx (\beta + 1)(r_e + 2R_{EE})" className="text-[13.5px] font-bold text-amber-950" />
             </div>
             <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-rose-900">Common-Mode Gain (SE)</div>
-              <KatexExpr latex="A_{cm(\mathrm{SE})} = -\frac{\alpha R_C}{r_e + R_e + 2R_{EE}}" className="text-[13px] font-bold text-rose-950" />
+              <div className="text-[11px] font-semibold text-rose-900">Common-Mode Gain</div>
+              <KatexExpr latex="A_{cm} = -\frac{\alpha R_C}{r_e + R_E + 2R_{EE}}" className="text-[13px] font-bold text-rose-950" />
             </div>
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1 sm:col-span-2 lg:col-span-2">
-              <div className="text-[11px] font-semibold text-emerald-900">CMRR (<KatexExpr latex="R_e = 0,\; \Delta R_C" className="text-[10.5px]" /> mismatch)</div>
-              <KatexExpr latex="\mathrm{CMRR} \approx \frac{2g_m R_{EE}}{\Delta R_C / R_C}" className="text-[14px] font-bold text-emerald-950" />
+              <div className="text-[11px] font-semibold text-emerald-900">Common-Mode Rejection Ratio (CMRR)</div>
+              <KatexExpr latex="\mathrm{CMRR} = \frac{|A_d|}{|A_{cm}|}" className="text-[14px] font-bold text-emerald-950" />
             </div>
           </div>
         </div>

@@ -5,7 +5,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Cpu,
-  Layers,
   SlidersHorizontal,
 } from 'lucide-react';
 import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
@@ -15,67 +14,52 @@ interface Topic12DiffNonidealProps {
   onAskTutor: (prompt: string) => void;
 }
 
-type NonidealBlockId = 'mosVos' | 'bjtVos' | 'biasCurr' | 'outputErr';
+type NonidealBlockId = 'mosVos' | 'bjtVos' | 'biasCurr' | 'outputVos' | 'outputErr';
 type NonidealStep = 1 | 2 | 3 | 4;
 type DeviceFamily = 'bjt' | 'mos';
 
 interface BlockSpec {
   id: NonidealBlockId;
   tabLabel: string;
-  title: string;
-  physicalCause: string[];
-  mitigation: string[];
-  keyEquation: string;
+  explanation: string;
+  equations: string[];
 }
 
 const NONIDEAL_BLOCKS: BlockSpec[] = [
   {
     id: 'mosVos',
     tabLabel: 'MOS Offset Voltage (VOS)',
-    title: 'MOS Input Offset Voltage',
-    physicalCause: [
-      'Small differences in drain resistors, `W/L`, and threshold voltage `ΔVt` create a DC output even at zero input (`2–15 mV` typical).',
-    ],
-    mitigation: [
-      'Use matched layout, lower overdrive `VOV`, and larger gate area `W·L`.',
-    ],
-    keyEquation: 'VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt',
+    explanation:
+      'Suppose both gate inputs of a MOS differential pair are 0 V, but the output is still 20 mV instead of 0 V. This happens because the two MOSFETs or drain resistors are never perfectly identical. A small correction voltage must be applied at the input to bring the output back to 0 V. That correction voltage is called the MOS input offset voltage.',
+    equations: ['VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt'],
   },
   {
     id: 'bjtVos',
     tabLabel: 'BJT Offset Voltage (VOS)',
-    title: 'BJT Input Offset & Drift',
-    physicalCause: [
-      'Resistor and transistor-area mismatches multiply by small `VT = 25 mV`, so BJT offset stays low (`0.5–3 mV`).',
-    ],
-    mitigation: [
-      'Place `Q1` and `Q2` close together so both stay at the same temperature.',
-    ],
-    keyEquation: 'VOS(BJT) = VT·(ΔRC/RC + ΔIS/IS)',
+    explanation:
+      'Suppose both base inputs of a BJT differential pair are 0 V, yet a small DC voltage still appears at the output. Slight differences in emitter area or collector resistors make one transistor carry slightly more current than the other. A small voltage applied between the bases brings the output back to 0 V. That correction voltage is called the BJT input offset voltage.',
+    equations: ['VOS(BJT) = VT·(ΔRC/RC + ΔIS/IS)'],
   },
   {
     id: 'biasCurr',
-    tabLabel: 'IB & IOS · Bias Currents',
-    title: 'Input Bias & Offset Currents',
-    physicalCause: [
-      'BJT bases need small DC current `IB`. Unequal `β` values cause offset current `IOS = |IB1 − IB2|`.',
-    ],
-    mitigation: [
-      'Use equal source resistances (`RS1 = RS2`) so the large `IB·RS` drop cancels, leaving only `IOS·RS`.',
-    ],
-    keyEquation: 'IOS = |IB1 − IB2| ≈ IB·(Δβ/β)',
+    tabLabel: 'Input Bias and Offset Currents (IB and IOS)',
+    explanation:
+      'Suppose you connect a BJT differential pair to two inputs with zero signal voltage. Even then, a small DC current enters each base to keep the transistors working, and slight differences in `β` make the two currents unequal. The average of these two currents is called the input bias current, and the difference between them is called the input offset current.',
+    equations: ['IB = (IB1 + IB2)/2', 'IOS = |IB1 − IB2|'],
+  },
+  {
+    id: 'outputVos',
+    tabLabel: 'Output Offset Voltage (VOD)',
+    explanation:
+      'Suppose both inputs of a differential amplifier are grounded (0 V), yet a voltmeter across the two outputs reads 40 mV instead of 0 V. Slight differences in the load resistors or transistors make one output DC voltage higher than the other. That unwanted DC voltage between the outputs with zero input is called the output offset voltage.',
+    equations: ['VOD = Ad·VOS'],
   },
   {
     id: 'outputErr',
-    tabLabel: 'Output Error & Rail Clip',
-    title: 'Amplified DC Output Error',
-    physicalCause: [
-      'The amplifier multiplies input offset by its DC gain `Ad`, which can push the output near the supply limit.',
-    ],
-    mitigation: [
-      'Use offset adjustment (trimming), AC coupling, or matched input devices.',
-    ],
-    keyEquation: 'VOD = Ad·VOS(total)',
+    tabLabel: 'Output Error and Rail Clipping',
+    explanation:
+      'Suppose a differential amplifier has a small 5 mV input offset and a high gain of 1000. The amplifier multiplies that unwanted offset into a 5 V DC shift at the output, leaving little room for the real signal. When the output offset voltage hits the supply-voltage limit, it is called rail clipping.',
+    equations: ['VOD = Ad·VOS(total)'],
   },
 ];
 
@@ -90,9 +74,9 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
   {
     step: 1,
     shortTitle: '1. Input Offset Voltage',
-    heading: 'Input Offset Voltage VOS (Meaning & Effect)',
+    heading: 'Output & Input Offset Voltage (VOD and VOS)',
     bullets: [
-      'When both inputs are grounded (`v1 = v2 = 0 V`), a real amplifier still produces a small DC output voltage `VOD ≠ 0` because no two parts are identical.',
+      '**Output Offset Voltage `VOD`** is the unwanted DC voltage between the outputs (`vC2 − vC1 ≠ 0`) when both inputs are grounded (`v1 = v2 = 0 V`) because no two parts are identical.',
       '**Input Offset Voltage `VOS`** is the small DC voltage that must be applied between the inputs to bring `VOD` back to `0 V`: **`VOS = VOD / Ad`**.',
       'We model this by placing a small DC voltage source `VOS` at the input of an otherwise ideal amplifier.',
     ],
@@ -104,7 +88,7 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
     bullets: [
       'For a **BJT pair**, resistor mismatch `ΔRC/RC` and transistor mismatch `ΔIS/IS` multiply by small `VT = 25 mV`: **`VOS(BJT) = VT·(ΔRC/RC) + VT·(ΔIS/IS)`**.',
       'For a **MOS pair**, mismatches multiply by `VOV/2` (often larger than `VT`), and threshold difference `ΔVt` adds directly: **`VOS(MOS) = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt`**.',
-      'Because random errors may not all have the same sign, the typical total offset uses the **RMS sum** `√(VOS1² + VOS2² + …)`.',
+      'Because random errors may not all have the same sign, the typical total offset uses the **RMS sum** `√(VOS1² + VOS2² + VOS3²)`, where `VOS1`, `VOS2`, and `VOS3` are the individual mismatch offsets (load resistor, `W/L` or `IS`, and `ΔVt`).',
     ],
   },
   {
@@ -122,9 +106,9 @@ const NONIDEAL_STEPS: DerivStepInfo[] = [
     shortTitle: '4. Drift & Error Fixes',
     heading: 'Temperature Effects & Error Reduction Methods',
     bullets: [
-      'When **temperature changes**, resistor values and device voltages shift slightly, causing `VOS` to drift (`dVOS/dT ≈ VOS / T` for BJT mismatches with `T` in Kelvin, and `≈ 2 mV` per `1 °C` difference between `Q1` and `Q2`).',
+      'When **temperature changes**, resistor values and device voltages shift slightly, causing `VOS` to drift (about `2 mV` per `1 °C` difference between `Q1` and `Q2`).',
       'Common fixes are **careful device matching** (placing pair parts close together), **equal source resistances** (`RS1 = RS2`), and **offset adjustment (trimming)** to null `VOS` near zero.',
-      'Work through the three step-by-step derivations below. Key formulas are collected in Section 3.',
+      'Work through the three step-by-step derivations below. Key formulas are collected in Tab 5 (Important Equations).',
     ],
   },
 ];
@@ -137,7 +121,7 @@ const NonidealModelSchematicSvg: React.FC<{ activeBlock: NonidealBlockId }> = ({
 }) => {
   const isVos = activeBlock === 'mosVos' || activeBlock === 'bjtVos';
   const isBias = activeBlock === 'biasCurr';
-  const isOut = activeBlock === 'outputErr';
+  const isOut = activeBlock === 'outputVos' || activeBlock === 'outputErr';
 
   return (
     <svg
@@ -303,7 +287,7 @@ const NonidealModelSchematicSvg: React.FC<{ activeBlock: NonidealBlockId }> = ({
         = {renderSvgNotation('Ad·(vid ± VOS)', 11.5)}
       </text>
       <text x="664" y="177" fill="#be123c" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        + {renderSvgNotation('Ad·(IB1·RS1−IB2·RS2)', 10.5)}
+        − {renderSvgNotation('Ad·(IB1·RS1−IB2·RS2)', 10.5)}
       </text>
       <text x="664" y="196" fill="#475569" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
         + {renderSvgNotation('Acm·vcm', 11)}
@@ -327,7 +311,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* Top Banner */}
         <rect x="18" y="8" width="784" height="24" rx="6" fill="#fffbeb" stroke="#fcd34d" strokeWidth="1.4" />
         <text x="410" y="24" textAnchor="middle" fill="#92400e" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          DEFINITION OF INPUT OFFSET VOLTAGE:   {renderSvgNotation('VOS = VOD(at vid = 0) / Ad', 11.5)}
+          GROUNDED-INPUT TEST: REAL PAIR VS. EQUIVALENT MODEL
         </text>
 
         {/* --- LEFT SCHEMATIC: Real Mismatched Pair with Grounded Inputs --- */}
@@ -393,7 +377,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* Result strip */}
         <rect x="36" y="198" width="344" height="28" rx="6" fill="#ffffff" stroke="#fda4af" strokeWidth="1.4" />
         <text x="208" y="216" textAnchor="middle" fill="#9f1239" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Mismatch ⇒ {renderSvgNotation('VOD = vC2 − vC1 ≠ 0', 10.2)}
+          Produces output offset voltage {renderSvgNotation('VOD', 10.2)}
         </text>
 
         {/* Center Equals / Model Arrow */}
@@ -438,13 +422,13 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* Output = 0 V */}
         <line x1="690" y1="130" x2="736" y2="130" stroke="#059669" strokeWidth="2.4" />
         <circle cx="740" cy="130" r="4" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
-        <text x="748" y="126" textAnchor="start" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">VOD</text>
+        <text x="748" y="126" textAnchor="start" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('VOD', 10)}</text>
         <text x="748" y="140" textAnchor="start" fill="#047857" fontSize="10.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">= 0 V</text>
 
         {/* Result strip */}
         <rect x="440" y="198" width="344" height="28" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
         <text x="612" y="216" textAnchor="middle" fill="#065f46" fontSize="10" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = VOD / Ad', 10)}<tspan dy="-2.4">  (independent of </tspan>{renderSvgNotation('Ad)', 10)} · sign is ±
+          Small input source nulls output to 0 V · sign is ±
         </text>
 
         {/* Bottom Strip */}
@@ -467,7 +451,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* Top Banner */}
         <rect x="18" y="8" width="784" height="24" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.4" />
         <text x="410" y="24" textAnchor="middle" fill="#312e81" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          WHY BJT PAIRS HAVE LOWER OFFSET:  {renderSvgNotation('VT (25 mV) ≪ VOV/2 (150 mV)', 11.2)}  +  NO {renderSvgNotation('ΔVt', 11.2)}
+          WHY BJT PAIRS HAVE LOWER OFFSET: SMALL {renderSvgNotation('VT', 11.2)} &amp; NO {renderSvgNotation('ΔVt', 11.2)}
         </text>
 
         {/* --- LEFT SCHEMATIC: BJT Mismatch Pair --- */}
@@ -524,7 +508,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         {/* Formula Strip */}
         <rect x="30" y="190" width="360" height="38" rx="6" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.4" />
         <text x="210" y="206" textAnchor="middle" fill="#047857" fontSize="9.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = VT·(ΔRC/RC) + VT·(ΔIS/IS)', 9.8)}
+          Scaled by small thermal voltage {renderSvgNotation('VT', 9.8)}
         </text>
         <text x="210" y="221" textAnchor="middle" fill="#065f46" fontSize="9.1" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           1% mismatch adds only 0.25 mV
@@ -583,17 +567,17 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
         <text x="623" y="176" fill="#92400e" fontSize="9" fontWeight="700" fontFamily="IBM Plex Mono, monospace">{renderSvgNotation('ISS', 9)}</text>
         {/* Formula Strip */}
         <rect x="430" y="190" width="360" height="38" rx="6" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.4" />
-        <text x="610" y="206" textAnchor="middle" fill="#4338ca" fontSize="9.3" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt', 9.3)}
+        <text x="610" y="206" textAnchor="middle" fill="#4338ca" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          Scaled by larger {renderSvgNotation('VOV/2', 9.5)} plus direct {renderSvgNotation('ΔVt', 9.5)}
         </text>
         <text x="610" y="221" textAnchor="middle" fill="#312e81" fontSize="9.1" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          {renderSvgNotation('ΔVt', 9.1)}<tspan dy="-2.2"> adds 1:1 — use large W·L &amp; small </tspan>{renderSvgNotation('VOV', 9.1)}
+          Use large W·L &amp; small {renderSvgNotation('VOV', 9.1)}<tspan dy="-2.2"> to lower offset</tspan>
         </text>
 
         {/* Bottom Strip */}
         <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
-        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          STATISTICAL RULE:  Independent mismatches combine as RMS  {renderSvgNotation('VOS(rms) = √(VOS1² + VOS2² + VOS3²)', 11.5)}
+        <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          STATISTICAL RULE:  Independent mismatches rarely add in the same direction (use RMS sum)
         </text>
       </svg>
     );
@@ -643,8 +627,8 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
 
         {/* Result Box Left */}
         <rect x="38" y="182" width="336" height="44" rx="8" fill="#ffffff" stroke="#fda4af" strokeWidth="1.6" />
-        <text x="206" y="201" textAnchor="middle" fill="#9f1239" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          EXTRA OFFSET = {renderSvgNotation('IB1 · RS ≈ IB · RS', 12)}
+        <text x="206" y="201" textAnchor="middle" fill="#9f1239" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          UNBALANCED DC BIAS DROP
         </text>
         <text x="206" y="218" textAnchor="middle" fill="#be123c" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
           Large bias error (5–10× higher)
@@ -691,11 +675,11 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
 
         {/* Result Box Right */}
         <rect x="446" y="182" width="336" height="44" rx="8" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.6" />
-        <text x="614" y="201" textAnchor="middle" fill="#065f46" fontSize="12" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          ERROR = {renderSvgNotation('(IB1 − IB2)·RS = IOS · RS', 12)}
+        <text x="614" y="201" textAnchor="middle" fill="#065f46" fontSize="11.5" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
+          COMMON BIAS DROP CANCELS
         </text>
         <text x="614" y="218" textAnchor="middle" fill="#047857" fontSize="10.8" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-          Common {renderSvgNotation('IB·RS', 10.8)}<tspan dy="-2.6"> cancels (5–10× lower)</tspan>
+          Only small offset current remains (5–10× lower)
         </text>
       </svg>
     );
@@ -743,7 +727,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
       <circle cx="192" cy="132" r="2.8" fill="#4f46e5" />
       {/* Parallel labels */}
       <text x="143" y="189" textAnchor="middle" fill="#312e81" fontSize="9.4" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Q1 = Q1a∥Q1b   ·   Q2 = Q2a∥Q2b
+        Matched diagonal pairs
       </text>
       <rect x="30" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#a5b4fc" strokeWidth="1.2" />
       <text x="143" y="216" textAnchor="middle" fill="#4338ca" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -788,7 +772,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
       <line x1="410" y1="162" x2="410" y2="178" stroke="#0f172a" strokeWidth="1.8" />
       <line x1="398" y1="178" x2="422" y2="178" stroke="#0f172a" strokeWidth="1.8" />
       <text x="410" y="191" textAnchor="middle" fill="#92400e" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        {renderSvgNotation('IB·RS → IOS·RS', 9.2)}
+        Equal input paths match voltage drop
       </text>
       <rect x="297" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#fcd34d" strokeWidth="1.2" />
       <text x="410" y="216" textAnchor="middle" fill="#b45309" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -832,7 +816,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
       <line x1="622" y1="180" x2="732" y2="180" stroke="#0f172a" strokeWidth="1.8" />
       <circle cx="677" cy="180" r="3.4" fill="#d97706" />
       <text x="677" y="192" textAnchor="middle" fill="#065f46" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        Balances {renderSvgNotation('IC1·RC1 = IC2·RC2', 9.2)}
+        Balances both collector loads
       </text>
       <rect x="564" y="198" width="226" height="28" rx="5" fill="#ffffff" stroke="#6ee7b7" strokeWidth="1.2" />
       <text x="677" y="216" textAnchor="middle" fill="#047857" fontSize="9.2" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
@@ -842,7 +826,7 @@ const NonidealDerivationSvg: React.FC<{ step: NonidealStep }> = ({ step }) => {
       {/* Bottom Takeaway Strip */}
       <rect x="18" y="242" width="784" height="28" rx="7" fill="#0f172a" />
       <text x="410" y="260" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-        THERMAL DRIFT:  BJT {renderSvgNotation('dVOS/dT ≈ VOS / T', 11)} (~3.3 µV/°C per mV)  |  1 °C diff across {renderSvgNotation('Q1, Q2', 11)}<tspan dy="-2.6"> adds ~2 mV</tspan>
+        THERMAL DRIFT:  Heating shifts resistor and transistor values  |  1 °C diff across {renderSvgNotation('Q1, Q2', 11)}<tspan dy="-2.6"> adds ~2 mV</tspan>
       </text>
     </svg>
   );
@@ -855,7 +839,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
   onAskTutor,
 }) => {
   const [activeBlock, setActiveBlock] = useState<NonidealBlockId>('mosVos');
-  const [derivStep, setDerivStep] = useState<NonidealStep | 'lab'>(1);
+  const [derivStep, setDerivStep] = useState<NonidealStep | 'eq' | 'lab'>(1);
 
   // Interactive Offset & Error Budget Workbench State
   const [family, setFamily] = useState<DeviceFamily>('bjt');
@@ -1004,7 +988,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             1.12 Other Nonideal Characteristics of the Differential Amplifier
           </h2>
           <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
-            In practice, two transistors or load resistors are never exact copies. Because of these tiny mismatches and small base currents, a real differential amplifier can produce a nonzero DC output even when both inputs are equal (or grounded). This topic explains <strong className="text-slate-900">offset voltage</strong> (<MathFormula formula="VOS" />), <strong className="text-slate-900">bias and offset currents</strong> (<MathFormula formula="IB, IOS" />), temperature drift, and simple ways to reduce them.
+            In practice, two transistors or load resistors are never exact copies. Because of these tiny mismatches and small base currents, a real differential amplifier can produce a nonzero DC output even when both inputs are equal (or grounded). This topic explains <strong className="text-slate-900">input and output offset voltage</strong> (<MathFormula formula="VOS, VOD" />), <strong className="text-slate-900">bias and offset currents</strong> (<MathFormula formula="IB, IOS" />), temperature drift, and simple ways to reduce them.
           </p>
         </div>
 
@@ -1048,6 +1032,14 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                   <td className="px-4 py-2.5">Low (0.5–3 mV) — scales with <MathFormula formula="VT = 25 mV" /></td>
                   <td className="px-4 py-2.5">Higher (2–15 mV) — <MathFormula formula="VOV/2" /> + <MathFormula formula="ΔVt" /></td>
                   <td className="px-4 py-2.5">Matched parts, large <MathFormula formula="W·L" />, offset adjustment</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 font-semibold text-slate-900">
+                    Output Offset Voltage (<MathFormula formula="VOD" />)
+                  </td>
+                  <td className="px-4 py-2.5">Smaller at same gain (<MathFormula formula="Ad·VOS(total)" />)</td>
+                  <td className="px-4 py-2.5">Larger — can reach supply rail at high <MathFormula formula="Ad" /></td>
+                  <td className="px-4 py-2.5">Lower <MathFormula formula="VOS" />, limit DC gain, or trim output</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-semibold text-slate-900">
@@ -1125,61 +1117,28 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                         : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                     }`}
                   >
-                    {block.tabLabel}
+                    {formatProseNotation(block.tabLabel, `t112-tab-${block.id}`)}
                   </button>
                 );
               })}
             </div>
 
-            <div className="p-4 sm:p-5 space-y-1.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="text-sm font-semibold text-slate-900">
-                  {formatProseNotation(selectedBlockSpec.title, 't12-bt')}
-                </h4>
-                <MathFormula
-                  formula={selectedBlockSpec.keyEquation}
-                  className="text-xs sm:text-sm font-semibold text-[#102a4c]"
-                />
-              </div>
+            <div className="p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p>
+                <RichMathText text={selectedBlockSpec.explanation} inline />
+              </p>
 
-              <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>Cause:</strong>{' '}
-                  {selectedBlockSpec.physicalCause.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
+              {selectedBlockSpec.equations.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                  {selectedBlockSpec.equations.map((eq) => (
+                    <MathFormula
+                      key={eq}
+                      formula={eq}
+                      className="text-xs sm:text-sm font-semibold text-[#102a4c]"
+                    />
                   ))}
-                </li>
-                <li>
-                  <strong>Mitigation:</strong>{' '}
-                  {selectedBlockSpec.mitigation.map((pt, i) => (
-                    <React.Fragment key={pt}>
-                      {i > 0 && ' '}
-                      <RichMathText text={pt} inline />
-                    </React.Fragment>
-                  ))}
-                </li>
-              </ul>
-            </div>
-
-            <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
-              <div className="text-xs font-mono font-bold text-[#102a4c] inline-flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                KEY NONIDEAL PRINCIPLES
-              </div>
-              <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                <li>
-                  <strong>BJT vs. MOS:</strong> BJTs have lower offset voltage <MathFormula formula="VOS" />, while MOSFETs draw almost zero input current (<MathFormula formula="IB ≈ 0" />).
-                </li>
-                <li>
-                  <strong>DC path to ground:</strong> Both BJT bases need a DC path to ground so bias current can flow.
-                </li>
-                <li>
-                  <strong>Combining offsets:</strong> Because random errors can have opposite signs, typical total offset uses RMS sum: <MathFormula formula="VOS(rms) = √(ΣVOSi²)" />.
-                </li>
-              </ul>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1211,10 +1170,15 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                     <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
                     LABORATORY EXERCISE · OFFSET VOLTAGE &amp; DC ERROR BUDGET
                   </>
+                ) : derivStep === 'eq' ? (
+                  <>
+                    <Cpu className="w-4 h-4 text-indigo-600" />
+                    STEP 5 OF 5 · 5. IMPORTANT EQUATIONS
+                  </>
                 ) : (
                   <>
                     <Cpu className="w-4 h-4 text-indigo-600" />
-                    STEP {derivStep} OF 4 · {NONIDEAL_STEPS[derivStep - 1].shortTitle.toUpperCase()}
+                    STEP {derivStep} OF 5 · {NONIDEAL_STEPS[derivStep - 1].shortTitle.toUpperCase()}
                   </>
                 )}
               </div>
@@ -1222,23 +1186,29 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    setDerivStep((prev) =>
-                      prev === 'lab' || prev === 4 ? 1 : ((prev + 1) as NonidealStep)
-                    )
+                    setDerivStep((prev) => {
+                      if (prev === 'lab' || prev === 'eq') return 1;
+                      if (prev === 4) return 'eq';
+                      return (prev + 1) as NonidealStep;
+                    })
                   }
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] text-white hover:bg-[#142944] transition-colors whitespace-nowrap"
                 >
-                  {derivStep === 4 ? 'Replay 1 → 4' : `Next Step (${derivStep + 1}/4)`}
+                  {derivStep === 'eq'
+                    ? 'Replay 1 → 5'
+                    : derivStep === 4
+                      ? 'Next Step (5/5)'
+                      : `Next Step (${derivStep + 1}/5)`}
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* 5-Tab Switcher (4 Derivation Steps + Laboratory Exercise) */}
+            {/* 6-Tab Switcher (Steps 1-4, 5. Important Equations, Laboratory Exercise) */}
             <div
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"
               role="tablist"
-              aria-label="Step through nonideal differential amplifier analysis or open Laboratory Exercise"
+              aria-label="Step through nonideal differential amplifier analysis, Important Equations, or Laboratory Exercise"
             >
               {NONIDEAL_STEPS.map((item) => {
                 const isActive = derivStep === item.step;
@@ -1255,10 +1225,24 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                         : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
                     }`}
                   >
-                    {item.shortTitle}
+                    {formatProseNotation(item.shortTitle, `t112-step-tab-${item.step}`)}
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={derivStep === 'eq'}
+                onClick={() => setDerivStep('eq')}
+                className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
+                  derivStep === 'eq'
+                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                    : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                }`}
+              >
+                5. Important Equations
+              </button>
 
               <button
                 type="button"
@@ -1276,7 +1260,50 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
               </button>
             </div>
 
-            {derivStep !== 'lab' ? (
+            {derivStep === 'eq' ? (
+              <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3">
+                <div className="text-sm sm:text-base font-bold text-[#102a4c]">
+                  Step 5 — Important Equations Summary
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-center">
+                  <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1 sm:col-span-2 lg:col-span-2">
+                    <div className="text-[11px] font-semibold text-indigo-900">MOS Input Offset Voltage</div>
+                    <KatexExpr latex="V_{OS(\mathrm{MOS})} = \frac{V_{OV}}{2}\!\left[\frac{\Delta R_D}{R_D} + \frac{\Delta(W/L)}{W/L}\right] + \Delta V_t" className="text-[13px] font-bold text-indigo-950" />
+                  </div>
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-emerald-900">BJT Input Offset Voltage</div>
+                    <KatexExpr latex="V_{OS(\mathrm{BJT})} = V_T\!\left(\frac{\Delta R_C}{R_C} + \frac{\Delta I_S}{I_S}\right)" className="text-[13px] font-bold text-emerald-950" />
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-slate-600">Statistical RMS Offset</div>
+                    <KatexExpr latex="V_{OS(\mathrm{rms})} = \sqrt{V_{OS1}^2 + V_{OS2}^2 + V_{OS3}^2}" className="text-[12.5px] font-bold text-[#102a4c]" />
+                    <div className="text-[10.5px] text-slate-500">
+                      <RichMathText text="VOS1, VOS2, VOS3: load, W/L (or `IS`), & ΔVt offsets" inline />
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-rose-900">Input Bias Current (BJT)</div>
+                    <KatexExpr latex="I_B = \frac{I_{B1} + I_{B2}}{2} \approx \frac{I_{EE}}{2(\beta + 1)}" className="text-[13px] font-bold text-rose-950" />
+                  </div>
+                  <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-rose-900">Input Offset Current (BJT)</div>
+                    <KatexExpr latex="I_{OS} = |I_{B1} - I_{B2}| \approx I_B\,\frac{\Delta\beta}{\beta}" className="text-[13px] font-bold text-rose-950" />
+                  </div>
+                  <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-amber-900">Matched-Source Bias Error</div>
+                    <KatexExpr latex="\Delta V_{(\mathrm{bias})} = I_{OS}R_S" className="text-[14px] font-bold text-amber-950" />
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-slate-600">Output Offset Voltage</div>
+                    <KatexExpr latex="V_{OD} = A_d\,V_{OS(\mathrm{total})}" className="text-[14px] font-bold text-[#102a4c]" />
+                  </div>
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
+                    <div className="text-[11px] font-semibold text-emerald-900">BJT Temperature Drift</div>
+                    <KatexExpr latex="\frac{dV_{OS}}{dT} = \frac{V_{OS}}{T}" className="text-[14px] font-bold text-emerald-950" />
+                  </div>
+                </div>
+              </div>
+            ) : derivStep !== 'lab' ? (
               <>
                 {/* Full-Width Projector-Clear Diagram */}
                 <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
@@ -1354,8 +1381,8 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Why RMS is used',
-                          supportNote: 'Adding all values gives the worst case. RMS gives a realistic typical value when random errors do not add in the same direction.',
+                          supportTitle: 'What VOS1, VOS2, VOS3 are (and why RMS is used)',
+                          supportNote: 'Here VOS1 is the load-resistor offset (RD), VOS2 is the size offset (W/L), and VOS3 is the threshold offset (ΔVt). Adding them gives the worst case; RMS gives a typical combined offset when random errors may have opposite signs.',
                         },
                       ]}
                       finalExpression={
@@ -1470,7 +1497,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                           supportNote: 'Making RS1 = RS2 cancels the large IB·RS drop and leaves only the smaller IOS·RS error.',
                         },
                         {
-                          label: 'Total DC output error VOD.',
+                          label: 'Output offset voltage VOD.',
                           equation: (
                             <KatexExpr
                               latex="V_{OD} = A_d \cdot V_{OS(\mathrm{total})}"
@@ -1533,7 +1560,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
 
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
               <div className="text-[11px] font-mono font-semibold text-emerald-700">
-                DC OUTPUT <MathFormula formula="VOD" />
+                OUTPUT OFFSET <MathFormula formula="VOD" />
               </div>
               <div className="mt-1 text-xl font-bold font-mono text-emerald-900 tabular-nums">
                 {lab.vodActualV.toFixed(2)} V
@@ -1696,7 +1723,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
 
               {/* Right Panel: Output Headroom Gauge (0 to +5.0 V Rail) */}
               <text x="574" y="34" textAnchor="middle" fill="#334155" fontSize="11" fontWeight="700" fontFamily="IBM Plex Mono, monospace">
-                DC OUTPUT ({renderSvgNotation('Ad·VOS)', 11)}
+                OUTPUT OFFSET ({renderSvgNotation('VOD', 11)})
               </text>
 
               {/* +5 V Supply Rail Ceiling Line */}
@@ -1914,52 +1941,6 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </section>
-
-      {/* ==================== SECTION 3: IMPORTANT EQUATIONS SUMMARY ==================== */}
-      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <h3 className="text-lg sm:text-xl font-bold text-[#102a4c]">
-            3. Important Equations Summary
-          </h3>
-        </div>
-
-        <div className="p-5 sm:p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-center">
-            <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3 space-y-1 sm:col-span-2 lg:col-span-2">
-              <div className="text-[11px] font-semibold text-indigo-900">MOS Input Offset Voltage</div>
-              <KatexExpr latex="V_{OS(\mathrm{MOS})} = \frac{V_{OV}}{2}\!\left[\frac{\Delta R_D}{R_D} + \frac{\Delta(W/L)}{W/L}\right] + \Delta V_t" className="text-[13px] font-bold text-indigo-950" />
-            </div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-emerald-900">BJT Input Offset Voltage</div>
-              <KatexExpr latex="V_{OS(\mathrm{BJT})} = V_T\!\left(\frac{\Delta R_C}{R_C} + \frac{\Delta I_S}{I_S}\right)" className="text-[13px] font-bold text-emerald-950" />
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-slate-600">Statistical RMS Offset</div>
-              <KatexExpr latex="V_{OS(\mathrm{rms})} = \sqrt{V_{OS1}^2 + V_{OS2}^2 + V_{OS3}^2}" className="text-[12.5px] font-bold text-[#102a4c]" />
-            </div>
-            <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-rose-900">Input Bias Current (BJT)</div>
-              <KatexExpr latex="I_B = \frac{I_{B1} + I_{B2}}{2} \approx \frac{I_{EE}}{2(\beta + 1)}" className="text-[13px] font-bold text-rose-950" />
-            </div>
-            <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-rose-900">Input Offset Current (BJT)</div>
-              <KatexExpr latex="I_{OS} = |I_{B1} - I_{B2}| \approx I_B\,\frac{\Delta\beta}{\beta}" className="text-[13px] font-bold text-rose-950" />
-            </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-amber-900">Matched-Source Bias Error</div>
-              <KatexExpr latex="\Delta V_{(\mathrm{bias})} = I_{OS}R_S" className="text-[14px] font-bold text-amber-950" />
-            </div>
-            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-slate-600">Amplified Output Error</div>
-              <KatexExpr latex="V_{OD} = A_d\,V_{OS(\mathrm{total})}" className="text-[14px] font-bold text-[#102a4c]" />
-            </div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-emerald-900">BJT Temperature Drift</div>
-              <KatexExpr latex="\frac{dV_{OS}}{dT} = \frac{V_{OS}}{T}" className="text-[14px] font-bold text-emerald-950" />
-            </div>
           </div>
         </div>
       </section>

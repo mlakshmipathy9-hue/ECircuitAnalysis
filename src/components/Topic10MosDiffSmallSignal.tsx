@@ -959,61 +959,57 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 space-y-3">
             <p className="text-sm text-slate-700 leading-relaxed">
-              Topic 1.9 covered large-signal DC biasing, common-mode limits, and current steering. Here in Topic 1.10, we apply <strong>very small AC variations</strong> around the balanced DC operating point so the curved MOSFET current equation behaves nearly like a straight line.
+              In Topic 1.9, we studied how the drain currents change when the input voltage difference is large.
             </p>
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
-                    <th className="px-4 py-2">Aspect</th>
-                    <th className="px-4 py-2">Large-Signal (Topic 1.9)</th>
-                    <th className="px-4 py-2">Small-Signal (Topic 1.10)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-700">
-                  <tr>
-                    <td className="px-4 py-2 font-semibold text-slate-900">Input swing</td>
-                    <td className="px-4 py-2">Large (<KatexExpr latex="|V_{id}|" className="text-[12.5px]" /> up to and beyond <KatexExpr latex="\sqrt{2}\,V_{OV}" className="text-[12.5px]" />)</td>
-                    <td className="px-4 py-2">Small AC (<KatexExpr latex="|v_{id}| \ll 2V_{OV}" className="text-[12.5px]" />)</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2 font-semibold text-slate-900">Model used</td>
-                    <td className="px-4 py-2">Nonlinear square-law equation</td>
-                    <td className="px-4 py-2">Linear model (<KatexExpr latex="g_m,\; r_o,\; R_{SS}" className="text-[12.5px]" />)</td>
-                  </tr>
-                  <tr>
-                    <td className="px-4 py-2 font-semibold text-slate-900">Main focus</td>
-                    <td className="px-4 py-2">DC bias, ICMR, current steering</td>
-                    <td className="px-4 py-2">Gains (<KatexExpr latex="A_d,\; A_{cm}" className="text-[12.5px]" />), CMRR, configs</td>
-                  </tr>
-                </tbody>
-              </table>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              In this topic, we apply a very small input voltage around the normal DC operating condition.
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              The drain currents then change only slightly. This allows us to use a simple small-signal model to calculate the voltage gain and input-output behaviour.
+            </p>
+            <div className="pt-1 space-y-2">
+              <div className="text-xs font-bold text-[#102a4c] uppercase tracking-wide">
+                Simple comparison
+              </div>
+              <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-700 font-semibold">
+                      <th className="px-4 py-2">Large-Signal Operation</th>
+                      <th className="px-4 py-2">Small-Signal Operation</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-slate-700">
+                    <tr>
+                      <td className="px-4 py-2">Large input voltage changes</td>
+                      <td className="px-4 py-2">Very small input voltage changes</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2">Drain currents change significantly</td>
+                      <td className="px-4 py-2">Drain currents change slightly</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2">Uses the nonlinear MOSFET equation</td>
+                      <td className="px-4 py-2">Uses the small-signal model</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-2">Studies current steering</td>
+                      <td className="px-4 py-2">Studies voltage gain</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+          <div className="lg:col-span-5">
             <div className="rounded-lg border border-indigo-200 bg-indigo-50/50 p-3.5 space-y-1">
               <div className="text-xs font-bold text-indigo-950 uppercase tracking-wide">
-                Total Signal = DC + Small AC
+                Important idea
               </div>
-              <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
-                Small AC signals ride on top of the fixed DC operating point.
+              <p className="text-sm text-slate-700 leading-relaxed">
+                Small-signal analysis studies how a small change in input voltage produces a small change in output voltage.
               </p>
-              <div className="pt-1">
-                <KatexExpr latex="v_{G1} = V_{G1} + v_{g1},\quad i_{D1} = I_{D1} + i_{d1}" className="text-[13px] font-semibold text-indigo-950" />
-              </div>
-            </div>
-
-            <div className="rounded-lg border border-sky-200 bg-sky-50/50 p-3.5 space-y-1">
-              <div className="text-xs font-bold text-sky-950 uppercase tracking-wide">
-                Small-Signal Linearity Condition
-              </div>
-              <p className="text-xs sm:text-[13px] text-slate-700 leading-snug">
-                Keeps <KatexExpr latex="g_m" className="text-[12.5px]" /> nearly constant so superposition applies cleanly.
-              </p>
-              <div className="pt-1">
-                <KatexExpr latex="|v_{id}| \ll 2V_{OV}" className="text-[13.5px] font-semibold text-sky-950" />
-              </div>
             </div>
           </div>
         </div>
@@ -1172,38 +1168,74 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
         <div className="p-5 sm:p-6">
           <DerivationBoard
             heading="Derivation of Small-Signal Transconductance"
-            subtitle="Definition: gm tells us how much the drain current changes for a small change in gate-source voltage (units: A/V or mA/V)."
+            subtitle="Transconductance relates a small change in gate-source voltage to the resulting change in drain current."
             steps={[
               {
                 label: 'Start from the definition of transconductance.',
                 equation: <KatexExpr latex="g_m = \frac{dI_D}{dV_{GS}}" className="text-[16px] font-semibold" />,
                 supportNote: (
                   <>
-                    Slope of the <KatexExpr latex="I_D" className="text-[12px]" /> versus <KatexExpr latex="V_{GS}" className="text-[12px]" /> curve at the DC operating point.
+                    Slope of the <KatexExpr latex="I_D" className="text-[12px]" />–<KatexExpr latex="V_{GS}" className="text-[12px]" /> curve at the DC operating point.
                   </>
                 ),
               },
               {
-                label: 'Differentiate the MOSFET saturation current equation.',
+                label: 'Write the MOSFET saturation drain current equation.',
                 equation: (
                   <KatexExpr
-                    latex="g_m = k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH}) = k_n'\!\left(\frac{W}{L}\right)V_{OV}"
-                    className="text-[14.5px] font-semibold"
+                    latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH})^2"
+                    className="text-[15px] font-semibold"
                   />
                 ),
-                supportEquations: [
-                  <KatexExpr key="gm-sq" latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH})^2" className="text-[13px]" />,
-                ],
                 supportNote: (
                   <>
-                    <KatexExpr latex="k_n'" className="text-[12px]" /> is the process transconductance parameter and <KatexExpr latex="W/L" className="text-[12px]" /> is the channel width-to-length ratio.
+                    <KatexExpr latex="k_n'" className="text-[12px]" /> is the process transconductance parameter, <KatexExpr latex="W/L" className="text-[12px]" /> is the aspect ratio, and <KatexExpr latex="V_{TH}" className="text-[12px]" /> is the threshold voltage.
                   </>
                 ),
               },
               {
                 label: (
                   <>
-                    Substitute <KatexExpr latex="k_n'(W/L)" className="text-[13px]" /> from the <KatexExpr latex="I_D" className="text-[13px]" /> equation into Step (b).
+                    Differentiate <KatexExpr latex="I_D" className="text-[13px]" /> with respect to <KatexExpr latex="V_{GS}" className="text-[13px]" />.
+                  </>
+                ),
+                equation: (
+                  <KatexExpr
+                    latex="g_m = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)\!\cdot 2(V_{GS} - V_{TH}) = k_n'\!\left(\frac{W}{L}\right)(V_{GS} - V_{TH})"
+                    className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                  />
+                ),
+                supportEquations: [
+                  <KatexExpr key="gm-rule" latex="\frac{d}{dV_{GS}}(V_{GS}-V_{TH})^2 = 2(V_{GS}-V_{TH})" className="text-[12px]" />,
+                ],
+                supportNote: (
+                  <>
+                    By the power rule, the factor <KatexExpr latex="2" className="text-[12px]" /> cancels with <KatexExpr latex="\frac{1}{2}" className="text-[12px]" />.
+                  </>
+                ),
+              },
+              {
+                label: (
+                  <>
+                    Substitute the overdrive voltage <KatexExpr latex="V_{OV} = V_{GS} - V_{TH}" className="text-[13px]" />.
+                  </>
+                ),
+                equation: (
+                  <KatexExpr
+                    latex="g_m = k_n'\!\left(\frac{W}{L}\right)V_{OV}"
+                    className="text-[15.5px] font-semibold"
+                  />
+                ),
+                supportNote: (
+                  <>
+                    This substitution expresses the derivative in terms of the DC bias parameter <KatexExpr latex="V_{OV}" className="text-[12px]" />.
+                  </>
+                ),
+              },
+              {
+                label: (
+                  <>
+                    Eliminate <KatexExpr latex="k_n'(W/L)" className="text-[13px]" /> using the saturation current equation.
                   </>
                 ),
                 equation: (
@@ -1213,25 +1245,29 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                   />
                 ),
                 supportEquations: [
-                  <KatexExpr key="gm-rearr" latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2 \;\Rightarrow\; k_n'\!\left(\frac{W}{L}\right) = \frac{2I_D}{V_{OV}^2}" className="text-[12.5px]" />,
+                  <KatexExpr key="gm-rearr" latex="I_D = \frac{1}{2}k_n'\!\left(\frac{W}{L}\right)V_{OV}^2 \;\Rightarrow\; k_n'\!\left(\frac{W}{L}\right) = \frac{2I_D}{V_{OV}^2}" className="text-[12px]" />,
                 ],
                 supportNote: (
                   <>
-                    One <KatexExpr latex="V_{OV}" className="text-[12px]" /> in the numerator cancels with <KatexExpr latex="V_{OV}^2" className="text-[12px]" /> in the denominator, leaving <KatexExpr latex="g_m = 2I_D/V_{OV}" className="text-[12px]" />.
+                    Isolating <KatexExpr latex="k_n'(W/L)" className="text-[12px]" /> and substituting lets one factor of <KatexExpr latex="V_{OV}" className="text-[12px]" /> cancel.
                   </>
                 ),
               },
               {
                 label: (
                   <>
-                    Substitute the balanced drain current <KatexExpr latex="I_D = I_{SS}/2" className="text-[13px]" />.
+                    Substitute the balanced drain current <KatexExpr latex="I_D = \frac{I_{SS}}{2}" className="text-[13px]" />.
                   </>
                 ),
-                equation: <KatexExpr latex="g_m = \frac{2(I_{SS}/2)}{V_{OV}} = \frac{I_{SS}}{V_{OV}}" className="text-[16px] font-semibold" />,
+                equation: <KatexExpr latex="g_m = \frac{2\left(\frac{I_{SS}}{2}\right)}{V_{OV}} = \frac{I_{SS}}{V_{OV}}" className="text-[15.5px] font-semibold" />,
                 supportEquations: [
                   <KatexExpr key="gm-bal" latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[13px]" />,
                 ],
-                supportNote: 'The factor of 2 cancels with 1/2, giving a simple formula for both matched MOSFETs.',
+                supportNote: (
+                  <>
+                    Both matched transistors carry half of <KatexExpr latex="I_{SS}" className="text-[12px]" />, so <KatexExpr latex="2" className="text-[12px]" /> cancels with <KatexExpr latex="\frac{1}{2}" className="text-[12px]" />.
+                  </>
+                ),
               },
             ]}
             finalLabel="Final Result"
@@ -1242,7 +1278,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
             }
             physicalInterpretation={
               <p>
-                A larger tail current <KatexExpr latex="I_{SS}" className="text-[13px]" /> or a smaller overdrive voltage <KatexExpr latex="V_{OV}" className="text-[13px]" /> gives a larger <KatexExpr latex="g_m" className="text-[13px]" />, meaning a small gate signal creates a larger drain current change.
+                From <KatexExpr latex="g_m = \frac{I_{SS}}{V_{OV}}" className="text-[13px]" />, transconductance increases when the bias tail current <KatexExpr latex="I_{SS}" className="text-[13px]" /> is increased or the overdrive voltage <KatexExpr latex="V_{OV}" className="text-[13px]" /> is reduced.
               </p>
             }
           />
@@ -1437,6 +1473,48 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                     <strong>Why a single transistor is enough:</strong> Both halves are identical except for the input sign. Solving the left CS half-circuit with <KatexExpr latex="v_{g1} = +v_{id}/2" className="text-[13px]" /> and load <KatexExpr latex="R_D \parallel r_o" className="text-[13px]" /> (or <KatexExpr latex="R_D" className="text-[13px]" /> when <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />) immediately gives the right half-circuit output with the opposite sign.
                   </div>
                 </div>
+
+                <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5">
+                  <DerivationBoard
+                    heading="Differential Input Resistance (Rid)"
+                    subtitle="Ratio of the applied differential input voltage to the resulting small-signal input current."
+                    steps={[
+                      {
+                        label: 'Write the definition of differential input resistance.',
+                        equation: <KatexExpr latex="R_{id} = \frac{v_{id}}{i_{in}}" className="text-[15.5px] font-semibold" />,
+                        supportNote: (
+                          <>
+                            Here <KatexExpr latex="v_{id} = v_{g1} - v_{g2}" className="text-[12px]" /> is applied between gates <KatexExpr latex="G_1" className="text-[12px]" /> and <KatexExpr latex="G_2" className="text-[12px]" />, and <KatexExpr latex="i_{in}" className="text-[12px]" /> is the current entering the input terminal.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Apply the insulated-gate condition of each MOSFET.',
+                        equation: <KatexExpr latex="i_{in} = i_{g1} = -i_{g2} \approx 0" className="text-[15.5px] font-semibold" />,
+                        supportNote: (
+                          <>
+                            The gate oxide layer insulates the gate from the channel, so each MOSFET draws negligible low-frequency gate current.
+                          </>
+                        ),
+                      },
+                      {
+                        label: 'Substitute the input current into the resistance equation.',
+                        equation: <KatexExpr latex="R_{id} = \frac{v_{id}}{i_{g1}} \to \frac{v_{id}}{0} = \infty" className="text-[15.5px] font-semibold" />,
+                        supportNote: (
+                          <>
+                            Because the denominator approaches zero for any finite <KatexExpr latex="v_{id}" className="text-[12px]" />, the ideal low-frequency differential input resistance is infinite.
+                          </>
+                        ),
+                      },
+                    ]}
+                    finalLabel="Differential Input Resistance"
+                    finalExpression={
+                      <EqBox variant="final">
+                        <KatexExpr latex="R_{id} \to \infty" className="text-[16px] font-bold text-[#102a4c]" />
+                      </EqBox>
+                    }
+                  />
+                </div>
               </div>
             )}
 
@@ -1446,12 +1524,12 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                 <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5">
                   <DerivationBoard
                     heading="Single-Ended Outputs from Each Differential Half-Circuit"
-                    subtitle="Definition: Output voltage measured from one drain (vo1 or vo2) to ground when a differential input vid is applied."
+                    subtitle="Single-ended output voltage measured from one drain (vo1 or vo2) to ground for a differential input vid."
                     steps={[
                       {
                         label: (
                           <>
-                            Write <KatexExpr latex="v_{gs1}" className="text-[13px]" /> and <KatexExpr latex="v_{gs2}" className="text-[13px]" /> using virtual AC ground (<KatexExpr latex="v_s = 0" className="text-[13px]" />).
+                            Express <KatexExpr latex="v_{gs1}" className="text-[13px]" /> and <KatexExpr latex="v_{gs2}" className="text-[13px]" /> using virtual AC ground (<KatexExpr latex="v_s = 0" className="text-[13px]" />).
                           </>
                         ),
                         equation: <KatexExpr latex="v_{gs1} = +\frac{v_{id}}{2}, \qquad v_{gs2} = -\frac{v_{id}}{2}" className="text-[15px] font-semibold" />,
@@ -1460,65 +1538,80 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                         ],
                         supportNote: (
                           <>
-                            Because <KatexExpr latex="v_s = 0" className="text-[12px]" />, each gate signal appears directly across its own gate-source junction.
+                            With <KatexExpr latex="v_s = 0" className="text-[12px]" />, each gate input equals its gate-source small-signal voltage directly.
                           </>
                         ),
                       },
                       {
-                        label: 'Find the AC drain currents using transconductance.',
+                        label: 'Calculate the resulting small-signal drain currents.',
                         equation: <KatexExpr latex="i_{d1} = +g_m\frac{v_{id}}{2}, \qquad i_{d2} = -g_m\frac{v_{id}}{2}" className="text-[15px] font-semibold" />,
                         supportEquations: [
                           <KatexExpr key="se-2a" latex="i_d = g_m v_{gs}" className="text-[13px]" />,
                         ],
-                        supportNote: 'Equal and opposite current changes flow downward from the drains.',
-                      },
-                      {
-                        label: (
-                          <>
-                            Multiply by load resistance <KatexExpr latex="R_D" className="text-[13px]" /> (ideal matched pair, <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />).
-                          </>
-                        ),
-                        equation: (
-                          <KatexExpr
-                            latex="v_{o1} = -\left(\frac{g_m R_D}{2}\right)v_{id}, \qquad v_{o2} = +\left(\frac{g_m R_D}{2}\right)v_{id}"
-                            className="text-[14px] sm:text-[15px] font-semibold"
-                          />
-                        ),
-                        supportEquations: [
-                          <KatexExpr key="se-3a" latex="v_o = -i_d R_D" className="text-[13px]" />,
-                        ],
                         supportNote: (
                           <>
-                            When current through <KatexExpr latex="R_D" className="text-[12px]" /> increases, drain voltage drops (minus sign).
+                            Multiplying each <KatexExpr latex="v_{gs}" className="text-[12px]" /> by <KatexExpr latex="g_m" className="text-[12px]" /> gives equal and opposite drain current changes.
                           </>
                         ),
                       },
                       {
                         label: (
                           <>
-                            Include transistor output resistance <KatexExpr latex="r_o" className="text-[13px]" />.
+                            Find the drain voltages across <KatexExpr latex="R_D" className="text-[13px]" /> (ideal case, <KatexExpr latex="r_o \to \infty" className="text-[13px]" />).
                           </>
                         ),
                         equation: (
                           <KatexExpr
-                            latex="A_{d(\mathrm{SE})} = \frac{v_{o1}}{v_{id}} = -\frac{g_m(R_D \parallel r_o)}{2}"
+                            latex="v_{o1} = -i_{d1}R_D = -\frac{g_m R_D}{2}\,v_{id}, \qquad v_{o2} = -i_{d2}R_D = +\frac{g_m R_D}{2}\,v_{id}"
+                            className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                          />
+                        ),
+                        supportNote: (
+                          <>
+                            By Ohm&apos;s law across <KatexExpr latex="R_D" className="text-[12px]" /> connected to AC ground, increasing drain current lowers the drain voltage (minus sign).
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Divide by <KatexExpr latex="v_{id}" className="text-[13px]" /> to obtain the ideal single-ended gain.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="A_{d(\mathrm{SE})} = \frac{v_{o1}}{v_{id}} = -\frac{g_m R_D}{2}"
                             className="text-[15px] font-semibold"
                           />
                         ),
                         supportEquations: [
-                          <KatexExpr key="se-4a" latex="\frac{v_{o2}}{v_{id}} = +\frac{g_m(R_D \parallel r_o)}{2}" className="text-[13px]" />,
+                          <KatexExpr key="se-4-opp" latex="\frac{v_{o2}}{v_{id}} = +\frac{g_m R_D}{2}" className="text-[13px]" />,
                         ],
+                        supportNote: 'Measuring from drain 2 instead of drain 1 reverses the sign while keeping the same magnitude.',
+                      },
+                      {
+                        label: (
+                          <>
+                            Include transistor output resistance <KatexExpr latex="r_o" className="text-[13px]" /> in parallel with <KatexExpr latex="R_D" className="text-[13px]" />.
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="A_{d(\mathrm{SE})} = -\frac{g_m(R_D \parallel r_o)}{2}"
+                            className="text-[15px] font-semibold"
+                          />
+                        ),
                         supportNote: (
                           <>
-                            Since <KatexExpr latex="r_o" className="text-[12px]" /> connects from drain to virtual AC ground, it acts in parallel with <KatexExpr latex="R_D" className="text-[12px]" />.
+                            Because the source is at AC ground, <KatexExpr latex="r_o" className="text-[12px]" /> appears from drain to AC ground and replaces <KatexExpr latex="R_D" className="text-[12px]" /> with <KatexExpr latex="R_D \parallel r_o" className="text-[12px]" />.
                           </>
                         ),
                       },
                     ]}
-                    finalLabel="Single-Ended Gain Magnitude"
+                    finalLabel="Single-Ended Gain"
                     finalExpression={
                       <EqBox variant="final">
-                        <KatexExpr latex="\left|A_{d(\mathrm{SE})}\right| = \frac{g_m(R_D \parallel r_o)}{2} \approx \frac{g_m R_D}{2}" className="text-[15px] font-bold text-[#102a4c]" />
+                        <KatexExpr latex="A_{d(\mathrm{SE})} = -\frac{g_m(R_D \parallel r_o)}{2}" className="text-[15.5px] font-bold text-[#102a4c]" />
                       </EqBox>
                     }
                   />
@@ -1527,41 +1620,65 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                 <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5">
                   <DerivationBoard
                     heading="Balanced Differential Voltage Gain (Ad = vod / vid)"
-                    subtitle="Definition: Output voltage taken as the difference between the two drains, vod = vo1 − vo2."
+                    subtitle="Differential output voltage measured between both drains, vod = vo1 − vo2."
                     steps={[
                       {
-                        label: 'Define the differential output voltage.',
-                        equation: <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[15.5px] font-semibold" />,
-                        supportNote: 'Measuring between drain 1 and drain 2 combines both opposite swings.',
+                        label: 'Start from the basic differential gain definition.',
+                        equation: <KatexExpr latex="A_d = \frac{v_{od}}{v_{id}} = \frac{v_{o1} - v_{o2}}{v_{id}}" className="text-[15.5px] font-semibold" />,
+                        supportNote: (
+                          <>
+                            Using the difference <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[12px]" /> combines the outputs of both half-circuits.
+                          </>
+                        ),
                       },
                       {
                         label: (
                           <>
-                            Substitute <KatexExpr latex="v_{o1}" className="text-[13px]" /> and <KatexExpr latex="v_{o2}" className="text-[13px]" /> from above (ideal pair, <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />).
+                            Substitute <KatexExpr latex="v_{o1}" className="text-[13px]" /> and <KatexExpr latex="v_{o2}" className="text-[13px]" /> (ideal case, <KatexExpr latex="r_o \to \infty" className="text-[13px]" />).
                           </>
                         ),
                         equation: (
                           <KatexExpr
-                            latex="v_{od} = -\left(\frac{g_m R_D}{2}\right)v_{id} - \left(+\frac{g_m R_D}{2}\right)v_{id}"
+                            latex="v_{od} = \left(-\frac{g_m R_D}{2}\,v_{id}\right) - \left(+\frac{g_m R_D}{2}\,v_{id}\right)"
                             className="text-[14px] sm:text-[15px] font-semibold"
                           />
                         ),
                         supportEquations: [
-                          <KatexExpr key="dg-2a" latex="v_{o1} = -\frac{g_m R_D}{2}v_{id},\;\; v_{o2} = +\frac{g_m R_D}{2}v_{id}" className="text-[12.5px]" />,
-                        ],
-                        supportNote: 'Subtracting a positive swing from a negative swing adds their magnitudes.',
-                      },
-                      {
-                        label: 'Combine terms and divide by vid.',
-                        equation: <KatexExpr latex="A_d = \frac{v_{od}}{v_{id}} = -g_m R_D" className="text-[16px] font-semibold" />,
-                        supportEquations: [
-                          <KatexExpr key="dg-3a" latex="v_{od} = -g_m R_D v_{id}" className="text-[13px]" />,
+                          <KatexExpr key="dg-2a" latex="v_{o1} = -\frac{g_m R_D}{2}\,v_{id}, \;\; v_{o2} = +\frac{g_m R_D}{2}\,v_{id}" className="text-[12.5px]" />,
                         ],
                         supportNote: (
                           <>
-                            Twice the single-ended gain (<KatexExpr latex="+6\text{ dB}" className="text-[12px]" />). The minus sign comes from <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[12px]" />.
+                            Both terms have the same negative sign after subtraction, so their magnitudes add.
                           </>
                         ),
+                      },
+                      {
+                        label: 'Combine the two equal negative terms.',
+                        equation: (
+                          <KatexExpr
+                            latex="v_{od} = -g_m R_D\,v_{id}"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportNote: (
+                          <>
+                            Adding <KatexExpr latex="-\frac{1}{2}" className="text-[12px]" /> and <KatexExpr latex="-\frac{1}{2}" className="text-[12px]" /> gives <KatexExpr latex="-1" className="text-[12px]" />, doubling the output swing.
+                          </>
+                        ),
+                      },
+                      {
+                        label: (
+                          <>
+                            Divide both sides by <KatexExpr latex="v_{id}" className="text-[13px]" /> (ideal case, <KatexExpr latex="r_o \to \infty" className="text-[13px]" />).
+                          </>
+                        ),
+                        equation: (
+                          <KatexExpr
+                            latex="A_d = \frac{v_{od}}{v_{id}} = -g_m R_D"
+                            className="text-[15.5px] font-semibold"
+                          />
+                        ),
+                        supportNote: 'The magnitude is twice the single-ended gain.',
                       },
                       {
                         label: (
@@ -1572,25 +1689,20 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                         equation: <KatexExpr latex="A_d = -g_m(R_D \parallel r_o)" className="text-[16px] font-semibold" />,
                         supportNote: (
                           <>
-                            Replace <KatexExpr latex="R_D" className="text-[12px]" /> with <KatexExpr latex="R_D \parallel r_o" className="text-[12px]" /> whenever <KatexExpr latex="r_o" className="text-[12px]" /> is comparable to <KatexExpr latex="R_D" className="text-[12px]" />.
+                            When <KatexExpr latex="r_o" className="text-[12px]" /> is finite, the effective AC load resistance at each drain is <KatexExpr latex="R_D \parallel r_o" className="text-[12px]" />.
                           </>
                         ),
                       },
                     ]}
-                    finalLabel="Differential Output Gain"
+                    finalLabel="Differential Gain"
                     finalExpression={
-                      <>
-                        <EqBox variant="final">
-                          <KatexExpr latex="A_d = -g_m R_D\;\;(\text{ideal } r_o \to \infty)" className="text-[14.5px] font-bold text-[#102a4c]" />
-                        </EqBox>
-                        <EqBox variant="final">
-                          <KatexExpr latex="A_d = -g_m(R_D \parallel r_o)" className="text-[15px] font-bold text-[#102a4c]" />
-                        </EqBox>
-                      </>
+                      <EqBox variant="final">
+                        <KatexExpr latex="A_d = -g_m(R_D \parallel r_o)" className="text-[16px] font-bold text-[#102a4c]" />
+                      </EqBox>
                     }
                     physicalInterpretation={
                       <p>
-                        <strong>Single-ended vs. differential gain:</strong> Using only one drain gives <KatexExpr latex="|A_{d(\mathrm{SE})}| = g_m(R_D \parallel r_o)/2" className="text-[13px]" />, while taking the difference across both drains recovers the full gain <KatexExpr latex="|A_d| = g_m(R_D \parallel r_o)" className="text-[13px]" />.
+                        <strong>Single-ended vs. differential output:</strong> Taking one drain to ground yields half the gain of taking the difference <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[13px]" /> across both drains. When <KatexExpr latex="r_o \gg R_D" className="text-[13px]" />, <KatexExpr latex="R_D \parallel r_o \approx R_D" className="text-[13px]" />.
                       </p>
                     }
                   />
@@ -1670,61 +1782,87 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                   {cmCase === 'finite' ? (
                     <DerivationBoard
                       heading="Practical Tail Source — Finite Small-Signal Resistance RSS"
-                      subtitle="Assumptions: Matched transistors (M1 = M2), matched drain resistors (RD1 = RD2 = RD), finite tail resistance RSS, channel-length modulation neglected (ro → ∞), body effect neglected."
+                      subtitle="Matched transistors (M1 = M2) and loads (RD1 = RD2 = RD) with finite tail resistance RSS; ro and body effect neglected."
                       steps={[
                         {
                           label: (
                             <>
-                              Split the shared tail resistance <KatexExpr latex="R_{SS}" className="text-[13px]" /> into two symmetric half-circuits.
+                              Split the tail resistance <KatexExpr latex="R_{SS}" className="text-[13px]" /> equally between the two symmetric half-circuits.
                             </>
                           ),
                           equation: <KatexExpr latex="R_{SS} = (2R_{SS}) \parallel (2R_{SS})" className="text-[15px] font-semibold" />,
                           supportNote: (
                             <>
-                              No current crosses between the two identical halves, so each transistor sees <KatexExpr latex="2R_{SS}" className="text-[12px]" /> in its source lead.
+                              Because both halves carry equal in-phase current <KatexExpr latex="i_d" className="text-[12px]" />, no current crosses between them; each half sees <KatexExpr latex="2R_{SS}" className="text-[12px]" /> at its source.
                             </>
                           ),
                         },
                         {
-                          label: 'Write the gate-to-source KVL equation for one half-circuit.',
+                          label: 'Apply KVL from the gate to AC ground in one half-circuit.',
                           equation: <KatexExpr latex="v_{cm} = v_{gs} + v_s" className="text-[15.5px] font-semibold" />,
                           supportEquations: [
                             <KatexExpr key="cm-2a" latex="v_s = i_d(2R_{SS})" className="text-[13px]" />,
                           ],
                           supportNote: (
                             <>
-                              The input voltage divides between <KatexExpr latex="v_{gs}" className="text-[12px]" /> and the drop <KatexExpr latex="v_s" className="text-[12px]" /> across <KatexExpr latex="2R_{SS}" className="text-[12px]" />.
+                              The input <KatexExpr latex="v_{cm}" className="text-[12px]" /> divides between <KatexExpr latex="v_{gs}" className="text-[12px]" /> and the drop <KatexExpr latex="v_s" className="text-[12px]" /> across <KatexExpr latex="2R_{SS}" className="text-[12px]" />.
                             </>
                           ),
                         },
                         {
                           label: (
                             <>
-                              Substitute <KatexExpr latex="i_d = g_m v_{gs}" className="text-[13px]" /> into <KatexExpr latex="v_s" className="text-[13px]" /> and solve for <KatexExpr latex="v_{gs}" className="text-[13px]" />.
+                              Substitute <KatexExpr latex="v_s = i_d(2R_{SS})" className="text-[13px]" /> and <KatexExpr latex="i_d = g_m v_{gs}" className="text-[13px]" />.
                             </>
                           ),
-                          equation: <KatexExpr latex="v_{gs} = \frac{v_{cm}}{1 + 2g_m R_{SS}}" className="text-[15.5px] font-semibold" />,
-                          supportEquations: [
-                            <KatexExpr key="cm-3a" latex="v_{cm} = v_{gs} + 2g_m R_{SS}\,v_{gs} = v_{gs}(1 + 2g_m R_{SS})" className="text-[12.5px]" />,
-                          ],
+                          equation: <KatexExpr latex="v_{cm} = v_{gs} + 2g_m R_{SS}\,v_{gs}" className="text-[15px] font-semibold" />,
                           supportNote: (
                             <>
-                              The source resistor <KatexExpr latex="2R_{SS}" className="text-[12px]" /> shrinks <KatexExpr latex="v_{gs}" className="text-[12px]" /> by the factor <KatexExpr latex="1 + 2g_m R_{SS}" className="text-[12px]" /> (negative feedback).
+                              Replacing <KatexExpr latex="i_d" className="text-[12px]" /> puts the entire equation in terms of <KatexExpr latex="v_{gs}" className="text-[12px]" />.
                             </>
                           ),
                         },
                         {
-                          label: 'Find the single-ended AC output voltage.',
-                          equation: (
-                            <KatexExpr
-                              latex="v_{o1} = v_{o2} = -i_d R_D = -\frac{g_m R_D}{1 + 2g_m R_{SS}}\,v_{cm}"
-                              className="text-[14.5px] font-semibold"
-                            />
+                          label: (
+                            <>
+                              Factor out <KatexExpr latex="v_{gs}" className="text-[13px]" /> and solve for <KatexExpr latex="v_{gs}" className="text-[13px]" />.
+                            </>
                           ),
+                          equation: <KatexExpr latex="v_{gs} = \frac{v_{cm}}{1 + 2g_m R_{SS}}" className="text-[15.5px] font-semibold" />,
                           supportEquations: [
-                            <KatexExpr key="cm-4a" latex="i_d = g_m v_{gs} = \frac{g_m}{1 + 2g_m R_{SS}}\,v_{cm}" className="text-[12.5px]" />,
+                            <KatexExpr key="cm-4a" latex="v_{cm} = v_{gs}(1 + 2g_m R_{SS})" className="text-[12.5px]" />,
                           ],
-                          supportNote: 'Both drains move by the exact same small amount in the same direction.',
+                          supportNote: (
+                            <>
+                              Dividing by <KatexExpr latex="(1 + 2g_m R_{SS})" className="text-[12px]" /> shows how <KatexExpr latex="R_{SS}" className="text-[12px]" /> attenuates <KatexExpr latex="v_{gs}" className="text-[12px]" />.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Find the small-signal drain current using <KatexExpr latex="i_d = g_m v_{gs}" className="text-[13px]" />.
+                            </>
+                          ),
+                          equation: <KatexExpr latex="i_d = \frac{g_m v_{cm}}{1 + 2g_m R_{SS}}" className="text-[15.5px] font-semibold" />,
+                          supportNote: (
+                            <>
+                              Multiplying <KatexExpr latex="v_{gs}" className="text-[12px]" /> by <KatexExpr latex="g_m" className="text-[12px]" /> yields the common-mode drain current in each branch.
+                            </>
+                          ),
+                        },
+                        {
+                          label: (
+                            <>
+                              Find the drain voltage across <KatexExpr latex="R_D" className="text-[13px]" /> using <KatexExpr latex="v_{o1} = -i_d R_D" className="text-[13px]" />.
+                            </>
+                          ),
+                          equation: <KatexExpr latex="v_{o1} = v_{o2} = -\frac{g_m R_D}{1 + 2g_m R_{SS}}\,v_{cm}" className="text-[14.5px] sm:text-[15px] font-semibold" />,
+                          supportNote: (
+                            <>
+                              Both matched drains move equally in phase, so <KatexExpr latex="v_{od} = v_{o1} - v_{o2} = 0" className="text-[12px]" />.
+                            </>
+                          ),
                         },
                         {
                           label: (
@@ -1735,11 +1873,11 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                           equation: (
                             <KatexExpr
                               latex="A_{cm(\mathrm{SE})} = \frac{v_{o1}}{v_{cm}} \approx -\frac{g_m R_D}{1 + 2g_m R_{SS}}"
-                              className="text-[15.5px] font-semibold"
+                              className="text-[15px] font-semibold"
                             />
                           ),
                           supportEquations: [
-                            <KatexExpr key="cm-5a" latex="\text{If } 2g_m R_{SS} \gg 1:\;\; A_{cm(\mathrm{SE})} \approx -\frac{R_D}{2R_{SS}}" className="text-[12.5px]" />,
+                            <KatexExpr key="cm-5b" latex="\text{If } 2g_m R_{SS} \gg 1:\;\; A_{cm(\mathrm{SE})} \approx -\frac{R_D}{2R_{SS}}" className="text-[12.5px]" />,
                           ],
                           supportNote: (
                             <>
@@ -1761,7 +1899,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                         Ideal Tail Current Source (<KatexExpr latex="R_{SS} \to \infty" className="text-[14px]" />)
                       </div>
                       <p>
-                        An ideal tail current source has infinite small-signal resistance (open circuit at AC), so no AC current change can flow through it (<KatexExpr latex="i_d = 0" className="text-[13px]" />). Node S follows <KatexExpr latex="v_{cm}" className="text-[13px]" /> exactly (<KatexExpr latex="v_s = v_{cm}" className="text-[13px]" />), keeping <KatexExpr latex="v_{gs} = 0" className="text-[13px]" />.
+                        An ideal tail current source presents an open circuit to AC signals, so <KatexExpr latex="i_d = 0" className="text-[13px]" />. Consequently <KatexExpr latex="v_s = v_{cm}" className="text-[13px]" /> and <KatexExpr latex="v_{gs} = v_{cm} - v_s = 0" className="text-[13px]" />, producing zero change in either drain voltage (<KatexExpr latex="v_{o1} = v_{o2} = 0" className="text-[13px]" />).
                       </p>
                       <div className="pt-1 flex justify-center">
                         <EqBox variant="final">
@@ -1778,62 +1916,86 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
             {analysisTab === 4 && (
               <div className="rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
                 <DerivationBoard
-                  heading="Measuring How Well Shared Noise Is Rejected"
-                  subtitle="Definition: CMRR compares the desired differential gain to the unwanted common-mode gain."
+                  heading="Common-Mode Rejection Ratio (CMRR)"
+                  subtitle="Ratio of the magnitude of differential gain to the magnitude of common-mode gain."
                   steps={[
                     {
-                      label: 'Linear CMRR definition.',
+                      label: 'Start from the definition of CMRR.',
                       equation: <KatexExpr latex="\mathrm{CMRR} = \left|\frac{A_d}{A_{cm}}\right|" className="text-[16px] font-semibold" />,
-                      supportNote: 'A larger ratio means the desired differential signal is amplified much more strongly than shared noise.',
+                      supportNote: 'A larger ratio indicates stronger suppression of signals common to both inputs relative to differential signals.',
                     },
                     {
-                      label: 'CMRR in decibels (dB).',
-                      equation: <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(\mathrm{CMRR})" className="text-[15.5px] font-semibold" />,
-                      supportNote: 'Decibels express very large ratios (1,000× to 100,000×) as easy numbers (60 dB to 100 dB).',
-                    },
-                    {
-                      label: 'Single-ended CMRR (finite RSS, ro neglected).',
+                      label: (
+                        <>
+                          Substitute the derived single-ended gains (finite <KatexExpr latex="R_{SS}" className="text-[13px]" />, <KatexExpr latex="r_o" className="text-[13px]" /> neglected).
+                        </>
+                      ),
                       equation: (
                         <KatexExpr
-                          latex="\mathrm{CMRR}_{(\mathrm{SE})} = \left|\frac{-g_m R_D / 2}{-g_m R_D / (1 + 2g_m R_{SS})}\right| = \frac{1}{2} + g_m R_{SS}"
-                          className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                          latex="\mathrm{CMRR}_{(\mathrm{SE})} = \left|\frac{-\dfrac{g_m R_D}{2}}{-\dfrac{g_m R_D}{1 + 2g_m R_{SS}}}\right|"
+                          className="text-[14px] sm:text-[15px] font-semibold"
                         />
                       ),
                       supportEquations: [
-                        <KatexExpr key="cmrr-3a" latex="\text{If } g_m R_{SS} \gg \frac{1}{2}:\;\; \mathrm{CMRR}_{(\mathrm{SE})} \approx g_m R_{SS}" className="text-[12.5px]" />,
+                        <KatexExpr key="cmrr-2a" latex="A_{d(\mathrm{SE})} = -\frac{g_m R_D}{2}" className="text-[12.5px]" />,
+                        <KatexExpr key="cmrr-2b" latex="A_{cm(\mathrm{SE})} \approx -\frac{g_m R_D}{1 + 2g_m R_{SS}}" className="text-[12.5px]" />,
+                      ],
+                      supportNote: 'Both expressions share the same negative sign and numerator factor.',
+                    },
+                    {
+                      label: 'Remove the negative signs and multiply by the reciprocal.',
+                      equation: (
+                        <KatexExpr
+                          latex="\mathrm{CMRR}_{(\mathrm{SE})} = \frac{g_m R_D}{2} \cdot \frac{1 + 2g_m R_{SS}}{g_m R_D}"
+                          className="text-[14px] sm:text-[15px] font-semibold"
+                        />
+                      ),
+                      supportNote: 'The absolute value removes both negative signs; dividing by a fraction multiplies by its reciprocal.',
+                    },
+                    {
+                      label: (
+                        <>
+                          Cancel the common factor <KatexExpr latex="g_m R_D" className="text-[13px]" />.
+                        </>
+                      ),
+                      equation: (
+                        <KatexExpr
+                          latex="\mathrm{CMRR}_{(\mathrm{SE})} = \frac{1 + 2g_m R_{SS}}{2}"
+                          className="text-[15.5px] font-semibold"
+                        />
+                      ),
+                      supportNote: (
+                        <>
+                          <KatexExpr latex="g_m R_D" className="text-[12px]" /> appears in both numerator and denominator and cancels directly.
+                        </>
+                      ),
+                    },
+                    {
+                      label: 'Split the fraction by dividing each numerator term by 2.',
+                      equation: (
+                        <KatexExpr
+                          latex="\mathrm{CMRR}_{(\mathrm{SE})} = \frac{1}{2} + g_m R_{SS}"
+                          className="text-[15.5px] font-semibold"
+                        />
+                      ),
+                      supportEquations: [
+                        <KatexExpr key="cmrr-4a" latex="\text{If } g_m R_{SS} \gg \frac{1}{2}:\;\; \mathrm{CMRR}_{(\mathrm{SE})} \approx g_m R_{SS}" className="text-[12px]" />,
+                        <KatexExpr key="cmrr-db" latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(\mathrm{CMRR})" className="text-[12px]" />,
                       ],
                       supportNote: (
                         <>
-                          Higher <KatexExpr latex="R_{SS}" className="text-[12px]" /> directly increases CMRR. For a perfectly matched DE–DE pair, <KatexExpr latex="A_{cm(\mathrm{diff})} = 0" className="text-[12px]" /> so <KatexExpr latex="\mathrm{CMRR} \to \infty" className="text-[12px]" /> ideally.
+                          Increasing <KatexExpr latex="R_{SS}" className="text-[12px]" /> raises single-ended CMRR. For a matched DE–DE pair, <KatexExpr latex="A_{cm(\mathrm{diff})} = 0" className="text-[12px]" />, so ideal <KatexExpr latex="\mathrm{CMRR} \to \infty" className="text-[12px]" />.
                         </>
                       ),
                     },
                   ]}
-                  finalLabel="CMRR Formulas"
+                  finalLabel="Simplified Single-Ended CMRR"
                   finalExpression={
-                    <>
-                      <EqBox variant="final">
-                        <KatexExpr latex="\mathrm{CMRR} = \left|\frac{A_d}{A_{cm}}\right|" className="text-[15px] font-bold text-[#102a4c]" />
-                      </EqBox>
-                      <EqBox variant="final">
-                        <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(\mathrm{CMRR})" className="text-[15px] font-bold text-[#102a4c]" />
-                      </EqBox>
-                    </>
+                    <EqBox variant="final">
+                      <KatexExpr latex="\mathrm{CMRR}_{(\mathrm{SE})} = \frac{1}{2} + g_m R_{SS}" className="text-[16px] font-bold text-[#102a4c]" />
+                    </EqBox>
                   }
                 />
-
-                <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-4 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  <div className="font-bold text-[#102a4c]">Quick Numerical Example</div>
-                  <p>
-                    Suppose a matched MOS pair has <KatexExpr latex="g_m = 2.0\text{ mA/V}" className="text-[12.5px]" />, <KatexExpr latex="R_D = 5\text{ k}\Omega" className="text-[12.5px]" />, and <KatexExpr latex="R_{SS} = 50\text{ k}\Omega" className="text-[12.5px]" /> (neglect <KatexExpr latex="r_o" className="text-[12.5px]" />).
-                  </p>
-                  <div className="flex flex-wrap gap-x-6 gap-y-1 pt-0.5">
-                    <KatexExpr latex="|A_{d(\mathrm{SE})}| = \frac{2.0 \times 5}{2} = 5.0\text{ V/V}" className="text-[13px]" />
-                    <KatexExpr latex="A_{cm(\mathrm{SE})} = -\frac{2.0 \times 5}{1 + 2(2.0)(50)} = -0.04975\text{ V/V}" className="text-[13px]" />
-                    <KatexExpr latex="\mathrm{CMRR} = \left|\frac{5.0}{0.04975}\right| = \mathbf{100.5}" className="text-[13px]" />
-                    <KatexExpr latex="\mathrm{CMRR}_{\mathrm{dB}} = 20\log_{10}(100.5) = \mathbf{40.04\text{ dB}}" className="text-[13px]" />
-                  </div>
-                </div>
               </div>
             )}
 
@@ -2047,7 +2209,7 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-center">
             <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
               <div className="text-[11px] font-semibold text-slate-600">Balanced DC Current</div>
-              <KatexExpr latex="I_{D1} = I_{D2} = I_{SS}/2" className="text-[14px] font-bold text-[#102a4c]" />
+              <KatexExpr latex="I_{D1} = I_{D2} = \frac{I_{SS}}{2}" className="text-[14px] font-bold text-[#102a4c]" />
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 space-y-1">
               <div className="text-[11px] font-semibold text-slate-600">Transconductance</div>
