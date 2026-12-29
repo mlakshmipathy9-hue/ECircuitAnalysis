@@ -9,6 +9,7 @@ import {
 import { MathFormula, renderSvgNotation } from './MathFormula';
 import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 import { MosDiffBaseSchematicSvg } from './Topic9MosDiffPair';
+import { MosDiffModeExcitationSvg, MosCommonModeExcitationSvg } from './MosDiffModeDiagrams';
 
 interface Topic10MosDiffSmallSignalProps {
   onAskTutor: (prompt: string) => void;
@@ -1361,6 +1362,15 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                     </div>
                   </div>
 
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4 space-y-2">
+                    <div className="max-w-3xl mx-auto">
+                      <MosDiffModeExcitationSvg outputPolarity="v1-v2" />
+                    </div>
+                    <p className="text-xs text-slate-600 text-center max-w-2xl mx-auto leading-relaxed">
+                      A center-tap transformer feeds equal, <KatexExpr latex="180^\circ" className="text-[11.5px]" /> out-of-phase sine waves (<KatexExpr latex="+v_{id}/2" className="text-[11.5px]" /> and <KatexExpr latex="-v_{id}/2" className="text-[11.5px]" />) to <KatexExpr latex="M_1" className="text-[11.5px]" /> and <KatexExpr latex="M_2" className="text-[11.5px]" />. Their amplified opposite-phase drain waves add across the output terminals to give a large differential signal <KatexExpr latex="v_{od} = v_{o1} - v_{o2}" className="text-[11.5px]" />.
+                    </p>
+                  </div>
+
                   <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
                     <div className="text-xs font-bold text-[#102a4c]">
                       How this circuit is built from the MOS differential pair (Section 2):
@@ -1595,6 +1605,15 @@ export const Topic10MosDiffSmallSignal: React.FC<Topic10MosDiffSmallSignalProps>
                   <p className="text-sm text-slate-700 leading-relaxed">
                     Apply the exact same small AC signal to both gates simultaneously (<KatexExpr latex="v_{g1} = v_{g2} = v_{cm}" className="text-[13.5px] font-semibold" />). This represents unwanted shared signals such as power-line hum or pickup noise.
                   </p>
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4 space-y-2">
+                    <div className="max-w-3xl mx-auto">
+                      <MosCommonModeExcitationSvg />
+                    </div>
+                    <p className="text-xs text-slate-600 text-center max-w-2xl mx-auto leading-relaxed">
+                      Both gates receive the exact same in-phase sine wave (<KatexExpr latex="v_{g1} = v_{g2} = v_{cm}" className="text-[11.5px]" />). Matched transistors produce equal, in-phase signals at both drains, so the differential output cancels to <KatexExpr latex="v_o = 0" className="text-[11.5px]" />.
+                    </p>
+                  </div>
 
                   <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
                     <div className="max-w-5xl mx-auto">

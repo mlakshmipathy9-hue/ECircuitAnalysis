@@ -34,10 +34,10 @@ const NONIDEAL_BLOCKS: BlockSpec[] = [
     tabLabel: 'MOS Offset Voltage (VOS)',
     title: 'MOS Input Offset Voltage',
     physicalCause: [
-      'Drain resistor, `W/L`, and threshold `ΔVt` mismatches unbalance outputs even at zero input (`2–15 mV`).',
+      'Small differences in drain resistors, `W/L`, and threshold voltage `ΔVt` create a DC output even at zero input (`2–15 mV` typical).',
     ],
     mitigation: [
-      'Lower `VOV`, enlarge gate area `W·L`, and use common-centroid (ABBA) layout.',
+      'Use matched layout, lower overdrive `VOV`, and larger gate area `W·L`.',
     ],
     keyEquation: 'VOS = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt',
   },
@@ -46,10 +46,10 @@ const NONIDEAL_BLOCKS: BlockSpec[] = [
     tabLabel: 'BJT Offset Voltage (VOS)',
     title: 'BJT Input Offset & Drift',
     physicalCause: [
-      'Collector resistor and emitter-area mismatches scale with `VT = 25 mV`, keeping `VOS` low (`0.5–3 mV`).',
+      'Resistor and transistor-area mismatches multiply by small `VT = 25 mV`, so BJT offset stays low (`0.5–3 mV`).',
     ],
     mitigation: [
-      'Couple `Q1` and `Q2` thermally on-die to minimize drift (`dVOS/dT = VOS / T`).',
+      'Place `Q1` and `Q2` close together so both stay at the same temperature.',
     ],
     keyEquation: 'VOS(BJT) = VT·(ΔRC/RC + ΔIS/IS)',
   },
@@ -58,10 +58,10 @@ const NONIDEAL_BLOCKS: BlockSpec[] = [
     tabLabel: 'IB & IOS · Bias Currents',
     title: 'Input Bias & Offset Currents',
     physicalCause: [
-      'BJT bases draw DC bias `IB`, and `β` mismatch creates offset current `IOS = |IB1 − IB2|`.',
+      'BJT bases need small DC current `IB`. Unequal `β` values cause offset current `IOS = |IB1 − IB2|`.',
     ],
     mitigation: [
-      'Match base source resistances (`RS1 = RS2`) to cancel `IB·RS`, leaving only smaller `IOS·RS`.',
+      'Use equal source resistances (`RS1 = RS2`) so the large `IB·RS` drop cancels, leaving only `IOS·RS`.',
     ],
     keyEquation: 'IOS = |IB1 − IB2| ≈ IB·(Δβ/β)',
   },
@@ -70,10 +70,10 @@ const NONIDEAL_BLOCKS: BlockSpec[] = [
     tabLabel: 'Output Error & Rail Clip',
     title: 'Amplified DC Output Error',
     physicalCause: [
-      'Total input offset multiplies by full DC gain `Ad`, which can saturate the output rail.',
+      'The amplifier multiplies input offset by its DC gain `Ad`, which can push the output near the supply limit.',
     ],
     mitigation: [
-      'Apply offset-null trim, AC coupling, or auto-zero precision stages.',
+      'Use offset adjustment (trimming), AC coupling, or matched input devices.',
     ],
     keyEquation: 'VOD = Ad·VOS(total)',
   },
@@ -89,42 +89,42 @@ interface DerivStepInfo {
 const NONIDEAL_STEPS: DerivStepInfo[] = [
   {
     step: 1,
-    shortTitle: '1. Input-Referred VOS',
-    heading: 'Defining Input Offset Voltage VOS (Grounded-Input Test)',
+    shortTitle: '1. Input Offset Voltage',
+    heading: 'Input Offset Voltage VOS (Meaning & Effect)',
     bullets: [
-      'Ground both inputs (`v1 = v2 = 0 V`). In an ideal pair, `VOD = 0 V`; in a real mismatched pair, a nonzero DC voltage `VOD ≠ 0` appears at the output.',
-      'By definition, **Input Offset Voltage `VOS`** is the small DC differential voltage required between the inputs to force `VOD` back to `0 V`: **`VOS = VOD / Ad`**.',
-      'Referring offset to the input models the practical amplifier as an **ideal offset-free amplifier** with a small series voltage source `VOS` at its `+` terminal.',
+      'When both inputs are grounded (`v1 = v2 = 0 V`), a real amplifier still produces a small DC output voltage `VOD ≠ 0` because no two parts are identical.',
+      '**Input Offset Voltage `VOS`** is the small DC voltage that must be applied between the inputs to bring `VOD` back to `0 V`: **`VOS = VOD / Ad`**.',
+      'We model this by placing a small DC voltage source `VOS` at the input of an otherwise ideal amplifier.',
     ],
   },
   {
     step: 2,
     shortTitle: '2. BJT vs MOS Offset',
-    heading: 'Deriving VOS From Component Mismatches (BJT vs. MOS)',
+    heading: 'Why Real Parts Differ (BJT vs. MOS Offset)',
     bullets: [
-      'For a **BJT pair**, `ΔRC/RC` and `ΔIS/IS` shift the collector currents; dividing by `gm = IC/VT` yields **`VOS(BJT) = VT·(ΔRC/RC) + VT·(ΔIS/IS)`** (`VT = 25 mV`).',
-      'For a **MOS pair**, `ΔRD/RD` and `Δ(W/L)/(W/L)` divide by `gm = 2·ID/VOV` (multiplying by `VOV/2`), while `ΔVt` adds directly: **`VOS(MOS) = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt`**.',
-      'Because manufacturing mismatches are independent random variables with unknown signs, typical total offset is the **RMS sum** `√(VOS1² + VOS2² + …)`.',
+      'For a **BJT pair**, resistor mismatch `ΔRC/RC` and transistor mismatch `ΔIS/IS` multiply by small `VT = 25 mV`: **`VOS(BJT) = VT·(ΔRC/RC) + VT·(ΔIS/IS)`**.',
+      'For a **MOS pair**, mismatches multiply by `VOV/2` (often larger than `VT`), and threshold difference `ΔVt` adds directly: **`VOS(MOS) = (VOV/2)(ΔRD/RD + Δ(W/L)/(W/L)) + ΔVt`**.',
+      'Because random errors may not all have the same sign, the typical total offset uses the **RMS sum** `√(VOS1² + VOS2² + …)`.',
     ],
   },
   {
     step: 3,
     shortTitle: '3. IB, IOS & Matching RS',
-    heading: 'Canceling Input Bias Current Error by Matching Source Resistances',
+    heading: 'Input Bias Current, Offset Current & Equal Source Resistors',
     bullets: [
-      'In BJT pairs, DC base currents `IB1` and `IB2` flow through source resistors `RS1` and `RS2`, generating input error **`ΔV(bias) = IB1·RS1 − IB2·RS2`**.',
-      'If `RS2 = 0` while `RS1 = RS`, the full **`IB · RS`** drop appears as an extra DC offset voltage.',
-      'Matching **`RS1 = RS2 = RS`** reduces the error to **`(IB1 − IB2)·RS = IOS·RS`**, lowering bias-induced offset by approximately `5×` to `10×`.',
+      'A **BJT** needs DC base current (`IB`), while a **MOSFET** gate is insulated so its input current is almost zero.',
+      'If the two bases have unequal `β`, the difference is the **input offset current**: **`IOS = |IB1 − IB2|`**.',
+      'Passing base currents through source resistors creates error **`ΔV(bias) = IB1·RS1 − IB2·RS2`**. Setting **`RS1 = RS2 = RS`** cancels `IB·RS` and leaves only the much smaller **`IOS·RS`**.',
     ],
   },
   {
     step: 4,
-    shortTitle: '4. Drift, Fixes & Equations',
-    heading: 'Thermal Drift, IC Mitigation Techniques & Step-by-Step Derivations',
+    shortTitle: '4. Drift & Error Fixes',
+    heading: 'Temperature Effects & Error Reduction Methods',
     bullets: [
-      'Even after nulling `VOS` at `25 °C`, temperature changes cause **offset drift** (`dVOS/dT ≈ VOS / T` for PTAT BJT mismatches with `T` in Kelvin, plus `≈ 2 mV` offset per `1 °C` temperature difference between `Q1` and `Q2`).',
-      'Modern precision ICs reduce nonidealities via **common-centroid layout**, **large-area input MOSFETs**, **matched base resistors**, **laser wafer trimming**, and **chopper stabilization**.',
-      'Work through the three complete symbolic derivations below. A compact summary appears in Section 3.',
+      'When **temperature changes**, resistor values and device voltages shift slightly, causing `VOS` to drift (`dVOS/dT ≈ VOS / T` for BJT mismatches with `T` in Kelvin, and `≈ 2 mV` per `1 °C` difference between `Q1` and `Q2`).',
+      'Common fixes are **careful device matching** (placing pair parts close together), **equal source resistances** (`RS1 = RS2`), and **offset adjustment (trimming)** to null `VOS` near zero.',
+      'Work through the three step-by-step derivations below. Key formulas are collected in Section 3.',
     ],
   },
 ];
@@ -928,15 +928,15 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
     if (isClipped) {
       statusLabel = 'Output Hit +5 V Limit';
       statusTone = 'bad';
-      observeNote = `Worst-case offset VOS = ${vosWorstMv.toFixed(2)} mV multiplied by Ad = ${adGain} V/V tries to push the DC output to ${vodIdealV.toFixed(2)} V, hitting the +5.0 V supply limit. Lowering Ad, reducing part mismatch, or ${family === 'bjt' ? 'matching base resistors (ΔRS → 0 kΩ)' : 'reducing ΔVt with larger gate area W·L'} brings the output back into the normal range.`;
+      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV times Ad = ${adGain} V/V tries to push the DC output to ${vodIdealV.toFixed(2)} V, hitting the +5.0 V limit. Lower Ad, match components better, or ${family === 'bjt' ? 'set ΔRS → 0 kΩ' : 'reduce ΔVt'} to bring it back inside the supply range.`;
     } else if (vodActualV > 2.0) {
       statusLabel = 'Large DC Output Shift (>40% of +5 V)';
       statusTone = 'warn';
-      observeNote = `At Ad = ${adGain} V/V, the ${vosWorstMv.toFixed(2)} mV input offset uses up ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}%) of the 5.0 V available output swing before any AC signal arrives. ${family === 'bjt' && thirdParam > 5 ? 'The IB·ΔRS term causes most of this shift; setting ΔRS to 0 kΩ shows why matching input resistors helps.' : 'Compare the worst-case sum with the RMS (typical) statistical offset.'}`;
+      observeNote = `At Ad = ${adGain} V/V, the ${vosWorstMv.toFixed(2)} mV offset uses ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}%) of the 5.0 V swing before any AC signal arrives. ${family === 'bjt' && thirdParam > 5 ? 'The IB·ΔRS term causes most of this shift; setting ΔRS to 0 kΩ shows why equal source resistors help.' : 'Compare the worst-case sum with the smaller RMS (typical) offset.'}`;
     } else {
       statusLabel = 'Good Output Swing Margin';
       statusTone = 'good';
-      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV (RMS ${vosRmsMv.toFixed(2)} mV) shifts the DC output by ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}% of the 5 V supply). ${family === 'bjt' ? `The small thermal voltage VT = 25 mV keeps BJT mismatch errors low (${term1Mv.toFixed(2)} mV + ${term2Mv.toFixed(2)} mV), whereas a MOS pair multiplies the same percent mismatch by VOV/2 = 125 mV (5× larger).` : 'Switch to the BJT pair at the same mismatch percentages to see its roughly 5× smaller offset error.'}`;
+      observeNote = `Worst-case VOS = ${vosWorstMv.toFixed(2)} mV (RMS ${vosRmsMv.toFixed(2)} mV) shifts the DC output by ${vodActualV.toFixed(2)} V (${headroomPct.toFixed(0)}% of +5 V). ${family === 'bjt' ? 'Small VT = 25 mV keeps BJT mismatch error low compared to a MOS pair.' : 'Switch to the BJT pair at the same mismatch to see its smaller offset voltage.'}`;
     }
 
     return {
@@ -1004,7 +1004,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             1.12 Other Nonideal Characteristics of the Differential Amplifier
           </h2>
           <p className="mt-1.5 text-sm text-slate-600 max-w-3xl leading-relaxed">
-            Understand why real differential amplifiers never sit at exactly <MathFormula formula="0 V" /> when both inputs are grounded: analyze <strong className="text-slate-900">Input Offset Voltage</strong> (<MathFormula formula="VOS" />) in BJT vs. MOS pairs, <strong className="text-slate-900">Input Bias &amp; Offset Currents</strong> (<MathFormula formula="IB, IOS" />), thermal drift (<MathFormula formula="dVOS/dT" />), and practical precision cancellation techniques.
+            In practice, two transistors or load resistors are never exact copies. Because of these tiny mismatches and small base currents, a real differential amplifier can produce a nonzero DC output even when both inputs are equal (or grounded). This topic explains <strong className="text-slate-900">offset voltage</strong> (<MathFormula formula="VOS" />), <strong className="text-slate-900">bias and offset currents</strong> (<MathFormula formula="IB, IOS" />), temperature drift, and simple ways to reduce them.
           </p>
         </div>
 
@@ -1047,31 +1047,31 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                   </td>
                   <td className="px-4 py-2.5">Low (0.5–3 mV) — scales with <MathFormula formula="VT = 25 mV" /></td>
                   <td className="px-4 py-2.5">Higher (2–15 mV) — <MathFormula formula="VOV/2" /> + <MathFormula formula="ΔVt" /></td>
-                  <td className="px-4 py-2.5">Common-centroid layout, large <MathFormula formula="W·L" />, trim</td>
+                  <td className="px-4 py-2.5">Matched parts, large <MathFormula formula="W·L" />, offset adjustment</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-semibold text-slate-900">
                     Input Bias Current (<MathFormula formula="IB" />)
                   </td>
-                  <td className="px-4 py-2.5">Significant (nA–µA): <MathFormula formula="IC / β" /></td>
-                  <td className="px-4 py-2.5">Near zero (fA–pA gate leakage only)</td>
-                  <td className="px-4 py-2.5">Match <MathFormula formula="RS1 = RS2" /> (or use MOS/JFET input)</td>
+                  <td className="px-4 py-2.5">Present (nA–µA): base draws <MathFormula formula="IC / β" /></td>
+                  <td className="px-4 py-2.5">Almost zero (insulated gate)</td>
+                  <td className="px-4 py-2.5">Equal source resistors <MathFormula formula="RS1 = RS2" /></td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-semibold text-slate-900">
                     Input Offset Current (<MathFormula formula="IOS" />)
                   </td>
-                  <td className="px-4 py-2.5"><MathFormula formula="|IB1 − IB2| ≈ IB·(Δβ/β)" /> (10–20% of <MathFormula formula="IB" />)</td>
-                  <td className="px-4 py-2.5">Negligible (fA–pA)</td>
-                  <td className="px-4 py-2.5">High-<MathFormula formula="β" /> matched input BJTs + moderate <MathFormula formula="RS" /></td>
+                  <td className="px-4 py-2.5"><MathFormula formula="|IB1 − IB2| ≈ IB·(Δβ/β)" /></td>
+                  <td className="px-4 py-2.5">Almost zero</td>
+                  <td className="px-4 py-2.5">Matched high-<MathFormula formula="β" /> BJTs and smaller <MathFormula formula="RS" /></td>
                 </tr>
                 <tr>
                   <td className="px-4 py-2.5 font-semibold text-slate-900">
-                    Thermal Offset Drift (<MathFormula formula="dVOS/dT" />)
+                    Temperature Drift (<MathFormula formula="dVOS/dT" />)
                   </td>
                   <td className="px-4 py-2.5"><MathFormula formula="≈ VOS / T" /> (~3.3 µV/°C per mV)</td>
-                  <td className="px-4 py-2.5">Varies with <MathFormula formula="ΔVt(T)" /> &amp; mobility</td>
-                  <td className="px-4 py-2.5">Isothermal layout / chopper stabilization</td>
+                  <td className="px-4 py-2.5">Changes with <MathFormula formula="ΔVt" /> and temperature</td>
+                  <td className="px-4 py-2.5">Keep both transistors at same temperature</td>
                 </tr>
               </tbody>
             </table>
@@ -1091,7 +1091,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             1. Circuit Diagram: Equivalent Nonideal Error Model
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Select an error source below the model to see where it enters the circuit and how to reduce it.
+            Click an error source below the diagram to see where it appears and how to reduce it.
           </p>
         </div>
 
@@ -1171,13 +1171,13 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
               </div>
               <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <li>
-                  <strong>Technology choice:</strong> BJTs offer lower <MathFormula formula="VOS" />, while MOS gates draw <MathFormula formula="IB ≈ 0" /> for high-<MathFormula formula="RS" /> sensors.
+                  <strong>BJT vs. MOS:</strong> BJTs have lower offset voltage <MathFormula formula="VOS" />, while MOSFETs draw almost zero input current (<MathFormula formula="IB ≈ 0" />).
                 </li>
                 <li>
-                  <strong>DC return path:</strong> Always provide a DC path to ground at both BJT bases so the pair stays biased.
+                  <strong>DC path to ground:</strong> Both BJT bases need a DC path to ground so bias current can flow.
                 </li>
                 <li>
-                  <strong>Statistical budget:</strong> Combine uncorrelated mismatch sources in RMS: <MathFormula formula="VOS(rms) = √(ΣVOSi²)" />.
+                  <strong>Combining offsets:</strong> Because random errors can have opposite signs, typical total offset uses RMS sum: <MathFormula formula="VOS(rms) = √(ΣVOSi²)" />.
                 </li>
               </ul>
             </div>
@@ -1197,7 +1197,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
             2. Derivations: Offset Voltage and Input Bias Current Errors
           </h3>
           <p className="mt-1 text-sm text-slate-600">
-            Step through how mismatch errors are referred to the input, combined statistically, and neutralized in real analog circuits, or switch to the{' '}
+            Follow each step to understand offset voltage, bias current error, and temperature drift, or open the{' '}
             <strong className="font-semibold text-slate-800">Laboratory Exercise</strong> tab.
           </p>
         </div>
@@ -1308,10 +1308,10 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                     {/* Derivation 1: MOS Input-Referred Offset Voltage */}
                     <DerivationBoard
                       heading="1. MOS Input-Referred Offset Voltage"
-                      subtitle="Referring grounded-input mismatch errors back to the differential gate input."
+                      subtitle="How resistor and MOSFET mismatches act like a small DC voltage at the input."
                       steps={[
                         {
-                          label: 'Start from the definition of input-referred offset voltage.',
+                          label: 'Define input offset voltage VOS.',
                           equation: (
                             <KatexExpr
                               latex="V_{OS} = \frac{V_{OD}}{A_d}"
@@ -1319,10 +1319,10 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                             />
                           ),
                           supportTitle: 'Zero-input test',
-                          supportNote: 'DC differential input needed to cancel the output error VOD.',
+                          supportNote: 'This is the DC input voltage needed to force the output error VOD back to zero.',
                         },
                         {
-                          label: 'Find the contribution from drain-resistor mismatch ΔRD.',
+                          label: 'Offset from drain-resistor mismatch ΔRD.',
                           equation: (
                             <KatexExpr
                               latex="V_{OS(R_D)} = \frac{(I_{SS}/2)\,\Delta R_D}{(I_{SS}/V_{OV})\,R_D} = \frac{V_{OV}}{2}\cdot\frac{\Delta R_D}{R_D}"
@@ -1333,28 +1333,29 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                           supportEquations: [
                             <KatexExpr key="gm" latex="g_m = \frac{I_{SS}}{V_{OV}}" className="text-[13px]" />,
                           ],
+                          supportNote: 'Dividing the output mismatch by gain shows it scales with VOV/2.',
                         },
                         {
-                          label: 'Add W/L geometry and threshold voltage ΔVt mismatches.',
+                          label: 'Add W/L and threshold voltage ΔVt mismatches.',
                           equation: (
                             <KatexExpr
                               latex="V_{OS(W/L)} = \frac{V_{OV}}{2}\cdot\frac{\Delta(W/L)}{W/L}, \quad V_{OS(V_t)} = \Delta V_t"
                               className="text-[14px] sm:text-[15px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Independent fabrication errors',
-                          supportNote: 'Threshold mismatch ΔVt adds directly to the gate input without dividing by gain.',
+                          supportTitle: 'Transistor mismatch terms',
+                          supportNote: 'A threshold difference ΔVt appears directly at the input gate voltage.',
                         },
                         {
-                          label: 'Compare worst-case sum with statistical RMS total.',
+                          label: 'Find the typical total using the RMS sum.',
                           equation: (
                             <KatexExpr
                               latex="V_{OS(\mathrm{rms})} = \sqrt{V_{OS1}^2 + V_{OS2}^2 + V_{OS3}^2}"
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Uncorrelated random mismatches',
-                          supportNote: 'Adding magnitudes gives the worst-case bound; because random errors rarely peak together in the same direction, RMS gives the typical total.',
+                          supportTitle: 'Why RMS is used',
+                          supportNote: 'Adding all values gives the worst case. RMS gives a realistic typical value when random errors do not add in the same direction.',
                         },
                       ]}
                       finalExpression={
@@ -1369,48 +1370,48 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                       }
                       physicalInterpretation={
                         <p>
-                          Lowering overdrive voltage <KatexExpr latex="V_{OV}" className="text-[12.5px]" /> reduces MOS resistor and <KatexExpr latex="W/L" className="text-[12.5px]" /> offset terms proportionally, while <KatexExpr latex="\Delta V_t" className="text-[12.5px]" /> remains a floor set by device matching (reduced by enlarging gate area <KatexExpr latex="W \cdot L" className="text-[12.5px]" />).
+                          Using a lower <KatexExpr latex="V_{OV}" className="text-[12.5px]" /> reduces the resistor and <KatexExpr latex="W/L" className="text-[12.5px]" /> offset terms. Good device matching and larger gate area <KatexExpr latex="W \cdot L" className="text-[12.5px]" /> reduce <KatexExpr latex="\Delta V_t" className="text-[12.5px]" />.
                         </p>
                       }
                     />
 
                     {/* Derivation 2: BJT Offset Voltage & Thermal Drift */}
                     <DerivationBoard
-                      heading="2. BJT Offset Voltage and Thermal Drift"
-                      subtitle="Using the BJT exponential relation gm = IC / VT to refer load and emitter-area mismatches."
+                      heading="2. BJT Offset Voltage and Temperature Drift"
+                      subtitle="Why BJT pairs have smaller offset voltage and how it changes with temperature."
                       steps={[
                         {
-                          label: 'Collector-resistor mismatch offset VOS(RC).',
+                          label: 'Offset from collector-resistor mismatch ΔRC.',
                           equation: (
                             <KatexExpr
                               latex="V_{OS(R_C)} = \frac{I_C\,\Delta R_C}{(I_C/V_T)\,R_C} = V_T\,\frac{\Delta R_C}{R_C}"
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Using IC = IEE/2 and Ad = gm·RC',
-                          supportNote: 'Note the smaller factor VT ≈ 25 mV compared to VOV/2 ≈ 100–150 mV in MOSFETs.',
+                          supportTitle: 'Smaller multiplier than MOS',
+                          supportNote: 'Here VT ≈ 25 mV is much smaller than VOV/2 (100–150 mV) in a typical MOSFET.',
                         },
                         {
-                          label: 'Emitter-area / saturation current mismatch VOS(IS).',
+                          label: 'Offset from transistor-area mismatch ΔIS.',
                           equation: (
                             <KatexExpr
                               latex="V_{OS(I_S)} = V_T\ln\!\left(\frac{I_{S1}}{I_{S2}}\right) \approx V_T\,\frac{\Delta I_S}{I_S}"
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Since ln(1 + x) ≈ x for small x',
-                          supportNote: 'Area mismatch shifts VBE between Q1 and Q2 by VT·(ΔIS/IS).',
+                          supportTitle: 'Small-mismatch approximation',
+                          supportNote: 'For small differences, ln(1 + x) ≈ x, giving a small shift in base-emitter voltage.',
                         },
                         {
-                          label: 'Temperature drift of PTAT BJT offset voltage.',
+                          label: 'Change of offset voltage with temperature.',
                           equation: (
                             <KatexExpr
                               latex="\frac{dV_{OS}}{dT} = \frac{d(kT/q)}{dT}\!\left(\frac{\Delta R_C}{R_C} + \frac{\Delta I_S}{I_S}\right) = \frac{V_{OS}}{T}"
                               className="text-[14.5px] sm:text-[15.5px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Assumes PTAT mismatch scaling (T in Kelvin)',
-                          supportNote: 'Holds when VOS scales directly with VT = kT/q. For VOS = 1 mV at T = 300 K, drift is ≈ 3.3 µV/°C.',
+                          supportTitle: 'T is temperature in Kelvin',
+                          supportNote: 'If VOS = 1 mV at room temperature (300 K), it drifts by about 3.3 µV for each 1 °C change.',
                         },
                       ]}
                       finalExpression={
@@ -1425,7 +1426,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                       }
                       physicalInterpretation={
                         <p>
-                          BJTs naturally achieve lower input offset voltage than MOSFETs because thermal voltage <KatexExpr latex="V_T" className="text-[12.5px]" /> is small and there is no random <KatexExpr latex="\Delta V_t" className="text-[12.5px]" /> threshold term—and trimming <KatexExpr latex="V_{OS}" className="text-[12.5px]" /> toward zero also reduces its PTAT thermal drift.
+                          BJT pairs usually have lower <KatexExpr latex="V_{OS}" className="text-[12.5px]" /> than MOS pairs because <KatexExpr latex="V_T" className="text-[12.5px]" /> is small and there is no <KatexExpr latex="\Delta V_t" className="text-[12.5px]" /> term. Trimming <KatexExpr latex="V_{OS}" className="text-[12.5px]" /> near zero also keeps temperature drift small.
                         </p>
                       }
                     />
@@ -1433,7 +1434,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                     {/* Derivation 3: Input Bias & Offset Currents & Output Error */}
                     <DerivationBoard
                       heading="3. Input Bias Currents (IB, IOS) and Output Error (VOD)"
-                      subtitle="Calculating base-current voltage drops and how much output voltage swing is consumed."
+                      subtitle="Calculating the voltage drop caused by base currents and the final output DC error."
                       steps={[
                         {
                           label: 'Average input bias current IB (BJT pair).',
@@ -1443,41 +1444,41 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'MOS pairs have IB ≈ 0',
-                          supportNote: 'Each BJT base draws quiescent DC current IE / (β + 1).',
+                          supportTitle: 'MOS input current is nearly zero',
+                          supportNote: 'Each BJT base must draw DC current from the input circuit to stay turned on.',
                         },
                         {
-                          label: 'Input offset current IOS from β mismatch.',
+                          label: 'Input offset current IOS.',
                           equation: (
                             <KatexExpr
                               latex="I_{OS} = |I_{B1} - I_{B2}| \approx I_B\,\frac{\Delta\beta}{\beta}"
                               className="text-[15px] sm:text-[16px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Typical mismatch 5–20%',
-                          supportNote: 'Even when Q1 and Q2 carry equal emitter currents, unequal β values cause unequal base currents.',
+                          supportTitle: 'Difference between IB1 and IB2',
+                          supportNote: 'Even with equal emitter currents, small differences in β make IB1 and IB2 slightly unequal.',
                         },
                         {
-                          label: 'Bias-induced differential input error ΔV(bias).',
+                          label: 'Input voltage error from source resistors.',
                           equation: (
                             <KatexExpr
                               latex="\Delta V_{(\mathrm{bias})} = I_{B1}R_{S1} - I_{B2}R_{S2} \;\xrightarrow{R_{S1}=R_{S2}=R_S}\; I_{OS}R_S"
                               className="text-[14px] sm:text-[15px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Source-resistance matching',
-                          supportNote: 'Matching source resistances replaces the large IB·RS drop with the smaller IOS·RS error.',
+                          supportTitle: 'Equal source resistances',
+                          supportNote: 'Making RS1 = RS2 cancels the large IB·RS drop and leaves only the smaller IOS·RS error.',
                         },
                         {
-                          label: 'Amplified DC output error VOD.',
+                          label: 'Total DC output error VOD.',
                           equation: (
                             <KatexExpr
                               latex="V_{OD} = A_d \cdot V_{OS(\mathrm{total})}"
                               className="text-[15.5px] font-semibold"
                             />
                           ),
-                          supportTitle: 'Headroom limit',
-                          supportNote: 'High differential gain magnifies millivolt offsets into volts at the output, risking saturation.',
+                          supportTitle: 'Effect of high gain',
+                          supportNote: 'A few millivolts at the input can become several volts at the output when gain Ad is high.',
                         },
                       ]}
                       finalExpression={
@@ -1492,7 +1493,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                       }
                       physicalInterpretation={
                         <p>
-                          Match the DC resistances seen by both inputs of a BJT differential amplifier or op-amp so the large <KatexExpr latex="I_B R_S" className="text-[12.5px]" /> drop cancels and only the smaller <KatexExpr latex="I_{OS} R_S" className="text-[12.5px]" /> error remains.
+                          Keep the DC resistances seen by both inputs equal so the <KatexExpr latex="I_B R_S" className="text-[12.5px]" /> voltage drops cancel, leaving only the much smaller <KatexExpr latex="I_{OS} R_S" className="text-[12.5px]" /> error.
                         </p>
                       }
                     />
@@ -1511,7 +1512,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
                     Laboratory Exercise: Offset Voltage and DC Error Budget
                   </h4>
                   <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
-                    Select BJT (<MathFormula formula="VT = 25 mV, IB = 5 µA" />) or MOS (<MathFormula formula="VOV = 250 mV, IB = 0" />), adjust part mismatch, and see how <MathFormula formula="VOS" /> reduces the available <MathFormula formula="±5 V" /> output voltage swing.
+                    Choose BJT or MOS, adjust mismatch and gain, and see how input offset voltage shifts the <MathFormula formula="±5 V" /> DC output.
                   </p>
                 </div>
 
@@ -1956,7 +1957,7 @@ export const Topic12DiffNonideal: React.FC<Topic12DiffNonidealProps> = ({
               <KatexExpr latex="V_{OD} = A_d\,V_{OS(\mathrm{total})}" className="text-[14px] font-bold text-[#102a4c]" />
             </div>
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 space-y-1">
-              <div className="text-[11px] font-semibold text-emerald-900">BJT PTAT Thermal Drift</div>
+              <div className="text-[11px] font-semibold text-emerald-900">BJT Temperature Drift</div>
               <KatexExpr latex="\frac{dV_{OS}}{dT} = \frac{V_{OS}}{T}" className="text-[14px] font-bold text-emerald-950" />
             </div>
           </div>

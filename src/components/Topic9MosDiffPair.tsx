@@ -12,6 +12,7 @@ import {
 import { MathFormula, RichMathText, renderSvgNotation } from './MathFormula';
 import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 import { Topic9NumericalProblems } from './Topic9NumericalAndQuiz';
+import { MosDiffModeExcitationSvg, MosCommonModeExcitationSvg } from './MosDiffModeDiagrams';
 
 interface Topic9MosDiffPairProps {
   onAskTutor: (prompt: string) => void;
@@ -1600,14 +1601,17 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                  <div className="max-w-5xl mx-auto">
-                    <MosDiffBaseSchematicSvg
-                      mode={diffCase === 'A' ? 'diffA' : 'diffB'}
-                      showRss={true}
+                <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4 space-y-2">
+                  <div className="max-w-4xl mx-auto">
+                    <MosDiffModeExcitationSvg
+                      outputPolarity="v2-v1"
+                      diffCase={diffCase}
                       showCurrentBars={true}
                     />
                   </div>
+                  <p className="text-xs text-slate-600 text-center max-w-2xl mx-auto leading-relaxed">
+                    A center-tap transformer feeds equal, <KatexExpr latex="180^\circ" className="text-[11.5px]" /> out-of-phase inputs to <KatexExpr latex="M_1" className="text-[11.5px]" /> and <KatexExpr latex="M_2" className="text-[11.5px]" />. Their opposite-phase drain swings combine into an amplified output <KatexExpr latex="V_{od} = V_{D2} - V_{D1}" className="text-[11.5px]" />, while node <KatexExpr latex="S" className="text-[11.5px]" /> stays constant in AC (<KatexExpr latex="v_s = 0" className="text-[11.5px]" />).
+                  </p>
                 </div>
 
                 <div className="rounded-xl bg-white border border-indigo-200 p-4 sm:p-5 space-y-3.5">
@@ -1676,10 +1680,13 @@ export const Topic9MosDiffPair: React.FC<Topic9MosDiffPairProps> = ({
             {analysisTab === 3 && (
               <>
                 <div className="rounded-xl bg-white border border-slate-200 p-3 sm:p-4">
-                  <div className="max-w-5xl mx-auto">
-                    <MosDiffBaseSchematicSvg mode="commonMode" showRss={true} showCurrentBars={true} />
+                  <div className="max-w-4xl mx-auto">
+                    <MosCommonModeExcitationSvg showCurrentBars={true} />
                   </div>
-                  <div className="mt-3 pt-2.5 border-t border-slate-200/80 max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px] text-slate-700">
+                  <p className="mt-2 text-xs text-slate-600 text-center max-w-2xl mx-auto leading-relaxed">
+                    A single AC source drives both gates equally in phase (<KatexExpr latex="V_{G1} = V_{G2} = V_{CM}" className="text-[11.5px]" />). Both drains move identically in phase, so the differential output cancels to <KatexExpr latex="V_{od} = 0\text{ V}" className="text-[11.5px]" /> while node <KatexExpr latex="S" className="text-[11.5px]" /> tracks <KatexExpr latex="V_{CM}" className="text-[11.5px]" />.
+                  </p>
+                  <div className="mt-3 pt-2.5 border-t border-slate-200/80 max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-[13px] text-slate-700">
                     <span>
                       <KatexExpr latex="V_{CS}" className="text-[13px] font-semibold text-teal-800" /> is the minimum voltage required across the tail current source to maintain the specified tail current.
                     </span>
