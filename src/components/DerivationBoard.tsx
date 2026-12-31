@@ -24,10 +24,19 @@ export const KatexExpr: React.FC<{ latex: string; className?: string }> = ({
     }
   }, [latex]);
 
+  const hasCustomTextSize =
+    /(?:^|\s)(?:[a-z0-9-]+:)*text-(?:xs|sm|base|lg|xl|[2-9]xl|\[[\d.]+(?:px|rem|em|%)\])(?:\s|$)/.test(
+      className
+    );
+
   return (
     <span
       ref={containerRef}
-      className={`inline-block align-middle text-[15px] sm:text-[17px] text-slate-900 leading-snug [&_.katex]:text-[1.08em] [&_.katex-display]:my-0 ${className}`}
+      className={`inline-block align-middle text-slate-900 leading-snug [&_.katex-display]:my-0 ${
+        hasCustomTextSize
+          ? '[&_.katex]:text-[1.04em]'
+          : 'text-[15px] sm:text-[17px] [&_.katex]:text-[1.08em]'
+      } ${className}`}
     />
   );
 };

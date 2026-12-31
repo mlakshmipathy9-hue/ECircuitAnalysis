@@ -57,6 +57,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: "R'C1", base: 'R', prime: true, sub: 'C1', italicBase: true },
   { pattern: "R'C", base: 'R', prime: true, sub: 'C', italicBase: true },
   { pattern: "R'E", base: 'R', prime: true, sub: 'E', italicBase: true },
+  { pattern: "R'B", base: 'R', prime: true, sub: 'B', italicBase: true },
   { pattern: "R's", base: 'R', prime: true, sub: 's', italicBase: true },
   { pattern: "v'o", base: 'v', prime: true, sub: 'o', italicBase: true },
 
@@ -196,6 +197,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Vin', base: 'V', sub: 'in', italicBase: true },
   { pattern: 'Vpp', base: 'V', sub: 'pp', italicBase: true },
   { pattern: 'Vtn', base: 'V', sub: 'tn', italicBase: true },
+  { pattern: 'VBE\\(total\\)', base: 'V', sub: 'BE(total)', italicBase: true },
   { pattern: 'VBE1', base: 'V', sub: 'BE1', italicBase: true },
   { pattern: 'VBE2', base: 'V', sub: 'BE2', italicBase: true },
   { pattern: 'VBEQ', base: 'V', sub: 'BEQ', italicBase: true },
@@ -284,6 +286,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'IEQ', base: 'I', sub: 'EQ', italicBase: true },
   { pattern: 'IDQ', base: 'I', sub: 'DQ', italicBase: true },
   { pattern: 'IQ', base: 'I', sub: 'Q', italicBase: true },
+  { pattern: 'IC\\(total\\)', base: 'I', sub: 'C(total)', italicBase: true },
   { pattern: 'IC1', base: 'I', sub: 'C1', italicBase: true },
   { pattern: 'IC2', base: 'I', sub: 'C2', italicBase: true },
   { pattern: 'IB1', base: 'I', sub: 'B1', italicBase: true },
@@ -321,6 +324,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'iD1', base: 'i', sub: 'D1', italicBase: true },
   { pattern: 'iD2', base: 'i', sub: 'D2', italicBase: true },
   { pattern: 'iD', base: 'i', sub: 'D', italicBase: true },
+  { pattern: 'ic\\(total\\)', base: 'i', sub: 'c(total)', italicBase: true },
   { pattern: 'ic1', base: 'i', sub: 'c1', italicBase: true },
   { pattern: 'ic2', base: 'i', sub: 'c2', italicBase: true },
   { pattern: 'ib1', base: 'i', sub: 'b1', italicBase: true },
@@ -379,6 +383,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'Ri1', base: 'R', sub: 'i1', italicBase: true },
   { pattern: 'Ri2', base: 'R', sub: 'i2', italicBase: true },
   { pattern: 'Ri3', base: 'R', sub: 'i3', italicBase: true },
+  { pattern: 'Ro\\(Q2\\)', base: 'R', sub: 'o(Q2)', italicBase: true },
   { pattern: 'Ro1', base: 'R', sub: 'o1', italicBase: true },
   { pattern: 'Ro2', base: 'R', sub: 'o2', italicBase: true },
   { pattern: 'Ro3', base: 'R', sub: 'o3', italicBase: true },
@@ -425,6 +430,7 @@ const SYMBOL_SPECS: SymbolSpec[] = [
   { pattern: 'R4', base: 'R', sub: '4', italicBase: true },
 
   // Small-signal internal resistances
+  { pattern: 'rπD', base: 'r', sub: 'πD', italicBase: true },
   { pattern: 'rπ1', base: 'r', sub: 'π1', italicBase: true },
   { pattern: 'rπ2', base: 'r', sub: 'π2', italicBase: true },
   { pattern: 'rπ', base: 'r', sub: 'π', italicBase: true },
