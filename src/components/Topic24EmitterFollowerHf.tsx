@@ -8,7 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic24EmitterFollowerHfProps {
   onAskTutor: (prompt: string) => void;
@@ -401,6 +401,21 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">Why the Emitter Follower (CC) is much faster than CE:</strong> In a Common-Collector stage, the collector connects directly to AC ground, so <KatexExpr latex="C_\mu" className="text-[12.5px]" /> experiences <strong>zero Miller multiplication</strong>. Meanwhile, the emitter tracks the base with non-inverting near-unity gain (<KatexExpr latex="A_v \approx +1" className="text-[12.5px]" />), keeping only a tiny AC voltage across <KatexExpr latex="C_\pi" className="text-[12.5px]" /> (bootstrapping). Consequently, its upper cutoff frequency <KatexExpr latex="f_H" className="text-[12.5px]" /> is typically <strong>10× to 50× wider</strong> than a comparable CE amplifier.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          <KatexExpr latex="R'_{\mathrm{sig}} = (R_{\mathrm{sig}} \parallel R_B) + r_x" className="text-[12px]" /> (source resistance at <KatexExpr latex="B'" className="text-[11.5px]" />),{' '}
+          <KatexExpr latex="R'_L = R_E \parallel R_L \parallel r_o" className="text-[12px]" /> (effective emitter load),{' '}
+          <KatexExpr latex="R_{ib}" className="text-[12px]" /> (input resistance into <KatexExpr latex="B'" className="text-[11.5px]" />),{' '}
+          <KatexExpr latex="R_{\mu 0}, R_{\pi 0}" className="text-[12px]" /> (OCTC resistances across <KatexExpr latex="C_\mu, C_\pi" className="text-[11.5px]" />), and{' '}
+          <KatexExpr latex="\omega_Z = g_m/C_\pi \approx 1/(r_e C_\pi)" className="text-[12px]" /> (left-half-plane zero).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: SCHEMATIC & HYBRID-PI ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -579,69 +594,103 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
 
             {derivTab === 'midband' && (
               <DerivationBoard
-                heading="Midband Gain AM & Input Resistance Rib of Emitter Follower"
-                subtitle="External coupling caps shorted; Cπ and Cµ open-circuited"
+                heading="Midband Gain AM & Impedances of the Emitter Follower"
+                subtitle="Objective: Find the midband voltage gain, input resistance, and output resistance with external coupling caps shorted and Cπ, Cµ open."
                 steps={[
                   {
-                    label: 'Input resistance looking into internal base B\'',
+                    label: 'Apply the emitter reflection rule to find input resistance Rib at node B′',
                     equation: (
-                      <Eq expr="Rib = rπ + (β0 + 1)·R'L   where R'L = RE ∥ RL ∥ ro" />
+                      <KatexExpr
+                        latex="R_{ib} = r_\pi + (\beta_0 + 1)R'_L, \qquad R'_L = R_E \parallel R_L \parallel r_o"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Emitter impedance reflection',
+                    supportTitle: 'High input impedance',
                     supportNote:
-                      'R\'L reflects into the base multiplied by (β0 + 1), making Rib very large (often 100 kΩ–500 kΩ).',
+                      'Because emitter current is (β0 + 1) times base current, R′L reflects into the base scaled up by (β0 + 1)—typically 100 kΩ to 500 kΩ.',
                   },
                   {
-                    label: 'Overall midband gain AM = vo / vs',
+                    label: 'Apply voltage division from vs to B′ and then from B′ to emitter output vo',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="AM = " />
-                        <Frac num={<Eq expr="RB" />} den={<Eq expr="Rsig + RB" />} />
-                        <Eq expr=" · " />
-                        <Frac num={<Eq expr="(β0 + 1)·R'L" />} den={<Eq expr="R'sig + rπ + (β0 + 1)·R'L" />} />
-                      </span>
+                      <KatexExpr
+                        latex="A_M = \frac{v_o}{v_s} = \frac{R_B}{R_{\mathrm{sig}} + R_B}\cdot\frac{(\beta_0 + 1)R'_L}{R'_{\mathrm{sig}} + r_\pi + (\beta_0 + 1)R'_L}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Near-unity voltage follower',
-                    supportNote: 'Since (β0 + 1)·R\'L usually dominates the denominator, AM ≈ +0.90 to +0.99.',
+                    supportTitle: 'Non-inverting near-unity gain',
+                    supportNote: 'Since (β0 + 1)R′L usually dominates the denominator, AM ≈ +0.90 to +0.99 with 0° phase shift.',
+                  },
+                  {
+                    label: 'Compute small-signal output resistance Ro looking back into the emitter',
+                    equation: (
+                      <KatexExpr
+                        latex="R_o = R_E \parallel \left(r_e + \frac{R'_{\mathrm{sig}}}{\beta_0 + 1}\right)"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
+                    ),
+                    supportTitle: 'Low output impedance',
+                    supportNote: 'Base-side source resistance divides down by (β0 + 1), making the Emitter Follower an excellent voltage buffer.',
                   },
                 ]}
-                finalLabel="High Input Impedance & Low Output Impedance"
+                finalLabel="Midband Emitter Follower Summary"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="Ri = RB ∥ [rπ + (β0 + 1)R'L]   |   Ro = re + (R'sig / (β0 + 1))   |   AM ≈ +1" />
+                    <KatexExpr
+                      latex="R_i = R_B \parallel [r_\pi + (\beta_0 + 1)R'_L], \quad R_o \approx r_e + \frac{R'_{\mathrm{sig}}}{\beta_0 + 1}, \quad A_M \approx +1"
+                      className="text-[13px] sm:text-[14px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> The Emitter Follower sacrifices voltage gain (<KatexExpr latex="A_M \approx +1" className="text-[12.5px]" />) to provide high input impedance, low output impedance, and wide bandwidth.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'nomiller' && (
               <DerivationBoard
-                heading="Why Miller Capacitance Vanishes in an Emitter Follower"
-                subtitle="Inspecting the effective capacitive load seen at B' from both Cµ and Cπ"
+                heading="Why Miller Multiplication Vanishes in an Emitter Follower"
+                subtitle="Objective: Determine the effective input capacitance seen at B′ from both Cµ and Cπ compared with a CE amplifier."
                 steps={[
                   {
-                    label: 'Collector-base capacitance Cµ connects B\' directly to AC ground',
+                    label: 'Evaluate current through collector-base capacitance Cµ (collector is AC ground)',
                     equation: (
-                      <Eq expr="Iµ = s · Cµ · Vb'   ⇒   Miller multiplier = 1 (NOT 1 + gm·R'L)" />
+                      <KatexExpr
+                        latex="I_\mu = s\,C_\mu\,(V_{b'} - 0) = s\,C_\mu V_{b'} \implies C_{M,\mu} = C_\mu"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'No inverting gain across Cµ',
-                    supportNote: 'Unlike CE where Cµ connects to an inverting −gm·R\'L output, in CC the collector sits at 0 V AC.',
+                    supportTitle: 'Multiplier equals 1',
+                    supportNote: 'Because the collector sits at 0 V AC, there is no inverting voltage swing across Cµ to magnify it.',
                   },
                   {
-                    label: 'Effective input capacitance contributed by Cπ across B\'–E',
+                    label: 'Evaluate current through Cπ using the stage gain Av = vo/vb′ ≈ gmR′L / (1 + gmR′L)',
                     equation: (
-                      <Eq expr="Iπ = s·Cπ·(Vb' − Vo) = s·Cπ·(1 − Av(stage))·Vb' ≈ s · [ Cπ / (1 + gm·R'L) ] · Vb'" />
+                      <KatexExpr
+                        latex="I_\pi = s\,C_\pi(V_{b'} - V_o) = s\,C_\pi(1 - A_v)V_{b'} \approx s\left(\frac{C_\pi}{1 + g_m R'_L}\right)V_{b'}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Positive feedback / bootstrapping reduction',
+                    supportTitle: 'Bootstrapping shrinks Cπ',
                     supportNote:
-                      "If gm·R'L = 80 and Cπ = 6 pF, Cπ presents only 6 / 81 = 0.074 pF at the input! Usually Cµ alone dominates fH.",
+                      'If gm·R′L = 80 and Cπ = 6 pF, the effective input load from Cπ drops to only 6/81 = 0.074 pF!',
                   },
                 ]}
-                finalLabel="Effective Input Capacitance Seen at Base"
+                finalLabel="Effective Input Capacitance: CC vs. CE"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="Cin(CC) ≈ Cµ + Cπ / (1 + gm·R'L)   ≪   Cin(CE) = Cπ + Cµ(1 + gm·R'L)" />
+                    <KatexExpr
+                      latex="C_{\mathrm{in}}(\mathrm{CC}) \approx C_\mu + \frac{C_\pi}{1 + g_m R'_L} \;\ll\; C_{\mathrm{in}}(\mathrm{CE}) = C_\pi + C_\mu(1 + g_m R'_L)"
+                      className="text-[13px] sm:text-[14px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Unlike the inverting CE stage where <KatexExpr latex="C_\mu" className="text-[12.5px]" /> is multiplied by <KatexExpr latex="1 + g_m R'_L" className="text-[12.5px]" />, the non-inverting CC stage keeps <KatexExpr latex="C_\mu" className="text-[12.5px]" /> unmultiplied and shrinks <KatexExpr latex="C_\pi" className="text-[12.5px]" /> by the same factor.
+                  </p>
                 }
               />
             )}
@@ -649,49 +698,56 @@ export const Topic24EmitterFollowerHf: React.FC<Topic24EmitterFollowerHfProps> =
             {derivTab === 'octc' && (
               <DerivationBoard
                 heading="Open-Circuit Time Constants (Rµ0 and Rπ0)"
-                subtitle="Exact OCTC resistance seen by each internal capacitor with the other open-circuited"
+                subtitle="Objective: Derive the exact Thévenin resistance seen across Cµ and Cπ using KCL with the other capacitor open-circuited."
                 steps={[
                   {
-                    label: 'Resistance Rµ0 seen by Cµ (with Cπ open)',
+                    label: 'Resistance Rµ0 seen by Cµ (with Cπ open and vs = 0)',
                     equation: (
-                      <Eq expr="Rµ0 = R'sig ∥ [ rπ + (β0 + 1)·R'L ] ≈ R'sig" />
+                      <KatexExpr
+                        latex="R_{\mu 0} = R'_{\mathrm{sig}} \parallel \bigl[r_\pi + (\beta_0 + 1)R'_L\bigr] \approx R'_{\mathrm{sig}}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Very small for low-impedance drivers',
+                    supportTitle: 'Source-limited for high Rsig',
                     supportNote:
-                      "Because rπ + (β0+1)R'L ≫ R'sig, Cµ simply sees R'sig = (Rsig ∥ RB) + rx!",
+                      'Because rπ + (β0 + 1)R′L is much larger than R′sig, Cµ sees essentially R′sig = (Rsig ∥ RB) + rx.',
                   },
                   {
-                    label: 'Resistance Rπ0 seen by Cπ (with Cµ open)',
+                    label: 'Apply test source vx across B′–E (with Cµ open) to derive Rπ0 via KCL',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="Rπ0 = rπ ∥ " />
-                        <Frac num={<Eq expr="R'sig + R'L" />} den={<Eq expr="1 + gm·R'L" />} />
-                        <Eq expr=" ≈ " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="gm" />} />
-                        <Eq expr=" + " />
-                        <Frac num={<Eq expr="R'sig" />} den={<Eq expr="gm·R'L" />} />
-                      </span>
+                      <KatexExpr
+                        latex="g_m v_x = \frac{v_E}{R'_L} + \frac{v_{B'}}{R'_{\mathrm{sig}}},\;\; v_{B'} = v_E + v_x \implies \frac{v_{B'}}{R'_{\mathrm{sig}}} = v_x\frac{1 + g_m R'_L}{R'_{\mathrm{sig}} + R'_L}"
+                        className="text-[12.5px] sm:text-[13.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Only tens of ohms!',
-                    supportNote: "Both R'sig and R'L divide down by (1 + gm·R'L), making τπ0 = Rπ0·Cπ remarkably small.",
+                    supportTitle: 'Add current through rπ',
+                    supportNote: 'Total test current is it = vx/rπ + vB′/R′sig, placing rπ in parallel with (R′sig + R′L)/(1 + gm·R′L).',
                   },
                   {
-                    label: 'Overall OCTC bandwidth fH(CC)',
+                    label: 'Simplify Rπ0 and form the overall OCTC upper cutoff frequency fH',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="fH(OCTC) = " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (Rµ0·Cµ + Rπ0·Cπ)" />} />
-                      </span>
+                      <KatexExpr
+                        latex="R_{\pi 0} = r_\pi \parallel \frac{R'_{\mathrm{sig}} + R'_L}{1 + g_m R'_L} \approx \frac{1}{g_m} + \frac{R'_{\mathrm{sig}}}{g_m R'_L} \quad (\text{when } g_m R'_L \gg 1,\; r_\pi \gg R_{\pi 0})"
+                        className="text-[12px] sm:text-[13px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Typically 10× to 50× wider than CE',
-                    supportNote: 'Since neither Cµ nor Cπ is Miller-multiplied, fH reaches tens or hundreds of MHz.',
+                    supportTitle: 'Only tens of ohms',
+                    supportNote: 'Both R′sig and R′L are divided down by (1 + gm·R′L), keeping τπ0 = Rπ0·Cπ remarkably small.',
                   },
                 ]}
-                finalLabel="Final CC OCTC Formulas"
+                finalLabel="Final CC OCTC Bandwidth Expression"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="τCC = Rµ0·Cµ + Rπ0·Cπ   ⇒   fH(OCTC) = 1 / (2π · τCC)" />
+                    <KatexExpr
+                      latex="\tau_{\mathrm{CC}} = R_{\mu 0} C_\mu + R_{\pi 0} C_\pi \implies f_{H,\mathrm{OCTC}} = \frac{1}{2\pi\,(R_{\mu 0} C_\mu + R_{\pi 0} C_\pi)}"
+                      className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Because <KatexExpr latex="R_{\pi 0}" className="text-[12.5px]" /> is strongly reduced by emitter feedback, <KatexExpr latex="f_H" className="text-[12.5px]" /> in a practical Emitter Follower is typically dominated by <KatexExpr latex="R'_{\mathrm{sig}} C_\mu" className="text-[12.5px]" /> rather than <KatexExpr latex="C_\pi" className="text-[12.5px]" />.
+                  </p>
                 }
               />
             )}

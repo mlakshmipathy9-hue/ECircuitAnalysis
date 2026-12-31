@@ -8,7 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic22HighFreqModelsProps {
   onAskTutor: (prompt: string) => void;
@@ -668,6 +668,25 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">Why internal capacitances matter at high frequency:</strong> Inside every MOSFET and BJT, picofarad-scale oxide and pn-junction capacitances act as open circuits at low and midband frequencies (<KatexExpr latex="X_C = \frac{1}{2\pi f C} \gg R" className="text-[12.5px]" />). As signal frequency increases into the megahertz range, <KatexExpr latex="X_C" className="text-[12.5px]" /> drops low enough to shunt signal current to AC ground and couple output signals back to the input via the <strong>Miller effect</strong>—causing gain to roll off above <KatexExpr latex="f_H" className="text-[12.5px]" />.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          MOSFET: <KatexExpr latex="C_{gs}, C_{gd}" className="text-[12px]" /> (gate-source / gate-drain),{' '}
+          <KatexExpr latex="C_{sb}, C_{db}" className="text-[12px]" /> (source-body / drain-body),{' '}
+          <KatexExpr latex="C_{ox}" className="text-[12px]" /> (oxide capacitance/area),{' '}
+          <KatexExpr latex="L_{ov}" className="text-[12px]" /> (overlap length).{' '}
+          BJT: <KatexExpr latex="C_\pi = C_{je} + C_{de}" className="text-[12px]" /> (base-emitter),{' '}
+          <KatexExpr latex="C_\mu" className="text-[12px]" /> (base-collector),{' '}
+          <KatexExpr latex="r_x" className="text-[12px]" /> (base spreading resistance),{' '}
+          <KatexExpr latex="\tau_F" className="text-[12px]" /> (base transit time),{' '}
+          <KatexExpr latex="f_T, f_\beta" className="text-[12px]" /> (transition &amp; beta cutoff frequencies).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: PHYSICAL ORIGINS & HYBRID-PI SCHEMATICS ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -883,100 +902,125 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
             {derivTab === 'mos' && (
               <DerivationBoard
                 heading="MOSFET Internal Capacitances in Saturation"
-                subtitle="Oxide channel + overlap capacitances and body depletion junctions"
+                subtitle="Objective: Quantify the physical oxide and reverse-biased pn-junction capacitances that form the MOSFET high-frequency hybrid-π model."
                 steps={[
                   {
-                    label: 'Gate-Source capacitance Cgs (channel + overlap)',
+                    label: 'Gate-source capacitance Cgs (channel oxide plus overlap)',
                     equation: (
-                      <Eq expr="Cgs = (2 / 3) · W · L · Cox + W · Lov · Cox" />
+                      <KatexExpr
+                        latex="C_{gs} = \frac{2}{3} W L C_{ox} + W L_{ov} C_{ox}"
+                        className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Channel pinch-off factor 2/3',
+                    supportTitle: 'Why the factor 2/3 appears',
                     supportNote:
-                      'Because the saturation channel is inverted at the source and pinched off at the drain, two-thirds of the total gate oxide capacitance W·L·Cox assigns to the source terminal.',
+                      'In saturation, the inversion channel is thick at the source and pinched off at the drain; integrating charge across the tapered channel assigns (2/3)·W·L·Cox to the source terminal.',
                   },
                   {
-                    label: 'Gate-Drain overlap capacitance Cgd',
+                    label: 'Gate-drain capacitance Cgd (pure overlap in saturation)',
                     equation: (
-                      <Eq expr="Cgd = Cov = W · Lov · Cox" />
+                      <KatexExpr
+                        latex="C_{gd} = C_{ov} = W L_{ov} C_{ox}"
+                        className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Pure overlap in saturation',
+                    supportTitle: 'Feedback bridge capacitor',
                     supportNote:
-                      'Pinch-off isolates the drain from the inversion channel; only the gate-to-drain physical overlap length Lov contributes to Cgd.',
+                      'Pinch-off disconnects the drain from the inversion channel, leaving only physical gate-to-drain overlap Lov. Despite its small value (0.1–2 pF), Cgd triggers Miller multiplication.',
                   },
                   {
-                    label: 'Source-Body & Drain-Body depletion capacitances',
+                    label: 'Drain-body and source-body depletion capacitances',
                     equation: (
-                      <Eq expr="Cdb = Cdb0 / √(1 + VDB / V0)   |   Csb = 0 if VSB = 0" />
+                      <KatexExpr
+                        latex="C_{db} = \frac{C_{db0}}{\sqrt{1 + V_{DB}/V_0}}, \qquad C_{sb} = \frac{C_{sb0}}{\sqrt{1 + V_{SB}/V_0}}"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
                     supportTitle: 'Reverse-biased pn junctions',
                     supportNote:
-                      'When Body and Source are tied together (discrete/standard CS stage), Csb is shorted and only Cdb loads the drain node.',
+                      'Depletion capacitance decreases as reverse bias increases. When Source is tied directly to Body (VSB = 0), Csb is shorted out and only Cdb loads the drain node.',
                   },
                 ]}
                 finalLabel="MOSFET Unity-Gain Transition Frequency"
                 finalExpression={
                   <EqBox variant="final">
-                    <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                      <Eq expr="fT = " />
-                      <Frac
-                        num={<Eq expr="gm" />}
-                        den={<Eq expr="2π · (Cgs + Cgd)" />}
-                      />
-                    </span>
+                    <KatexExpr
+                      latex="f_T = \frac{g_m}{2\pi\,(C_{gs} + C_{gd})}"
+                      className="text-[15px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Unlike the BJT, the MOSFET gate remains insulated at low frequency (<KatexExpr latex="r_\pi \to \infty" className="text-[12.5px]" />), so its high-frequency model contains <em>no</em> <KatexExpr latex="r_x" className="text-[12.5px]" /> or <KatexExpr latex="r_\pi" className="text-[12.5px]" />—making <KatexExpr latex="C_{gs}" className="text-[12.5px]" /> and <KatexExpr latex="C_{gd}" className="text-[12.5px]" /> the primary speed limiters.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'bjt' && (
               <DerivationBoard
-                heading="BJT High-Frequency Hybrid-π Parameters"
-                subtitle="Combining forward diffusion charge storage with reverse junction depletion"
+                heading="BJT High-Frequency Hybrid-π Model Parameters"
+                subtitle="Objective: Relate physical carrier storage and depletion regions inside the forward-active BJT to Cπ, Cµ, rx, fβ, and fT."
                 steps={[
                   {
                     label: 'Base-charging (diffusion) capacitance Cde proportional to IC',
                     equation: (
-                      <Eq expr="Cde = τF · gm = τF · (IC / VT)" />
+                      <KatexExpr
+                        latex="Q_B = \tau_F I_C \implies C_{de} = \frac{dQ_B}{dv_{BE}} = \tau_F \frac{dI_C}{dv_{BE}} = \tau_F g_m = \tau_F \frac{I_C}{V_T}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
                     supportTitle: 'Base transit time τF (10–100 ps)',
                     supportNote:
-                      'τF is the average time minority electrons take to diffuse across the base. Raising collector current IC increases stored base charge, increasing Cde linearly.',
+                      'τF is the average time minority carriers take to cross the neutral base. Increasing bias current IC raises stored charge QB, increasing Cde linearly.',
                   },
                   {
-                    label: 'Total input capacitance Cπ and collector-base depletion Cµ',
+                    label: 'Total base-emitter (Cπ) and base-collector (Cµ) capacitances',
                     equation: (
-                      <Eq expr="Cπ = Cde + Cje   |   Cµ = Cµ0 / (1 + VCB / V0)^m" />
+                      <KatexExpr
+                        latex="C_\pi = C_{de} + C_{je}, \qquad C_\mu = \frac{C_{\mu 0}}{(1 + V_{CB}/V_0)^m}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Typical values at IC = 1 mA',
+                    supportTitle: 'Typical magnitudes at IC = 1 mA',
                     supportNote:
-                      'Cje (≈ 1–4 pF) adds to Cde to form Cπ, while Cµ (≈ 0.3–2 pF) decreases slightly as reverse VCB increases.',
+                      'Cje (1–4 pF) is the forward-biased EB junction depletion capacitance; Cµ (0.3–2 pF) is the reverse-biased CB depletion capacitance spanning B′ to C.',
                   },
                   {
-                    label: 'Short-circuit current gain β(jω) and cutoff frequencies',
+                    label: 'Short-circuit current gain β(s) using gm·rπ = β0',
                     equation: (
-                      <Eq expr="β(s) = β0 / [1 + s · rπ · (Cπ + Cµ)]   ⇒   fβ = fT / β0" />
+                      <KatexExpr
+                        latex="\beta(s) = \frac{I_c}{I_b} = \frac{\beta_0}{1 + s\,r_\pi(C_\pi + C_\mu)} \implies \omega_\beta = \frac{1}{r_\pi(C_\pi + C_\mu)}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Gain rolls off at −20 dB/dec above fβ',
+                    supportTitle: 'Finite input resistance rπ + rx',
                     supportNote:
-                      'At f = fT, the short-circuit collector current gain |β(j2πfT)| drops to unity (0 dB).',
+                      'Lateral base-spreading resistance rx (10–100 Ω) sits between external terminal B and internal active node B′ and sets a floor on input time constant.',
                   },
                 ]}
                 finalLabel="BJT Transition Frequency & Beta Cutoff"
                 finalExpression={
-                  <>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <EqBox variant="final">
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="fT = " />
-                        <Frac
-                          num={<Eq expr="gm" />}
-                          den={<Eq expr="2π · (Cπ + Cµ)" />}
-                        />
-                      </span>
+                      <KatexExpr
+                        latex="f_T = \frac{g_m}{2\pi\,(C_\pi + C_\mu)}"
+                        className="text-[14.5px] font-bold text-[#102a4c]"
+                      />
                     </EqBox>
                     <EqBox variant="final">
-                      <Eq expr="fβ = fT / β0 = 1 / [2π · rπ · (Cπ + Cµ)]" />
+                      <KatexExpr
+                        latex="f_\beta = \frac{f_T}{\beta_0} = \frac{1}{2\pi\,r_\pi(C_\pi + C_\mu)}"
+                        className="text-[14.5px] font-bold text-[#102a4c]"
+                      />
                     </EqBox>
-                  </>
+                  </div>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> At <KatexExpr latex="f = f_\beta" className="text-[12.5px]" />, <KatexExpr latex="|\beta(jf)|" className="text-[12.5px]" /> drops by 3 dB and then rolls off at −20 dB/decade until reaching unity (0 dB) at <KatexExpr latex="f_T" className="text-[12.5px]" />.
+                  </p>
                 }
               />
             )}
@@ -988,51 +1032,75 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
                 </div>
 
                 <DerivationBoard
-                  heading={`Miller Multiplication of ${deviceView === 'mosfet' ? 'Cgd' : 'Cµ'}`}
-                  subtitle="Why a tiny 1 pF feedback capacitor looks like 50–150 pF at the amplifier input"
+                  heading={`Miller Theorem Applied to ${deviceView === 'mosfet' ? 'Cgd' : 'Cµ'}`}
+                  subtitle="Objective: Split the feedback capacitor bridging input and output into equivalent shunt capacitances to AC ground."
                   steps={[
                     {
-                      label: 'Current drawn from the input node through the bridging capacitor',
+                      label: 'Write the AC current entering from the input node into the bridging capacitor',
                       equation: (
-                        <Eq
-                          expr={
+                        <KatexExpr
+                          latex={
                             deviceView === 'mosfet'
-                              ? 'ig,d = jω·Cgd·(vgs − vo) = jω·Cgd·(1 − Av)·vgs'
-                              : 'iµ = jω·Cµ·(vπ − vo) = jω·Cµ·(1 − Av)·vπ'
+                              ? 'I_{gd} = j\\omega C_{gd}(V_{gs} - V_o) = j\\omega C_{gd}(1 - A_v)\\,V_{gs}'
+                              : 'I_\\mu = j\\omega C_\\mu(V_\\pi - V_o) = j\\omega C_\\mu(1 - A_v)\\,V_\\pi'
                           }
+                          className="text-[13.5px] sm:text-[14.5px] font-semibold"
                         />
                       ),
-                      supportTitle: 'Inverting voltage gain across the cap',
+                      supportTitle: 'Voltage across the capacitor',
                       supportNote:
-                        'Because vo = −(gm·R\'L)·v1 swings opposite in phase to v1, the voltage across the bridging capacitor is (1 + gm·R\'L) times larger than v1!',
+                        'When the internal voltage gain Av = Vo/Vi is inverting (Av = −gm·R′L < 0), the two plates move in opposite directions, multiplying the voltage difference by (1 + gm·R′L).',
                     },
                     {
-                      label: 'Effective input and output Miller capacitances',
+                      label: 'Identify the equivalent input and output shunt Miller capacitances',
                       equation: (
-                        <Eq
-                          expr={
+                        <KatexExpr
+                          latex={
                             deviceView === 'mosfet'
-                              ? "CM,in = Cgd·(1 + gm·R'L)   |   CM,out = Cgd·(1 + 1/(gm·R'L)) ≈ Cgd"
-                              : "CM,in = Cµ·(1 + gm·R'L)   |   CM,out = Cµ·(1 + 1/(gm·R'L)) ≈ Cµ"
+                              ? 'C_{M,\\mathrm{in}} = C_{gd}(1 + g_m R\'_L), \\qquad C_{M,\\mathrm{out}} = C_{gd}\\!\\left(1 + \\frac{1}{g_m R\'_L}\\right) \\approx C_{gd}'
+                              : 'C_{M,\\mathrm{in}} = C_\\mu(1 + g_m R\'_L), \\qquad C_{M,\\mathrm{out}} = C_\\mu\\!\\left(1 + \\frac{1}{g_m R\'_L}\\right) \\approx C_\\mu'
                           }
+                          className="text-[12.5px] sm:text-[13.5px] font-semibold"
                         />
                       ),
-                      supportTitle: 'Miller effect caveat',
+                      supportTitle: 'Input multiplied, output unchanged',
                       supportNote:
-                        'Miller splitting accurately captures the dominant low-frequency input pole, though exact two-pole analysis shows a high-frequency right-half-plane zero at ωZ = +gm / Cµ (or +gm / Cgd).',
+                        'At the output side, Io = jωCf(Vo − Vi) = jωCf(1 − 1/Av)Vo. Because |Av| ≫ 1, 1 − 1/Av ≈ 1 so CM,out ≈ Cf.',
+                    },
+                    {
+                      label: 'Sum the input shunt capacitance with the native input capacitance',
+                      equation: (
+                        <KatexExpr
+                          latex={
+                            deviceView === 'mosfet'
+                              ? 'C_{\\mathrm{in}} = C_{gs} + C_{M,\\mathrm{in}} = C_{gs} + C_{gd}(1 + g_m R\'_L)'
+                              : 'C_{\\mathrm{in}} = C_\\pi + C_{M,\\mathrm{in}} = C_\\pi + C_\\mu(1 + g_m R\'_L)'
+                          }
+                          className="text-[14px] sm:text-[15px] font-semibold"
+                        />
+                      ),
+                      supportTitle: 'Scope of Miller approximation',
+                      supportNote:
+                        'Miller splitting accurately predicts the dominant pole but hides the high-frequency right-half-plane zero at ωZ = gm/Cf.',
                     },
                   ]}
-                  finalLabel="Total Input Capacitance & Dominant Pole Approximation"
+                  finalLabel="Miller-Approximated Upper Cutoff Frequency"
                   finalExpression={
                     <EqBox variant="final">
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceView === 'mosfet'
-                            ? "Cin,total = Cgs + Cgd·(1 + gm·R'L)   ⇒   fH ≈ 1 / (2π · RTh,in · Cin,total)"
-                            : "Cin,total = Cπ + Cµ·(1 + gm·R'L)   ⇒   fH ≈ 1 / [2π · ((Rsig + rx) ∥ rπ) · Cin,total]"
+                            ? 'f_H \\approx \\frac{1}{2\\pi\\,R_{\\mathrm{Th,in}}\\,[C_{gs} + C_{gd}(1 + g_m R\'_L)]}'
+                            : 'f_H \\approx \\frac{1}{2\\pi\\,[((R_{\\mathrm{sig}}\\parallel R_B)+r_x)\\parallel r_\\pi]\\,[C_\\pi + C_\\mu(1 + g_m R\'_L)]}'
                         }
+                        className="text-[13px] sm:text-[14px] font-bold text-[#102a4c]"
                       />
                     </EqBox>
+                  }
+                  physicalInterpretation={
+                    <p>
+                      <strong>Physical significance:</strong> Even a 1 pF feedback capacitance in an amplifier with voltage gain −50 behaves like a <strong>51 pF</strong> capacitor at the input, severely limiting high-frequency bandwidth unless a cascode or follower topology is used.
+                    </p>
                   }
                 />
               </div>
@@ -1043,36 +1111,34 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
                 <div className="rounded-xl bg-white border border-indigo-200 p-5 space-y-4">
                   <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#102a4c]">
                     <Cpu className="w-4 h-4 text-indigo-600" />
-                    Open-Circuit Time-Constant (OCTC) Method for <MathFormula formula="fH" />
+                    Open-Circuit Time-Constant (OCTC) Method for <KatexExpr latex="f_H" className="text-[15px]" />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                    <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+                    <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2">
                       <div className="font-bold text-slate-900">1. Exact OCTC Algorithm</div>
-                      <MathFormula
-                        formula="fH ≈ 1 / [ 2π · Σ (Ri0 · Ci) ]"
-                        display
-                      />
+                      <div className="text-center py-1 overflow-x-auto">
+                        <KatexExpr latex="f_H \approx \frac{1}{2\pi \sum_i R_{i0}\,C_i}" className="text-[14.5px] font-semibold" />
+                      </div>
                       <p className="text-slate-600 leading-relaxed">
-                        Zero all independent sources (<MathFormula formula="vs = 0" />). For each internal capacitor <MathFormula formula="Ci" />, replace all <strong>other</strong> small internal capacitors with <strong>open circuits</strong> and find resistance <MathFormula formula="Ri0" /> seen across <MathFormula formula="Ci" />.
+                        Set all independent sources to zero (<KatexExpr latex="v_s = 0" className="text-[12px]" />). For each internal capacitor <KatexExpr latex="C_i" className="text-[12px]" />, replace all <strong>other</strong> internal capacitors with <strong>open circuits</strong> and find the resistance <KatexExpr latex="R_{i0}" className="text-[12px]" /> seen across <KatexExpr latex="C_i" />.
                       </p>
                     </div>
 
-                    <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
-                      <div className="font-bold text-slate-900">2. Direct BJT &amp; MOSFET Time Constants</div>
-                      <MathFormula
-                        formula="Rµ0 = R'sig0 · (1 + gm·R'L) + R'L"
-                        display
-                      />
+                    <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+                      <div className="font-bold text-slate-900">2. Exact Resistance Across Bridging Cap</div>
+                      <div className="text-center py-1 overflow-x-auto">
+                        <KatexExpr latex="R_{\mu 0} = R'_{\mathrm{in}0}(1 + g_m R'_L) + R'_L" className="text-[14px] font-semibold" />
+                      </div>
                       <p className="text-slate-600 leading-relaxed">
-                        Notice that <MathFormula formula="Rµ0 · Cµ" /> automatically recovers both the Miller input term <MathFormula formula="R'sig0 · Cµ(1 + gmR'L)" /> and the output term <MathFormula formula="R'L · Cµ" /> without approximation!
+                        The product <KatexExpr latex="R_{\mu 0} C_\mu" className="text-[12px]" /> automatically captures <em>both</em> the Miller input term <KatexExpr latex="R'_{\mathrm{in}0} C_\mu(1 + g_m R'_L)" className="text-[12px]" /> and the output term <KatexExpr latex="R'_L C_\mu" className="text-[12px]" />.
                       </p>
                     </div>
                   </div>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
-                      <thead className="bg-slate-100 text-[#102a4c] font-mono">
+                      <thead className="bg-slate-100 text-[#102a4c] font-semibold">
                         <tr>
                           <th className="px-3 py-2 border-b border-slate-200">Parameter</th>
                           <th className="px-3 py-2 border-b border-slate-200">MOSFET Hybrid-π</th>
@@ -1082,23 +1148,28 @@ export const Topic22HighFreqModels: React.FC<Topic22HighFreqModelsProps> = ({
                       <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
                         <tr>
                           <td className="px-3 py-2 font-semibold text-slate-900">Input Capacitance</td>
-                          <td className="px-3 py-2"><MathFormula formula="Cgs = (2/3)WLCox + WLovCox" /></td>
-                          <td className="px-3 py-2"><MathFormula formula="Cπ = Cje + τF·gm" /></td>
+                          <td className="px-3 py-2"><KatexExpr latex="C_{gs} = \frac{2}{3}WLC_{ox} + WL_{ov}C_{ox}" className="text-[12px]" /></td>
+                          <td className="px-3 py-2"><KatexExpr latex="C_\pi = C_{je} + \tau_F g_m" className="text-[12px]" /></td>
                         </tr>
                         <tr>
                           <td className="px-3 py-2 font-semibold text-slate-900">Miller Bridge Cap</td>
-                          <td className="px-3 py-2"><MathFormula formula="Cgd = WLovCox" /></td>
-                          <td className="px-3 py-2"><MathFormula formula="Cµ = Cjc" /> (collector–base depletion)</td>
+                          <td className="px-3 py-2"><KatexExpr latex="C_{gd} = WL_{ov}C_{ox}" className="text-[12px]" /></td>
+                          <td className="px-3 py-2"><KatexExpr latex="C_\mu = C_{jc}" className="text-[12px]" /> (collector–base depletion)</td>
+                        </tr>
+                        <tr>
+                          <td className="px-3 py-2 font-semibold text-slate-900">Output Junction Cap</td>
+                          <td className="px-3 py-2"><KatexExpr latex="C_{db}" className="text-[12px]" /> (drain–body depletion)</td>
+                          <td className="px-3 py-2">Neglected (<KatexExpr latex="C_{cs}" className="text-[12px]" /> in IC BJTs)</td>
                         </tr>
                         <tr>
                           <td className="px-3 py-2 font-semibold text-slate-900">Input Resistance</td>
-                          <td className="px-3 py-2"><MathFormula formula="Ri ≈ ∞" /> (or <MathFormula formula="RG" />)</td>
-                          <td className="px-3 py-2"><MathFormula formula="rx + rπ" /> where <MathFormula formula="rπ = β0 / gm" /></td>
+                          <td className="px-3 py-2"><KatexExpr latex="R_i \approx \infty" className="text-[12px]" /> (or <KatexExpr latex="R_G" className="text-[12px]" />)</td>
+                          <td className="px-3 py-2"><KatexExpr latex="r_x + r_\pi" className="text-[12px]" /> where <KatexExpr latex="r_\pi = \beta_0 / g_m" className="text-[12px]" /></td>
                         </tr>
                         <tr>
-                          <td className="px-3 py-2 font-semibold text-slate-900">Transition Freq <MathFormula formula="fT" /></td>
-                          <td className="px-3 py-2"><MathFormula formula="gm / [2π(Cgs + Cgd)]" /></td>
-                          <td className="px-3 py-2"><MathFormula formula="gm / [2π(Cπ + Cµ)]" /> (<MathFormula formula="fβ = fT / β0" />)</td>
+                          <td className="px-3 py-2 font-semibold text-slate-900">Transition Freq <KatexExpr latex="f_T" className="text-[11.5px]" /></td>
+                          <td className="px-3 py-2"><KatexExpr latex="\frac{g_m}{2\pi(C_{gs}+C_{gd})}" className="text-[12px]" /> (<KatexExpr latex="f_\beta = 0" className="text-[11.5px]" />)</td>
+                          <td className="px-3 py-2"><KatexExpr latex="\frac{g_m}{2\pi(C_\pi+C_\mu)}" className="text-[12px]" /> (<KatexExpr latex="f_\beta = f_T/\beta_0" className="text-[11.5px]" />)</td>
                         </tr>
                       </tbody>
                     </table>

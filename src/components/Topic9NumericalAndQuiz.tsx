@@ -134,6 +134,25 @@ const NUMERICAL_PROBLEMS: NumericalProblem[] = [
     finalLatex: '|v_{id(\\max)}| = 0.424\\text{ V},\\quad v_{od(\\max)} = +1.92\\text{ V}',
     takeaway: 'Any differential input above +0.424 V leaves all of ISS in M1 and keeps vod clamped at +1.92 V.',
   },
+  {
+    id: 7,
+    title: 'Problem 7 — Small-Signal Gain and CMRR',
+    tag: 'Characteristics',
+    prompt:
+      'A matched MOS differential pair operates with ISS = 1.0 mA, VOV = 0.25 V, RD = 4 kΩ, and a practical tail current-source resistance RSS = 50 kΩ (neglect ro). Calculate gm, balanced differential gain Ad, single-ended gain Ad(SE), single-ended common-mode gain Acm(SE), and CMRR in dB.',
+    given: [
+      'I_{SS} = 1.0\\text{ mA},\\; V_{OV} = 0.25\\text{ V}',
+      'R_D = 4\\text{ k}\\Omega,\\; R_{SS} = 50\\text{ k}\\Omega',
+    ],
+    steps: [
+      { label: 'Balanced drain current and transconductance', latex: 'I_D = \\frac{I_{SS}}{2} = 0.5\\text{ mA},\\quad g_m = \\frac{2I_D}{V_{OV}} = \\frac{1.0}{0.25} = 4.0\\text{ mA/V}' },
+      { label: 'Balanced and single-ended differential gain', latex: 'A_d = g_m R_D = (4.0)(4) = 16\\text{ V/V},\\quad A_{d(\\text{SE})} = \\pm\\frac{1}{2}g_m R_D = \\pm 8\\text{ V/V}' },
+      { label: 'Single-ended common-mode gain', latex: 'A_{cm(\\text{SE})} = -\\frac{g_m R_D}{1 + 2g_m R_{SS}} = -\\frac{16}{1 + 2(4.0)(50)} = -\\frac{16}{401} \\approx -0.0399\\text{ V/V}' },
+      { label: 'Single-ended CMRR (ratio and dB)', latex: '\\text{CMRR}_{(\\text{SE})} = \\left|\\frac{A_{d(\\text{SE})}}{A_{cm(\\text{SE})}}\\right| = \\frac{1}{2} + g_m R_{SS} = 200.5 \\Rightarrow \\text{CMRR}_{\\text{dB}} = 20\\log_{10}(200.5) \\approx 46.04\\text{ dB}' },
+    ],
+    finalLatex: 'A_d = 16\\text{ V/V},\\; A_{cm(\\text{SE})} \\approx -0.0399\\text{ V/V},\\; \\text{CMRR}_{\\text{dB}} \\approx 46.04\\text{ dB}',
+    takeaway: 'A larger tail resistance RSS significantly suppresses single-ended common-mode gain and raises CMRR.',
+  },
 ];
 
 export const Topic9NumericalProblems: React.FC = () => {
@@ -147,7 +166,7 @@ export const Topic9NumericalProblems: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Six worked DC and large-signal problems covering the concepts of Topic 1.9.
+          Seven worked DC, large-signal, and characteristic problems covering Topic 1.9.
         </p>
         <div className="flex items-center gap-2">
           <button
@@ -343,6 +362,48 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
     explanation:
       'Until |vid| reaches √2·VOV, both devices conduct in saturation while current smoothly shifts from one branch to the other.',
   },
+  {
+    id: 6,
+    question:
+      'In a single-input balanced-output differential amplifier, how are the input and output connections arranged?',
+    options: [
+      'Inputs applied to both gates; output taken from one drain to ground.',
+      'Input applied to one gate with the other grounded (AC); output measured between both drains.',
+      'Inputs applied to both gates; output measured between both drains.',
+      'Input applied to one gate with the other grounded; output taken from one drain to ground.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Single input means one gate receives the signal while the other is grounded for AC analysis; balanced output means the output is taken between the two drains (Vod = VD2 − VD1).',
+  },
+  {
+    id: 7,
+    question:
+      'What happens if the common-mode input voltage VCM exceeds VCM(max) in a MOS differential pair?',
+    options: [
+      'The tail current source turns OFF first.',
+      'Both MOSFETs enter the triode (linear) region and differential gain drops.',
+      'The differential output voltage doubles.',
+      'Both MOSFETs enter complete current steering.',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Above VCM(max) = VDD − (ISS/2)RD + VTH, the drain-to-source voltage falls below VOV, pushing M1 and M2 out of saturation into the triode region.',
+  },
+  {
+    id: 8,
+    question:
+      'Which change directly improves the single-ended Common-Mode Rejection Ratio (CMRR) of a MOS differential pair?',
+    options: [
+      'Increasing the tail current-source output resistance RSS.',
+      'Reducing RSS toward zero.',
+      'Leaving one transistor much larger than the other.',
+      'Removing the tail current source completely.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Since CMRR(SE) = 1/2 + gm·RSS, a larger tail output resistance RSS reduces common-mode gain and directly raises CMRR.',
+  },
 ];
 
 export const Topic9AssessmentQuiz: React.FC = () => {
@@ -362,7 +423,7 @@ export const Topic9AssessmentQuiz: React.FC = () => {
             Assessment Quiz
           </div>
           <p className="text-xs text-slate-600 mt-0.5">
-            Five conceptual questions covering DC biasing, <KatexExpr latex="V_{TH}" className="text-[12px]" /> versus <KatexExpr latex="V_{\mathrm{OV}}" className="text-[12px]" />, tail current, and large-signal current steering.
+            Eight multiple-choice questions covering configurations, <KatexExpr latex="V_{TH}" className="text-[12px]" /> versus <KatexExpr latex="V_{\mathrm{OV}}" className="text-[12px]" />, current steering, ICMR, and CMRR.
           </p>
         </div>
         <div className="flex items-center gap-2">

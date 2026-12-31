@@ -9,7 +9,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic27FtAndGainBandwidthProps {
   onAskTutor: (prompt: string) => void;
@@ -358,6 +358,23 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">Physical meaning of high-frequency speed metrics:</strong> To compare transistors independently of external load resistors, engineers short the output to AC ground (eliminating Miller multiplication) and measure the short-circuit current gain <KatexExpr latex="|h_{fe}(jf)|" className="text-[12.5px]" />. In a BJT, this gain stays flat at <KatexExpr latex="\beta_0" className="text-[12.5px]" /> until the <strong>beta cutoff frequency</strong> <KatexExpr latex="f_\beta" className="text-[12.5px]" />, then falls at −20 dB/decade until it reaches unity (0 dB) at the <strong>transition frequency</strong> <KatexExpr latex="f_T" className="text-[12.5px]" />. In a complete amplifier stage, the <strong>Gain-Bandwidth Product</strong> (<KatexExpr latex="\mathrm{GBW} = |A_{v0}| f_H" className="text-[12.5px]" />) captures the fundamental trade-off between voltage gain and bandwidth.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          <KatexExpr latex="\beta_0 = h_{fe0} = g_m r_\pi" className="text-[12px]" /> (low-frequency current gain),{' '}
+          <KatexExpr latex="f_\beta" className="text-[12px]" /> (−3 dB corner of <KatexExpr latex="|h_{fe}|" className="text-[11.5px]" />),{' '}
+          <KatexExpr latex="f_T" className="text-[12px]" /> (unity current-gain frequency),{' '}
+          <KatexExpr latex="\tau_F" className="text-[12px]" /> (base transit time),{' '}
+          <KatexExpr latex="V_{ov}" className="text-[12px]" /> (MOSFET overdrive voltage),{' '}
+          <KatexExpr latex="L" className="text-[12px]" /> (channel length), and{' '}
+          <KatexExpr latex="\mathrm{GBW} = |A_{v0}| f_H" className="text-[12px]" /> (voltage amplifier gain-bandwidth product).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: SHORT-CIRCUIT TEST CIRCUIT ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -537,110 +554,117 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
             {derivTab === 'fbeta' && (
               <DerivationBoard
                 heading="Deriving BJT Short-Circuit Current Gain hfe(s) and Beta Cutoff fβ"
-                subtitle="With Collector shorted to Emitter at AC (vce = 0), Cµ sits directly in parallel with Cπ"
+                subtitle="Objective: Find the frequency fβ where short-circuit current gain drops 3 dB below β0, with collector AC-shorted to emitter (vce = 0)."
                 steps={[
                   {
-                    label: 'Input impedance Zπ looking into Base B',
+                    label: 'Compute base voltage vπ across rπ ∥ Cπ ∥ Cµ (since vce = 0 puts Cµ to ground)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="vπ = Ib · " />
-                        <Frac num={<Eq expr="rπ" />} den={<Eq expr="1 + s · rπ · (Cπ + Cµ)" />} />
-                      </span>
+                      <KatexExpr
+                        latex="v_\pi = I_b \cdot \frac{r_\pi}{1 + s\,r_\pi(C_\pi + C_\mu)}"
+                        className="text-[14.5px] sm:text-[15.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Zero Collector swing removes Miller effect',
+                    supportTitle: 'Zero collector swing removes Miller effect',
                     supportNote:
-                      'Because vce = 0 across the AC short, Cµ connects from Base B straight to AC ground.',
+                      'Because vce = 0 across the AC short, Cµ connects directly from Base B to AC ground in parallel with Cπ.',
                   },
                   {
-                    label: 'Short-circuit collector current Ic',
+                    label: 'Write the short-circuit collector current Ic leaving the collector terminal',
                     equation: (
-                      <Eq expr="Ic = (gm − s · Cµ) · vπ ≈ gm · vπ   (since ω ≪ gm / Cµ)" />
+                      <KatexExpr
+                        latex="I_c = (g_m - s C_\mu)v_\pi \approx g_m v_\pi \qquad (\omega \ll g_m / C_\mu)"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Feedforward term s·Cµ is very small below fT (can be ignored)',
+                    supportTitle: 'Feedforward term is negligible below fT',
                     supportNote:
-                      'Even at f = fT, Cµ ≪ gm/ωT whenever Cπ > Cµ, so Ic ≈ gm·vπ holds accurately.',
+                      'Even up to f = fT, Cµ ≪ gm/ωT whenever Cπ > Cµ, so Ic ≈ gm·vπ remains highly accurate.',
                   },
                   {
-                    label: 'Form the ratio hfe(s) = Ic / Ib using gm·rπ = β0',
+                    label: 'Divide Ic by Ib and substitute β0 = gm·rπ',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="hfe(s) = " />
-                        <Frac num={<Eq expr="β0" />} den={<Eq expr="1 + s / ωβ" />} />
-                        <Eq expr="   where   ωβ = " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="rπ · (Cπ + Cµ)" />} />
-                      </span>
+                      <KatexExpr
+                        latex="h_{fe}(s) = \frac{I_c}{I_b} = \frac{g_m r_\pi}{1 + s\,r_\pi(C_\pi + C_\mu)} = \frac{\beta_0}{1 + s/\omega_\beta}, \qquad \omega_\beta = \frac{1}{r_\pi(C_\pi + C_\mu)}"
+                        className="text-[12.5px] sm:text-[13.5px] font-semibold"
+                      />
                     ),
                     supportTitle: 'Single-pole current-gain rolloff',
                     supportNote:
-                      'At ω = ωβ, |hfe| drops by 3 dB (0.707·β0), then falls at −20 dB/decade.',
+                      'At ω = ωβ, |hfe| drops to β0/√2 (−3 dB) and then decreases at −20 dB/decade.',
                   },
                 ]}
                 finalLabel="Beta Cutoff Frequency fβ"
                 finalExpression={
                   <EqBox variant="final">
-                    <span className="inline-flex items-center font-serif text-[17px] text-slate-900">
-                      <Eq expr="fβ = " />
-                      <Frac num={<Eq expr="1" />} den={<Eq expr="2π · rπ · (Cπ + Cµ)" />} />
-                      <Eq expr=" = " />
-                      <Frac num={<Eq expr="gm" />} den={<Eq expr="2π · β0 · (Cπ + Cµ)" />} />
-                    </span>
+                    <KatexExpr
+                      latex="f_\beta = \frac{1}{2\pi\,r_\pi(C_\pi + C_\mu)} = \frac{g_m}{2\pi\,\beta_0(C_\pi + C_\mu)}"
+                      className="text-[14px] sm:text-[15px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> <KatexExpr latex="f_\beta" className="text-[12.5px]" /> marks the upper edge of the BJT&apos;s useful constant-<KatexExpr latex="\beta_0" className="text-[12.5px]" /> band; above <KatexExpr latex="f_\beta" className="text-[12.5px]" />, the reactance of <KatexExpr latex="C_\pi + C_\mu" className="text-[12.5px]" /> falls below <KatexExpr latex="r_\pi" className="text-[12.5px]" /> and shunts input base current away from the active junction.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'ft' && (
               <DerivationBoard
-                heading="Transition Frequency fT & Why fT Depends on Bias Current IC"
-                subtitle="Setting |hfe(jωT)| = 1 for ωT ≫ ωβ yields the fundamental BJT figure of merit"
+                heading="Transition Frequency fT, Relation to fβ & Bias-Current Dependence"
+                subtitle="Objective: Determine fT where |hfe(jfT)| = 1, establish fT = β0·fβ, and explain how fT varies with IC."
                 steps={[
                   {
                     label: 'Evaluate |hfe(jω)| in the −20 dB/decade rolloff region (ω ≫ ωβ)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="|hfe(jω)| ≈ " />
-                        <Frac num={<Eq expr="β0" />} den={<Eq expr="ω / ωβ" />} />
-                        <Eq expr=" = " />
-                        <Frac num={<Eq expr="gm" />} den={<Eq expr="ω · (Cπ + Cµ)" />} />
-                      </span>
+                      <KatexExpr
+                        latex="|h_{fe}(j\omega)| = \frac{\beta_0}{\sqrt{1 + (\omega/\omega_\beta)^2}} \approx \frac{\beta_0}{\omega/\omega_\beta} = \frac{g_m}{\omega(C_\pi + C_\mu)}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Notice β0 cancels out!',
+                    supportTitle: 'β0 cancels out!',
                     supportNote:
-                      'In the high-frequency rolloff region, current gain depends only on gm and total capacitance—not on β0.',
+                      'Above fβ, current gain depends strictly on gm and total capacitance—not on β0.',
                   },
                   {
-                    label: 'Set |hfe(jωT)| = 1 to define ωT = 2π·fT',
+                    label: 'Set |hfe(jωT)| = 1 and solve for fT = ωT / (2π)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="fT = β0 · fβ = " />
-                        <Frac num={<Eq expr="gm" />} den={<Eq expr="2π · (Cπ + Cµ)" />} />
-                      </span>
+                      <KatexExpr
+                        latex="1 = \frac{g_m}{2\pi f_T(C_\pi + C_\mu)} \implies f_T = \beta_0 f_\beta = \frac{g_m}{2\pi(C_\pi + C_\mu)}"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Current-Gain × Bandwidth Product',
+                    supportTitle: 'Fundamental identity: fT = β0·fβ',
                     supportNote:
-                      'At any frequency f between fβ and fT, the product |hfe(jf)| · f equals fT.',
+                      'At any frequency f between fβ and fT, the product |hfe(jf)| · f remains constant and equals fT.',
                   },
                   {
-                    label: 'Substitute Cπ = Cje + τF·gm to reveal IC dependence',
+                    label: 'Substitute gm = IC/VT and Cπ = Cje + τF·gm to show IC dependence',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="fT = " />
-                        <Frac
-                          num={<Eq expr="IC / VT" />}
-                          den={<Eq expr="2π · [ τF·(IC / VT) + Cje + Cµ ]" />}
-                        />
-                      </span>
+                      <KatexExpr
+                        latex="f_T = \frac{I_C / V_T}{2\pi\,[\tau_F(I_C/V_T) + C_{je} + C_\mu]} \;\xrightarrow{\text{mid } I_C}\; \frac{1}{2\pi\tau_F}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Three IC regimes on the fT curve',
+                    supportTitle: 'Three IC regimes',
                     supportNote:
-                      'Low IC: fT rises linearly with IC (Cje+Cµ fixed). Mid IC: plateaus near 1/(2π·τF). Very high IC: drops due to Kirk effect (base pushout).',
+                      'Low IC: fT rises linearly with IC (junction caps fixed). Mid IC: plateaus near 1/(2π·τF). Very high IC: drops due to Kirk effect (base pushout).',
                   },
                 ]}
                 finalLabel="BJT Transition Frequency Identity"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="fT = β0 · fβ = gm / [2π · (Cπ + Cµ)]   ≤   1 / (2π · τF)" />
+                    <KatexExpr
+                      latex="f_T = \beta_0 f_\beta = \frac{g_m}{2\pi(C_\pi + C_\mu)} \;\le\; \frac{1}{2\pi\tau_F}"
+                      className="text-[14px] sm:text-[15px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> <KatexExpr latex="f_T" className="text-[12.5px]" /> represents the maximum theoretical frequency at which a BJT can still provide current gain greater than 1; practical amplifiers operate well below <KatexExpr latex="f_T" className="text-[12.5px]" /> (typically <KatexExpr latex="f \le f_T/5" className="text-[12.5px]" /> to <KatexExpr latex="f_T/10" className="text-[12.5px]" />).
+                  </p>
                 }
               />
             )}
@@ -648,42 +672,46 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
             {derivTab === 'mosfet' && (
               <DerivationBoard
                 heading="MOSFET Transition Frequency fT & Channel-Length (1/L²) Scaling"
-                subtitle="Because a MOSFET gate draws zero DC current (rπ → ∞), fβ = 0 and |Id/Ig| slopes at −20 dB/dec everywhere"
+                subtitle="Objective: Derive fT for a saturation-mode MOSFET and explain why shorter channel lengths dramatically raise RF speed."
                 steps={[
                   {
-                    label: 'Short-circuit drain current Id vs input gate current Ig',
+                    label: 'Compute short-circuit current gain |Id / Ig| with drain AC-shorted (vds = 0)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="Ig = s · (Cgs + Cgd) · vgs   &   Id ≈ gm · vgs   ⇒   " />
-                        <Frac num={<Eq expr="|Id|" />} den={<Eq expr="|Ig|" />} />
-                        <Eq expr=" = " />
-                        <Frac num={<Eq expr="gm" />} den={<Eq expr="ω · (Cgs + Cgd)" />} />
-                      </span>
+                      <KatexExpr
+                        latex="I_g = s(C_{gs} + C_{gd})v_{gs}, \quad I_d \approx g_m v_{gs} \implies \left|\frac{I_d}{I_g}\right| = \frac{g_m}{\omega(C_{gs} + C_{gd})}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
                     supportTitle: 'No flat DC current-gain plateau',
                     supportNote:
-                      'Unlike a BJT where β0 caps low-frequency current gain, an ideal MOSFET has infinite DC current gain (fβ → 0).',
+                      'Because an ideal MOSFET gate draws zero DC current (rπ → ∞), its low-frequency current gain is infinite (fβ → 0) and rolls off at −20 dB/decade everywhere.',
                   },
                   {
-                    label: 'Substitute saturation parameters gm = µn·Cox·(W/L)·Vov and Cgs ≈ (2/3)·W·L·Cox',
+                    label: 'Set |Id/Ig| = 1 and substitute long-channel gm and Cgs (neglecting Cgd)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="fT = " />
-                        <Frac num={<Eq expr="gm" />} den={<Eq expr="2π · (Cgs + Cgd)" />} />
-                        <Eq expr=" ≈ " />
-                        <Frac num={<Eq expr="3 · µn · Vov" />} den={<Eq expr="4π · L²" />} />
-                      </span>
+                      <KatexExpr
+                        latex="g_m = \mu_n C_{ox}\frac{W}{L}V_{ov}, \quad C_{gs} \approx \frac{2}{3}WLC_{ox} \implies f_T \approx \frac{3\mu_n V_{ov}}{4\pi L^2}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Why CMOS scaling boosts RF speed',
+                    supportTitle: 'Aggressive CMOS scaling',
                     supportNote:
-                      'Halving channel length L quadruples long-channel fT (and scales linearly as 1/L under velocity saturation)! Raising Vov also increases fT.',
+                      'Halving channel length L quadruples long-channel fT (and doubles it under short-channel velocity saturation). Raising overdrive Vov also increases fT.',
                   },
                 ]}
                 finalLabel="MOSFET Transition Frequency Formula"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="fT(MOSFET) = gm / [2π · (Cgs + Cgd)] ≈ (3·µn·Vov) / (4π·L²)" />
+                    <KatexExpr
+                      latex="f_T(\mathrm{MOSFET}) = \frac{g_m}{2\pi(C_{gs} + C_{gd})} \approx \frac{3\mu_n V_{ov}}{4\pi L^2}"
+                      className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Reducing channel length <KatexExpr latex="L" className="text-[12.5px]" /> simultaneously raises <KatexExpr latex="g_m" className="text-[12.5px]" /> and lowers <KatexExpr latex="C_{gs}" className="text-[12.5px]" />, pushing modern sub-micron MOSFET <KatexExpr latex="f_T" className="text-[12.5px]" /> well into the tens or hundreds of gigahertz.
+                  </p>
                 }
               />
             )}
@@ -695,24 +723,24 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
                   Gain-Bandwidth Product (GBW) Trade-Off &amp; Device Comparison
                 </div>
 
-                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs sm:text-sm">
-                  <MathFormula
-                    formula="GBW = |Av0| · fH = [ gm · R'L ] · [ 1 / (2π · R'L · Ctotal) ] = gm / (2π · Ctotal)   (Output-Pole Limit)"
-                    display
-                  />
-                  <MathFormula
-                    formula="Under Miller Input Dominance (CM,in ≈ gm·R'L·Cµ):   GBW ≈ |Av0| / [2π · R'sig · gm · R'L · Cµ] ≈ 1 / (2π · R'sig · Cµ)"
-                    display
-                  />
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2.5 text-center overflow-x-auto">
+                  <div>
+                    <div className="text-[11px] font-mono uppercase tracking-wide text-slate-500 mb-0.5">Output-Pole Limited Amplifier</div>
+                    <KatexExpr latex="\mathrm{GBW} = |A_{v0}|\cdot f_H = (g_m R'_L)\cdot\frac{1}{2\pi R'_L C_{\mathrm{total}}} = \frac{g_m}{2\pi C_{\mathrm{total}}}" className="text-[13.5px] font-semibold" />
+                  </div>
+                  <div className="border-t border-slate-200 pt-2">
+                    <div className="text-[11px] font-mono uppercase tracking-wide text-slate-500 mb-0.5">Miller Input-Pole Dominated Amplifier (CM,in ≈ gm·R′L·Cµ)</div>
+                    <KatexExpr latex="\mathrm{GBW} \approx \frac{g_m R'_L}{2\pi R'_{\mathrm{sig}}(g_m R'_L C_\mu)} = \frac{1}{2\pi R'_{\mathrm{sig}} C_\mu}" className="text-[13.5px] font-semibold" />
+                  </div>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  Whether limited by output load capacitance <MathFormula formula="CL" /> or Miller feedback capacitance <MathFormula formula="CM,in" />, increasing <MathFormula formula="R'L" /> raises midband gain <MathFormula formula="|Av0|" /> while lowering <MathFormula formula="fH" /> proportionally—keeping the <MathFormula formula="GBW" /> product invariant for a fixed bias current and transistor.
+                  Whether limited by output capacitance <KatexExpr latex="C_{\mathrm{total}}" className="text-[12.5px]" /> or Miller capacitance <KatexExpr latex="C_{M,\mathrm{in}}" className="text-[12.5px]" />, varying the load resistance <KatexExpr latex="R'_L" className="text-[12.5px]" /> raises midband gain <KatexExpr latex="|A_{v0}|" className="text-[12.5px]" /> while lowering <KatexExpr latex="f_H" className="text-[12.5px]" /> proportionally—keeping <KatexExpr latex="\mathrm{GBW}" className="text-[12.5px]" /> constant for a fixed bias point. Do not confuse the <em>device</em> current-gain product (<KatexExpr latex="f_T = \beta_0 f_\beta" className="text-[12.5px]" />) with the <em>circuit</em> voltage-gain product (<KatexExpr latex="\mathrm{GBW} = |A_{v0}| f_H" className="text-[12.5px]" />), though <KatexExpr latex="f_T" className="text-[12.5px]" /> sets the upper ceiling on both.
                 </p>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
-                    <thead className="bg-slate-100 text-[#102a4c] font-mono">
+                    <thead className="bg-slate-100 text-[#102a4c] font-semibold">
                       <tr>
                         <th className="px-3 py-2 border-b border-slate-200">Metric</th>
                         <th className="px-3 py-2 border-b border-slate-200">BJT (Hybrid-π)</th>
@@ -722,18 +750,18 @@ export const Topic27FtAndGainBandwidth: React.FC<Topic27FtAndGainBandwidthProps>
                     <tbody className="divide-y divide-slate-200 bg-white text-slate-700">
                       <tr>
                         <td className="px-3 py-2 font-semibold text-slate-900">DC Current Gain</td>
-                        <td className="px-3 py-2"><MathFormula formula="β0 = gm · rπ" /> (finite)</td>
-                        <td className="px-3 py-2"><MathFormula formula="∞" /> (<MathFormula formula="rπ → ∞" />)</td>
+                        <td className="px-3 py-2"><KatexExpr latex="\beta_0 = g_m r_\pi" className="text-[12px]" /> (finite)</td>
+                        <td className="px-3 py-2"><KatexExpr latex="\infty" className="text-[12px]" /> (<KatexExpr latex="r_\pi \to \infty" className="text-[11.5px]" />)</td>
                       </tr>
                       <tr>
-                        <td className="px-3 py-2 font-semibold text-slate-900">Current-Gain Pole <MathFormula formula="fβ" /></td>
-                        <td className="px-3 py-2"><MathFormula formula="1 / [2π · rπ · (Cπ + Cµ)] = fT / β0" /></td>
-                        <td className="px-3 py-2"><MathFormula formula="0 Hz" /> (pure <MathFormula formula="−20 dB/dec" /> rolloff)</td>
+                        <td className="px-3 py-2 font-semibold text-slate-900">Current-Gain Pole <KatexExpr latex="f_\beta" className="text-[11.5px]" /></td>
+                        <td className="px-3 py-2"><KatexExpr latex="\frac{1}{2\pi r_\pi(C_\pi + C_\mu)} = \frac{f_T}{\beta_0}" className="text-[12px]" /></td>
+                        <td className="px-3 py-2"><KatexExpr latex="0\text{ Hz}" className="text-[12px]" /> (pure −20 dB/dec rolloff)</td>
                       </tr>
                       <tr>
-                        <td className="px-3 py-2 font-semibold text-slate-900">Transition Frequency <MathFormula formula="fT" /></td>
-                        <td className="px-3 py-2"><MathFormula formula="gm / [2π · (Cπ + Cµ)]" /></td>
-                        <td className="px-3 py-2"><MathFormula formula="gm / [2π · (Cgs + Cgd)]" /></td>
+                        <td className="px-3 py-2 font-semibold text-slate-900">Transition Frequency <KatexExpr latex="f_T" className="text-[11.5px]" /></td>
+                        <td className="px-3 py-2"><KatexExpr latex="\frac{g_m}{2\pi(C_\pi + C_\mu)}" className="text-[12px]" /></td>
+                        <td className="px-3 py-2"><KatexExpr latex="\frac{g_m}{2\pi(C_{gs} + C_{gd})}" className="text-[12px]" /></td>
                       </tr>
                       <tr>
                         <td className="px-3 py-2 font-semibold text-slate-900">Max Stage <MathFormula formula="GBW" /></td>

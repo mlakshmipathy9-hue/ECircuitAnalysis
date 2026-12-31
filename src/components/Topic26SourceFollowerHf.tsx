@@ -8,7 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic26SourceFollowerHfProps {
   onAskTutor: (prompt: string) => void;
@@ -403,6 +403,21 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">Effect of non-inverting gain on Miller capacitance:</strong> Because the Common-Drain (Source Follower) drain connects directly to AC ground, <KatexExpr latex="C_{gd}" className="text-[12.5px]" /> experiences <strong>no Miller multiplication</strong>. Furthermore, the source follows the gate with <em>non-inverting</em> gain (<KatexExpr latex="0 < A_v < 1" className="text-[12.5px]" />), so the factor <KatexExpr latex="(1 - A_v)" className="text-[12.5px]" /> is much smaller than 1—<em>shrinking</em> the effective input capacitance contributed by <KatexExpr latex="C_{gs}" className="text-[12.5px]" /> instead of multiplying it!
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          <KatexExpr latex="R'_{\mathrm{sig}} = R_{\mathrm{sig}} \parallel R_G" className="text-[12px]" /> (gate drive resistance),{' '}
+          <KatexExpr latex="R'_L = R_S \parallel R_L \parallel r_o" className="text-[12px]" /> (effective source load),{' '}
+          <KatexExpr latex="C_s = C_{sb} + C_L" className="text-[12px]" /> (total source-to-ground capacitance),{' '}
+          <KatexExpr latex="R_{gd0}, R_{gs0}, R_{s0}" className="text-[12px]" /> (OCTC resistances across <KatexExpr latex="C_{gd}, C_{gs}, C_s" className="text-[11.5px]" />), and{' '}
+          <KatexExpr latex="\omega_Z = g_m/C_{gs} \approx \omega_T" className="text-[12px]" /> (left-half-plane zero).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: SCHEMATIC & HYBRID-PI ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -581,73 +596,92 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
 
             {derivTab === 'midband' && (
               <DerivationBoard
-                heading="Midband Gain AM & Output Resistance of the Source Follower (CD)"
-                subtitle="At midband, ig = 0 so gate takes full v'sig and source divides across 1/gm and R'L"
+                heading="Midband Gain AM & Output Resistance of the Source Follower"
+                subtitle="Objective: Determine the non-inverting midband voltage gain and output resistance with external coupling caps shorted."
                 steps={[
                   {
-                    label: 'Gate voltage divider and source voltage division',
+                    label: 'Relate gate-source voltage vgs and output voltage vo using KVL and KCL',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="vgs = vg − vo   &   vo = " />
-                        <Frac num={<Eq expr="gm · R'L" />} den={<Eq expr="1 + gm · R'L" />} />
-                        <Eq expr=" · vg" />
-                      </span>
+                      <KatexExpr
+                        latex="v_{gs} = v_g - v_o, \qquad \frac{v_o}{R'_L} = g_m(v_g - v_o) \implies \frac{v_o}{v_g} = \frac{g_m R'_L}{1 + g_m R'_L}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
                     supportTitle: 'Slightly less than +1',
                     supportNote:
-                      "Because MOSFET gm is smaller than BJT gm at the same bias current, CD midband gain (+0.75 to +0.92) is slightly lower than CC (+0.98), unless R'L is large.",
+                      'Because MOSFET gm is smaller than BJT gm at the same bias current, CD gain (+0.75 to +0.92) is slightly below CC (+0.98) unless R′L is large.',
                   },
                   {
-                    label: 'Overall midband gain AM and output resistance Ro',
+                    label: 'Include the input gate divider RG / (Rsig + RG) to find overall AM',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="AM = " />
-                        <Frac num={<Eq expr="RG" />} den={<Eq expr="Rsig + RG" />} />
-                        <Eq expr=" · " />
-                        <Frac num={<Eq expr="gm · R'L" />} den={<Eq expr="1 + gm · R'L" />} />
-                      </span>
+                      <KatexExpr
+                        latex="A_M = \frac{v_o}{v_s} = \frac{R_G}{R_{\mathrm{sig}} + R_G}\cdot\frac{g_m R'_L}{1 + g_m R'_L}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
                     supportTitle: 'Body effect (gmb) note',
                     supportNote:
-                      'If Body is tied to AC ground instead of Source, gmb adds in parallel with gm at the output node (reducing Ro slightly and scaling gain by gm/(gm + gmb + 1/R\'L)).',
+                      'If Body is tied to AC ground rather than Source, gmb adds in parallel with gm at the output node, slightly reducing gain and Ro.',
                   },
                 ]}
                 finalLabel="Midband Impedance Summary"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="Ri = RG   |   Ro = 1 / gm (independent of Rsig!)   |   AM = gm·R'L / (1 + gm·R'L)" />
+                    <KatexExpr
+                      latex="R_i = R_G, \qquad R_o = R'_L \parallel \frac{1}{g_m} \approx \frac{1}{g_m}, \qquad A_M \approx \frac{g_m R'_L}{1 + g_m R'_L}"
+                      className="text-[13px] sm:text-[14px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Unlike the Emitter Follower whose <KatexExpr latex="R_o" className="text-[12.5px]" /> depends on <KatexExpr latex="R'_{\mathrm{sig}}" className="text-[12.5px]" />, the MOSFET Source Follower maintains <KatexExpr latex="R_o \approx 1/g_m" className="text-[12.5px]" /> independently of source resistance.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'nomiller' && (
               <DerivationBoard
-                heading="Why Miller Multiplication Disappears in CD"
-                subtitle="Inspecting Cgd to AC ground and Cgs across non-inverting unity-ish gain"
+                heading="Effect of Non-Inverting Gain on Miller Capacitance"
+                subtitle="Objective: Show why Cgd sees zero multiplication and why Cgs is effectively reduced (bootstrapped) at the gate."
                 steps={[
                   {
-                    label: 'Cgd goes straight from Gate to AC ground (D = +VDD)',
+                    label: 'Gate-drain capacitance Cgd shunts directly to AC ground (D = +VDD)',
                     equation: (
-                      <Eq expr="Igd = s · Cgd · Vg   ⇒   No inverting gain across Cgd" />
+                      <KatexExpr
+                        latex="I_{gd} = s\,C_{gd}(V_g - 0) = s\,C_{gd} V_g \implies C_{M,gd} = C_{gd}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Only R\'sig loads Cgd',
-                    supportNote: "Unlike CS where Cgd multiplies by (1 + gmR'L), here Cgd sits strictly at the input port.",
+                    supportTitle: 'Zero Miller gain factor',
+                    supportNote: 'Since the drain voltage stays constant at AC ground, Cgd adds only its own physical capacitance to the gate node.',
                   },
                   {
-                    label: 'Cgs experiences reduced differential voltage vgs = vg − vo',
+                    label: 'Evaluate current through Cgs using non-inverting stage gain Av = gmR′L/(1 + gmR′L)',
                     equation: (
-                      <Eq expr="Igs = s·Cgs·(Vg − Vo) = s · [ Cgs / (1 + gm·R'L) ] · Vg" />
+                      <KatexExpr
+                        latex="I_{gs} = s\,C_{gs}(V_g - V_o) = s\,C_{gs}(1 - A_v)V_g = s\left(\frac{C_{gs}}{1 + g_m R'_L}\right)V_g"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Effective capacitance shrinks',
-                    supportNote: "Because vo follows vg closely, only 1/(1 + gmR'L) of vg drops across Cgs.",
+                    supportTitle: 'Non-inverting gain shrinks Cgs',
+                    supportNote: 'Because vo rises in phase with vg, only the fraction 1/(1 + gm·R′L) of the input signal appears across Cgs.',
                   },
                 ]}
-                finalLabel="Effective Input Capacitance Seen at Gate"
+                finalLabel="Effective Input Capacitance: CD vs. CS"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="Cin(CD) ≈ Cgd + Cgs / (1 + gm·R'L)   ≪   Cin(CS) = Cgs + Cgd(1 + gm·R'L)" />
+                    <KatexExpr
+                      latex="C_{\mathrm{in}}(\mathrm{CD}) \approx C_{gd} + \frac{C_{gs}}{1 + g_m R'_L} \;\ll\; C_{\mathrm{in}}(\mathrm{CS}) = C_{gs} + C_{gd}(1 + g_m R'_L)"
+                      className="text-[13px] sm:text-[14px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> The positive, near-unity voltage gain transforms the Miller factor <KatexExpr latex="(1 - A_v)" className="text-[12.5px]" /> from a large multiplier (in CS) into a small fraction (in CD), producing dramatically lower input capacitance and wider bandwidth.
+                  </p>
                 }
               />
             )}
@@ -655,42 +689,55 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
             {derivTab === 'octc' && (
               <DerivationBoard
                 heading="Open-Circuit Time Constants for Cgd, Cgs, and Cs (= Csb + CL)"
-                subtitle="Three uncoupled time constants sum directly to predict fH(OCTC)"
+                subtitle="Objective: Compute the exact Thévenin resistance across each internal capacitance with the others open-circuited."
                 steps={[
                   {
-                    label: 'Resistance Rgd0 seen by Cgd (Cgs & Cs open)',
+                    label: 'Resistance Rgd0 seen by Cgd (Cgs and Cs open)',
                     equation: (
-                      <Eq expr="Rgd0 = R'sig = Rsig ∥ RG   ⇒   τgd0 = R'sig · Cgd" />
+                      <KatexExpr
+                        latex="R_{gd0} = R'_{\mathrm{sig}} = R_{\mathrm{sig}} \parallel R_G \implies \tau_{gd0} = R'_{\mathrm{sig}} C_{gd}"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Infinite gate impedance makes Rgd0 exact',
-                    supportNote: 'With Cgs open, looking right into the MOSFET gate is an open circuit, leaving pure R\'sig.',
+                    supportTitle: 'Exact due to ig = 0',
+                    supportNote: 'With Cgs open, looking right into the MOSFET gate is an open circuit, leaving pure R′sig.',
                   },
                   {
-                    label: 'Resistance Rgs0 seen by Cgs (Cgd & Cs open)',
+                    label: 'Resistance Rgs0 seen by Cgs (same KCL derivation as CC with rπ → ∞)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="Rgs0 = " />
-                        <Frac num={<Eq expr="R'sig + R'L" />} den={<Eq expr="1 + gm · R'L" />} />
-                        <Eq expr="   ⇒   τgs0 = Rgs0 · Cgs" />
-                      </span>
+                      <KatexExpr
+                        latex="R_{gs0} = \frac{R'_{\mathrm{sig}} + R'_L}{1 + g_m R'_L} \implies \tau_{gs0} = R_{gs0} C_{gs}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Same bootstrapping form as CC with rπ → ∞',
-                    supportNote: 'Dividing by (1 + gm·R\'L) keeps Rgs0 small even when R\'sig is several kΩ.',
+                    supportTitle: 'Source feedback reduces Rgs0',
+                    supportNote: 'Dividing by (1 + gm·R′L) keeps Rgs0 small even when R′sig is several kΩ.',
                   },
                   {
-                    label: 'Resistance Rs0 seen by source capacitance Cs = Csb + CL',
+                    label: 'Resistance Rs0 seen by source capacitance Cs = Csb + CL (Cgd, Cgs open)',
                     equation: (
-                      <Eq expr="Rs0 = R'L ∥ (1 / gm) = R'L / (1 + gm · R'L)   ⇒   τs0 = Rs0 · Cs" />
+                      <KatexExpr
+                        latex="R_{s0} = R'_L \parallel \frac{1}{g_m} = \frac{R'_L}{1 + g_m R'_L} \implies \tau_{s0} = R_{s0} C_s"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Why CD drives capacitive loads fast',
-                    supportNote: 'Even driving a large external load CL, the MOSFET drives it through 1/gm instead of R\'L!',
+                    supportTitle: 'Fast capacitive load driving',
+                    supportNote: 'An external load capacitor CL is driven through low impedance 1/gm instead of large R′L.',
                   },
                 ]}
                 finalLabel="Source Follower OCTC Bandwidth"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="b1 = R'sig·Cgd + [(R'sig + R'L)·Cgs + R'L·Cs] / (1 + gm·R'L)   ⇒   fH(OCTC) = 1 / (2π · b1)" />
+                    <KatexExpr
+                      latex="b_1 = R'_{\mathrm{sig}} C_{gd} + \frac{(R'_{\mathrm{sig}} + R'_L)C_{gs} + R'_L C_s}{1 + g_m R'_L} \implies f_{H,\mathrm{OCTC}} = \frac{1}{2\pi b_1}"
+                      className="text-[12.5px] sm:text-[13.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> All three open-circuit time constants stay very small—making the Source Follower ideal as a wideband output buffer between high-gain stages and capacitive loads.
+                  </p>
                 }
               />
             )}
@@ -702,15 +749,13 @@ export const Topic26SourceFollowerHf: React.FC<Topic26SourceFollowerHfProps> = (
                   Exact CD Transfer Function &amp; Emitter vs Source Follower Comparison
                 </div>
 
-                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs sm:text-sm">
-                  <MathFormula
-                    formula="H(s) = AM · (1 + s/ωZ) / (1 + b1·s + b2·s²)   with LHP zero ωZ = gm / Cgs ≈ ωT"
-                    display
-                  />
-                  <MathFormula
-                    formula="b2 = [ R'sig·R'L / (1 + gm·R'L) ] · (Cgd·Cgs + Cgd·Cs + Cgs·Cs)"
-                    display
-                  />
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs sm:text-sm text-center overflow-x-auto">
+                  <div>
+                    <KatexExpr latex="H(s) = A_M \cdot \frac{1 + s/\omega_Z}{1 + b_1 s + b_2 s^2}, \qquad \omega_Z = \frac{g_m}{C_{gs}} \approx \omega_T \;\text{(LHP zero)}" className="text-[13.5px] font-semibold" />
+                  </div>
+                  <div>
+                    <KatexExpr latex="b_2 = \frac{R'_{\mathrm{sig}} R'_L}{1 + g_m R'_L}\,(C_{gd} C_{gs} + C_{gd} C_s + C_{gs} C_s)" className="text-[13px] font-semibold" />
+                  </div>
                 </div>
 
                 <div className="overflow-x-auto">

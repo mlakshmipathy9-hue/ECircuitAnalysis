@@ -8,7 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic25HighFreqCsProps {
   onAskTutor: (prompt: string) => void;
@@ -463,6 +463,21 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">High-frequency CS operation (compared with CE):</strong> Like the BJT CE amplifier, the Common-Source MOSFET stage has a large <em>inverting</em> gain (<KatexExpr latex="A_v = -g_m R'_L" className="text-[12.5px]" />), so the gate-drain capacitance <KatexExpr latex="C_{gd}" className="text-[12.5px]" /> undergoes strong Miller multiplication just like <KatexExpr latex="C_\mu" className="text-[12.5px]" />. However, the CS stage has <em>no</em> <KatexExpr latex="r_\pi" className="text-[12.5px]" /> or <KatexExpr latex="r_x" className="text-[12.5px]" /> loading the input—meaning the full source resistance <KatexExpr latex="R'_{\mathrm{sig}} = R_{\mathrm{sig}} \parallel R_G" className="text-[12.5px]" /> drives <KatexExpr latex="C_{\mathrm{in}}" className="text-[12.5px]" />—and includes the drain-body capacitance <KatexExpr latex="C_{db}" className="text-[12.5px]" /> at the output.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          <KatexExpr latex="R'_{\mathrm{sig}} = R_{\mathrm{sig}} \parallel R_G" className="text-[12px]" /> (effective gate drive resistance),{' '}
+          <KatexExpr latex="R'_L = R_D \parallel R_L \parallel r_o" className="text-[12px]" /> (effective drain load),{' '}
+          <KatexExpr latex="C_{gs}, C_{gd}, C_{db}" className="text-[12px]" /> (gate-source, gate-drain, drain-body capacitances),{' '}
+          <KatexExpr latex="C_{M,\mathrm{in}}, C_{M,\mathrm{out}}" className="text-[12px]" /> (Miller input &amp; output capacitances), and{' '}
+          <KatexExpr latex="\omega_Z = g_m/C_{gd}" className="text-[12px]" /> (right-half-plane zero).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: CIRCUIT REDUCTION VIEWS ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -636,71 +651,103 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
             {derivTab === 'midband' && (
               <DerivationBoard
                 heading="Midband Overall Gain AM of the CS Amplifier"
-                subtitle="CC1, CC2, CS are AC shorts; internal Cgs, Cgd, Cdb are open circuits"
+                subtitle="Objective: Determine the reference midband gain AM with coupling/bypass capacitors shorted and internal Cgs, Cgd, Cdb open."
                 steps={[
                   {
-                    label: 'Input Thévenin reduction of vs, Rsig, and gate resistor RG',
+                    label: 'Form the Thévenin equivalent at the gate node G',
                     equation: (
-                      <Eq expr="v'sig = vs · [RG / (Rsig + RG)]   |   R'sig = Rsig ∥ RG" />
+                      <KatexExpr
+                        latex="v'_{\mathrm{sig}} = v_s\frac{R_G}{R_{\mathrm{sig}} + R_G}, \qquad R'_{\mathrm{sig}} = R_{\mathrm{sig}} \parallel R_G"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Infinite MOSFET gate resistance',
+                    supportTitle: 'No rπ or rx loading',
                     supportNote:
-                      'Because ig = 0 at midband, vgs = v\'sig directly without any base-emitter voltage division.',
+                      'Because the insulated MOSFET gate draws zero low-frequency current (ig = 0), vgs = v′sig directly without further attenuation.',
                   },
                   {
-                    label: 'Drain voltage vo across effective load R\'L = RD ∥ RL ∥ ro',
+                    label: 'Find drain output voltage vo across effective load R′L = RD ∥ RL ∥ ro',
                     equation: (
-                      <Eq expr="vo = −gm · vgs · R'L" />
+                      <KatexExpr
+                        latex="v_o = -g_m v_{gs} R'_L \implies K = \frac{v_o}{v_{gs}} = -g_m R'_L"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Inverting gain',
-                    supportNote: 'Since RG is normally MΩ-scale and Rsig is kΩ-scale, RG / (Rsig + RG) ≈ 1.',
+                    supportTitle: 'Inverting stage gain K',
+                    supportNote: 'Typically RG is MΩ-scale and Rsig is kΩ-scale, so RG/(Rsig + RG) ≈ 1.',
                   },
                 ]}
                 finalLabel="Final CS Midband Gain"
                 finalExpression={
                   <EqBox variant="final">
-                    <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                      <Eq expr="AM = − " />
-                      <Frac num={<Eq expr="RG" />} den={<Eq expr="Rsig + RG" />} />
-                      <Eq expr=" · gm · R'L ≈ −gm · R'L" />
-                    </span>
+                    <KatexExpr
+                      latex="A_M = -\frac{R_G}{R_{\mathrm{sig}} + R_G}\cdot g_m R'_L \approx -g_m R'_L"
+                      className="text-[14.5px] sm:text-[15.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Compared with a CE stage at the same bias current, a MOSFET has smaller <KatexExpr latex="g_m" className="text-[12.5px]" />, yielding lower voltage gain—but also a smaller Miller multiplier <KatexExpr latex="(1 + g_m R'_L)" className="text-[12.5px]" />.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'miller' && (
               <DerivationBoard
-                heading="Miller Approximation for the CS Stage"
-                subtitle="Replace bridging Cgd with Miller input shunt CM,in across vgs"
+                heading="Miller Capacitances, Input/Output Poles & CS fH"
+                subtitle="Objective: Decouple bridging Cgd into input and output Miller capacitances to separate the input pole fP,in and output pole fP,out."
                 steps={[
                   {
-                    label: 'Total effective input capacitance Cin at Gate node G',
+                    label: 'Apply Miller theorem using K = vo/vgs = −gmR′L',
                     equation: (
-                      <Eq expr="Cin = Cgs + CM,in = Cgs + Cgd · (1 + gm · R'L)" />
+                      <KatexExpr
+                        latex="C_{M,\mathrm{in}} = C_{gd}(1 + g_m R'_L), \qquad C_{M,\mathrm{out}} = C_{gd}\!\left(1 + \frac{1}{g_m R'_L}\right) \approx C_{gd}"
+                        className="text-[12.5px] sm:text-[13.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Typically dominated by Cgd',
+                    supportTitle: 'Same Miller law as BJT CE',
                     supportNote:
-                      'If gm·R\'L = 20, even Cgd = 0.3 pF creates CM,in = 6.3 pF, often larger than Cgs.',
+                      'Even a small overlap capacitance Cgd = 0.3 pF multiplies to 6.3 pF when gm·R′L = 20.',
                   },
                   {
-                    label: 'Single-pole input corner frequency driven by R\'sig',
+                    label: 'Compute total effective input capacitance Cin and output capacitance Cout',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="fH(Miller) ≈ " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π · (Rsig ∥ RG) · [ Cgs + Cgd(1 + gm·R'L) ]" />} />
-                      </span>
+                      <KatexExpr
+                        latex="C_{\mathrm{in}} = C_{gs} + C_{gd}(1 + g_m R'_L), \qquad C_{\mathrm{out}} = C_{M,\mathrm{out}} + C_{db} \approx C_{gd} + C_{db}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Caution when Rsig is small',
+                    supportTitle: 'Output includes Cdb',
+                    supportNote: 'Unlike the discrete CE model, the MOSFET drain-body depletion capacitance Cdb adds directly to the output node.',
+                  },
+                  {
+                    label: 'Locate the input and output pole frequencies separately',
+                    equation: (
+                      <KatexExpr
+                        latex="f_{P,\mathrm{in}} = \frac{1}{2\pi R'_{\mathrm{sig}} C_{\mathrm{in}}}, \qquad f_{P,\mathrm{out}} = \frac{1}{2\pi R'_L (C_{gd} + C_{db})}"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
+                    ),
+                    supportTitle: 'Small Rsig shifts dominance',
                     supportNote:
-                      'If Rsig is very small (e.g., < 500 Ω), the output time constant R\'L·(Cgd + Cdb) becomes significant and Miller alone overestimates fH.',
+                      'When Rsig is very small (e.g., 50 Ω–500 Ω), fP,out can drop close to or below fP,in—making Miller alone overestimate fH.',
                   },
                 ]}
                 finalLabel="Miller Upper Cutoff Estimate"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="fH(Miller) = 1 / { 2π · R'sig · [ Cgs + Cgd(1 + gm·R'L) ] }" />
+                    <KatexExpr
+                      latex="f_{H,\mathrm{Miller}} \approx \frac{1}{2\pi\,R'_{\mathrm{sig}}\,[C_{gs} + C_{gd}(1 + g_m R'_L)]}"
+                      className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Because <KatexExpr latex="R'_{\mathrm{sig}}" className="text-[12.5px]" /> is not shunted by <KatexExpr latex="r_\pi" className="text-[12.5px]" />, driving a CS amplifier from a high-impedance source strongly degrades its upper cutoff frequency.
+                  </p>
                 }
               />
             )}
@@ -708,38 +755,55 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
             {derivTab === 'octc' && (
               <DerivationBoard
                 heading="Open-Circuit Time Constants for Cgs, Cgd, and Cdb"
-                subtitle="Includes both input Miller delay and drain-node capacitance Cdb"
+                subtitle="Objective: Include both input Miller delay and drain-node capacitance Cdb to estimate fH accurately across all Rsig values."
                 steps={[
                   {
-                    label: 'Time constant of gate-source capacitance Cgs',
+                    label: 'Time constant of gate-source capacitance Cgs (Cgd, Cdb open)',
                     equation: (
-                      <Eq expr="Rgs0 = R'sig   ⇒   τgs0 = R'sig · Cgs" />
+                      <KatexExpr
+                        latex="R_{gs0} = R'_{\mathrm{sig}} = R_{\mathrm{sig}} \parallel R_G \implies \tau_{gs0} = R'_{\mathrm{sig}} C_{gs}"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
                     supportTitle: 'Purely resistive gate loop',
-                    supportNote: 'With Cgd and Cdb open, Cgs sees only R\'sig = Rsig || RG to AC ground.',
+                    supportNote: 'With Cgd and Cdb open, Cgs looks back into R′sig = Rsig ∥ RG.',
                   },
                   {
-                    label: 'Time constant of bridging gate-drain capacitance Cgd',
+                    label: 'Time constant of bridging gate-drain capacitance Cgd (Cgs, Cdb open)',
                     equation: (
-                      <Eq expr="Rgd0 = R'sig·(1 + gm·R'L) + R'L   ⇒   τgd0 = Rgd0 · Cgd" />
+                      <KatexExpr
+                        latex="R_{gd0} = R'_{\mathrm{sig}}(1 + g_m R'_L) + R'_L \implies \tau_{gd0} = R_{gd0} C_{gd}"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Recovers both Miller input & output Cgd',
-                    supportNote: 'Notice Rgd0·Cgd = R\'sig·Cgd(1 + gmR\'L) + R\'L·Cgd automatically.',
+                    supportTitle: 'Captures input & output Cgd',
+                    supportNote: 'Expanding Rgd0·Cgd automatically recovers both R′sig·Cgd(1 + gmR′L) and R′L·Cgd.',
                   },
                   {
-                    label: 'Time constant of drain-body capacitance Cdb',
+                    label: 'Time constant of drain-body capacitance Cdb (Cgs, Cgd open)',
                     equation: (
-                      <Eq expr="Rdb0 = R'L   ⇒   τdb0 = R'L · Cdb" />
+                      <KatexExpr
+                        latex="R_{db0} = R'_L \implies \tau_{db0} = R'_L C_{db}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Output node contribution',
-                    supportNote: 'Any external load capacitance CL adds straight onto Cdb: R\'L·(Cdb + CL).',
+                    supportTitle: 'External load capacitance CL',
+                    supportNote: 'Any capacitive load CL connected to the drain simply adds to Cdb: R′L(Cdb + CL).',
                   },
                 ]}
-                finalLabel="Complete OCTC Bandwidth Formula"
+                finalLabel="Complete CS OCTC Bandwidth Formula"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="b1 = R'sig·[Cgs + Cgd(1 + gmR'L)] + R'L·(Cgd + Cdb)   ⇒   fH(OCTC) = 1 / (2π · b1)" />
+                    <KatexExpr
+                      latex="b_1 = R'_{\mathrm{sig}}[C_{gs} + C_{gd}(1 + g_m R'_L)] + R'_L(C_{gd} + C_{db}) \implies f_{H,\mathrm{OCTC}} = \frac{1}{2\pi b_1}"
+                      className="text-[12.5px] sm:text-[13.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Unlike the Miller formula, <KatexExpr latex="f_{H,\mathrm{OCTC}}" className="text-[12.5px]" /> stays accurate even when <KatexExpr latex="R_{\mathrm{sig}}" className="text-[12.5px]" /> is small because it explicitly retains the drain-node delay <KatexExpr latex="R'_L(C_{gd} + C_{db})" className="text-[12.5px]" />.
+                  </p>
                 }
               />
             )}
@@ -752,25 +816,23 @@ export const Topic25HighFreqCs: React.FC<Topic25HighFreqCsProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2">
                     <div className="font-bold text-slate-900">1. Exact CS Frequency Response</div>
-                    <MathFormula
-                      formula="H(s) = AM · (1 − s / ωZ) / (1 + b1·s + b2·s²)"
-                      display
-                    />
+                    <div className="text-center py-1 overflow-x-auto">
+                      <KatexExpr latex="H(s) = A_M \cdot \frac{1 - s/\omega_Z}{1 + b_1 s + b_2 s^2}" className="text-[14px] font-semibold" />
+                    </div>
                     <p className="text-slate-600 leading-relaxed">
-                      Right-half-plane transmission zero sits at <MathFormula formula="ωZ = gm / Cgd" /> because high-frequency current feeds directly forward through <MathFormula formula="Cgd" />.
+                      Right-half-plane transmission zero sits at <KatexExpr latex="\omega_Z = g_m / C_{gd}" className="text-[12px]" /> because high-frequency signal current feeds directly forward through <KatexExpr latex="C_{gd}" className="text-[12px]" />.
                     </p>
                   </div>
 
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
-                    <div className="font-bold text-slate-900">2. Quadratic Term Including Cdb</div>
-                    <MathFormula
-                      formula="b2 = R'sig · R'L · (Cgs·Cgd + Cgs·Cdb + Cgd·Cdb)"
-                      display
-                    />
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+                    <div className="font-bold text-slate-900">2. Quadratic Term Including <KatexExpr latex="C_{db}" className="text-[12px]" /></div>
+                    <div className="text-center py-1 overflow-x-auto">
+                      <KatexExpr latex="b_2 = R'_{\mathrm{sig}} R'_L (C_{gs} C_{gd} + C_{gs} C_{db} + C_{gd} C_{db})" className="text-[12.5px] font-semibold" />
+                    </div>
                     <p className="text-slate-600 leading-relaxed">
-                      Notice <MathFormula formula="Cgd²" /> cancels identically! Dominant pole <MathFormula formula="ωP1 ≈ 1/b1" /> and second pole <MathFormula formula="ωP2 ≈ b1/b2" /> match OCTC closely whenever poles are separated.
+                      The <KatexExpr latex="C_{gd}^2" className="text-[12px]" /> term cancels identically. Dominant pole <KatexExpr latex="\omega_{P1} \approx 1/b_1" className="text-[12px]" /> and second pole <KatexExpr latex="\omega_{P2} \approx b_1/b_2" className="text-[12px]" /> agree closely with OCTC when poles are well separated.
                     </p>
                   </div>
                 </div>

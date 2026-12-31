@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { MathFormula, RichMathText, formatProseNotation, renderSvgNotation } from './MathFormula';
 import { Topic15NumericalProblems } from './Topic15NumericalProblems';
+import { UNIT_345_DESIGN_PROBLEMS } from '../data/unit345Problems';
 
 interface DesignProblem {
   id: string;
@@ -1551,6 +1552,83 @@ const TOPIC_DESIGN_PROBLEMS: Record<string, DesignProblem[]> = {
         'MOSFET `fT = 566 MHz`; setting `R\'L = 1.0 kΩ` (`≤ 1.03 kΩ`) yields `|AM| = 8.0 V/V`, `fH = 25.5 MHz` (`≥ 25 MHz`), and `GBW = 204 MHz`.',
     },
   ],
+  '3.1': [
+    {
+      id: 'dp-31-1',
+      level: 'Standard Design',
+      title: 'Stabilize a Drifting Transistor Amplifier Using Negative Feedback',
+      scenario:
+        'An open-loop amplifier has nominal voltage gain `A = 800 V/V`, which can drop by `25%` (`A_min = 600 V/V`) due to temperature and transistor replacement. Design a negative feedback loop to achieve a nominal closed-loop gain of `Af ≈ 20 V/V` and verify how much the output gain drifts.',
+      specs: [
+        { label: 'Nominal Open-Loop Gain A', value: '800 V/V' },
+        { label: 'Worst-Case Drift ΔA / A', value: '−25% (A = 600 V/V)' },
+        { label: 'Target Closed-Loop Gain Af', value: '≈ 20 V/V' },
+      ],
+      deliverables: [
+        'Required feedback factor `β` and loop gain `Aβ`.',
+        'Exact closed-loop gain at nominal `A = 800` and drifted `A = 600`.',
+        'Percentage drift in `Af` compared to the `−25%` open-loop drift.',
+      ],
+      hint: 'Use `Af = A / (1 + Aβ) = 20` to solve for `β`, then recompute `Af` at `A = 600` to see the exact reduction in sensitivity.',
+      steps: [
+        {
+          heading: '1. Solve for Required Feedback Factor β',
+          formula: 'Af = A / (1 + Aβ)  ⇒  20 = 800 / (1 + 800β)  ⇒  1 + 800β = 40  ⇒  β = 39 / 800 = 0.04875',
+          note: 'Loop gain is `Aβ = 800 × 0.04875 = 39`, giving a desensitivity factor `D = 1 + Aβ = 40`.',
+        },
+        {
+          heading: '2. Check Closed-Loop Gain After −25% Open-Loop Drop',
+          formula: 'Af(min) = 600 / (1 + 600 × 0.04875) = 600 / (1 + 29.25) = 600 / 30.25 = 19.83 V/V',
+          note: 'Even though `A` plunged by `200 V/V` (`−25%`), `Af` barely moved from `20.00` to `19.83 V/V`!',
+        },
+        {
+          heading: '3. Compare Open-Loop vs. Closed-Loop Percentage Drift',
+          formula: 'ΔAf / Af = (19.83 − 20.00) / 20.00 = −0.83%   (vs. −25% open-loop, a 30× reduction)',
+          note: 'Small-signal estimate `(ΔA/A) / (1 + Aβ) = −25% / 40 = −0.625%` closely predicts the exact `−0.83%` drop for a large `−25%` swing.',
+        },
+      ],
+      finalDesign:
+        'Select `β = 0.0488` (`4.88%`, e.g., resistive divider ratio `≈ 1/20.5`): `D = 40`, `Af = 20.0 V/V`, and a `−25%` drop in `A` causes only a `−0.83%` shift in `Af`.',
+    },
+    {
+      id: 'dp-31-2',
+      level: 'Exam / Lab Design',
+      title: 'Determine Error Signal xi & Compare Negative vs. Positive Feedback',
+      scenario:
+        'An amplifier with open-loop gain `A = 100 V/V` receives an input signal `xs = 50 mV`. Compare the closed-loop gain `Af`, error signal `xi`, feedback signal `xf`, and output `xo` for (a) negative feedback with `β = 0.04` and (b) positive feedback with `β = 0.008`.',
+      specs: [
+        { label: 'Open-Loop Gain A', value: '100 V/V' },
+        { label: 'Source Input xs', value: '50 mV' },
+        { label: 'Case (a) Negative β', value: '0.040 (Aβ = 4)' },
+        { label: 'Case (b) Positive β', value: '0.008 (Aβ = 0.8)' },
+      ],
+      deliverables: [
+        'Closed-loop gain `Af` and output `xo` for both cases.',
+        'Feedback signal `xf = β·xo` and net amplifier input `xi = xs ∓ xf`.',
+        'Explain what happens in Case (b) if `β` increases from `0.008` to `0.010`.',
+      ],
+      hint: 'Use `Af = A / (1 + Aβ)` for Case (a) and `Af = A / (1 − Aβ)` for Case (b), then verify `xo = A·xi` in both cases.',
+      steps: [
+        {
+          heading: '1. Case (a) — Negative Feedback (β = 0.04)',
+          formula: 'Aβ = 4  ⇒  Af = 100 / (1 + 4) = 20 V/V  ⇒  xo = 20 × 50 mV = 1.00 V',
+          note: 'Feedback signal `xf = 0.04 × 1.00 V = 40 mV`, so net error signal `xi = 50 − 40 = 10 mV`. Check: `A·xi = 100 × 10 mV = 1.00 V`.',
+        },
+        {
+          heading: '2. Case (b) — Positive Feedback (β = 0.008)',
+          formula: 'Aβ = 0.8  ⇒  Af = 100 / (1 − 0.8) = 500 V/V  ⇒  xo = 500 × 50 mV = 25.0 V',
+          note: 'Feedback signal `xf = 0.008 × 25.0 V = 200 mV`, so `xi = 50 + 200 = 250 mV` (`5×` larger than `xs`!). Check: `A·xi = 100 × 250 mV = 25.0 V`.',
+        },
+        {
+          heading: '3. Effect of Raising Positive β to 0.010',
+          formula: 'Aβ = 100 × 0.010 = 1.0  ⇒  1 − Aβ = 0  ⇒  Af → ∞ (Oscillation Condition)',
+          note: 'At `Aβ = 1`, the circuit sustains an output with zero external input (`xs = 0`)—the Barkhausen threshold used in oscillators.',
+        },
+      ],
+      finalDesign:
+        'Negative (`β = 0.04`): `Af = 20`, `xo = 1.00 V`, `xi = 10 mV`. Positive (`β = 0.008`): `Af = 500`, `xo = 25.0 V`, `xi = 250 mV`. At positive `β = 0.010` (`Aβ = 1`), the loop reaches self-oscillation.',
+    },
+  ],
 };
 
 const BjtDcTheveninCircuitSvg: React.FC = () => {
@@ -2306,7 +2384,8 @@ export const TopicDesignProblemsPanel: React.FC<TopicDesignProblemsPanelProps> =
   isTopicImplemented,
   onAskTutor,
 }) => {
-  const problems = TOPIC_DESIGN_PROBLEMS[topicId] ?? [];
+  const problems =
+    TOPIC_DESIGN_PROBLEMS[topicId] ?? UNIT_345_DESIGN_PROBLEMS[topicId] ?? [];
   const [revealedSteps, setRevealedSteps] = useState<Record<string, number>>({});
   const [showHints, setShowHints] = useState<Record<string, boolean>>({});
 

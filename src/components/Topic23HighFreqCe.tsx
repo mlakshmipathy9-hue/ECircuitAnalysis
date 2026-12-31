@@ -8,7 +8,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MathFormula, renderSvgNotation } from './MathFormula';
-import { DerivationBoard, Eq, EqBox, Frac } from './DerivationBoard';
+import { DerivationBoard, EqBox, KatexExpr } from './DerivationBoard';
 
 interface Topic23HighFreqCeProps {
   onAskTutor: (prompt: string) => void;
@@ -487,6 +487,22 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">High-frequency CE operation:</strong> Above midband, all external coupling and bypass capacitors act as AC shorts, leaving the internal BJT capacitances <KatexExpr latex="C_\pi" className="text-[12.5px]" /> and <KatexExpr latex="C_\mu" className="text-[12.5px]" /> active. Because the Common-Emitter stage has a large <em>inverting</em> voltage gain (<KatexExpr latex="A_v = -g_m R'_L" className="text-[12.5px]" />), the feedback capacitance <KatexExpr latex="C_\mu" className="text-[12.5px]" /> is strongly magnified at the input by the Miller effect, making the input pole dominate the upper cutoff frequency <KatexExpr latex="f_H" className="text-[12.5px]" />.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          <KatexExpr latex="R'_{\mathrm{sig}} = (R_{\mathrm{sig}} \parallel R_B) + r_x" className="text-[12px]" /> (effective source resistance at <KatexExpr latex="B'" className="text-[11.5px]" />),{' '}
+          <KatexExpr latex="R_{\mathrm{in}0} = R'_{\mathrm{sig}} \parallel r_\pi" className="text-[12px]" /> (resistance across <KatexExpr latex="C_\pi" className="text-[11.5px]" />),{' '}
+          <KatexExpr latex="R'_L = R_C \parallel R_L \parallel r_o" className="text-[12px]" /> (effective collector load),{' '}
+          <KatexExpr latex="C_{M,\mathrm{in}}, C_{M,\mathrm{out}}" className="text-[12px]" /> (Miller input &amp; output capacitances),{' '}
+          <KatexExpr latex="f_{P,\mathrm{in}}, f_{P,\mathrm{out}}" className="text-[12px]" /> (input &amp; output poles), and{' '}
+          <KatexExpr latex="f_Z" className="text-[12px]" /> (right-half-plane zero).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: CIRCUIT REDUCTION VIEWS ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -660,139 +676,169 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
             {derivTab === 'midband' && (
               <DerivationBoard
                 heading="Midband Overall Voltage Gain AM"
-                subtitle="At midband frequencies, CC1, CC2, CE are shorts and Cπ, Cµ are open circuits"
+                subtitle="Objective: Establish the reference midband gain AM with coupling/bypass capacitors shorted and internal Cπ, Cµ open."
                 steps={[
                   {
-                    label: 'Input Thévenin reduction of vs, Rsig, RB, and rx',
+                    label: 'Form the Thévenin equivalent at the internal base node B′',
                     equation: (
-                      <Eq expr="v'sig = vs · [RB / (Rsig + RB)]   |   R'sig = (Rsig ∥ RB) + rx" />
+                      <KatexExpr
+                        latex="v'_{\mathrm{sig}} = v_s\frac{R_B}{R_{\mathrm{sig}} + R_B}, \qquad R'_{\mathrm{sig}} = (R_{\mathrm{sig}} \parallel R_B) + r_x"
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Why RB and rx stay separate',
+                    supportTitle: 'Position of rx',
                     supportNote:
-                      'rx sits between external terminal B and internal node B\', so (Rsig || RB) lies outside rx and adds directly in series with rx.',
+                      'Base-spreading resistance rx lies between external base B and active node B′, so it adds in series with (Rsig ∥ RB).',
                   },
                   {
-                    label: 'Voltage division from v\'sig into internal vπ',
+                    label: 'Apply voltage division from v′sig across R′sig and rπ to find vπ',
                     equation: (
-                      <Eq expr="vπ / v'sig = rπ / (R'sig + rπ)" />
+                      <KatexExpr
+                        latex="\frac{v_\pi}{v'_{\mathrm{sig}}} = \frac{r_\pi}{R'_{\mathrm{sig}} + r_\pi}, \qquad R_{\mathrm{in}0} = R'_{\mathrm{sig}} \parallel r_\pi"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Midband base divider',
-                    supportEquations: [
-                      <Eq key="rin" expr="Rin0 = R'sig ∥ rπ" />,
-                    ],
+                    supportTitle: 'Input pole resistance Rin0',
+                    supportNote: 'Zeroing v′sig places R′sig and rπ in parallel across the input capacitance at node B′.',
                   },
                   {
-                    label: 'Collector output voltage vo across R\'L = RC ∥ RL ∥ ro',
+                    label: 'Compute the collector output voltage across R′L = RC ∥ RL ∥ ro',
                     equation: (
-                      <Eq expr="vo = −gm · vπ · R'L" />
+                      <KatexExpr
+                        latex="v_o = -g_m v_\pi R'_L \implies K = \frac{v_o}{v_\pi} = -g_m R'_L"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Inverting gain (−180° phase)',
-                    supportNote: 'Combining input dividers with −gm·R\'L gives overall midband gain AM.',
+                    supportTitle: 'Internal inverting gain K',
+                    supportNote: 'Because Cµ bridges B′ to C, this internal gain K = −gm·R′L sets the Miller multiplication factor.',
                   },
                 ]}
                 finalLabel="Final Overall Midband Gain"
                 finalExpression={
                   <EqBox variant="final">
-                    <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                      <Eq expr="AM = " />
-                      <Frac num={<Eq expr="vo" />} den={<Eq expr="vs" />} />
-                      <Eq expr=" = − " />
-                      <Frac num={<Eq expr="RB" />} den={<Eq expr="Rsig + RB" />} />
-                      <Eq expr=" · " />
-                      <Frac num={<Eq expr="rπ" />} den={<Eq expr="R'sig + rπ" />} />
-                      <Eq expr=" · gm · R'L" />
-                    </span>
+                    <KatexExpr
+                      latex="A_M = \frac{v_o}{v_s} = -\frac{R_B}{R_{\mathrm{sig}} + R_B}\cdot\frac{r_\pi}{R'_{\mathrm{sig}} + r_\pi}\cdot g_m R'_L"
+                      className="text-[14px] sm:text-[15px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> The negative sign confirms the 180° phase inversion between base and collector. This large inverting gain is what drives the Miller effect in the next step.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'miller' && (
               <DerivationBoard
-                heading="Method 1: Dominant-Pole Miller Approximation"
-                subtitle="Split Cµ into input shunt CM,in across vπ (ignoring CM,out ≈ Cµ)"
+                heading="Method 1: Miller Capacitances, Input/Output Poles & fH"
+                subtitle="Objective: Decouple Cµ into equivalent input and output shunt capacitances to locate the input pole fP,in and output pole fP,out."
                 steps={[
                   {
-                    label: 'Stage gain K from B\' to collector C',
+                    label: 'Apply Miller theorem using the internal inverting gain K = vo/vπ ≈ −gmR′L',
                     equation: (
-                      <Eq expr="K = vo / vπ ≈ −gm · R'L" />
+                      <KatexExpr
+                        latex="C_{M,\mathrm{in}} = C_\mu(1 - K) = C_\mu(1 + g_m R'_L), \qquad C_{M,\mathrm{out}} = C_\mu\!\left(1 - \frac{1}{K}\right) = C_\mu\!\left(1 + \frac{1}{g_m R'_L}\right) \approx C_\mu"
+                        className="text-[12px] sm:text-[13px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Why use vo/vπ instead of vo/vs?',
+                    supportTitle: 'Why K = vo/vπ (not vo/vs)',
                     supportNote:
-                      'Cµ connects from internal node B\' (voltage vπ) to collector C (voltage vo), so its Miller multiplier uses the internal stage gain gm·R\'L!',
+                      'Cµ connects between internal node B′ (voltage vπ) and collector C (voltage vo), so its multiplier uses the gain directly across its terminals.',
                   },
                   {
-                    label: 'Total effective input capacitance Cin at node B\'',
+                    label: 'Compute total effective input and output capacitances',
                     equation: (
-                      <Eq expr="Cin = Cπ + CM,in = Cπ + Cµ · (1 + gm · R'L)" />
+                      <KatexExpr
+                        latex="C_{\mathrm{in}} = C_\pi + C_{M,\mathrm{in}} = C_\pi + C_\mu(1 + g_m R'_L), \qquad C_{\mathrm{out}} = C_{M,\mathrm{out}} \approx C_\mu"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Large Miller boost',
-                    supportNote: 'Even when Cµ < Cπ, multiplying by (1 + gm·R\'L) (often 50–200) makes CM,in dominate Cin.',
+                    supportTitle: 'Miller magnification',
+                    supportNote: 'When gm·R′L = 100 and Cµ = 1 pF, CM,in = 101 pF—completely dwarfing Cπ.',
                   },
                   {
-                    label: 'Single-pole RC input corner frequency',
+                    label: 'Calculate the input pole frequency fP,in and output pole frequency fP,out',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="ωP1 ≈ " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="Rin0 · [Cπ + Cµ(1 + gm·R'L)]" />} />
-                      </span>
+                      <KatexExpr
+                        latex="f_{P,\mathrm{in}} = \frac{1}{2\pi R_{\mathrm{in}0} C_{\mathrm{in}}}, \qquad f_{P,\mathrm{out}} = \frac{1}{2\pi R'_L C_{\mathrm{out}}} \approx \frac{1}{2\pi R'_L C_\mu}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Good when output pole is much higher',
-                    supportNote: 'Slightly overestimates fH by ~5–10% whenever R\'L·Cµ is large enough to matter.',
+                    supportTitle: 'Input pole dominates',
+                    supportNote: 'Because Cin is heavily magnified by (1 + gm·R′L), fP,in is almost always much lower than fP,out and sets the upper cutoff frequency fH.',
                   },
                 ]}
                 finalLabel="Miller Upper Cutoff Frequency"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="fH(Miller) ≈ 1 / { 2π · (R'sig ∥ rπ) · [ Cπ + Cµ(1 + gm·R'L) ] }" />
+                    <KatexExpr
+                      latex="f_H \approx f_{P,\mathrm{in}} = \frac{1}{2\pi\,(R'_{\mathrm{sig}}\parallel r_\pi)\,[C_\pi + C_\mu(1 + g_m R'_L)]}"
+                      className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Reducing either <KatexExpr latex="R'_{\mathrm{sig}}" className="text-[12.5px]" />, <KatexExpr latex="C_\mu" className="text-[12.5px]" />, or voltage gain <KatexExpr latex="g_m R'_L" className="text-[12.5px]" /> directly increases <KatexExpr latex="f_H" className="text-[12.5px]" />. Miller slightly overestimates <KatexExpr latex="f_H" className="text-[12.5px]" /> whenever <KatexExpr latex="R'_L C_\mu" className="text-[12.5px]" /> is comparable to the input time constant.
+                  </p>
                 }
               />
             )}
 
             {derivTab === 'exact' && (
               <DerivationBoard
-                heading="Method 2: Exact Nodal KCL Transfer Function (2 Poles + 1 Zero)"
-                subtitle="Solve nodal KCL at B' and C simultaneously without decoupling Cµ"
+                heading="Method 2: Exact Nodal KCL Transfer Function (2 Poles + 1 RHP Zero)"
+                subtitle="Objective: Solve KCL at nodes B′ and C simultaneously without decoupling Cµ to reveal pole splitting and the RHP zero."
                 steps={[
                   {
-                    label: 'Exact high-frequency transfer ratio H(s) = Vo(s) / Vs(s)',
+                    label: 'Write the exact high-frequency transfer ratio H(s) = Vo(s) / Vs(s)',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16px] sm:text-[17.5px] text-slate-900">
-                        <Eq expr="H(s) = AM · " />
-                        <Frac
-                          num={<Eq expr="1 − s / ωZ" />}
-                          den={<Eq expr="1 + b1·s + b2·s²" />}
-                        />
-                      </span>
+                      <KatexExpr
+                        latex="H(s) = A_M \cdot \frac{1 - s/\omega_Z}{1 + b_1 s + b_2 s^2}, \qquad \omega_Z = \frac{g_m}{C_\mu}"
+                        className="text-[14px] sm:text-[15px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Right-half-plane transmission zero',
-                    supportEquations: [
-                      <Eq key="wz" expr="ωZ = gm / Cµ" />,
-                    ],
+                    supportTitle: 'Right-half-plane (RHP) zero',
+                    supportNote: 'At very high frequency, feedforward current through Cµ opposes the inverting current gm·vπ, placing a zero on the positive real s-axis at ωZ = +gm/Cµ.',
                   },
                   {
-                    label: 'Exact quadratic coefficients b1 and b2',
+                    label: 'Collect the exact denominator coefficients b1 and b2',
                     equation: (
-                      <Eq expr="b1 = Rin0·[Cπ + Cµ(1 + gmR'L)] + R'L·Cµ   |   b2 = Rin0·R'L·Cπ·Cµ" />
+                      <KatexExpr
+                        latex="b_1 = R_{\mathrm{in}0}[C_\pi + C_\mu(1 + g_m R'_L)] + R'_L C_\mu, \qquad b_2 = R_{\mathrm{in}0} R'_L C_\pi C_\mu"
+                        className="text-[12.5px] sm:text-[13.5px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Notice Cµ² cancels!',
-                    supportNote: 'In b2, the Cµ² term cancels identically, leaving only the product Cπ·Cµ.',
+                    supportTitle: 'Exact cancellation of Cµ²',
+                    supportNote: 'When expanding the determinant of the 2×2 nodal admittance matrix, the s²·Cµ² terms cancel identically, leaving only Cπ·Cµ.',
                   },
                   {
-                    label: 'Dominant-pole separation when ωP2 ≫ ωP1',
+                    label: 'Factor using dominant-pole separation (ωP2 ≫ ωP1) and divide b1 / b2 term by term',
                     equation: (
-                      <Eq expr="ωP1 ≈ 1 / b1   |   ωP2 ≈ b1 / b2 ≈ (gm / Cµ) · (1 / (Rin0·Cπ) ...)" />
+                      <KatexExpr
+                        latex="\omega_{P1} \approx \frac{1}{b_1}, \qquad \omega_{P2} \approx \frac{b_1}{b_2} = \frac{g_m}{C_\pi} + \frac{1}{R'_L}\!\left(\frac{1}{C_\mu} + \frac{1}{C_\pi}\right) + \frac{1}{R_{\mathrm{in}0} C_\pi} \approx \frac{g_m}{C_\pi}"
+                        className="text-[12px] sm:text-[13px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'Pole splitting in CE amplifiers',
-                    supportNote: 'Because Cµ couples B\' and C, it pushes ωP1 down while pushing ωP2 way out near fT (pole splitting)!',
+                    supportTitle: 'Pole splitting effect',
+                    supportNote: 'Coupling through Cµ pulls ωP1 down sharply (Miller effect) while pushing ωP2 upward near the device transition frequency ωT = gm/(Cπ + Cµ).',
                   },
                 ]}
-                finalLabel="Exact Poles & Zero"
+                finalLabel="Exact CE Poles & RHP Zero"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq expr="fP1 ≈ 1 / (2π · b1)   ≪   fP2 ≈ b1 / (2π · b2)   &   fZ = gm / (2π · Cµ)" />
+                    <KatexExpr
+                      latex="f_{P1} \approx \frac{1}{2\pi b_1} \;\ll\; f_{P2} \approx \frac{b_1}{2\pi b_2}, \qquad f_Z = \frac{g_m}{2\pi C_\mu}"
+                      className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                    />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Note that <KatexExpr latex="b_1" className="text-[12.5px]" /> matches the Miller input time constant plus the extra output term <KatexExpr latex="R'_L C_\mu" className="text-[12.5px]" />, which is why the exact dominant pole is slightly lower than the Miller approximation.
+                  </p>
                 }
               />
             )}
@@ -801,16 +847,18 @@ export const Topic23HighFreqCe: React.FC<Topic23HighFreqCeProps> = ({
               <div className="rounded-xl bg-white border border-indigo-200 p-5 space-y-4">
                 <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#102a4c]">
                   <Cpu className="w-4 h-4 text-indigo-600" />
-                  Method 3: Open-Circuit Time Constants (<MathFormula formula="fH,OCTC" />)
+                  Method 3: Open-Circuit Time Constants (<KatexExpr latex="f_{H,\mathrm{OCTC}}" className="text-[15px]" />)
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2">
                     <div className="font-bold text-slate-900">1. Resistance Seen by Each Capacitor</div>
-                    <MathFormula formula="Rπ0 = Rin0 = R'sig ∥ rπ" display />
-                    <MathFormula formula="Rµ0 = Rin0·(1 + gm·R'L) + R'L" display />
+                    <div className="text-center py-1 space-y-1 overflow-x-auto">
+                      <div><KatexExpr latex="R_{\pi 0} = R_{\mathrm{in}0} = R'_{\mathrm{sig}} \parallel r_\pi" className="text-[13.5px] font-semibold" /></div>
+                      <div><KatexExpr latex="R_{\mu 0} = R_{\mathrm{in}0}(1 + g_m R'_L) + R'_L" className="text-[13.5px] font-semibold" /></div>
+                    </div>
                     <p className="text-slate-600 leading-relaxed">
-                      Summing <MathFormula formula="Rπ0·Cπ + Rµ0·Cµ" /> reproduces the exact coefficient <MathFormula formula="b1" /> of the transfer function denominator!
+                      Summing <KatexExpr latex="R_{\pi 0} C_\pi + R_{\mu 0} C_\mu" className="text-[12px]" /> reproduces the exact coefficient <KatexExpr latex="b_1" className="text-[12px]" /> of the transfer function denominator.
                     </p>
                   </div>
 

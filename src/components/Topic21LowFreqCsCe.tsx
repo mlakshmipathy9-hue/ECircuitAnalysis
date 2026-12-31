@@ -481,6 +481,26 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
         </button>
       </div>
 
+      {/* ==================== PHYSICAL OVERVIEW & SYMBOLS ==================== */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-5 py-3.5 space-y-2 text-xs sm:text-[13.5px] text-slate-700 leading-relaxed">
+        <p>
+          <strong className="text-[#102a4c]">Physical principle:</strong> External coupling capacitors (<KatexExpr latex="C_{C1}, C_{C2}" className="text-[12.5px]" />) isolate DC bias from the signal source and load, while the bypass capacitor (<KatexExpr latex="C_S" className="text-[12.5px]" /> or <KatexExpr latex="C_E" className="text-[12.5px]" />) shorts the degeneration resistor at midband to maximize gain. As signal frequency falls, capacitive reactance <KatexExpr latex="X_C = \frac{1}{2\pi f C}" className="text-[12.5px]" /> increases, attenuating the signal and reducing feedback cancellation—creating the low-frequency rolloff below <KatexExpr latex="f_L" className="text-[12.5px]" />.
+        </p>
+        <p className="text-xs text-slate-600">
+          <strong className="text-[#102a4c]">Symbols:</strong>{' '}
+          <KatexExpr latex="R_{\mathrm{sig}}" className="text-[12px]" /> (source resistance),{' '}
+          <KatexExpr latex="R_G, R_B" className="text-[12px]" /> (gate / equivalent base bias resistance, <KatexExpr latex="R_B = R_1 \parallel R_2" className="text-[12px]" />),{' '}
+          <KatexExpr latex="R_D, R_C" className="text-[12px]" /> (drain / collector resistor),{' '}
+          <KatexExpr latex="R_S, R_E" className="text-[12px]" /> (source / emitter bias resistor),{' '}
+          <KatexExpr latex="R_L" className="text-[12px]" /> (load resistor),{' '}
+          <KatexExpr latex="r_o" className="text-[12px]" /> (output resistance),{' '}
+          <KatexExpr latex="r_\pi, r_e" className="text-[12px]" /> (BJT base and emitter resistances),{' '}
+          <KatexExpr latex="g_m" className="text-[12px]" /> (transconductance),{' '}
+          <KatexExpr latex="f_{P1}, f_{P2}, f_{P3}" className="text-[12px]" /> (individual capacitor poles), and{' '}
+          <KatexExpr latex="f_L" className="text-[12px]" /> (overall −3 dB lower cutoff frequency).
+        </p>
+      </div>
+
       {/* ==================== SECTION 1: CS VS CE LOW-FREQUENCY SCHEMATIC ==================== */}
       <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
         <div className="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
@@ -672,64 +692,81 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
             {sctcTab === 'cc1' && (
               <DerivationBoard
                 heading={`Input Coupling Pole fP1 (${deviceMode === 'cs' ? 'Common-Source' : 'Common-Emitter'})`}
-                subtitle="Short CC2 and bypass capacitor; find Thévenin resistance across CC1 with vs = 0"
+                subtitle="Objective: Determine the high-pass pole frequency created by CC1 while CC2 and the bypass capacitor are AC-shorted (midband assumption)."
                 steps={[
                   {
-                    label: 'Amplifier small-signal input resistance Ri',
+                    label: 'Identify the amplifier input resistance Ri looking into the gate or base',
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'Ri = RG   (gate draws ig = 0)'
-                            : 'Ri = RB ∥ rπ   (where RB = R1 ∥ R2)'
+                            ? 'R_i = R_G'
+                            : 'R_i = R_B \\parallel r_\\pi \\quad (R_B = R_1 \\parallel R_2)'
                         }
+                        className="text-[15px] font-semibold"
                       />
                     ),
-                    supportTitle: deviceMode === 'cs' ? 'MOSFET insulated gate' : 'BJT base-emitter loop',
+                    supportTitle: deviceMode === 'cs' ? 'Insulated MOSFET gate' : 'AC-grounded emitter',
                     supportNote:
                       deviceMode === 'cs'
-                        ? 'Because the gate current is zero, CS and RS do not affect input resistance.'
-                        : 'With CE shorted, emitter E connects to AC ground so rπ sits directly in parallel with RB.',
+                        ? 'Because the MOSFET gate draws zero low-frequency current (ig = 0), the source branch does not affect Ri.'
+                        : 'With CE treated as an AC short, the emitter connects to ground, placing rπ directly in parallel with RB.',
                   },
                   {
-                    label: 'Total series resistance seen by CC1',
+                    label: 'Zero the independent source (vs = 0) and apply Thévenin resistance across CC1',
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'RTh1 = Rsig + RG'
-                            : 'RTh1 = Rsig + (RB ∥ rπ)'
+                            ? 'R_{\\mathrm{Th}1} = R_{\\mathrm{sig}} + R_i = R_{\\mathrm{sig}} + R_G'
+                            : 'R_{\\mathrm{Th}1} = R_{\\mathrm{sig}} + R_i = R_{\\mathrm{sig}} + (R_B \\parallel r_\\pi)'
                         }
+                        className="text-[14.5px] sm:text-[15.5px] font-semibold"
                       />
                     ),
-                    supportTitle: 'Series loop around CC1',
-                    supportNote: 'With vs = 0, Rsig goes to AC ground on the left and Ri goes to AC ground on the right.',
+                    supportTitle: 'Series RC high-pass loop',
+                    supportNote: 'Looking across CC1 terminals, Rsig connects to ground on the source side and Ri connects to ground on the amplifier side, placing them in series.',
                   },
                   {
-                    label: 'Input high-pass transfer factor & pole frequency',
+                    label: 'Write the input voltage-divider transfer ratio in the s-domain',
                     equation: (
-                      <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                        <Eq expr="fP1 = " />
-                        <Frac num={<Eq expr="1" />} den={<Eq expr="2π · RTh1 · CC1" />} />
-                      </span>
+                      <KatexExpr
+                        latex="\frac{V_i(s)}{V_s(s)} = \frac{R_i}{R_{\mathrm{sig}} + R_i + \frac{1}{sC_{C1}}} = \frac{R_i}{R_{\mathrm{sig}} + R_i}\cdot\frac{s}{s + \frac{1}{R_{\mathrm{Th}1}C_{C1}}}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
                     ),
-                    supportTitle: 'High-pass pole',
-                    supportEquations: [
-                      <Eq key="a" expr="ωP1 = 1 / (RTh1 · CC1)" />,
-                    ],
+                    supportTitle: 'First-order high-pass factor',
+                    supportNote: 'The factor s/(s + ωP1) introduces a zero at DC (s = 0) and a real pole at ωP1 = 1/(RTh1·CC1).',
+                  },
+                  {
+                    label: 'Convert angular pole frequency ωP1 to Hertz (fP1 = ωP1 / 2π)',
+                    equation: (
+                      <KatexExpr
+                        latex="f_{P1} = \frac{\omega_{P1}}{2\pi} = \frac{1}{2\pi R_{\mathrm{Th}1} C_{C1}}"
+                        className="text-[15px] font-semibold"
+                      />
+                    ),
+                    supportTitle: '−3 dB condition',
+                    supportNote: 'At f = fP1, capacitive reactance XC1 equals RTh1, dropping the input-stage voltage gain by 3 dB (to 0.707 of midband).',
                   },
                 ]}
-                finalLabel="Final Input Coupling Pole"
+                finalLabel="Final Input Coupling Pole Frequency"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq
-                      expr={
+                    <KatexExpr
+                      latex={
                         deviceMode === 'cs'
-                          ? 'fP1 = 1 / [2π · (Rsig + RG) · CC1]'
-                          : 'fP1 = 1 / [2π · (Rsig + (RB ∥ rπ)) · CC1]'
+                          ? 'f_{P1} = \\frac{1}{2\\pi\\,(R_{\\mathrm{sig}} + R_G)\\,C_{C1}}'
+                          : 'f_{P1} = \\frac{1}{2\\pi\\,[R_{\\mathrm{sig}} + (R_B \\parallel r_\\pi)]\\,C_{C1}}'
                       }
+                      className="text-[14.5px] sm:text-[15.5px] font-bold text-[#102a4c]"
                     />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Because <KatexExpr latex="R_G" className="text-[12.5px]" /> in a CS amplifier is typically much larger than <KatexExpr latex="R_B \parallel r_\pi" className="text-[12.5px]" /> in a CE stage, the CS amplifier achieves the same low <KatexExpr latex="f_{P1}" className="text-[12.5px]" /> with a much smaller coupling capacitor <KatexExpr latex="C_{C1}" className="text-[12.5px]" />.
+                  </p>
                 }
               />
             )}
@@ -737,53 +774,67 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
             {sctcTab === 'cc2' && (
               <DerivationBoard
                 heading={`Output Coupling Pole fP2 (${deviceMode === 'cs' ? 'Common-Source' : 'Common-Emitter'})`}
-                subtitle="Short CC1 and bypass capacitor; vs = 0 turns off dependent current source"
+                subtitle="Objective: Determine the high-pass pole frequency created by CC2 while CC1 and the bypass capacitor are AC-shorted."
                 steps={[
                   {
-                    label: 'Null independent input source',
+                    label: 'Null the independent source (vs = 0) to find the amplifier output resistance Ro',
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'vs = 0 ⇒ vgs = 0 ⇒ gm·vgs = 0 (open)'
-                            : 'vs = 0 ⇒ vπ = 0 ⇒ gm·vπ = 0 (open)'
+                            ? 'v_s = 0 \\Rightarrow v_{gs} = 0 \\Rightarrow g_m v_{gs} = 0 \\quad \\therefore\\; R_o = R_D \\parallel r_o'
+                            : 'v_s = 0 \\Rightarrow v_\\pi = 0 \\Rightarrow g_m v_\\pi = 0 \\quad \\therefore\\; R_o = R_C \\parallel r_o'
                         }
+                        className="text-[13px] sm:text-[14px] font-semibold"
                       />
                     ),
-                    supportTitle: 'Output resistance looking left from CC2',
-                    supportEquations: [
-                      <Eq
-                        key="a"
-                        expr={deviceMode === 'cs' ? 'Ro = RD ∥ ro' : 'Ro = RC ∥ ro'}
-                      />,
-                    ],
+                    supportTitle: 'Dependent source turns off',
+                    supportNote: 'With zero input excitation, the controlled current source becomes an open circuit, leaving only the drain/collector resistor in parallel with ro.',
                   },
                   {
-                    label: 'Sum resistances on left and right of CC2',
+                    label: 'Sum resistances on both sides of CC2 to find RTh2',
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'RTh2 = (RD ∥ ro) + RL ≈ RD + RL'
-                            : 'RTh2 = (RC ∥ ro) + RL ≈ RC + RL'
+                            ? 'R_{\\mathrm{Th}2} = R_o + R_L = (R_D \\parallel r_o) + R_L \\approx R_D + R_L'
+                            : 'R_{\\mathrm{Th}2} = R_o + R_L = (R_C \\parallel r_o) + R_L \\approx R_C + R_L'
                         }
+                        className="text-[13.5px] sm:text-[14.5px] font-semibold"
                       />
                     ),
-                    supportTitle: 'Series loop around CC2',
-                    supportNote: 'Ro sits on the left to AC ground, and RL sits on the right to AC ground.',
+                    supportTitle: 'Output RC high-pass loop',
+                    supportNote: 'When ro ≫ RD (or RC), the parallel combination simplifies closely to RD + RL (or RC + RL).',
+                  },
+                  {
+                    label: 'Apply voltage division across CC2 and RL to form the transfer factor',
+                    equation: (
+                      <KatexExpr
+                        latex="\frac{V_o(s)}{V_{oc}(s)} = \frac{R_L}{R_o + R_L + \frac{1}{sC_{C2}}} = \frac{R_L}{R_o + R_L}\cdot\frac{s}{s + \frac{1}{R_{\mathrm{Th}2}C_{C2}}}"
+                        className="text-[13px] sm:text-[14px] font-semibold"
+                      />
+                    ),
+                    supportTitle: 'Pole condition',
+                    supportNote: 'The denominator vanishes at s = −ωP2 = −1/(RTh2·CC2), where Voc is the open-circuit drain/collector signal voltage.',
                   },
                 ]}
-                finalLabel="Final Output Coupling Pole"
+                finalLabel="Final Output Coupling Pole Frequency"
                 finalExpression={
                   <EqBox variant="final">
-                    <Eq
-                      expr={
+                    <KatexExpr
+                      latex={
                         deviceMode === 'cs'
-                          ? 'fP2 = 1 / [2π · ((RD ∥ ro) + RL) · CC2]'
-                          : 'fP2 = 1 / [2π · ((RC ∥ ro) + RL) · CC2]'
+                          ? 'f_{P2} = \\frac{1}{2\\pi\\,[(R_D \\parallel r_o) + R_L]\\,C_{C2}}'
+                          : 'f_{P2} = \\frac{1}{2\\pi\\,[(R_C \\parallel r_o) + R_L]\\,C_{C2}}'
                       }
+                      className="text-[14.5px] sm:text-[15.5px] font-bold text-[#102a4c]"
                     />
                   </EqBox>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Output coupling capacitor <KatexExpr latex="C_{C2}" className="text-[12.5px]" /> blocks the DC drain/collector voltage from <KatexExpr latex="R_L" className="text-[12.5px]" />. Driving a small load resistance reduces <KatexExpr latex="R_{\mathrm{Th}2}" className="text-[12.5px]" />, pushing <KatexExpr latex="f_{P2}" className="text-[12.5px]" /> upward unless a larger <KatexExpr latex="C_{C2}" className="text-[12.5px]" /> is used.
+                  </p>
                 }
               />
             )}
@@ -791,107 +842,186 @@ export const Topic21LowFreqCsCe: React.FC<Topic21LowFreqCsCeProps> = ({
             {sctcTab === 'bypass' && (
               <DerivationBoard
                 heading={`Bypass Pole fP3 & Zero fZ (${deviceMode === 'cs' ? 'CS' : 'CE'})`}
-                subtitle="Short CC1 and CC2; find resistance looking into the source / emitter node"
+                subtitle="Objective: Derive the dominant pole fP3 and transmission zero fZ produced by the bypass capacitor with CC1 and CC2 shorted."
                 steps={[
                   {
-                    label: `Resistance looking up into the ${deviceMode === 'cs' ? 'source' : 'emitter'} terminal`,
+                    label: `Apply a test voltage at the ${deviceMode === 'cs' ? 'source' : 'emitter'} to find resistance looking up into the transistor`,
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'Rseen(up) = 1 / gm'
-                            : "Rseen(up) = re + (Rsig ∥ RB) / (β + 1)"
+                            ? 'R_{\\mathrm{up}} = \\frac{1}{g_m} \\quad (r_o \\to \\infty)'
+                            : 'R_{\\mathrm{up}} = r_e + \\frac{R_{\\mathrm{sig}} \\parallel R_B}{\\beta + 1}'
                         }
+                        className="text-[14.5px] sm:text-[15.5px] font-semibold"
                       />
                     ),
-                    supportTitle: deviceMode === 'cs' ? 'Source resistance' : 'Emitter reflection rule',
+                    supportTitle: deviceMode === 'cs' ? 'Source impedance rule' : 'Emitter reflection rule',
                     supportNote:
                       deviceMode === 'cs'
-                        ? 'Neglecting ro, looking into the MOSFET source sees 1/gm regardless of Rsig or RG.'
-                        : 'Base-side Thévenin resistance (Rsig ∥ RB) reflects down to the emitter divided by (β + 1).',
+                        ? 'Neglecting ro, the resistance looking into the MOSFET source is 1/gm and is unaffected by Rsig or RG.'
+                        : 'Any resistance connected in the base circuit reflects into the emitter divided by (β + 1), adding in series with re.',
                   },
                   {
-                    label: `Parallel combination with ${deviceMode === 'cs' ? 'RS' : 'RE'}`,
+                    label: `Combine Rup in parallel with ${deviceMode === 'cs' ? 'RS' : 'RE'} to get RTh3`,
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'RTh3 = RS ∥ (1 / gm)'
-                            : "RTh3 = RE ∥ [ re + (Rsig ∥ RB)/(β + 1) ]"
+                            ? 'R_{\\mathrm{Th}3} = R_S \\parallel \\frac{1}{g_m}'
+                            : 'R_{\\mathrm{Th}3} = R_E \\parallel \\left(r_e + \\frac{R_{\\mathrm{sig}} \\parallel R_B}{\\beta + 1}\\right)'
                         }
+                        className="text-[14px] sm:text-[15px] font-semibold"
                       />
                     ),
-                    supportTitle: 'Smallest resistance in the circuit',
-                    supportNote: 'Because 1/gm is typically only 25 Ω – 250 Ω, RTh3 is much smaller than RTh1 or RTh2, making fP3 the highest (dominant) pole!',
+                    supportTitle: 'Smallest Thévenin resistance',
+                    supportNote: 'Since 1/gm (or re) is typically only 25 Ω to 250 Ω, RTh3 is much smaller than RTh1 and RTh2, requiring the largest capacitor to keep fP3 low.',
                   },
                   {
-                    label: 'Transmission zero fZ caused by finite degeneration at very low f',
+                    label: `Include the parallel impedance Z${deviceMode === 'cs' ? 'S' : 'E'}(s) in the stage gain to locate both fZ and fP3`,
                     equation: (
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'fZ = 1 / (2π · RS · CS)'
-                            : 'fZ = 1 / (2π · RE · CE)'
+                            ? 'Z_S(s) = \\frac{R_S}{1 + sR_S C_S} \\implies \\frac{g_m}{1 + g_m Z_S(s)} = g_m\\,\\frac{s + \\frac{1}{R_S C_S}}{s + \\frac{1 + g_m R_S}{R_S C_S}}'
+                            : 'Z_E(s) = \\frac{R_E}{1 + sR_E C_E} \\implies \\frac{\\alpha}{r_e + Z_E(s)} = \\frac{\\alpha}{r_e}\\,\\frac{s + \\frac{1}{R_E C_E}}{s + \\frac{1}{R_{\\mathrm{Th}3} C_E}}'
                         }
+                        className="text-[12.5px] sm:text-[13.5px] font-semibold"
                       />
                     ),
-                    supportTitle: 'Gain floors at degenerated gain below fZ',
-                    supportNote: 'Because fZ < fP3, CS/CE introduces a zero below the pole; for fL estimation, fP3 sets the −3 dB drop.',
+                    supportTitle: 'Pole-zero pair (fZ < fP3)',
+                    supportNote: 'Numerator zero occurs where s = −1/(RS·CS) (or −1/(RE·CE)), while denominator pole occurs at s = −1/(RTh3·CB).',
                   },
                 ]}
-                finalLabel="Final Bypass Pole & Zero"
+                finalLabel="Final Bypass Pole & Zero Frequencies"
                 finalExpression={
-                  <>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <EqBox variant="final">
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'fP3 = 1 / [2π · (RS ∥ (1/gm)) · CS]'
-                            : "fP3 = 1 / [2π · (RE ∥ (re + R'B/(β+1))) · CE]"
+                            ? 'f_{P3} = \\frac{1}{2\\pi\\,[R_S \\parallel (1/g_m)]\\,C_S}'
+                            : 'f_{P3} = \\frac{1}{2\\pi\\,[R_E \\parallel (r_e + R\'_B/(\\beta+1))]\\,C_E}'
                         }
+                        className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
                       />
                     </EqBox>
                     <EqBox variant="final">
-                      <Eq
-                        expr={
+                      <KatexExpr
+                        latex={
                           deviceMode === 'cs'
-                            ? 'fZ = 1 / (2π · RS · CS)'
-                            : 'fZ = 1 / (2π · RE · CE)'
+                            ? 'f_Z = \\frac{1}{2\\pi R_S C_S}'
+                            : 'f_Z = \\frac{1}{2\\pi R_E C_E}'
                         }
+                        className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
                       />
                     </EqBox>
-                  </>
+                  </div>
+                }
+                physicalInterpretation={
+                  <p>
+                    <strong>Physical significance:</strong> Below <KatexExpr latex="f_{P3}" className="text-[12.5px]" />, the bypass capacitor stops shorting <KatexExpr latex={deviceMode === 'cs' ? 'R_S' : 'R_E'} className="text-[12.5px]" />, reintroducing negative feedback and dropping the gain toward its unbypassed floor at <KatexExpr latex="f_Z" className="text-[12.5px]" />. Because <KatexExpr latex="R_{\mathrm{Th}3}" className="text-[12.5px]" /> is so small, <KatexExpr latex="f_{P3}" className="text-[12.5px]" /> usually sets the dominant lower cutoff frequency.
+                  </p>
                 }
               />
             )}
 
             {sctcTab === 'total' && (
-              <div className="rounded-xl bg-white border border-indigo-200 p-5 space-y-4">
-                <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[#102a4c]">
-                  <Cpu className="w-4 h-4 text-indigo-600" />
-                  Combining All Three Poles Into Overall Lower Cutoff Frequency <MathFormula formula="fL" />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
-                    <div className="font-bold text-slate-900">1. SCTC Sum Estimate (Upper Bound)</div>
-                    <div className="my-1.5 px-3.5 py-3 rounded-lg bg-white border border-indigo-200/70 overflow-x-auto text-center">
-                      <KatexExpr latex="f_L \approx f_{P1} + f_{P2} + f_{P3} = \frac{1}{2\pi}\sum \frac{1}{R_{\mathrm{Th}i}\,C_i}" />
+              <div className="space-y-4">
+                <DerivationBoard
+                  heading="Combining Individual Poles into the Overall Lower Cutoff Frequency fL"
+                  subtitle="Objective: Distinguish each capacitor's individual pole (fP1, fP2, fP3) from the amplifier's overall −3 dB cutoff frequency fL."
+                  steps={[
+                    {
+                      label: 'Multiply the three high-pass factors together (assuming widely separated poles)',
+                      equation: (
+                        <KatexExpr
+                          latex="A_L(s) = A_M \cdot \frac{s}{s + \omega_{P1}} \cdot \frac{s}{s + \omega_{P2}} \cdot \frac{s + \omega_Z}{s + \omega_{P3}}"
+                          className="text-[13.5px] sm:text-[14.5px] font-semibold"
+                        />
+                      ),
+                      supportTitle: 'AM = midband voltage gain',
+                      supportNote: 'Each capacitor creates its own pole frequency; fL is the single frequency where the combined magnitude |AL(j2πfL)| drops to |AM|/√2 (−3 dB).',
+                    },
+                    {
+                      label: 'Apply the Short-Circuit Time-Constant (SCTC) estimate',
+                      equation: (
+                        <KatexExpr
+                          latex="\omega_L \approx \omega_{P1} + \omega_{P2} + \omega_{P3} = \sum_{i=1}^{3} \frac{1}{R_{\mathrm{Th}i}\,C_i}"
+                          className="text-[14px] sm:text-[15px] font-semibold"
+                        />
+                      ),
+                      supportTitle: 'Safe upper bound',
+                      supportNote: 'SCTC ignores zeros and slightly overestimates fL when poles are close together, making it conservative for design.',
+                    },
+                    {
+                      label: 'Check the dominant-pole simplification',
+                      equation: (
+                        <KatexExpr
+                          latex="\text{If } f_{P3} \ge 4\,f_{P1},\;4\,f_{P2} \quad\text{and}\quad f_Z \ll f_{P3} \implies f_L \approx f_{P3}"
+                          className="text-[13px] sm:text-[14px] font-semibold"
+                        />
+                      ),
+                      supportTitle: 'Individual pole vs. overall fL',
+                      supportNote: 'If two poles are equal (e.g., fP1 = fP2 = f0), the −3 dB drop occurs HIGHER than f0: fL ≈ 1.55·f0 (not f0!).',
+                    },
+                  ]}
+                  finalLabel="Overall Lower Cutoff Frequency Approximations"
+                  finalExpression={
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <EqBox variant="final">
+                        <KatexExpr
+                          latex="f_L \approx f_{P1} + f_{P2} + f_{P3} = \frac{1}{2\pi}\sum\frac{1}{R_{\mathrm{Th}i}\,C_i}"
+                          className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                        />
+                      </EqBox>
+                      <EqBox variant="final">
+                        <KatexExpr
+                          latex="f_L \approx \sqrt{f_{P1}^2 + f_{P2}^2 + f_{P3}^2}"
+                          className="text-[13.5px] sm:text-[14.5px] font-bold text-[#102a4c]"
+                        />
+                      </EqBox>
                     </div>
-                    <p className="text-slate-600">
-                      Exact when one pole is dominant (at least <code>4×</code> higher than the other two poles) and provides a safe upper bound when poles are close together.
+                  }
+                  physicalInterpretation={
+                    <p>
+                      <strong>Physical significance:</strong> Never confuse an individual capacitor pole with <KatexExpr latex="f_L" className="text-[12.5px]" /> unless that pole is at least 4× higher than the others. In practical design, make the bypass capacitor (<KatexExpr latex={deviceMode === 'cs' ? 'C_S' : 'C_E'} className="text-[12.5px]" />) largest so that <KatexExpr latex="f_{P3}" className="text-[12.5px]" /> contributes ~80% of target <KatexExpr latex="f_L" className="text-[12.5px]" /> while <KatexExpr latex="f_{P1}, f_{P2} \le f_L / 10" className="text-[12.5px]" />.
                     </p>
-                  </div>
+                  }
+                />
 
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-1.5">
-                    <div className="font-bold text-slate-900">2. Root-Sum-Square (RSS) Approximation</div>
-                    <div className="my-1.5 px-3.5 py-3 rounded-lg bg-white border border-indigo-200/70 overflow-x-auto text-center">
-                      <KatexExpr latex="f_L \approx \sqrt{f_{P1}^2 + f_{P2}^2 + f_{P3}^2}" />
-                    </div>
-                    <p className="text-slate-600">
-                      Accurate when poles are moderately spaced (<MathFormula formula="fZ ≪ fP3" />). For design, pick <MathFormula formula={deviceMode === 'cs' ? 'CS' : 'CE'} /> largest (e.g. 47–100 µF) so all three poles stay well below target <MathFormula formula="fL" />.
-                    </p>
-                  </div>
+                <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-slate-50 text-[#102a4c] font-semibold">
+                      <tr className="border-b border-slate-200">
+                        <th className="px-3.5 py-2">Parameter</th>
+                        <th className="px-3.5 py-2">Common-Source (MOSFET)</th>
+                        <th className="px-3.5 py-2">Common-Emitter (BJT)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-slate-700">
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-slate-900">Input resistance <KatexExpr latex="R_{\mathrm{Th}1}" className="text-[11.5px]" /></td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="R_{\mathrm{sig}} + R_G" className="text-[12px]" /> (very large)</td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="R_{\mathrm{sig}} + (R_B \parallel r_\pi)" className="text-[12px]" /> (smaller due to <KatexExpr latex="r_\pi" className="text-[11.5px]" />)</td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-slate-900">Output resistance <KatexExpr latex="R_{\mathrm{Th}2}" className="text-[11.5px]" /></td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="(R_D \parallel r_o) + R_L" className="text-[12px]" /></td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="(R_C \parallel r_o) + R_L" className="text-[12px]" /></td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-slate-900">Bypass resistance <KatexExpr latex="R_{\mathrm{Th}3}" className="text-[11.5px]" /></td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="R_S \parallel (1/g_m)" className="text-[12px]" /></td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="R_E \parallel [r_e + (R_{\mathrm{sig}} \parallel R_B)/(\beta + 1)]" className="text-[12px]" /></td>
+                      </tr>
+                      <tr>
+                        <td className="px-3.5 py-2 font-semibold text-slate-900">Typical dominant cap</td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="C_S" className="text-[12px]" /> (largest value needed)</td>
+                        <td className="px-3.5 py-2"><KatexExpr latex="C_E" className="text-[12px]" /> (often 47–220 µF)</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}

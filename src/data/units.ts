@@ -209,7 +209,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Barkhausen Criterion, Phase-Shift & Wien-Bridge Oscillators',
       'LC (Hartley/Colpitts), Relaxation & Crystal Oscillators',
     ],
-    hasFullStudio: false,
+    hasFullStudio: true,
     keyFormulas: [
       'D = 1 + Aβ   |   Af = A / (1 + Aβ)   |   fHf = fH · (1 + Aβ)',
       '|Aβ| = 1,   ∠(Aβ) = 0° or 360°   (Barkhausen Criterion)',
@@ -271,7 +271,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Class B Push-Pull, Complementary Symmetry & Class AB',
       'Class C Amplifiers, Power BJTs & MOS Power Transistors',
     ],
-    hasFullStudio: false,
+    hasFullStudio: true,
     keyFormulas: [
       'η = (PAC / PDC) × 100%   |   ηmax(A, Series) = 25%,   ηmax(A, Transformer) = 50%,   ηmax(B) = 78.5%',
       'D2 = [ ½(Imax + Imin) − IQ ] / (Imax − Imin) × 100%',
@@ -341,7 +341,7 @@ export const COURSE_UNITS: CourseUnit[] = [
       'Transistor Bistable, Monostable & Astable Multivibrators',
       'Transistor Schmitt Trigger & Hysteresis',
     ],
-    hasFullStudio: false,
+    hasFullStudio: true,
     keyFormulas: [
       'fr = 1 / (2π√(L·C))   |   BW1 = fr / Qeff   |   BWn = BW1 · √(2^(1/n) − 1)',
       'T(astable) = T1 + T2 ≈ 0.693(R1·C1 + R2·C2)   |   T(mono) ≈ 0.693 · R · C',
