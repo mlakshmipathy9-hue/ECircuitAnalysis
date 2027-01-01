@@ -125,7 +125,8 @@ export const DARLINGTON_STAGES: DarlingtonStageSpec[] = [
     equations: [
       'VB1 = VTh − IB1 · RB',
       'VE2 = VB1 − (VBE1 + VBE2) ≈ VB1 − 1.4 V',
-      'IE2 = VE2 / RE   ,   IE1 = IB2 = IE2 / (β2 + 1)',
+      'IE2 = VE2 / RE',
+      'IE1 = IB2 = IE2 / (β2 + 1)',
     ],
     assumptions: 'Steady-state DC (`f = 0 Hz`), ideal blocking capacitors, silicon BJTs with `VBE1 ≈ VBE2 ≈ 0.7 V`. Both transistors stay active (`VCE1 = VCC − VE1 > 0.2 V`, `VCE2 = VCC − VE2 > 0.2 V`).',
   },
@@ -152,7 +153,8 @@ export const DARLINGTON_STAGES: DarlingtonStageSpec[] = [
     equations: [
       'RB = R1 ∥ R2',
       'R\'E = RE ∥ RL',
-      'ie1 = ib2   ,   vo = ie2 · R\'E',
+      'ie1 = ib2',
+      'vo = ie2 · R\'E',
     ],
     assumptions: 'Midband frequencies where coupling capacitor reactances are negligible (`XC ≪ Rsig, RL`) and internal parasitic junction capacitances remain open circuits.',
   },
@@ -179,7 +181,8 @@ export const DARLINGTON_STAGES: DarlingtonStageSpec[] = [
     equations: [
       'Rib2 = (β2 + 1)(re2 + R\'E) = rπ2 + (β2 + 1)·R\'E',
       'Rib1 = (β1 + 1)(re1 + Rib2) = rπ1 + (β1 + 1)·Rib2',
-      'ie1 = (β1 + 1)·ib1 = ib2   ,   ie2 = (β2 + 1)·ib2',
+      'ie1 = (β1 + 1)·ib1 = ib2',
+      'ie2 = (β2 + 1)·ib2',
     ],
     assumptions: 'Small-signal linear operation (`vbe ≪ VT`), Early effect neglected (`ro1, ro2 → ∞`) because emitter resistances `R\'E` and `re` are much smaller than `ro`.',
   },
@@ -205,7 +208,8 @@ export const DARLINGTON_STAGES: DarlingtonStageSpec[] = [
     ],
     equations: [
       'βD = β1·β2 + β1 + β2 ≈ β1·β2',
-      'Ri = RB ∥ Rib1   ,   Ro = RE ∥ [re2 + (re1 + (Rsig ∥ RB)/(β1+1))/(β2+1)]',
+      'Ri = RB ∥ Rib1',
+      'Ro = RE ∥ [re2 + (re1 + (Rsig ∥ RB)/(β1+1))/(β2+1)]',
       'Av = vo / vi = R\'E / (2·re2 + R\'E) ≈ +1  (0°)',
     ],
     assumptions: 'High current gains (`β1, β2 ≫ 1`), matched junction behavior (`re1 = (β2 + 1)·re2`), and `ro1, ro2 → ∞`. Exact two-stage product `Av1 · Av2` agrees with `R\'E / (2·re2 + R\'E)`.',

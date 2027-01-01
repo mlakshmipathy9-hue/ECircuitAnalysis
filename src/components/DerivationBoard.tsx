@@ -92,6 +92,7 @@ export interface DerivationStep {
 export interface DerivationBoardProps {
   heading: React.ReactNode;
   subtitle: React.ReactNode;
+  diagram?: React.ReactNode;
   steps: DerivationStep[];
   finalLabel?: string;
   finalExpression: React.ReactNode;
@@ -104,6 +105,7 @@ const renderMaybeNotation = (content: React.ReactNode, keyPrefix: string): React
 export const DerivationBoard: React.FC<DerivationBoardProps> = ({
   heading,
   subtitle,
+  diagram,
   steps,
   finalLabel = 'Final Derived Expression',
   finalExpression,
@@ -119,6 +121,9 @@ export const DerivationBoard: React.FC<DerivationBoardProps> = ({
         {renderMaybeNotation(subtitle, 'db-s')}
       </p>
     </div>
+
+    {/* Optional Embedded Circuit / Reference Diagram */}
+    {diagram && <div className="pt-0.5">{diagram}</div>}
 
     {/* Two-Column Header Labels (Desktop) */}
     <div className="hidden md:grid md:grid-cols-2 md:gap-6 pb-1.5 border-b border-slate-200/70 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DerivationBoard, Eq, EqBox, Frac } from '../DerivationBoard';
 import { MathFormula, RichMathText } from '../MathFormula';
 
@@ -9,36 +9,54 @@ import { MathFormula, RichMathText } from '../MathFormula';
  * dictionary, or worked-example cards.
  */
 
-const QUICK_LINKS: { id: string; label: string }[] = [
-  { id: 't18-d1', label: '1. Transistor Currents' },
-  { id: 't18-d2', label: '2. IE1 = IB2 Link' },
-  { id: 't18-d3', label: '3. Gain βD' },
-  { id: 't18-d4', label: '4. DC Point & VBE' },
-  { id: 't18-d5', label: '5. Rib2 (Q2)' },
-  { id: 't18-d6', label: '6. Rib1 (Q1)' },
-  { id: 't18-d7', label: '7. Overall Ri' },
-  { id: 't18-d8', label: '8. Output Ro' },
-  { id: 't18-d9', label: '9. Gain Av' },
+const DERIVATION_TABS: { step: number; id: string; label: string }[] = [
+  { step: 1, id: 't18-d1', label: '1. Transistor Currents' },
+  { step: 2, id: 't18-d2', label: '2. IE1 = IB2 Link' },
+  { step: 3, id: 't18-d3', label: '3. Gain βD' },
+  { step: 4, id: 't18-d4', label: '4. DC Point & VBE' },
+  { step: 5, id: 't18-d5', label: '5. Rib2 (Q2)' },
+  { step: 6, id: 't18-d6', label: '6. Rib1 (Q1)' },
+  { step: 7, id: 't18-d7', label: '7. Overall Ri' },
+  { step: 8, id: 't18-d8', label: '8. Output Ro' },
+  { step: 9, id: 't18-d9', label: '9. Gain Av' },
 ];
 
 export const DarlingtonDerivations: React.FC = () => {
+  const [activeStep, setActiveStep] = useState<number>(1);
+
   return (
-    <div className="space-y-6">
-      {/* Compact quick-jump links (no extra card or worked-example banner) */}
-      <div className="flex flex-wrap gap-1.5">
-        {QUICK_LINKS.map((link) => (
-          <a
-            key={link.id}
-            href={`#${link.id}`}
-            className="px-2.5 py-1 rounded border border-slate-300 bg-white text-[11px] font-mono font-semibold text-[#102a4c] hover:bg-[#eef3f9] hover:border-[#1b3f73] transition-colors"
-          >
-            {link.label}
-          </a>
-        ))}
+    <div className="space-y-5">
+      {/* Derivation step selector tabs */}
+      <div
+        className="flex flex-wrap gap-1.5"
+        role="tablist"
+        aria-label="Darlington pair mathematical derivation steps"
+      >
+        {DERIVATION_TABS.map((tab) => {
+          const isActive = activeStep === tab.step;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={tab.id}
+              onClick={() => setActiveStep(tab.step)}
+              className={`px-2.5 py-1.5 rounded border text-[11px] font-mono font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                isActive
+                  ? 'bg-[#102a4c] text-white border-[#102a4c] shadow-xs'
+                  : 'border-slate-300 bg-white text-[#102a4c] hover:bg-[#eef3f9] hover:border-[#1b3f73]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* 1. Individual transistor current relationships */}
-      <div id="t18-d1" className="scroll-mt-20 space-y-2">
+      {activeStep === 1 && (
+      <div id="t18-d1" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="Before combining `Q1` and `Q2`, recall how each NPN transistor operates on its own in the forward-active region (`VCE > VCE(sat)`): a small base current (`IB1`, `IB2` for DC; `ib1`, `ib2` for AC) controls a collector current (`IC1`, `IC2`; `ic1`, `ic2`) multiplied by its current gain (`β1`, `β2`, assuming `β(DC) ≈ β(AC)`), and both leave together through the emitter (`IE1`, `IE2`; `ie1`, `ie2`)."
@@ -51,36 +69,60 @@ export const DarlingtonDerivations: React.FC = () => {
           steps={[
             {
               label: 'Current relationships for driver transistor Q1 (DC)',
-              equation: <Eq expr="IC1 = β1 · IB1   ,   IE1 = IB1 + IC1 = (β1 + 1) · IB1" />,
+              equation: (
+                <div className="flex flex-col items-center gap-1">
+                  <Eq expr="IC1 = β1 · IB1" />
+                  <Eq expr="IE1 = IB1 + IC1 = (β1 + 1) · IB1" />
+                </div>
+              ),
               supportTitle: 'KCL inside Q1',
               supportNote: 'β1 is Q1’s current gain; IB1, IC1, and IE1 are its DC base, collector, and emitter currents.',
             },
             {
               label: 'Current relationships for output transistor Q2 (DC)',
-              equation: <Eq expr="IC2 = β2 · IB2   ,   IE2 = IB2 + IC2 = (β2 + 1) · IB2" />,
+              equation: (
+                <div className="flex flex-col items-center gap-1">
+                  <Eq expr="IC2 = β2 · IB2" />
+                  <Eq expr="IE2 = IB2 + IC2 = (β2 + 1) · IB2" />
+                </div>
+              ),
               supportTitle: 'KCL inside Q2',
               supportNote: 'β2 is Q2’s current gain; IB2, IC2, and IE2 are its DC base, collector, and emitter currents.',
             },
             {
               label: 'Matching AC small-signal relationships',
-              equation: <Eq expr="ic1 = β1 · ib1 , ie1 = (β1+1)·ib1   |   ic2 = β2 · ib2 , ie2 = (β2+1)·ib2" />,
+              equation: (
+                <div className="flex flex-col items-center gap-1">
+                  <Eq expr="ic1 = β1 · ib1" />
+                  <Eq expr="ie1 = (β1 + 1) · ib1" />
+                  <Eq expr="ic2 = β2 · ib2" />
+                  <Eq expr="ie2 = (β2 + 1) · ib2" />
+                </div>
+              ),
               supportTitle: 'Active-region AC law',
-              supportNote: 'Lowercase ib, ic, ie represent small-signal AC variations around the DC Q-point.',
+              supportNote: 'Lowercase ib1, ic1, ie1 and ib2, ic2, ie2 represent small-signal AC variations around the DC Q-point.',
             },
           ]}
           finalExpression={
             <EqBox variant="final">
-              <Eq expr="ICk = βk·IBk , IEk = (βk+1)·IBk   (k = 1, 2)" />
+              <div className="flex flex-col items-center gap-1">
+                <Eq expr="IC1 = β1·IB1" />
+                <Eq expr="IE1 = (β1 + 1)·IB1" />
+                <Eq expr="IC2 = β2·IB2" />
+                <Eq expr="IE2 = (β2 + 1)·IB2" />
+              </div>
             </EqBox>
           }
           physicalInterpretation={
-            <p>Each BJT acts as a current amplifier: a small base current controls a collector current <MathFormula formula="β" /> times larger, and the emitter carries the sum of both.</p>
+            <p>Each BJT acts as a current amplifier: a small base current controls a collector current <MathFormula formula="β1" /> (for <MathFormula formula="Q1" />) or <MathFormula formula="β2" /> (for <MathFormula formula="Q2" />) times larger, and the emitter carries the sum of both.</p>
           }
         />
       </div>
+      )}
 
       {/* 2. Q1 emitter current and Q2 base current relationship */}
-      <div id="t18-d2" className="scroll-mt-20 space-y-2">
+      {activeStep === 2 && (
+      <div id="t18-d2" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="A direct wire joins `Q1`’s emitter (`E1`) straight to `Q2`’s base (`B2`) with no external resistor or capacitor at that node. Assuming no bleeder resistor shunts `B2` to `E2`, all current leaving `E1` enters `B2`."
@@ -93,15 +135,22 @@ export const DarlingtonDerivations: React.FC = () => {
           steps={[
             {
               label: 'Apply KCL at the direct interstage node E1 = B2',
-              equation: <Eq expr="IE1 = IB2   (DC)      and      ie1 = ib2   (AC)" />,
+              equation: (
+                <div className="flex flex-col items-center gap-1">
+                  <Eq expr="IE1 = IB2   (DC)" />
+                  <Eq expr="ie1 = ib2   (AC)" />
+                </div>
+              ),
               supportTitle: 'Single unbroken wire',
               supportNote: 'If a practical speed-up bleeder resistor is added from B2 to E2, a small fraction of IE1 bypasses Q2’s base.',
             },
             {
               label: 'Substitute IE1 = (β1 + 1)·IB1 into Q2’s emitter equation',
               equation: <Eq expr="IE2 = (β2 + 1) · IB2 = (β2 + 1) · (β1 + 1) · IB1" />,
-              supportTitle: 'Sequential multiplication',
-              supportNote: 'The exact same relation holds for AC small signals: ie2 = (β1+1)(β2+1)·ib1.',
+              supportTitle: 'Matching AC form',
+              supportEquations: [
+                <Eq key="a" expr="ie2 = (β1 + 1)(β2 + 1) · ib1" />,
+              ],
             },
           ]}
           finalExpression={
@@ -114,9 +163,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 3. Composite current gain */}
-      <div id="t18-d3" className="scroll-mt-20 space-y-2">
+      {activeStep === 3 && (
+      <div id="t18-d3" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="Viewed from outside, the Darlington pair behaves like a single composite transistor with base `B1`, shared collector `C1 = C2` carrying total current `IC(total) = IC1 + IC2` (or AC `ic(total) = ic1 + ic2`), and emitter `E2`. Its composite current gain `βD` is the ratio of total collector current to input base current."
@@ -150,7 +201,8 @@ export const DarlingtonDerivations: React.FC = () => {
               ),
               supportTitle: 'From Steps 1 & 2',
               supportEquations: [
-                <Eq key="a" expr="IC1 = β1·IB1 , IC2 = β2·IB2 = β2·(β1+1)·IB1" />,
+                <Eq key="a" expr="IC1 = β1·IB1" />,
+                <Eq key="b" expr="IC2 = β2·IB2 = β2·(β1 + 1)·IB1" />,
               ],
             },
             {
@@ -170,9 +222,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 4. DC operating point and two base–emitter junction drops */}
-      <div id="t18-d4" className="scroll-mt-20 space-y-2">
+      {activeStep === 4 && (
+      <div id="t18-d4" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="To turn the pair ON, the base voltage `VB1` must forward-bias two silicon base–emitter junctions (`VBE1` and `VBE2`, each about `0.7 V` for active-region silicon BJTs) in series before setting the emitter voltage `VE2` across `RE`. Supply `VCC` must be high enough to keep both `Q1` and `Q2` out of saturation."
@@ -186,11 +240,13 @@ export const DarlingtonDerivations: React.FC = () => {
             {
               label: 'Find the Thévenin equivalent (VTh, RB) of bias divider R1–R2',
               equation: (
-                <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                  <Eq expr="VTh = VCC · " />
-                  <Frac num={<Eq expr="R2" />} den={<Eq expr="R1 + R2" />} />
-                  <Eq expr="   ,   RB = R1 ∥ R2" />
-                </span>
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                    <Eq expr="VTh = VCC · " />
+                    <Frac num={<Eq expr="R2" />} den={<Eq expr="R1 + R2" />} />
+                  </span>
+                  <Eq expr="RB = R1 ∥ R2" />
+                </div>
               ),
               supportTitle: 'Input bias network',
               supportNote: 'VTh is the open-circuit divider voltage and RB is the equivalent parallel bias resistance.',
@@ -215,28 +271,41 @@ export const DarlingtonDerivations: React.FC = () => {
                 </span>
               ),
               supportTitle: 'Exact DC base current',
-              supportNote: 'Because (β1+1)(β2+1)·RE is very large, IB1 is small and VB1 = VTh − IB1·RB ≈ VTh.',
+              supportEquations: [
+                <Eq key="a" expr="VB1 = VTh − IB1·RB ≈ VTh" />,
+              ],
+              supportNote: 'Because (β1 + 1)(β2 + 1)·RE is very large, IB1 is tiny.',
             },
             {
-              label: 'Compute VE2, IE2, and the small-signal parameters (VT = 26 mV at 300 K)',
+              label: 'Compute DC emitter voltage VE2 and current IE2 (VT = 26 mV at 300 K)',
               equation: (
-                <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                  <Eq expr="VE2 = VB1 − 1.4 V  ,  IE2 = " />
-                  <Frac num={<Eq expr="VE2" />} den={<Eq expr="RE" />} />
-                  <Eq expr="  ,  re2 = " />
-                  <Frac num={<Eq expr="VT" />} den={<Eq expr="IE2" />} />
-                </span>
+                <div className="flex flex-col items-center gap-1.5">
+                  <Eq expr="VE2 = VB1 − 1.4 V" />
+                  <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                    <Eq expr="IE2 = " />
+                    <Frac num={<Eq expr="VE2" />} den={<Eq expr="RE" />} />
+                  </span>
+                </div>
               ),
-              supportTitle: 'Key Darlington identity',
+              supportTitle: 'Small-signal parameters',
               supportEquations: [
-                <Eq key="a" expr="IE1 = IE2/(β2+1)  ⇒  re1 = VT/IE1 = (β2+1)·re2" />,
-                <Eq key="b" expr="rπ1 = (β1+1)·re1  ,  rπ2 = (β2+1)·re2" />,
+                <span key="r2" className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                  <Eq expr="re2 = " />
+                  <Frac num={<Eq expr="VT" />} den={<Eq expr="IE2" />} compact />
+                </span>,
+                <Eq key="a" expr="IE1 = IE2 / (β2 + 1)" />,
+                <Eq key="b" expr="re1 = VT / IE1 = (β2 + 1)·re2" />,
+                <Eq key="c" expr="rπ1 = (β1 + 1)·re1" />,
+                <Eq key="d" expr="rπ2 = (β2 + 1)·re2" />,
               ],
             },
           ]}
           finalExpression={
             <EqBox variant="final">
-              <Eq expr="VBE(total) = VBE1 + VBE2 ≈ 1.4 V   ,   re1 = (β2 + 1)·re2" />
+              <div className="flex flex-col items-center gap-1">
+                <Eq expr="VBE(total) = VBE1 + VBE2 ≈ 1.4 V" />
+                <Eq expr="re1 = (β2 + 1)·re2" />
+              </div>
             </EqBox>
           }
           physicalInterpretation={
@@ -244,9 +313,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 5. Input resistance looking into Q2 */}
-      <div id="t18-d5" className="scroll-mt-20 space-y-2">
+      {activeStep === 5 && (
+      <div id="t18-d5" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="In the midband AC small-signal model (Stage 6, coupling capacitors shorted and Early effect neglected so `ro2 → ∞`), define `R'E = RE ∥ RL` as the total AC emitter load of `Q2`. Because `ie2 = (β2 + 1)·ib2`, any resistance in `Q2`’s emitter looks `(β2 + 1)` times larger when viewed from base `B2` as `Rib2`."
@@ -273,14 +344,20 @@ export const DarlingtonDerivations: React.FC = () => {
                   <Frac num={<Eq expr="(β2 + 1)·ib2·(re2 + R'E)" />} den={<Eq expr="ib2" />} />
                 </span>
               ),
-              supportTitle: 'Use ie2 = (β2+1)·ib2',
+              supportTitle: 'Current relation for Q2',
+              supportEquations: [
+                <Eq key="a" expr="ie2 = (β2 + 1)·ib2" />,
+              ],
               supportNote: 'Rib2 is the AC input resistance looking into Q2’s base terminal B2.',
             },
             {
-              label: 'Write the equivalent hybrid-π form using rπ2 = (β2 + 1)·re2',
+              label: 'Write the equivalent hybrid-π form of Rib2',
               equation: <Eq expr="Rib2 = rπ2 + (β2 + 1)·R'E = (β2 + 1)·(re2 + R'E)" />,
               supportTitle: 'Both forms are identical',
-              supportNote: 'rπ2 is Q2’s base–emitter AC resistance; expanding (β2+1)·re2 gives rπ2 directly.',
+              supportEquations: [
+                <Eq key="a" expr="rπ2 = (β2 + 1)·re2" />,
+              ],
+              supportNote: 'rπ2 is Q2’s base–emitter AC resistance.',
             },
           ]}
           finalExpression={
@@ -293,9 +370,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 6. Input resistance looking into Q1 */}
-      <div id="t18-d6" className="scroll-mt-20 space-y-2">
+      {activeStep === 6 && (
+      <div id="t18-d6" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="Looking into `Q1`’s base `B1`, define `Rib1` as the input resistance of the two-transistor pair. Since `Q1` sees `Rib2` directly at its emitter `E1 = B2` (assuming `ro1 → ∞`), `Q1` applies the exact same `(β1 + 1)` reflection a second time."
@@ -322,7 +401,10 @@ export const DarlingtonDerivations: React.FC = () => {
                 </span>
               ),
               supportTitle: 'Double reflection rule',
-              supportNote: 'rπ1 = (β1+1)·re1 is Q1’s base–emitter AC resistance; every ohm at E1 multiplies again by (β1+1).',
+              supportEquations: [
+                <Eq key="a" expr="rπ1 = (β1 + 1)·re1" />,
+              ],
+              supportNote: 'rπ1 is Q1’s base–emitter AC resistance; every ohm at E1 multiplies again by (β1 + 1).',
             },
             {
               label: 'Substitute Rib2 = (β2 + 1)·(re2 + R\'E) and simplify',
@@ -330,7 +412,10 @@ export const DarlingtonDerivations: React.FC = () => {
                 <Eq expr="Rib1 = (β1 + 1)·[re1 + (β2 + 1)(re2 + R'E)] ≈ β1·β2·R'E" />
               ),
               supportTitle: 'High-β, R\'E ≫ re2',
-              supportNote: 'Approximation holds when β1, β2 ≫ 1 and R\'E ≫ re2. Setting R\'E = 0 gives rπD ≈ 2·β1·β2·re2 (Stage 7).',
+              supportEquations: [
+                <Eq key="a" expr="rπD ≈ 2·β1·β2·re2" />,
+              ],
+              supportNote: 'Holds when β1, β2 ≫ 1 and R\'E ≫ re2. Setting R\'E = 0 gives rπD (Stage 7).',
             },
           ]}
           finalExpression={
@@ -343,9 +428,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 7. Overall input resistance */}
-      <div id="t18-d7" className="scroll-mt-20 space-y-2">
+      {activeStep === 7 && (
+      <div id="t18-d7" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="In the complete AC circuit (Stages 5 and 7), external bias resistance `RB = R1 ∥ R2` connects directly from `B1` to AC ground in parallel with `Rib1`. Their parallel combination gives the stage’s overall input resistance `Ri` seen by the signal source."
@@ -379,9 +466,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 8. Output resistance */}
-      <div id="t18-d8" className="scroll-mt-20 space-y-2">
+      {activeStep === 8 && (
+      <div id="t18-d8" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="To find output resistance `Ro`, set the independent AC source to zero (`vi = 0`) and remove external load `RL`, then look back into emitter `E2`. Moving from base to emitter reverses impedance reflection: the source-side resistance `R'B = Rsig ∥ RB` (where `Rsig` is the source internal resistance) is divided by `(β1 + 1)` across `Q1`, and divided again by `(β2 + 1)` across `Q2`."
@@ -422,9 +511,10 @@ export const DarlingtonDerivations: React.FC = () => {
                   />
                 </span>
               ),
-              supportTitle: 'Use re1/(β2+1) = re2',
+              supportTitle: 'Emitter-resistance identity',
               supportEquations: [
-                <Eq key="a" expr="Ro(Q2) ≈ 2·re2 + R'B / [(β1 + 1)(β2 + 1)]" />,
+                <Eq key="a" expr="re1 / (β2 + 1) = re2" />,
+                <Eq key="b" expr="Ro(Q2) ≈ 2·re2 + R'B / [(β1 + 1)(β2 + 1)]" />,
               ],
             },
             {
@@ -451,9 +541,11 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
 
       {/* 9. Voltage gain */}
-      <div id="t18-d9" className="scroll-mt-20 space-y-2">
+      {activeStep === 9 && (
+      <div id="t18-d9" role="tabpanel" className="scroll-mt-20 space-y-2">
         <p className="text-sm text-slate-700 leading-relaxed">
           <RichMathText
             text="The midband voltage gain `Av = vo / vi` compares the AC output voltage `vo` at `E2` to the AC input voltage `vi` at `B1` (with coupling capacitors shorted and `ro1, ro2 → ∞`). The input voltage divides across both small-signal base–emitter drops (`vbe1 = ie1·re1` and `vbe2 = ie2·re2`) plus the load `R'E`."
@@ -465,13 +557,16 @@ export const DarlingtonDerivations: React.FC = () => {
           subtitle="Non-inverting voltage divider through both base–emitter junctions to R'E"
           steps={[
             {
-              label: 'Write KVL from B1 (vi) to AC ground and output voltage vo',
-              equation: <Eq expr="vi = ie1·re1 + ie2·re2 + ie2·R'E   ,   vo = ie2·R'E" />,
-              supportTitle: 'Stage 6 signal loop',
-              supportNote: 'Input voltage equals the sum of vbe1, vbe2, and the load voltage vo across R\'E.',
+              label: 'Write KVL from B1 (vi) to AC ground',
+              equation: <Eq expr="vi = ie1·re1 + ie2·re2 + ie2·R'E" />,
+              supportTitle: 'Output voltage',
+              supportEquations: [
+                <Eq key="a" expr="vo = ie2·R'E" />,
+              ],
+              supportNote: 'Input voltage equals the sum of vbe1, vbe2, and vo across R\'E.',
             },
             {
-              label: 'Use the Darlington identity re1 = (β2 + 1)·re2',
+              label: 'Substitute the Darlington emitter-resistance identity',
               equation: (
                 <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                   <Eq expr="ie1·re1 = " />
@@ -480,7 +575,11 @@ export const DarlingtonDerivations: React.FC = () => {
                 </span>
               ),
               supportTitle: 'Equal AC junction drops',
-              supportNote: 'Because ie1 = ie2/(β2+1) and re1 = (β2+1)·re2, both transistors share the same AC vbe drop.',
+              supportEquations: [
+                <Eq key="a" expr="ie1 = ie2 / (β2 + 1)" />,
+                <Eq key="b" expr="re1 = (β2 + 1)·re2" />,
+              ],
+              supportNote: 'Both transistors share the exact same AC vbe drop.',
             },
             {
               label: 'Substitute ie1·re1 = ie2·re2 into vi and simplify',
@@ -523,6 +622,7 @@ export const DarlingtonDerivations: React.FC = () => {
           }
         />
       </div>
+      )}
     </div>
   );
 };

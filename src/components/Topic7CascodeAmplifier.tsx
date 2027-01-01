@@ -1962,6 +1962,684 @@ const CascodeAcDerivationDiagram: React.FC<{ step: CascodeDerivStep }> = ({ step
 };
 
 /* ============================================================================
+ * OUTPUT RESISTANCE TEST-SOURCE CIRCUIT (vx, ix) — DERIVATION 4
+ * ==========================================================================*/
+const CascodeRoutTestDiagram: React.FC = () => (
+  <figure className="rounded-lg border border-slate-200/90 bg-slate-50/70 px-3 py-3 sm:px-4 space-y-1.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600">
+      <span className="font-bold uppercase tracking-wider text-[#102a4c]">
+        Small-Signal Test Circuit for{' '}
+        <span className="normal-case font-serif text-[13px] text-[#102a4c]">
+          <i className="italic">R</i>
+          <sub className="text-[0.72em] not-italic font-normal">o,Q2</sub> ={' '}
+          <i className="italic">v</i>
+          <sub className="text-[0.72em] not-italic font-normal">x</sub> /{' '}
+          <i className="italic">i</i>
+          <sub className="text-[0.72em] not-italic font-normal">x</sub>
+        </span>
+      </span>
+      <span className="text-slate-500">
+        <span className="font-serif text-[12.5px]">
+          <i className="italic">v</i>
+          <sub className="text-[0.72em] not-italic">i</sub> = 0
+        </span>
+        , <span className="font-serif text-[12.5px]">
+          <i className="italic">R</i>
+          <sub className="text-[0.72em] not-italic">L</sub>
+        </span>{' '}
+        removed,{' '}
+        <span className="font-serif text-[12.5px]">
+          <i className="italic">v</i>
+          <sub className="text-[0.72em] not-italic">b2</sub> = 0
+        </span>{' '}
+        via C<sub className="text-[0.72em]">B</sub>
+      </span>
+    </div>
+
+    <div className="w-full overflow-x-auto">
+      <svg
+        viewBox="0 0 880 310"
+        className="w-full min-w-[680px] h-auto block"
+        role="img"
+        aria-label="Small-signal test circuit for Cascode output resistance showing vi shorted to zero, Q1 current source open leaving ro1 in parallel with rpi2 from E2 to AC ground, Q2 parallel paths ro2 and gm2 vbe2 between E2 and C2, test voltage source vx driving test current ix into collector C2 to find Ro,Q2 = vx/ix, and RC separated for Step (g) Rout = RC parallel Ro,Q2."
+      >
+        <defs>
+          <marker
+            id="t7-rout-arrow-indigo"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca" />
+          </marker>
+          <marker
+            id="t7-rout-arrow-slate"
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto"
+          >
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+          </marker>
+        </defs>
+
+        {/* Region Boxes */}
+        <rect
+          x="96"
+          y="20"
+          width="176"
+          height="226"
+          rx="10"
+          fill="#fef2f2"
+          fillOpacity="0.48"
+          stroke="#fda4af"
+          strokeWidth="1.6"
+          strokeDasharray="5 3"
+        />
+        <text
+          x="184"
+          y="39"
+          textAnchor="middle"
+          fill="#9f1239"
+          fontSize="11"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          Q<tspan dy="2.5" fontSize="8.5">1</tspan>
+          <tspan dy="-2.5"> (CE) · </tspan>
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2.5" fontSize="8.5">i</tspan>
+          <tspan dy="-2.5"> = 0</tspan>
+        </text>
+
+        <rect
+          x="416"
+          y="20"
+          width="218"
+          height="226"
+          rx="10"
+          fill="#ecfdf5"
+          fillOpacity="0.52"
+          stroke="#6ee7b7"
+          strokeWidth="1.6"
+        />
+        <text
+          x="525"
+          y="39"
+          textAnchor="middle"
+          fill="#065f46"
+          fontSize="11"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          Q<tspan dy="2.5" fontSize="8.5">2</tspan>
+          <tspan dy="-2.5"> (CB) · TWO PATHS</tspan>
+        </text>
+
+        {/* Common AC Ground Rail */}
+        <line x1="20" y1="256" x2="860" y2="256" stroke="#0f172a" strokeWidth="2.8" />
+        {/* Earth Ground Symbol */}
+        <line x1="50" y1="256" x2="50" y2="264" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="40" y1="264" x2="60" y2="264" stroke="#0f172a" strokeWidth="2.2" />
+        <line x1="44" y1="269" x2="56" y2="269" stroke="#0f172a" strokeWidth="2" />
+        <line x1="47" y1="274" x2="53" y2="274" stroke="#0f172a" strokeWidth="1.8" />
+        <text
+          x="858"
+          y="276"
+          textAnchor="end"
+          fill="#334155"
+          fontSize="10"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          COMMON AC GROUND (E<tspan dy="2" fontSize="7.5">1</tspan>
+          <tspan dy="-2"> = B</tspan>
+          <tspan dy="2" fontSize="7.5">2</tspan>
+          <tspan dy="-2"> = 0 V, +V</tspan>
+          <tspan dy="2" fontSize="7.5">CC</tspan>
+          <tspan dy="-2"> = 0)</tspan>
+        </text>
+
+        {/* Input B1 Shorted to AC Ground (vi = 0) */}
+        <text
+          x="50"
+          y="122"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          B<tspan dy="2.5" fontSize="8.5">1</tspan>
+        </text>
+        <circle cx="50" cy="136" r="4" fill="#4338ca" />
+        <line x1="50" y1="136" x2="50" y2="256" stroke="#4338ca" strokeWidth="2.4" />
+        <rect x="14" y="170" width="72" height="36" rx="4" fill="#ffffff" stroke="#c7d2fe" strokeWidth="1.4" />
+        <text
+          x="50"
+          y="185"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="10.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="8">i</tspan>
+          <tspan dy="-2"> = 0</tspan>
+        </text>
+        <text
+          x="50"
+          y="199"
+          textAnchor="middle"
+          fill="#64748b"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          (<tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="7.5">π1</tspan>
+          <tspan dy="-2"> = 0)</tspan>
+        </text>
+        <circle cx="50" cy="256" r="3.6" fill="#0f172a" />
+
+        {/* Q1 Open Dependent Current Source gm1·vπ1 = 0 */}
+        <text
+          x="146"
+          y="108"
+          textAnchor="middle"
+          fill="#64748b"
+          fontSize="10"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">g</tspan>
+          <tspan dy="2" fontSize="7.5">m1</tspan>
+          <tspan dy="-2">·</tspan>
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="7.5">π1</tspan>
+          <tspan dy="-2"> = 0</tspan>
+        </text>
+        <text
+          x="146"
+          y="122"
+          textAnchor="middle"
+          fill="#94a3b8"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          (open)
+        </text>
+        <line x1="146" y1="136" x2="146" y2="168" stroke="#94a3b8" strokeWidth="1.9" strokeDasharray="4 3" />
+        <polygon
+          points="146,168 170,192 146,216 122,192"
+          fill="#ffffff"
+          stroke="#94a3b8"
+          strokeWidth="1.9"
+          strokeDasharray="4 3"
+        />
+        <line x1="138" y1="184" x2="154" y2="200" stroke="#94a3b8" strokeWidth="1.9" />
+        <line x1="154" y1="184" x2="138" y2="200" stroke="#94a3b8" strokeWidth="1.9" />
+        <line x1="146" y1="216" x2="146" y2="256" stroke="#94a3b8" strokeWidth="1.9" strokeDasharray="4 3" />
+        <circle cx="146" cy="256" r="3.4" fill="#0f172a" />
+
+        {/* Q1 Output Resistance ro1 */}
+        <line x1="232" y1="136" x2="232" y2="168" stroke="#be123c" strokeWidth="2.2" />
+        <rect x="210" y="168" width="44" height="44" rx="4" fill="#ffffff" stroke="#be123c" strokeWidth="2.1" />
+        <text
+          x="232"
+          y="195"
+          textAnchor="middle"
+          fill="#9f1239"
+          fontSize="12.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">r</tspan>
+          <tspan dy="2.5" fontSize="9">o1</tspan>
+        </text>
+        <line x1="232" y1="212" x2="232" y2="256" stroke="#be123c" strokeWidth="2.2" />
+        <circle cx="232" cy="256" r="3.6" fill="#0f172a" />
+
+        {/* Interstage Bus E2 = C1 */}
+        <line x1="146" y1="136" x2="444" y2="136" stroke="#d97706" strokeWidth="2.8" />
+        <circle cx="232" cy="136" r="4" fill="#d97706" />
+        <circle cx="332" cy="136" r="4.5" fill="#d97706" />
+        <text
+          x="286"
+          y="108"
+          textAnchor="middle"
+          fill="#b45309"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          E<tspan dy="2.5" fontSize="8.5">2</tspan>
+          <tspan dy="-2.5"> = C</tspan>
+          <tspan dy="2.5" fontSize="8.5">1</tspan>
+        </text>
+        <text
+          x="286"
+          y="123"
+          textAnchor="middle"
+          fill="#d97706"
+          fontSize="11"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2.5" fontSize="8.5">e2</tspan>
+          <tspan dy="-2.5"> = </tspan>
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2.5" fontSize="8.5">c1</tspan>
+        </text>
+
+        {/* Current ix flowing out of Q2 into E2 node */}
+        <line
+          x1="410"
+          y1="136"
+          x2="362"
+          y2="136"
+          stroke="#4338ca"
+          strokeWidth="2.6"
+          markerEnd="url(#t7-rout-arrow-indigo)"
+        />
+        <text
+          x="386"
+          y="122"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="12"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">i</tspan>
+          <tspan dy="2.5" fontSize="8.5">x</tspan>
+        </text>
+
+        {/* Q2 Base-Emitter Resistance rπ2 (from E2 to AC Ground B2) */}
+        <line x1="332" y1="136" x2="332" y2="168" stroke="#d97706" strokeWidth="2.2" />
+        <rect x="310" y="168" width="44" height="44" rx="4" fill="#fffbeb" stroke="#d97706" strokeWidth="2.1" />
+        <text
+          x="332"
+          y="195"
+          textAnchor="middle"
+          fill="#92400e"
+          fontSize="12.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">r</tspan>
+          <tspan dy="2.5" fontSize="9">π2</tspan>
+        </text>
+        <line x1="332" y1="212" x2="332" y2="256" stroke="#d97706" strokeWidth="2.2" />
+        <circle cx="332" cy="256" r="3.6" fill="#0f172a" />
+
+        {/* Polarity of vbe2 = vb2 - ve2 across rπ2 */}
+        <text
+          x="362"
+          y="174"
+          fill="#b45309"
+          fontSize="13"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          −
+        </text>
+        <text
+          x="361"
+          y="194"
+          fill="#b45309"
+          fontSize="11"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="8">be2</tspan>
+        </text>
+        <text
+          x="362"
+          y="214"
+          fill="#b45309"
+          fontSize="13"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          +
+        </text>
+        <text
+          x="340"
+          y="244"
+          fill="#475569"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          B<tspan dy="2" fontSize="7">2</tspan>
+          <tspan dy="-2"> (</tspan>
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="7">b2</tspan>
+          <tspan dy="-2">=0)</tspan>
+        </text>
+
+        {/* RE,eq = ro1 || rπ2 Bracket */}
+        <path d="M 212 266 L 212 274 L 352 274 L 352 266" fill="none" stroke="#d97706" strokeWidth="1.7" />
+        <text
+          x="282"
+          y="293"
+          textAnchor="middle"
+          fill="#b45309"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">R</tspan>
+          <tspan dy="2.5" fontSize="8.5">E,eq</tspan>
+          <tspan dy="-2.5"> = </tspan>
+          <tspan fontStyle="italic">r</tspan>
+          <tspan dy="2.5" fontSize="8.5">o1</tspan>
+          <tspan dy="-2.5"> ∥ </tspan>
+          <tspan fontStyle="italic">r</tspan>
+          <tspan dy="2.5" fontSize="8.5">π2</tspan>
+        </text>
+
+        {/* Q2 Two Parallel Branches Between E2 (x=444) and C2 (x=608) */}
+        <line x1="444" y1="94" x2="444" y2="186" stroke="#059669" strokeWidth="2.4" />
+        <line x1="608" y1="94" x2="608" y2="186" stroke="#059669" strokeWidth="2.4" />
+        <circle cx="444" cy="136" r="4" fill="#059669" />
+        <circle cx="608" cy="136" r="4.2" fill="#059669" />
+
+        {/* Upper Branch: ro2 */}
+        <line x1="444" y1="94" x2="494" y2="94" stroke="#0f172a" strokeWidth="2.2" />
+        <rect x="494" y="76" width="64" height="36" rx="4" fill="#ffffff" stroke="#0f172a" strokeWidth="2.1" />
+        <text
+          x="526"
+          y="99"
+          textAnchor="middle"
+          fill="#0f172a"
+          fontSize="12.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">r</tspan>
+          <tspan dy="2.5" fontSize="9">o2</tspan>
+        </text>
+        <line x1="558" y1="94" x2="608" y2="94" stroke="#0f172a" strokeWidth="2.2" />
+        {/* Branch current label through ro2 */}
+        <line
+          x1="598"
+          y1="94"
+          x2="564"
+          y2="94"
+          stroke="#0f172a"
+          strokeWidth="2"
+          markerEnd="url(#t7-rout-arrow-slate)"
+        />
+        <text
+          x="526"
+          y="64"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="10.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          (<tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="8">x</tspan>
+          <tspan dy="-2"> − </tspan>
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="8">e2</tspan>
+          <tspan dy="-2">) / </tspan>
+          <tspan fontStyle="italic">r</tspan>
+          <tspan dy="2" fontSize="8">o2</tspan>
+        </text>
+
+        {/* Lower Branch: Dependent Current Source gm2·vbe2 (pointing LEFT from C2 to E2) */}
+        <line x1="444" y1="186" x2="492" y2="186" stroke="#059669" strokeWidth="2.2" />
+        <polygon
+          points="492,186 526,158 560,186 526,214"
+          fill="#ffffff"
+          stroke="#059669"
+          strokeWidth="2.2"
+        />
+        <line x1="546" y1="186" x2="510" y2="186" stroke="#059669" strokeWidth="2.2" />
+        <polygon points="512,181 512,191 502,186" fill="#059669" />
+        <line x1="560" y1="186" x2="608" y2="186" stroke="#059669" strokeWidth="2.2" />
+        <text
+          x="526"
+          y="233"
+          textAnchor="middle"
+          fill="#047857"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">g</tspan>
+          <tspan dy="2.5" fontSize="8.5">m2</tspan>
+          <tspan dy="-2.5"> · </tspan>
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2.5" fontSize="8.5">be2</tspan>
+        </text>
+
+        {/* Collector C2 Bus to Test Voltage Source vx */}
+        <line x1="608" y1="136" x2="732" y2="136" stroke="#4338ca" strokeWidth="2.6" />
+        <circle cx="644" cy="136" r="4" fill="#059669" />
+        <text
+          x="644"
+          y="118"
+          textAnchor="middle"
+          fill="#047857"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          C<tspan dy="2.5" fontSize="8.5">2</tspan>
+        </text>
+
+        {/* Test Current ix Arrow into Collector C2 */}
+        <line
+          x1="718"
+          y1="136"
+          x2="660"
+          y2="136"
+          stroke="#4338ca"
+          strokeWidth="2.8"
+          markerEnd="url(#t7-rout-arrow-indigo)"
+        />
+        <text
+          x="689"
+          y="120"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="13"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">i</tspan>
+          <tspan dy="2.5" fontSize="9">x</tspan>
+        </text>
+
+        {/* Look-In Resistance Arrow Ro,Q2 */}
+        <line
+          x1="700"
+          y1="168"
+          x2="646"
+          y2="168"
+          stroke="#4338ca"
+          strokeWidth="1.9"
+          markerEnd="url(#t7-rout-arrow-indigo)"
+        />
+        <text
+          x="676"
+          y="186"
+          textAnchor="middle"
+          fill="#312e81"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">R</tspan>
+          <tspan dy="2.5" fontSize="8.5">o,Q2</tspan>
+        </text>
+        <text
+          x="676"
+          y="200"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="10"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          = <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2" fontSize="7.5">x</tspan>
+          <tspan dy="-2"> / </tspan>
+          <tspan fontStyle="italic">i</tspan>
+          <tspan dy="2" fontSize="7.5">x</tspan>
+        </text>
+
+        {/* Test Voltage Source vx */}
+        <line x1="732" y1="136" x2="732" y2="174" stroke="#4338ca" strokeWidth="2.4" />
+        <text
+          x="712"
+          y="168"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="13"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          +
+        </text>
+        <circle cx="732" cy="194" r="20" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2.4" />
+        <text
+          x="732"
+          y="199"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="14"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">v</tspan>
+          <tspan dy="2.5" fontSize="9.5">x</tspan>
+        </text>
+        <text
+          x="712"
+          y="226"
+          textAnchor="middle"
+          fill="#4338ca"
+          fontSize="13"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          −
+        </text>
+        <line x1="732" y1="214" x2="732" y2="256" stroke="#0f172a" strokeWidth="2.2" />
+        <circle cx="732" cy="136" r="3.6" fill="#4338ca" />
+        <circle cx="732" cy="256" r="3.6" fill="#0f172a" />
+
+        {/* Far-Right Dashed Separator: RC Added in Step (g) & RL Removed */}
+        <line x1="776" y1="30" x2="776" y2="246" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4" />
+        <text
+          x="824"
+          y="50"
+          textAnchor="middle"
+          fill="#64748b"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          STEP (h)
+        </text>
+        <text
+          x="824"
+          y="66"
+          textAnchor="middle"
+          fill="#334155"
+          fontSize="10.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">R</tspan>
+          <tspan dy="2" fontSize="7.5">C</tspan>
+          <tspan dy="-2"> ∥ </tspan>
+          <tspan fontStyle="italic">R</tspan>
+          <tspan dy="2" fontSize="7.5">o,Q2</tspan>
+        </text>
+        <text
+          x="824"
+          y="96"
+          textAnchor="middle"
+          fill="#94a3b8"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">R</tspan>
+          <tspan dy="2" fontSize="7">L</tspan>
+          <tspan dy="-2"> removed</tspan>
+        </text>
+        <text
+          x="824"
+          y="109"
+          textAnchor="middle"
+          fill="#94a3b8"
+          fontSize="9"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          (open)
+        </text>
+        <text
+          x="824"
+          y="128"
+          textAnchor="middle"
+          fill="#64748b"
+          fontSize="9.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          C<tspan dy="2" fontSize="7">2</tspan>
+        </text>
+        <circle cx="824" cy="138" r="3.5" fill="#ffffff" stroke="#64748b" strokeWidth="1.8" />
+        <line x1="824" y1="142" x2="824" y2="168" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
+        <rect
+          x="804"
+          y="168"
+          width="40"
+          height="44"
+          rx="4"
+          fill="#ffffff"
+          stroke="#64748b"
+          strokeWidth="1.8"
+          strokeDasharray="4 3"
+        />
+        <text
+          x="824"
+          y="195"
+          textAnchor="middle"
+          fill="#475569"
+          fontSize="11.5"
+          fontWeight="700"
+          fontFamily="IBM Plex Mono, monospace"
+        >
+          <tspan fontStyle="italic">R</tspan>
+          <tspan dy="2" fontSize="8">C</tspan>
+        </text>
+        <line x1="824" y1="212" x2="824" y2="256" stroke="#64748b" strokeWidth="1.8" strokeDasharray="4 3" />
+        <circle cx="824" cy="256" r="3.2" fill="#64748b" />
+      </svg>
+    </div>
+  </figure>
+);
+
+/* ============================================================================
  * MAIN TOPIC 1.7 COMPONENT: CASCODE AMPLIFIER
  * ==========================================================================*/
 export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
@@ -1969,6 +2647,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
 }) => {
   const [activeBlock, setActiveBlock] = useState<CascodeBlockId>('q1');
   const [acDerivStep, setAcDerivStep] = useState<CascodeDerivStep | 'lab'>(1);
+  const [step4Tab, setStep4Tab] = useState<'ri' | 'rout' | 'gain' | 'miller'>('ri');
 
   // Step 03 Interactive Lab State (CE vs. Cascode Miller & Bandwidth Comparison)
   const [rLPrimeKohm, setRLPrimeKohm] = useState<number>(4.0);
@@ -2404,10 +3083,44 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                   ))}
                 </ul>
 
-                {/* Step 4: Dedicated Per-Parameter Derivations (Topic 1.5 AC Analysis Style) */}
+                {/* Step 4: Dedicated Per-Parameter Derivations (Tabbed) */}
                 {acDerivStep === 4 && (
                   <div className="pt-3 border-t border-slate-200 space-y-4">
+                    <div
+                      className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                      role="tablist"
+                      aria-label="Select Step 4 Cascode AC derivation"
+                    >
+                      {(
+                        [
+                          { id: 'ri', label: 'Input Resistance', sub: 'Ri(Cascode)' },
+                          { id: 'rout', label: 'Output Resistance', sub: 'Rout(Cascode)' },
+                          { id: 'gain', label: 'Voltage Gain', sub: 'Av1, Av2 & Av' },
+                          { id: 'miller', label: 'Miller Capacitance', sub: 'CM,in' },
+                        ] as const
+                      ).map((tab) => {
+                        const isSelected = step4Tab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            onClick={() => setStep4Tab(tab.id)}
+                            className={`px-3 py-2 rounded-lg border text-xs sm:text-sm font-semibold transition-colors text-center ${
+                              isSelected
+                                ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-xs'
+                                : 'bg-white text-slate-800 border-slate-300 hover:border-[#1e3a5f]/50 hover:bg-slate-50'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
                     {/* Derivation 1: Input Resistance */}
+                    {step4Tab === 'ri' && (
                     <DerivationBoard
                       heading="1. Input Resistance Derivation — Ri(Cascode)"
                       subtitle="Finding the total AC resistance seen by the input signal source vi at Q1's base"
@@ -2475,8 +3188,10 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                         </p>
                       }
                     />
+                    )}
 
                     {/* Derivation 2: Midband Voltage Gain (Topic 1.5 DerivationBoard Eq/Frac layout) */}
+                    {step4Tab === 'gain' && (
                     <DerivationBoard
                       heading={
                         <>
@@ -2524,169 +3239,78 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                         {
                           label: (
                             <>
-                              First-stage collector voltage <MathFormula formula="vc1" className="text-[#102a4c]" /> (Stage 1: CE)
-                            </>
-                          ),
-                          equation: <Eq expr="vc1 = −(gm1 · vπ1) · re2" />,
-                          supportTitle: 'Input & CB load seen by Q1',
-                          supportEquations: [
-                            <span key="vpi" className="inline-flex items-center flex-wrap justify-center gap-x-2 font-serif text-[15px] sm:text-[16px] text-slate-900">
-                              <Eq expr="vπ1 = vi" />
-                              <span className="text-xs font-sans text-slate-500">and</span>
-                              <span className="inline-flex items-center">
-                                <Eq expr="Ri2(CB) = re2 = " />
-                                <Frac compact num={<Eq expr="1" />} den={<Eq expr="gm2" />} />
-                              </span>
-                            </span>,
-                          ],
-                          supportNote: (
-                            <>
-                              Bypass capacitor <MathFormula formula="CE" /> grounds <MathFormula formula="E1" /> (
-                              <MathFormula formula="vπ1 = vi" />). Current <MathFormula formula="gm1·vπ1" /> pulls downward through{' '}
-                              <MathFormula formula="re2" />, inverting <MathFormula formula="vc1" /> (180° phase shift).
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
                               First-stage voltage gain (<MathFormula formula="Av1" className="text-[#102a4c]" />)
                             </>
                           ),
                           equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Av1 = " />
-                              <Frac num={<Eq expr="vc1" />} den={<Eq expr="vi" />} />
-                              <Eq expr=" = −gm1 · re2 = −" />
-                              <Frac num={<Eq expr="gm1" />} den={<Eq expr="gm2" />} />
-                              <Eq expr=" ≈ −1" />
-                            </span>
+                            <div className="flex flex-col items-start gap-2 font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <span className="inline-flex items-center">
+                                <Eq expr="Av1 = " />
+                                <Frac num={<Eq expr="vc1" />} den={<Eq expr="vi" />} />
+                              </span>
+                              <span className="inline-flex items-center pl-6">
+                                <Eq expr="= " />
+                                <Frac num={<Eq expr="−(gm1 · vπ1) · re2" />} den={<Eq expr="vi" />} />
+                              </span>
+                              <span className="inline-flex items-center pl-6">
+                                <Eq expr="= " />
+                                <Frac num={<Eq expr="−(gm1 · vi) · re2" />} den={<Eq expr="vi" />} />
+                              </span>
+                              <span className="inline-flex items-center pl-6">
+                                <Eq expr="= −gm1 · re2 = −" />
+                                <Frac num={<Eq expr="gm1" />} den={<Eq expr="gm2" />} />
+                                <Eq expr=" ≈ −1" />
+                              </span>
+                            </div>
                           ),
-                          supportTitle: 'Assumption — Equal DC bias currents',
+                          supportTitle: 'Substitutions & equal bias currents',
                           supportEquations: [
+                            <Eq key="vc1" expr="vc1 = −(gm1 · vπ1) · re2" className="text-[15px] sm:text-[16px]" />,
+                            <Eq key="vpi" expr="vπ1 = vi" className="text-[15px] sm:text-[16px]" />,
+                            <span key="re2" className="inline-flex items-center font-serif text-[15px] sm:text-[16px] text-slate-900">
+                              <Eq expr="re2 = " />
+                              <Frac compact num={<Eq expr="1" />} den={<Eq expr="gm2" />} />
+                            </span>,
                             <Eq key="ic" expr="IC1 ≈ IC2  ⇒  gm1 ≈ gm2" className="text-[15px] sm:text-[16px]" />,
                           ],
                           supportNote: (
                             <>
-                              Because <MathFormula formula="Q2" /> presents a very low load <MathFormula formula="re2" />,{' '}
-                              <MathFormula formula="Av1" /> is clamped near −1—suppressing Miller multiplication across{' '}
-                              <MathFormula formula="Q1" />.
+                              Bypass capacitor <MathFormula formula="CE" /> grounds <MathFormula formula="E1" /> (<MathFormula formula="vπ1 = vi" />). Current <MathFormula formula="gm1·vπ1" /> pulls through <MathFormula formula="re2" />, clamping <MathFormula formula="Av1" /> near −1 and suppressing Miller multiplication across <MathFormula formula="Q1" />.
                             </>
                           ),
                         },
                         {
                           label: (
                             <>
-                              Equivalent AC load at output node <MathFormula formula="C2" className="text-[#102a4c]" />
+                              Second-stage voltage gain (<MathFormula formula="Av2" className="text-[#102a4c]" />)
                             </>
                           ),
-                          equation: <Eq expr="R'L = RC ∥ RL" />,
-                          supportTitle: 'Three branches leaving node C2',
-                          supportEquations: [
-                            <span key="br" className="inline-flex items-center flex-wrap justify-center gap-x-2 font-serif text-[15px] sm:text-[16px] text-slate-900">
-                              <Eq expr="ic2 ," />
+                          equation: (
+                            <div className="flex flex-col items-start gap-2 font-serif text-[16.5px] sm:text-[18px] text-slate-900">
                               <span className="inline-flex items-center">
-                                <span className="inline-flex items-baseline whitespace-nowrap">
-                                  <i className="italic">i</i>
-                                  <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">ro</sub>
-                                </span>
-                                <Eq expr=" = " />
-                                <Frac compact num={<Eq expr="vo" />} den={<Eq expr="β2·ro2" />} />
-                                <Eq expr=" ," />
+                                <Eq expr="Av2 = " />
+                                <Frac num={<Eq expr="vo" />} den={<Eq expr="vc1" />} />
                               </span>
+                              <span className="inline-flex items-center pl-6">
+                                <Eq expr="≈ " />
+                                <Frac num={<Eq expr="−ic2 · R'L" />} den={<Eq expr="vc1" />} />
+                              </span>
+                              <span className="inline-flex items-center pl-6">
+                                <Eq expr="= " />
+                                <Frac num={<Eq expr="−(−gm2 · vc1) · R'L" />} den={<Eq expr="vc1" />} />
+                              </span>
+                              <span className="inline-flex items-center pl-6">
+                                <Eq expr="= +gm2 · R'L = +gm2 · (RC ∥ RL)" />
+                              </span>
+                            </div>
+                          ),
+                          supportTitle: 'Substitutions & output-node KCL',
+                          supportEquations: [
+                            <span key="kcl" className="inline-flex items-center font-serif text-[15px] sm:text-[16px] text-slate-900">
+                              <Eq expr="ic2 + " />
                               <Frac compact num={<Eq expr="vo" />} den={<Eq expr="R'L" />} />
-                            </span>,
-                          ],
-                          supportNote: (
-                            <>
-                              At midband, <MathFormula formula="+VCC" /> and <MathFormula formula="CC2" /> short to AC ground, placing{' '}
-                              <MathFormula formula="RC ∥ RL" /> across the output. Assumption:{' '}
-                              <MathFormula formula="β2·ro2 ≫ R'L" /> ⇒{' '}
-                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
-                                <i className="italic">i</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">ro</sub>
-                              </span>{' '}
-                              ≈ 0.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Apply KCL at output node <MathFormula formula="C2" className="text-[#102a4c]" /> (all 3 branches)
-                            </>
-                          ),
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="ic2 + " />
-                              <Frac num={<Eq expr="vo" />} den={<Eq expr="β2·ro2" />} />
-                              <Eq expr=" + " />
-                              <Frac num={<Eq expr="vo" />} den={<Eq expr="R'L" />} />
-                              <Eq expr=" = 0" />
-                            </span>
-                          ),
-                          supportTitle: 'Current balance at node C2',
-                          supportNote: (
-                            <>
-                              <MathFormula formula="ic2" /> leaves into <MathFormula formula="Q2" />,{' '}
-                              <MathFormula formula="vo" />/(<MathFormula formula="β2·ro2" />) leaks through{' '}
-                              <MathFormula formula="Q2" />’s output resistance, and{' '}
-                              <MathFormula formula="vo" />/<MathFormula formula="R'L" /> flows through the combined load{' '}
-                              <MathFormula formula="R'L" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: 'Simplify KCL using negligible output-branch current',
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="ic2 + " />
-                              <Frac num={<Eq expr="vo" />} den={<Eq expr="R'L" />} />
                               <Eq expr=" ≈ 0  ⇒  vo ≈ −ic2 · R'L" />
-                            </span>
-                          ),
-                          supportTitle: 'First minus sign (KCL at C2)',
-                          supportEquations: [
-                            <span key="iro" className="inline-flex items-center font-serif text-[15px] sm:text-[16px] text-slate-900">
-                              <Eq expr="β2·ro2 ≫ R'L  ⇒  " />
-                              <Frac compact num={<Eq expr="vo" />} den={<Eq expr="β2·ro2" />} />
-                              <Eq expr=" ≈ 0" />
                             </span>,
-                          ],
-                          supportNote: (
-                            <>
-                              Dropping{' '}
-                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
-                                <i className="italic">i</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">ro</sub>
-                              </span>{' '}
-                              leaves two currents. A positive downward <MathFormula formula="ic2" /> pulls current away from{' '}
-                              <MathFormula formula="C2" />, lowering <MathFormula formula="vo" /> (hence the minus sign).
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Base-emitter signal voltage of <MathFormula formula="Q2" className="text-[#102a4c]" />
-                            </>
-                          ),
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <span className="inline-flex items-baseline whitespace-nowrap">
-                                <i className="italic">v</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">be2</sub>
-                              </span>
-                              <Eq expr=" = vb2 − " />
-                              <span className="inline-flex items-baseline whitespace-nowrap">
-                                <i className="italic">v</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">e2</sub>
-                              </span>
-                              <Eq expr=" = 0 − vc1 = −vc1" />
-                            </span>
-                          ),
-                          supportTitle: 'Terminal conditions at Q2',
-                          supportEquations: [
                             <span key="q2cond" className="inline-flex items-center flex-wrap justify-center gap-x-3 font-serif text-[15px] sm:text-[16px] text-slate-900">
                               <span>
                                 <Eq expr="vb2 = 0" />{' '}
@@ -2700,85 +3324,31 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                                 <Eq expr=" = vc1" />
                               </span>
                             </span>,
-                          ],
-                          supportNote: (
-                            <>
-                              <MathFormula formula="CB" /> holds <MathFormula formula="Q2" />’s base at AC ground while{' '}
-                              <MathFormula formula="C1" /> drives its emitter directly, so{' '}
-                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
+                            <span key="vbe2" className="inline-flex items-center font-serif text-[15px] sm:text-[16px] text-slate-900">
+                              <span className="inline-flex items-baseline whitespace-nowrap">
                                 <i className="italic">v</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">be2</sub>
-                              </span>{' '}
-                              opposes <MathFormula formula="vc1" />.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Determine collector current of <MathFormula formula="Q2" className="text-[#102a4c]" />
-                            </>
-                          ),
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">be2</sub>
+                              </span>
+                              <Eq expr=" = vb2 − " />
+                              <span className="inline-flex items-baseline whitespace-nowrap">
+                                <i className="italic">v</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">e2</sub>
+                              </span>
+                              <Eq expr=" = 0 − vc1 = −vc1" />
+                            </span>,
+                            <span key="ic2" className="inline-flex items-center font-serif text-[15px] sm:text-[16px] text-slate-900">
                               <Eq expr="ic2 = gm2 · " />
                               <span className="inline-flex items-baseline whitespace-nowrap">
                                 <i className="italic">v</i>
                                 <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1.5px]">be2</sub>
                               </span>
                               <Eq expr=" = −gm2 · vc1" />
-                            </span>
-                          ),
-                          supportTitle: 'Second minus sign (emitter drive)',
+                            </span>,
+                            <Eq key="rlp" expr="R'L = RC ∥ RL" className="text-[15px] sm:text-[16px]" />,
+                          ],
                           supportNote: (
                             <>
-                              Raising <MathFormula formula="vc1" /> shrinks forward bias{' '}
-                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
-                                <i className="italic">v</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">be2</sub>
-                              </span>
-                              , so <MathFormula formula="Q2" /> conducts less downward current (negative AC change{' '}
-                              <MathFormula formula="ic2" />).
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Substitute <MathFormula formula="ic2" className="text-[#102a4c]" /> into output voltage
-                            </>
-                          ),
-                          equation: <Eq expr="vo ≈ −(−gm2 · vc1) · R'L = +gm2 · R'L · vc1" />,
-                          supportTitle: 'Why Stage 2 is non-inverting',
-                          supportNote: (
-                            <>
-                              The two minus signs—from KCL at <MathFormula formula="C2" /> and emitter drive{' '}
-                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
-                                <i className="italic">v</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">be2</sub>
-                              </span>{' '}
-                              = −<MathFormula formula="vc1" />—multiply to cancel out.
-                            </>
-                          ),
-                        },
-                        {
-                          label: (
-                            <>
-                              Second-stage voltage gain (<MathFormula formula="Av2" className="text-[#102a4c]" />)
-                            </>
-                          ),
-                          equation: (
-                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
-                              <Eq expr="Av2 = " />
-                              <Frac num={<Eq expr="vo" />} den={<Eq expr="vc1" />} />
-                              <Eq expr=" ≈ +gm2 · R'L = +gm2 · (RC ∥ RL)" />
-                            </span>
-                          ),
-                          supportTitle: 'In-phase CB voltage gain',
-                          supportNote: (
-                            <>
-                              When <MathFormula formula="vc1" /> rises, <MathFormula formula="Q2" /> pulls less downward current out of{' '}
-                              <MathFormula formula="C2" />, letting <MathFormula formula="vo" /> rise in phase (0° shift).
+                              Because <MathFormula formula="β2·ro2 ≫ R'L" />, output-resistance leakage current is negligible. Bypass capacitor <MathFormula formula="CB" /> grounds <MathFormula formula="Q2" />’s base (<MathFormula formula="vb2 = 0" />), so the two minus signs cancel—making Stage 2 non-inverting (0° phase shift).
                             </>
                           ),
                         },
@@ -2851,8 +3421,10 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                         </p>
                       }
                     />
+                    )}
 
                     {/* Derivation 3: Miller Input Capacitance */}
+                    {step4Tab === 'miller' && (
                     <DerivationBoard
                       heading="3. Miller Input Capacitance Derivation — CM,in(Cascode)"
                       subtitle="Applying Miller’s theorem to Q1’s base–collector capacitance Cµ1"
@@ -2887,8 +3459,10 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                         </p>
                       }
                     />
+                    )}
 
                     {/* Derivation 4: Output Resistance (Simple 7-Step Student Flow, Topic 1.5 Layout) */}
+                    {step4Tab === 'rout' && (
                     <DerivationBoard
                       heading={
                         <>
@@ -2901,7 +3475,37 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                           Test-source method (<MathFormula formula="vi = 0" />, <MathFormula formula="RL" /> removed) — simple step-by-step flow
                         </>
                       }
+                      diagram={<CascodeRoutTestDiagram />}
                       steps={[
+                        {
+                          label: (
+                            <>
+                              Express overall output resistance at collector{' '}
+                              <MathFormula formula="C2" className="text-[#102a4c]" />
+                            </>
+                          ),
+                          equation: (
+                            <span className="inline-flex items-center font-serif text-[16.5px] sm:text-[18px] text-slate-900">
+                              <Eq expr="Rout(Cascode) = RC ∥ " />
+                              <span className="inline-flex items-baseline whitespace-nowrap">
+                                <i className="italic">R</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">o,Q2</sub>
+                              </span>
+                            </span>
+                          ),
+                          supportTitle: 'Thévenin output test at C2',
+                          supportNote: (
+                            <>
+                              Remove <MathFormula formula="RL" /> and set <MathFormula formula="vi = 0" />. Looking into node{' '}
+                              <MathFormula formula="C2" />, <MathFormula formula="RC" /> (to AC ground) sits in parallel with{' '}
+                              <MathFormula formula="Q2" />’s collector resistance{' '}
+                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
+                                <i className="italic">R</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">o,Q2</sub>
+                              </span>.
+                            </>
+                          ),
+                        },
                         {
                           label: 'Start with the test-source definition',
                           equation: (
@@ -2914,21 +3518,15 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                               <Frac num={<Eq expr="vx" />} den={<Eq expr="ix" />} />
                             </span>
                           ),
-                          supportTitle: 'Thévenin output test at C2',
-                          supportEquations: [
-                            <span key="goal" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
-                              <Eq expr="Rout(Cascode) = RC ∥ " />
-                              <span className="inline-flex items-baseline whitespace-nowrap">
-                                <i className="italic">R</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">o,Q2</sub>
-                              </span>
-                            </span>,
-                          ],
+                          supportTitle: 'Apply test source at Q2 collector',
                           supportNote: (
                             <>
-                              Remove <MathFormula formula="RL" /> and set <MathFormula formula="vi = 0" />. Apply a test voltage{' '}
-                              <MathFormula formula="vx" /> at <MathFormula formula="C2" /> pushing <MathFormula formula="ix" /> into{' '}
-                              <MathFormula formula="Q2" />’s collector.
+                              Apply a test voltage <MathFormula formula="vx" /> at <MathFormula formula="C2" /> pushing{' '}
+                              <MathFormula formula="ix" /> into <MathFormula formula="Q2" />’s collector to find{' '}
+                              <span className="inline-flex items-baseline whitespace-nowrap font-serif">
+                                <i className="italic">R</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">o,Q2</sub>
+                              </span>.
                             </>
                           ),
                         },
@@ -3013,33 +3611,44 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                           ),
                           supportTitle: 'From emitter node E2 (vi = 0)',
                           supportEquations: [
-                            <span key="ve2" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
-                              <span className="inline-flex items-baseline whitespace-nowrap">
-                                <i className="italic">v</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">e2</sub>
-                              </span>
-                              <Eq expr=" = ix · " />
-                              <span className="inline-flex items-baseline whitespace-nowrap">
-                                <i className="italic">R</i>
-                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">E,eq</sub>
-                              </span>
-                              <span className="mx-1.5 text-xs font-sans text-slate-500">with</span>
+                            <span key="reeq" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
                               <span className="inline-flex items-baseline whitespace-nowrap">
                                 <i className="italic">R</i>
                                 <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">E,eq</sub>
                               </span>
                               <Eq expr=" = ro1 ∥ rπ2" />
                             </span>,
+                            <span key="vb2" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
+                              <Eq expr="vb2 = 0" />{' '}
+                              <span className="ml-1 text-xs font-sans text-slate-500">(via C<sub>B</sub>)</span>
+                            </span>,
+                            <span key="ve2" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
+                              <span className="inline-flex items-baseline whitespace-nowrap">
+                                <i className="italic">v</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">e2</sub>
+                              </span>
+                              <Eq expr=" = vc1 = ix · " />
+                              <span className="inline-flex items-baseline whitespace-nowrap">
+                                <i className="italic">R</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">E,eq</sub>
+                              </span>
+                            </span>,
                             <span key="vbe2" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
-                              <Eq expr="vb2 = 0  ⇒  " />
                               <span className="inline-flex items-baseline whitespace-nowrap">
                                 <i className="italic">v</i>
                                 <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">be2</sub>
                               </span>
-                              <Eq expr=" = −" />
+                              <Eq expr=" = vb2 − " />
                               <span className="inline-flex items-baseline whitespace-nowrap">
                                 <i className="italic">v</i>
                                 <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">e2</sub>
+                              </span>
+                              <Eq expr=" = 0 − vc1 = −vc1" />
+                            </span>,
+                            <span key="vbe2ix" className="inline-flex items-center font-serif text-[14.5px] sm:text-[15.5px] text-slate-900">
+                              <span className="inline-flex items-baseline whitespace-nowrap">
+                                <i className="italic">v</i>
+                                <sub className="text-[0.72em] leading-none align-sub not-italic font-normal ml-[0.5px] mr-[1px]">be2</sub>
                               </span>
                               <Eq expr=" = −ix · " />
                               <span className="inline-flex items-baseline whitespace-nowrap">
@@ -3222,6 +3831,7 @@ export const Topic7CascodeAmplifier: React.FC<Topic7CascodeAmplifierProps> = ({
                         </p>
                       }
                     />
+                    )}
 
                     {/* Quick Formula Summary */}
                     <div className="space-y-2 pt-1">
