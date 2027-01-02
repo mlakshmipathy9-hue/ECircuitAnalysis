@@ -268,7 +268,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
             </div>
 
             {/* Previous / Stage Indicator / Next Navigation Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-lg bg-[#eef3f9]/65 border border-[#c5d4e8]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 pb-3 border-b border-slate-200">
               <button
                 type="button"
                 onClick={handlePrevStage}
@@ -315,13 +315,13 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
           </div>
 
           {/* Stage Schematic Diagram */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4 overflow-x-auto">
+          <div className="rounded-lg border border-slate-200/90 bg-slate-50/40 p-3 sm:p-4 overflow-x-auto">
             <DarlingtonStageDiagram stage={activeStage} />
           </div>
 
-          {/* Stage Explanation Grid: Purpose + What Changed From Previous Stage */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-            <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-1.5">
+          {/* Stage Explanation Strip (Open Layout, No Cards) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 border-y border-slate-200">
+            <div className="py-3.5 lg:pr-6 space-y-1">
               <div className="text-[11px] font-mono font-bold text-[#102a4c] uppercase tracking-wide">
                 Purpose of This Stage
               </div>
@@ -330,7 +330,7 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
               </p>
             </div>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-4 space-y-1.5">
+            <div className="py-3.5 lg:pl-6 space-y-1">
               <div className="text-[11px] font-mono font-bold text-amber-800 uppercase tracking-wide">
                 {activeStage === 1 ? 'Why Start Here' : `What Changed From Stage ${activeStage - 1}`}
               </div>
@@ -340,33 +340,33 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
             </div>
           </div>
 
-          {/* Components & Current Flow */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-7 overflow-x-auto rounded-lg border border-slate-200">
+          {/* Components & Current Flow / Equations (Open Two-Column Layout) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            <div className="lg:col-span-7 overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[#102a4c] font-semibold">
-                    <th className="py-2 px-3">Component</th>
+                  <tr className="border-b-2 border-slate-200 text-[#102a4c] font-semibold">
+                    <th className="py-2 pr-3">Component</th>
                     <th className="py-2 px-3">Status</th>
-                    <th className="py-2 px-3">Function in Stage {stageSpec.id}</th>
+                    <th className="py-2 pl-3">Function in Stage {stageSpec.id}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 bg-white">
+                <tbody className="divide-y divide-slate-200">
                   {stageSpec.components.map((row) => {
                     const badge = STATUS_BADGE_CLASSES[row.status];
                     return (
                       <tr key={row.symbol}>
-                        <td className="py-2 px-3 font-mono font-semibold text-[#102a4c] whitespace-nowrap">
+                        <td className="py-2.5 pr-3 font-mono font-semibold text-[#102a4c] whitespace-nowrap">
                           <MathFormula formula={row.symbol} className="text-xs sm:text-sm" />
                         </td>
-                        <td className="py-2 px-3 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
                             className={`inline-block px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${badge.cls}`}
                           >
                             {badge.label}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-slate-700 leading-snug">
+                        <td className="py-2.5 pl-3 text-slate-700 leading-snug">
                           <RichMathText text={row.role} inline />
                         </td>
                       </tr>
@@ -376,8 +376,8 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
               </table>
             </div>
 
-            <div className="lg:col-span-5 space-y-3">
-              <div className="rounded-lg border border-slate-200 bg-white p-4 space-y-2">
+            <div className="lg:col-span-5 space-y-5 lg:border-l lg:border-slate-200 lg:pl-6">
+              <div className="space-y-2">
                 <div className="text-[11px] font-mono font-bold text-[#102a4c] uppercase tracking-wide">
                   Current Flow
                 </div>
@@ -390,21 +390,21 @@ export const Topic8DarlingtonPair: React.FC<Topic8DarlingtonPairProps> = ({
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-[#c5d4e8] bg-[#eef3f9]/65 p-4 space-y-2">
+              <div className="pt-4 border-t border-slate-200 space-y-2">
                 <div className="text-[11px] font-mono font-bold text-[#102a4c] uppercase tracking-wide">
                   Key Equations for Stage {stageSpec.id}
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 pl-3 border-l-2 border-[#1e3a5f]/30">
                   {stageSpec.equations.map((eq) => (
                     <div
                       key={eq}
-                      className="rounded bg-white border border-slate-200 px-3 py-1.5 text-xs sm:text-sm text-[#102a4c] font-semibold overflow-x-auto"
+                      className="text-xs sm:text-sm text-[#102a4c] font-semibold overflow-x-auto py-0.5"
                     >
                       <MathFormula formula={eq} />
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed pt-1 border-t border-[#c5d4e8]">
+                <p className="text-xs text-slate-600 leading-relaxed pt-2">
                   <strong className="text-[#102a4c]">Assumptions:</strong>{' '}
                   <RichMathText text={stageSpec.assumptions} inline />
                 </p>
